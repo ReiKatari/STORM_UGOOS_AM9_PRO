@@ -17,7 +17,25 @@
 
 ## Описание
 
-Кастомная оптимизированная прошивка Android 14 для ТВ-приставки **Ugoos AM9 Pro** (процессор **Amlogic S905X5-J**). Проект нацелен на максимальную скорость отклика, стабильность воспроизведения 4K HDR и торрент-потоков, удобное управление с пульта Ugoos UR02 (включая Air Mouse и голосовой ввод), корректную работу YouTube и VPN из коробки, чистый интерфейс без рекламы и заводского мусора, а также полную готовность к эмуляции консолей.
+Кастомная оптимизированная прошивка Android 14 для ТВ-приставки **Ugoos AM9 Pro** (процессор **Amlogic S905X5-J**). Проект нацелен на максимальную скорость отклика, плавный динамический вывод изображения без черных экранов и миганий (HDMI 2.1 QMS / Seamless), стабильность воспроизведения 4K HDR и торрент-потоков, безопасное обновление прошивки по воздуху (Virtual A/B OTA с автооткатом), удобное управление с пульта Ugoos UR02 (включая Air Mouse и голосовой ввод), корректную работу YouTube и VPN из коробки, чистый интерфейс без рекламы и заводского мусора, а также полную готовность к эмуляции консолей.
+
+<details>
+<summary><strong>Скриншоты интерфейса</strong></summary>
+
+<p align="center">
+  <img src="docs/images/quick_settings.png" width="900" alt="STORM Быстрые настройки" />
+</p>
+<p align="center">
+  <img src="docs/images/keyboard_updater.png" width="900" alt="STORM Обновления и STORM TV Keyboard" />
+</p>
+<p align="center">
+  <img src="docs/images/bootanimation.png" width="900" alt="Анимация загрузки STORM TV" />
+</p>
+<p align="center">
+  <img src="docs/images/tv_banner.png" width="480" alt="Баннер STORM Обновления" />
+</p>
+
+</details>
 
 ---
 
@@ -42,7 +60,7 @@
 ## Ключевые возможности и встроенные приложения
 
 ### Система, видео, звук и производительность
-- **Экран и плавность**: разблокированы нестандартные VESA-разрешения (ультраширокие и компьютерные мониторы), включена калибровка AI-Color, выключен тройной конфликт AFR (единый системный AFR работает в том числе для Vimu Media Player), исправлены смещения VSync (`2 ms <= 4 ms`) и предустановлено положение экрана `98%` (-2 пункта) против обрезки на телевизорах.
+- **Экран и плавность**: разблокированы нестандартные VESA-разрешения (ультраширокие и компьютерные мониторы), включена калибровка AI-Color, по умолчанию активен профиль **Плавный без миганий (QMS / Seamless)** (0 черных экранов на ТВ без QMS, динамическая смена Гц на HDMI 2.1 QMS и 120 Гц панелях, **Кино AFR** в 1 клик, исключение SmartTube из AFR против ложных прыжков на превью, задержка возврата 3 с), добавлены переключение режима HDR (`Адаптивный` / `Всегда HDR10`) и **HDMI Keep-Awake**, исправлены смещения VSync (`2 ms <= 4 ms`) и предустановлено положение экрана `98%` (-2 пункта) против обрезки на телевизорах.
 - **Оптимизация ядра, ОЗУ и накопителя**: планировщик `schedutil` с минимальной частотой 1000 МГц и выключенным `sched_energy_aware`, GPU от 400 МГц с быстрым опросом 20 мс, `uclamp.min` (`top-app=35`, `foreground=15`), увеличенный `zram` (60%), `swappiness=60`, настроенные пороги `watermark_boost_factor=0`, `watermark_scale_factor=125`, `dirty_writeback_centisecs=3000`, `vm.max_map_count=262144`, `dalvik.vm.heapgrowthlimit=384m`, `pm.dexopt.post-boot=speed-profile` и фоновая AOT `speed`-компиляция всех встроенных приложений.
 - **Звук без срывов**: устранено падение громкости и мигание черным экраном при повышении громкости по HDMI (`hdmi_control_volume_control_enabled=0`, `vendor.tv.hdmi.device_volume_behavior=0`), 30 шагов громкости, расширенные форматы объемного звука и прямой вывод до 192 кГц.
 - **Готовность к эмуляторам**: **Игровой режим (PS1 / PS2 / Wii)** в один клик из Панели быстрых настроек с фиксацией производительности CPU/GPU, временной паузой TorrServe и полным возвратом энергопрофиля и сервиса при выключении.
@@ -50,8 +68,8 @@
 - **Автономная работа без лишних окон**: для всех встроенных программ заранее настроены разрешения Android 14 (хранилище, уведомления, микрофон, Bluetooth, автозапуск, VPN, исключения Doze), отключен запрос первого запуска и навязчивая проверка обновлений переподписанного лаунчера.
 
 ### Фирменные компоненты STORM
-- **STORM Обновления и Панель быстрых настроек**: единый дизайн Slate/Sky (`#0B1220` / `#131C31` / `#38BDF8`), крупный ТВ-шрифт, четкая рамка фокуса D-pad, группировка быстрых настроек в 4 раздела (*Видео и экран*, *Сеть и YouTube*, *Игры и торренты*, *Система и пульт*), переключение 5 профилей YouTube DPI-обхода, 3 режимов AFR, разрешения и DPI, запуск AI-Color, TorrServe WebUI (`:8090`), мастер сопряжения пульта UR02 и разделение отката версии от конфликта подписи.
-- **STORM TV Keyboard**: адаптированная под телевизоры и пульт клавиатура с безопасными отступами overscan, русской и английской раскладками (включая дефис `-`), векторной иконкой микрофона, памятью столбца при навигации вверх/вниз и офлайн-распознаванием русской речи Vosk с поддержкой BT-микрофона пульта UR02.
+- **STORM Обновления, OTA-обновление прошивки и Панель быстрых настроек**: единый дизайн Slate/Sky (`#0B1220` / `#131C31` / `#38BDF8`), полная локализация RU/EN, крупный ТВ-шрифт, четкая рамка фокуса D-pad, строгий HTTPS (только системные CA, без user CA и cleartext HTTP), тихая фоновая проверка обновлений прошивки с **STORM GAMES WORLD** и **GitHub** (если новой версии нет, система ничего не показывает), безопасная установка через Android 14 **Virtual A/B** в неактивный слот (проверка `SHA-256` и подписи `RSA-2048` исключительно ключом STORM в `otacerts.zip` без `testkey`, без перезаписи `bootloader`, с сохранением `/data` и автооткатом `IBootControl` при сбое), проверка подписи и имени пакета APK перед установкой, группировка быстрых настроек в 4 раздела (*Видео и экран*, *Сеть и YouTube*, *Игры и торренты*, *Система и пульт*), выбор профилей плавности/AFR, режима HDR, HDMI Keep-Awake, 5 профилей YouTube DPI-обхода, разрешения и DPI, AI-Color, TorrServe WebUI (`:8090`), мастер сопряжения пульта UR02 и разделение отката версии от конфликта подписи.
+- **STORM TV Keyboard**: адаптированная под телевизоры и пульт клавиатура с безопасными отступами overscan, русской и английской раскладками (включая дефис `-`), векторной иконкой микрофона (включая уведомление службы), памятью столбца при навигации вверх/вниз, аккуратной маршрутизацией кнопки микрофона без перехвата `KEYCODE_SEARCH` в сторонних приложениях и офлайн-распознаванием русской речи Vosk (строго из системных разделов) с поддержкой BT-микрофона пульта UR02.
 - **Projectivy Launcher (модификация STORM)**: системный лаунчер по умолчанию с иконками Wi-Fi, настроек Android и живым счетчиком обновлений `STORM Обновления` в верхней панели. На главном экране оставлены нужные медиаприложения, а вспомогательные утилиты (`Vimu`, `AmneziaWG`, `LocalSend`, `TorrServe MatriX`) скрыты по умолчанию (доступны в настройках категорий).
 
 ### Встроенные приложения
@@ -138,18 +156,23 @@
    Вывод обязан быть **`_a`**. Если вывод отличается или обновляетесь со стоковой прошивки - выполняйте чистую прошивку (`Normal Erase`).
 2. При обновлении поверх предыдущей сборки STORM пользовательские настройки SmartTube, Lampa, Vimu, ATVSearch (профили ИИ и родительский контроль), положение экрана, масштаб и раскладки клавиатуры сохраняются, а устаревшие встроенные приложения обновляются автоматически при первом старте.
 
-### 5. Первый запуск и базовая настройка
+### 5. Обновление по воздуху (OTA) и первый запуск
 
+- **Обновление прошивки по воздуху (Virtual A/B OTA)**:
+  - При каждом запуске и раз в 6 часов приставка тихо проверяет манифест обновлений на **STORM GAMES WORLD** (с резервным переходом на **GitHub**). Если обновлений нет - никаких окон и уведомлений не появляется.
+  - При выходе новой сборки открывается экран с описанием изменений и кнопками **Обновить сейчас**, **Позже** и **Пропустить версию** (также доступна ручная проверка в **STORM Быстрые настройки -> Прошивка STORM (OTA)**).
+  - Образ скачивается частями с докачкой и проверкой `SHA-256`, затем подпись `RSA-2048` дополнительно проверяется системным `update_engine` исключительно по ключу STORM в `otacerts.zip` (публичный AOSP `testkey` исключен). Запись идет в неактивный слот (`_b` при работе с `_a` и наоборот) без перезаписи `bootloader`, все данные и настройки сохраняются, при сбое загрузки срабатывает автоматический откат.
+  - Если вы сейчас на старой сборке без встроенного OTA-клиента и ключа STORM в `otacerts.zip`, выполните одну первичную прошивку по USB - все последующие обновления будут приходить по воздуху.
 - Первый запуск занимает **1-2 минуты** (установка пакетов, выдача прав, AOT-компиляция в фоне). Не перезагружайте приставку в первые 2 минуты.
 - **Подключение штатного пульта Ugoos UR02 по Bluetooth**:
   1. Удерживайте одновременно кнопки **`☰` (Меню)** и **`+` (Громкость +)** на пульте 3 секунды, пока не начнет мигать синий светодиод.
   2. На экране приставки выберите **`UR02`** и подтвердите сопряжение (мастер можно повторно открыть из **STORM Быстрые настройки -> Сопряжение BT-пульта UR02**).
   3. Если пульт не находится в списке, сначала выполните сброс пульта: удерживайте **`OK`** и **`←` (Назад)** 3 секунды, затем повторите пункт 1.
-- **Быстрые настройки STORM**: откройте **STORM Обновления** (иконка на главном экране или в верхней панели Projectivy Launcher) и нажмите кнопку **Быстрые настройки**:
-  - *Видео и экран*: переключение единого AFR, разрешения/Гц, DPI и калибровки AI-Color.
-  - *Сеть и YouTube*: выбор одного из 5 профилей обхода DPI для SmartTube (если провайдер блокирует видео) и ручная синхронизация времени и региона.
+- **Быстрые настройки STORM**: откройте **STORM Обновления** (иконка на главном экране или в верхней панели Projectivy Launcher) и нажмите кнопку **Настройки STORM**:
+  - *Видео и экран*: переключение профиля плавности (**Плавный QMS / Seamless** или **Кино AFR**), режима HDR (`Адаптивный` / `Всегда HDR10`), **HDMI Keep-Awake**, разрешения/Гц, DPI и калибровки AI-Color.
+  - *Сеть и YouTube*: выбор одного из 5 профилей обхода DPI для SmartTube (если провайдер блокирует видео).
   - *Игры и торренты*: включение **Игрового режима** для эмуляторов PS1/PS2/Wii (при выключении автоматически возвращаются частоты `schedutil`/GPU и TorrServe) и открытие веб-интерфейса **TorrServe (`http://127.0.0.1:8090`)**.
-  - *Система и пульт*: сопряжение BT-пульта и переход в системные настройки Android TV.
+  - *Система и пульт*: проверка обновлений прошивки **STORM (OTA)**, синхронизация времени и региона, сопряжение BT-пульта и переход в системные настройки Android TV.
 - **Отладка по Wi-Fi (ADB)**: включена по умолчанию на порту `5555`:
   ```powershell
   .\adb.exe connect <IP-адрес-приставки>:5555
@@ -169,51 +192,24 @@
 
 ---
 
-<details>
-<summary><b>Скриншоты и превью интерфейса</b></summary>
-
-<p align="center">
-  <img src="docs/images/quick_settings.png" width="760" alt="STORM Быстрые настройки" />
-</p>
-<p align="center"><i>Панель быстрых настроек STORM (4 раздела под D-pad пульта)</i></p>
-
-<p align="center">
-  <img src="docs/images/keyboard_updater.png" width="760" alt="STORM Обновления и STORM TV Keyboard" />
-</p>
-<p align="center"><i>STORM Обновления и STORM TV Keyboard (единый стиль Slate/Sky, безопасные отступы ТВ)</i></p>
-
-<p align="center">
-  <img src="docs/images/bootanimation.png" width="760" alt="Анимация загрузки STORM TV" />
-</p>
-<p align="center"><i>Анимация загрузки STORM TV (1280x720, 24 fps, дизеринг Bayer 8x8)</i></p>
-
-<p align="center">
-  <img src="docs/images/tv_banner.png" width="480" alt="Баннер STORM Обновления" />
-</p>
-<p align="center"><i>Баннер приложения STORM Обновления для Projectivy Launcher</i></p>
-
-</details>
-
----
-
 ## Описание на других языках
 
-<details><summary>Deutsch</summary>Optimierte Android 14 Custom-Firmware für Ugoos AM9 Pro (Amlogic S905X5-J): freigeschaltete VESA-Modi und AI-Color, einheitliches System-AFR inkl. Vimu, HDMI-Lautstärkekorrektur, Dolby MAT/AC4/DTS-UHD, YouTube DPI-Umgehung mit VPN-Kompatibilität (AdGuard TV / AmneziaWG), TorrServer mit 128 MB RAM-Cache, STORM TV Keyboard mit Offline-Spracherkennung (Vosk), Spielmodus für PS1/PS2/Wii sowie ausführliche Schritt-für-Schritt-Installationsanleitung.</details>
-<details><summary>English</summary>Optimized custom Android 14 firmware for Ugoos AM9 Pro (Amlogic S905X5-J): unlocked VESA display modes and AI-Color PQ calibration, unified system AFR including Vimu, HDMI volume black-screen fix, Dolby MAT/AC4/DTS-UHD audio, YouTube DPI bypass with full VPN coexistence (AdGuard TV / AmneziaWG), pre-deployed TorrServer with 128 MB RAM cache, STORM TV Keyboard with offline Vosk voice input, Game Mode for PS1/PS2/Wii, kernel/ART/VM optimizations, and a detailed step-by-step flashing guide.</details>
-<details><summary>Español</summary>Firmware personalizado y optimizado de Android 14 para Ugoos AM9 Pro (Amlogic S905X5-J): modos VESA y AI-Color desbloqueados, AFR unificado incluido Vimu, corrección de volumen HDMI, audio Dolby MAT/AC4/DTS-UHD, omisión DPI para YouTube compatible con VPN (AdGuard TV / AmneziaWG), TorrServer con caché RAM de 128 MB, STORM TV Keyboard con voz sin conexión (Vosk), modo juego PS1/PS2/Wii y guía detallada de instalación.</details>
-<details><summary>Français</summary>Micrologiciel Android 14 personnalisé et optimisé pour Ugoos AM9 Pro (Amlogic S905X5-J) : modes VESA et calibrage AI-Color déverrouillés, AFR système unifié pour Vimu, correction du volume HDMI, audio Dolby MAT/AC4/DTS-UHD, contournement DPI YouTube compatible VPN (AdGuard TV / AmneziaWG), TorrServer avec cache RAM 128 Mo, clavier STORM TV Keyboard avec dictée hors ligne (Vosk), mode jeu PS1/PS2/Wii et guide complet d'installation.</details>
-<details><summary>Italiano</summary>Firmware personalizzato Android 14 ottimizzato per Ugoos AM9 Pro (Amlogic S905X5-J): modalità VESA e calibrazione AI-Color sbloccate, AFR unificato incluso Vimu, correzione volume HDMI, audio Dolby MAT/AC4/DTS-UHD, bypass DPI YouTube compatibile con VPN (AdGuard TV / AmneziaWG), TorrServer con cache RAM da 128 MB, STORM TV Keyboard con voce offline (Vosk), modalità gioco PS1/PS2/Wii e guida dettagliata.</details>
-<details><summary>Português (Brasil)</summary>Firmware Android 14 personalizado e otimizado para Ugoos AM9 Pro (Amlogic S905X5-J): modos VESA e calibração AI-Color desbloqueados, AFR unificado para Vimu, correção de volume HDMI, áudio Dolby MAT/AC4/DTS-UHD, contorno DPI do YouTube compatível com VPN (AdGuard TV / AmneziaWG), TorrServer com cache RAM de 128 MB, STORM TV Keyboard com voz offline (Vosk), modo jogo PS1/PS2/Wii e guia completo de instalação.</details>
-<details><summary>Tiếng Việt</summary>Firmware Android 14 tùy chỉnh và tối ưu cho Ugoos AM9 Pro (Amlogic S905X5-J): mở khóa chế độ VESA và AI-Color, AFR thống nhất cho cả Vimu, sửa lỗi âm lượng HDMI, âm thanh Dolby MAT/AC4/DTS-UHD, vượt DPI YouTube tương thích VPN (AdGuard TV / AmneziaWG), TorrServer bộ nhớ đệm RAM 128 MB, bàn phím STORM TV Keyboard với giọng nói ngoại tuyến (Vosk), chế độ chơi game PS1/PS2/Wii và hướng dẫn cài đặt chi tiết.</details>
-<details><summary>Беларуская</summary>Аптымізаваная кастомная прашыўка Android 14 для ТВ-прыстаўкі Ugoos AM9 Pro (Amlogic S905X5-J): разблакіроўка рэжымаў VESA і AI-Color, адзіны сістэмны AFR уключаючы Vimu, выпраўленне гучнасці HDMI, аўдыё Dolby MAT/AC4/DTS-UHD, абыход DPI для YouTube з сумяшчальнасцю VPN (AdGuard TV / AmneziaWG), TorrServer з RAM-кэшам 128 МБ, клавіятура STORM TV Keyboard з афлайн-голасам (Vosk), гульнявы рэжым PS1/PS2/Wii і падрабязная інструкцыя.</details>
-<details><summary>Русский</summary>Кастомная оптимизированная прошивка Android 14 для ТВ-приставки Ugoos AM9 Pro (Amlogic S905X5-J): разблокировка VESA и AI-Color, единый системный AFR включая Vimu, фикс громкости HDMI, Dolby MAT/AC4/DTS-UHD, обход DPI для YouTube с поддержкой VPN (AdGuard TV / AmneziaWG), TorrServer с RAM-кэшем 128 МБ, STORM TV Keyboard с офлайн-голосом (Vosk), Игровой режим для PS1/PS2/Wii и подробная пошаговая инструкция.</details>
-<details><summary>Українська</summary>Оптимізована кастомна прошивка Android 14 для ТВ-приставки Ugoos AM9 Pro (Amlogic S905X5-J): розблокування режимів VESA та AI-Color, єдиний системний AFR включно з Vimu, виправлення гучності HDMI, аудіо Dolby MAT/AC4/DTS-UHD, обхід DPI для YouTube із сумісністю VPN (AdGuard TV / AmneziaWG), TorrServer з RAM-кешем 128 МБ, клавіатура STORM TV Keyboard з офлайн-голосом (Vosk), ігровий режим PS1/PS2/Wii та детальна інструкція.</details>
-<details><summary>اردو</summary>Ugoos AM9 Pro (Amlogic S905X5-J) کے لیے بہتر بنایا گیا کسٹم Android 14 فرم ویئر: VESA اور AI-Color کیلیبریشن، Vimu سمیت یونیفائیڈ AFR، HDMI والیوم فکس، Dolby MAT/AC4/DTS-UHD آڈیو، VPN مطابقت کے ساتھ YouTube DPI بائی پاس، 128 MB RAM کیش کے ساتھ TorrServer، آف لائن Vosk وائس کے ساتھ STORM TV Keyboard، PS1/PS2/Wii گیم موڈ اور تفصیلی فلیشنگ ہدایت نامہ۔</details>
-<details><summary>العربية</summary>برنامج ثابت مخصص ومحسن بنظام Android 14 لجهاز Ugoos AM9 Pro (Amlogic S905X5-J): فتح أوضاع VESA ومعايرة AI-Color، نظام AFR موحد يشمل Vimu، إصلاح صوت HDMI، صوت Dolby MAT/AC4/DTS-UHD، تجاوز DPI ليوتيوب مع توافق VPN، خادم TorrServer بذاكرة مؤقتة 128 ميجابايت، لوحة مفاتيح STORM TV Keyboard مع إملاء صوتي دون اتصال (Vosk)، وضع الألعاب PS1/PS2/Wii ودليل تثبيت مفصل.</details>
-<details><summary>हिन्दी</summary>Ugoos AM9 Pro (Amlogic S905X5-J) के लिए ऑप्टिमाइज्ड कस्टम Android 14 फर्मवेयर: अनलॉक VESA मोड और AI-Color कैलिब्रेशन, Vimu सहित एकीकृत AFR, HDMI वॉल्यूम फिक्स, Dolby MAT/AC4/DTS-UHD ऑडियो, VPN सपोर्ट के साथ YouTube DPI बायपास, 128 MB RAM कैश वाला TorrServer, ऑफलाइन Vosk वॉइस इनपुट वाला STORM TV Keyboard, PS1/PS2/Wii गेम मोड और विस्तृत फ्लैशिंग गाइड।</details>
-<details><summary>বাংলা</summary>Ugoos AM9 Pro (Amlogic S905X5-J) এর জন্য অপ্টিমাইজড কাস্টম Android 14 ফার্মওয়্যার: আনলকড VESA মোড এবং AI-Color ক্যালিব্রেশন, Vimu সহ একীভূত AFR, HDMI ভলিউম ফিক্স, Dolby MAT/AC4/DTS-UHD অডিও, VPN সামঞ্জস্যসহ YouTube DPI বাইপাস, 128 MB RAM ক্যাশসহ TorrServer, অফলাইন Vosk ভয়েসসহ STORM TV Keyboard, PS1/PS2/Wii গেম মোড এবং বিস্তারিত ইনস্টলেশন নির্দেশিকা।</details>
-<details><summary>日本語</summary>Ugoos AM9 Pro (Amlogic S905X5-J) 向け最適化カスタム Android 14 ファームウェア。VESA解像度・AI-Color解放、Vimu対応の統合AFR、HDMI音量黒画面問題の修正、Dolby MAT/AC4/DTS-UHD、VPN共存YouTube DPIバイパス、128 MB RAMキャッシュ搭載TorrServer、オフラインVosk音声入力対応STORM TV Keyboard、PS1/PS2/Wiiゲームモード、詳細な導入手順を収録。</details>
-<details><summary>简体中文</summary>面向 Ugoos AM9 Pro (Amlogic S905X5-J) 的深度优化 Android 14 定制固件：解锁 VESA 分辨率与 AI-Color 校准、统一系统 AFR（含 Vimu）、修复 HDMI 音量黑屏回弹、Dolby MAT/AC4/DTS-UHD 音频、兼容 VPN 的 YouTube DPI 绕过、内置 128 MB 内存缓存 TorrServer、集成离线 Vosk 语音的 STORM TV Keyboard、PS1/PS2/Wii 游戏模式与详细刷机教程。</details>
+<details><summary>Deutsch</summary>Optimierte Android 14 Custom-Firmware für Ugoos AM9 Pro (Amlogic S905X5-J): flimmerfreier dynamischer QMS/Seamless-Modus, HDR-Steuerung und HDMI Keep-Awake, sichere Virtual A/B OTA-Updates (STORM GAMES WORLD / GitHub) mit RSA-2048-Prüfung und Auto-Rollback, freigeschaltete VESA-Modi und AI-Color, HDMI-Lautstärkekorrektur, Dolby MAT/AC4/DTS-UHD, YouTube DPI-Umgehung mit VPN-Kompatibilität, TorrServer mit 128 MB RAM-Cache, STORM TV Keyboard mit Offline-Vosk und PS1/PS2/Wii-Spielmodus.</details>
+<details><summary>English</summary>Optimized custom Android 14 firmware for Ugoos AM9 Pro (Amlogic S905X5-J): smooth zero-blink QMS/Seamless display mode with Cinema AFR option, HDR mode toggle and HDMI Keep-Awake, native Virtual A/B OTA firmware updates (STORM GAMES WORLD / GitHub) with RSA-2048 verification and automatic rollback, unlocked VESA modes and AI-Color calibration, HDMI volume fix, Dolby MAT/AC4/DTS-UHD audio, YouTube DPI bypass with VPN coexistence, TorrServer (128 MB RAM cache), STORM TV Keyboard with offline Vosk voice input, and PS1/PS2/Wii Game Mode.</details>
+<details><summary>Español</summary>Firmware personalizado Android 14 para Ugoos AM9 Pro (Amlogic S905X5-J): modo de pantalla fluido sin parpadeos (QMS/Seamless), control HDR y HDMI Keep-Awake, actualizaciones OTA Virtual A/B seguras (STORM GAMES WORLD / GitHub) con verificación RSA-2048 y reversión automática, VESA y AI-Color desbloqueados, corrección HDMI, Dolby MAT/AC4/DTS-UHD, omisión DPI YouTube con VPN, TorrServer (128 MB RAM), STORM TV Keyboard con Vosk offline y modo juego PS1/PS2/Wii.</details>
+<details><summary>Français</summary>Micrologiciel Android 14 optimisé pour Ugoos AM9 Pro (Amlogic S905X5-J) : affichage fluide sans scintillement (QMS/Seamless), mode HDR et HDMI Keep-Awake, mises à jour OTA Virtual A/B (STORM GAMES WORLD / GitHub) avec signature RSA-2048 et retour arrière automatique, VESA et AI-Color déverrouillés, correctif volume HDMI, Dolby MAT/AC4/DTS-UHD, contournement DPI YouTube compatible VPN, TorrServer (cache RAM 128 Mo), STORM TV Keyboard (Vosk hors ligne) et mode jeu PS1/PS2/Wii.</details>
+<details><summary>Italiano</summary>Firmware personalizzato Android 14 per Ugoos AM9 Pro (Amlogic S905X5-J): schermo fluido senza sfarfallio (QMS/Seamless), modalità HDR e HDMI Keep-Awake, aggiornamenti OTA Virtual A/B sicuri (STORM GAMES WORLD / GitHub) con verifica RSA-2048 e rollback automatico, VESA e AI-Color sbloccati, fix volume HDMI, Dolby MAT/AC4/DTS-UHD, bypass DPI YouTube con VPN, TorrServer (cache RAM 128 MB), STORM TV Keyboard (Vosk offline) e modalità gioco PS1/PS2/Wii.</details>
+<details><summary>Português (Brasil)</summary>Firmware Android 14 personalizado para Ugoos AM9 Pro (Amlogic S905X5-J): modo de tela fluido sem piscadas (QMS/Seamless), controle HDR e HDMI Keep-Awake, atualizações OTA Virtual A/B seguras (STORM GAMES WORLD / GitHub) com verificação RSA-2048 e reversão automática, VESA e AI-Color desbloqueados, correção HDMI, Dolby MAT/AC4/DTS-UHD, contorno DPI do YouTube com VPN, TorrServer (128 MB RAM), STORM TV Keyboard (Vosk offline) e modo jogo PS1/PS2/Wii.</details>
+<details><summary>Tiếng Việt</summary>Firmware Android 14 tối ưu cho Ugoos AM9 Pro (Amlogic S905X5-J): hiển thị mượt không chớp màn (QMS/Seamless), chế độ HDR và HDMI Keep-Awake, cập nhật OTA Virtual A/B an toàn (STORM GAMES WORLD / GitHub) xác thực RSA-2048 và tự khôi phục, mở khóa VESA/AI-Color, sửa âm lượng HDMI, Dolby MAT/AC4/DTS-UHD, vượt DPI YouTube tương thích VPN, TorrServer RAM 128 MB, STORM TV Keyboard Vosk ngoại tuyến và chế độ game PS1/PS2/Wii.</details>
+<details><summary>Беларуская</summary>Кастомная прашыўка Android 14 для Ugoos AM9 Pro (Amlogic S905X5-J): плаўны дынамічны экран без мігцення (QMS/Seamless), рэжымы HDR і HDMI Keep-Awake, бяспечнае Virtual A/B OTA-абнаўленне (STORM GAMES WORLD / GitHub) з праверкай RSA-2048 і аўтаадкатам, разблакіроўка VESA і AI-Color, фікс гучнасці HDMI, Dolby MAT/AC4/DTS-UHD, абыход DPI YouTube з VPN, TorrServer (128 МБ RAM), STORM TV Keyboard з Vosk і гульнявы рэжым PS1/PS2/Wii.</details>
+<details><summary>Русский</summary>Кастомная оптимизированная прошивка Android 14 для ТВ-приставки Ugoos AM9 Pro (Amlogic S905X5-J): плавный динамический экран без миганий (QMS/Seamless), режимы HDR и HDMI Keep-Awake, безопасное Virtual A/B OTA-обновление с STORM GAMES WORLD и GitHub (тихая проверка, подпись RSA-2048, автооткат), разблокировка VESA и AI-Color, фикс громкости HDMI, Dolby MAT/AC4/DTS-UHD, обход DPI для YouTube с VPN, TorrServer (RAM-кэш 128 МБ), STORM TV Keyboard с Vosk и Игровой режим для PS1/PS2/Wii.</details>
+<details><summary>Українська</summary>Оптимізована кастомна прошивка Android 14 для Ugoos AM9 Pro (Amlogic S905X5-J): плавний динамічний екран без миготінь (QMS/Seamless), режими HDR і HDMI Keep-Awake, безпечне Virtual A/B OTA-оновлення (STORM GAMES WORLD / GitHub) з перевіркою RSA-2048 та автовідкатом, розблокування VESA і AI-Color, фікс гучності HDMI, Dolby MAT/AC4/DTS-UHD, обхід DPI YouTube з VPN, TorrServer (128 МБ RAM), STORM TV Keyboard з Vosk та ігровий режим PS1/PS2/Wii.</details>
+<details><summary>اردو</summary>Ugoos AM9 Pro (Amlogic S905X5-J) کے لیے کسٹم Android 14 فرم ویئر: بغیر جھلملاہٹ کے ہموار QMS/Seamless ڈسپلے، HDR اور HDMI Keep-Awake، محفوظ Virtual A/B OTA اپ ڈیٹس (STORM GAMES WORLD / GitHub) RSA-2048 تصدیق اور آٹو رول بیک کے ساتھ، VESA اور AI-Color، HDMI والیوم فکس، Dolby MAT/AC4/DTS-UHD، VPN کے ساتھ YouTube DPI بائی پاس، TorrServer 128 MB RAM کیش، آف لائن Vosk کی بورڈ اور PS1/PS2/Wii گیم موڈ۔</details>
+<details><summary>العربية</summary>برنامج ثابت مخصص بنظام Android 14 لجهاز Ugoos AM9 Pro (Amlogic S905X5-J): عرض سلس دون وميض (QMS/Seamless)، أوضاع HDR و HDMI Keep-Awake، تحديثات OTA عبر Virtual A/B (STORM GAMES WORLD / GitHub) بتوقيع RSA-2048 وتراجع تلقائي، فتح VESA و AI-Color، إصلاح صوت HDMI، Dolby MAT/AC4/DTS-UHD، تجاوز DPI ليوتيوب مع VPN، TorrServer (ذاكرة 128 ميجابايت)، لوحة STORM TV Keyboard بصوت Vosk ووضع ألعاب PS1/PS2/Wii.</details>
+<details><summary>हिन्दी</summary>Ugoos AM9 Pro (Amlogic S905X5-J) के लिए कस्टम Android 14 फर्मवेयर: बिना ब्लिंक के स्मूद QMS/Seamless डिस्प्ले, HDR और HDMI Keep-Awake, RSA-2048 सत्यापन व ऑटो-रोलबैक के साथ सुरक्षित Virtual A/B OTA अपडेट (STORM GAMES WORLD / GitHub), अनलॉक VESA व AI-Color, HDMI वॉल्यूम फिक्स, Dolby MAT/AC4/DTS-UHD, VPN के साथ YouTube DPI बायपास, 128 MB RAM कैश TorrServer, ऑफलाइन Vosk कीबोर्ड और PS1/PS2/Wii गेम मोड।</details>
+<details><summary>বাংলা</summary>Ugoos AM9 Pro (Amlogic S905X5-J) এর জন্য কাস্টম Android 14 ফার্মওয়্যার: ঝিলিকমুক্ত মসৃণ QMS/Seamless ডিসপ্লে, HDR ও HDMI Keep-Awake, RSA-2048 যাচাই ও অটো-রোলব্যাকসহ নিরাপদ Virtual A/B OTA আপডেট (STORM GAMES WORLD / GitHub), আনলকড VESA ও AI-Color, HDMI ভলিউম ফিক্স, Dolby MAT/AC4/DTS-UHD, VPN সহ YouTube DPI বাইপাস, 128 MB RAM ক্যাশ TorrServer, অফলাইন Vosk কিবোর্ড এবং PS1/PS2/Wii গেম মোড।</details>
+<details><summary>日本語</summary>Ugoos AM9 Pro (Amlogic S905X5-J) 向けカスタム Android 14 ファームウェア。黒画面を防ぐ滑らかな QMS/Seamless 表示、HDR モード・HDMI Keep-Awake、RSA-2048 検証と自動ロールバック対応の Virtual A/B OTA 更新 (STORM GAMES WORLD / GitHub)、VESA/AI-Color 解放、HDMI 音量修正、Dolby MAT/AC4/DTS-UHD、VPN 共存 YouTube DPI バイパス、TorrServer 128 MB RAM キャッシュ、オフライン Vosk キーボード、PS1/PS2/Wii ゲームモードを収録。</details>
+<details><summary>简体中文</summary>面向 Ugoos AM9 Pro (Amlogic S905X5-J) 的 Android 14 定制固件：默认无黑屏闪烁的 QMS/Seamless 动态显示、HDR 模式与 HDMI Keep-Awake、带 RSA-2048 校验与自动回滚的 Virtual A/B OTA 在线更新（STORM GAMES WORLD / GitHub）、解锁 VESA 与 AI-Color、修复 HDMI 音量回弹、Dolby MAT/AC4/DTS-UHD、兼容 VPN 的 YouTube DPI 绕过、128 MB 内存缓存 TorrServer、离线 Vosk 语音键盘与 PS1/PS2/Wii 游戏模式。</details>
 
 ---
 

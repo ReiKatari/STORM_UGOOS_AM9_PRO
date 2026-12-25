@@ -141,7 +141,7 @@ public class InstallResultReceiver extends BroadcastReceiver {
                     ui.setPackage(context.getPackageName());
                     ui.putExtra("confirmIntent", confirm);
                     ui.putExtra("ok", false);
-                    ui.putExtra("message", "Требуется подтверждение установки");
+                    ui.putExtra("message", context.getString(R.string.inst_res_need_confirm));
                     context.sendBroadcast(ui);
                 }
                 if (isBatch && sessionId >= 0) {
@@ -198,15 +198,16 @@ public class InstallResultReceiver extends BroadcastReceiver {
             } catch (Throwable ignored) {
                 pr.finish();
             }
-            outText = "Установлено: " + pkg + " (" + ver + ")";
+            outText = context.getString(R.string.inst_res_installed, pkg, ver);
         } else if (downgrade) {
             outText = installedVer.isEmpty()
-                    ? ("Установлена более новая версия (на сайте " + ver + ")")
-                    : ("Установлена более новая версия " + installedVer + " (на сайте " + ver + ")");
+                    ? context.getString(R.string.inst_res_newer_simple, ver)
+                    : context.getString(R.string.inst_res_newer_detail, installedVer, ver);
         } else if (conflict) {
-            outText = "Несовместимая подпись APK (" + pkg + ")";
+            outText = context.getString(R.string.inst_res_sig_conflict, pkg);
         } else {
-            outText = "Ошибка установки (" + status + "): " + (msg != null ? msg : "неизвестно");
+            outText = context.getString(R.string.inst_res_error, status,
+                    msg != null ? msg : context.getString(R.string.common_unknown));
         }
 
         if (isBatch) {

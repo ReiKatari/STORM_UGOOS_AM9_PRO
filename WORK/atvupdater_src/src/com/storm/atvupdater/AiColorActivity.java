@@ -26,19 +26,13 @@ public class AiColorActivity extends Activity {
     private static final int ACCENT = Color.parseColor("#38BDF8");
     private static final int DANGER = Color.parseColor("#EF4444");
 
-    private static final String[] MODE_LABELS = {
-            "Выкл (0)",
-            "Низкий (1) - мягкая коррекция",
-            "Средний (2) - рекомендуется",
-            "Высокий (3) - насыщенный"
-    };
-
     private final ExecutorService halExecutor = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "StormAiColorHal");
         t.setDaemon(true);
         return t;
     });
 
+    private String[] modeLabels;
     private TextView statusTv;
     private final Button[] modeButtons = new Button[4];
     private int currentMode = -1;
@@ -47,6 +41,13 @@ public class AiColorActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        modeLabels = new String[] {
+                getString(R.string.ai_color_mode_0),
+                getString(R.string.ai_color_mode_1),
+                getString(R.string.ai_color_mode_2),
+                getString(R.string.ai_color_mode_3)
+        };
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -62,16 +63,16 @@ public class AiColorActivity extends Activity {
         root.addView(title);
 
         statusTv = new TextView(this);
-        statusTv.setText("Чтение состояния NPU AI-Color...");
+        statusTv.setText(R.string.ai_color_status_loading);
         statusTv.setTextColor(TEXT_SECONDARY);
         statusTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         statusTv.setPadding(0, dp(8), 0, dp(16));
         root.addView(statusTv);
 
-        for (int i = 0; i < MODE_LABELS.length; i++) {
+        for (int i = 0; i < modeLabels.length; i++) {
             final int mode = i;
             Button b = new Button(this);
-            b.setText("○  " + MODE_LABELS[i]);
+            b.setText("○  " + modeLabels[i]);
             b.setAllCaps(false);
             b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
@@ -95,7 +96,7 @@ public class AiColorActivity extends Activity {
         }
 
         Button closeBtn = new Button(this);
-        closeBtn.setText("Закрыть");
+        closeBtn.setText(R.string.common_close);
         closeBtn.setAllCaps(false);
         closeBtn.setGravity(Gravity.CENTER);
         closeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
@@ -134,21 +135,21 @@ public class AiColorActivity extends Activity {
     }
 
     private void applyStateUi(boolean supported, int cur, boolean moveFocus) {
-        if (cur >= 0 && cur < MODE_LABELS.length) {
+        if (cur >= 0 && cur < modeLabels.length) {
             currentMode = cur;
             statusTv.setTextColor(TEXT_SECONDARY);
             statusTv.setText(supported
-                    ? ("Аппаратный NPU AI-Color активен | Режим: " + MODE_LABELS[currentMode])
-                    : ("SystemControl HAL активен | Режим: " + MODE_LABELS[currentMode]));
+                    ? getString(R.string.ai_color_status_npu, modeLabels[currentMode])
+                    : getString(R.string.ai_color_status_hal, modeLabels[currentMode]));
         } else {
             currentMode = -1;
             statusTv.setTextColor(DANGER);
-            statusTv.setText("Ошибка чтения SystemControl HAL (NPU AI-Color недоступен)");
+            statusTv.setText(R.string.ai_color_status_error);
         }
         for (int i = 0; i < modeButtons.length; i++) {
             boolean active = (i == currentMode);
             modeButtons[i].setSelected(active);
-            modeButtons[i].setText((active ? "●  " : "○  ") + MODE_LABELS[i]);
+            modeButtons[i].setText((active ? "●  " : "○  ") + modeLabels[i]);
             modeButtons[i].setTextColor(active ? ACCENT : TEXT_PRIMARY);
         }
         if (moveFocus && currentMode >= 0 && currentMode < modeButtons.length) {
@@ -164,13 +165,16 @@ public class AiColorActivity extends Activity {
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 if (ok) {
-                    int resolved = (cur >= 0 && cur < MODE_LABELS.length) ? cur : mode;
+                    int resolved = (cur >= 0 && cur < modeLabels.length) ? cur : mode;
                     applyStateUi(supported, resolved, false);
-                    Toast.makeText(AiColorActivity.this, "AI-Color: " + MODE_LABELS[resolved], Toast.LENGTH_SHORT).show();
+                    Toast.makeText(AiColorActivity.this,
+                            getString(R.string.ai_color_toast_set, modeLabels[resolved]),
+                            Toast.LENGTH_SHORT).show();
                 } else {
                     statusTv.setTextColor(DANGER);
-                    statusTv.setText("Не удалось применить режим AI-Color (ошибка HAL)");
-                    Toast.makeText(AiColorActivity.this, "Не удалось применить AI-Color (HAL недоступен)", Toast.LENGTH_LONG).show();
+                    statusTv.setText(R.string.ai_color_apply_error);
+                    Toast.makeText(AiColorActivity.this,
+                            R.string.ai_color_apply_toast_error, Toast.LENGTH_LONG).show();
                 }
             });
         });

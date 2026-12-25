@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.storm.atvupdater"
-    android:versionCode="15"
-    android:versionName="1.0.14">
+    android:versionCode="16"
+    android:versionName="1.0.15">
 
     <uses-sdk
         android:minSdkVersion="34"
@@ -74,6 +74,14 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".FirmwareUpdateActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
+            android:exported="false"
+            android:label="@string/fw_update_title"
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
         <receiver
             android:name=".InstallResultReceiver"
             android:exported="false">
@@ -95,6 +103,14 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="com.storm.atvupdater.ACTION_REFRESH_NOW" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".TimeSyncReceiver"
+            android:exported="true"
+            android:permission="android.permission.SET_TIME">
+            <intent-filter>
                 <action android:name="com.storm.atvupdater.ACTION_SYNC_TIME" />
             </intent-filter>
         </receiver>

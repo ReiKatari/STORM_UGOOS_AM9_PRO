@@ -1,6 +1,6 @@
 #!/system/bin/sh
-# Synchronized first-boot & dirty-flash upgrade provisioning (Build 24).
-# Executed synchronously from storm_tune.sh when persist.storm.setup_ver != 24.
+# Synchronized first-boot & dirty-flash upgrade provisioning (Build 25).
+# Executed synchronously from storm_tune.sh when persist.storm.setup_ver != 25.
 # Distinguishes clean boot (PREV_VER empty) from dirty-flash upgrade to preserve user customization.
 
 PREV_VER=$(/system/bin/getprop persist.storm.setup_ver 2>/dev/null)
@@ -231,8 +231,18 @@ if [ "$IS_CLEAN" = "1" ]; then
     /system/bin/setprop persist.storm.mouse_rev 8
     /system/bin/setprop persist.config.media_vol_steps 30
     /system/bin/settings put global hdmi_control_volume_control_enabled 0
-    /system/bin/setprop persist.sys.afr_enable 1
+    # Smooth dynamic display (QMS/Seamless): 0 black screens on non-QMS TVs, dynamic Hz on QMS & 120Hz TVs
+    SC_SVC="vendor.amlogic.hardware.systemcontrol@1.0::ISystemControl/default"
+    /system/bin/lshal debug "$SC_SVC" -b set ubootenv.var.qms_en 1 >/dev/null 2>&1
+    /system/bin/settings put secure match_content_frame_rate 1
+    /system/bin/setprop persist.sys.afr_enable 0
     /system/bin/setprop persist.sys.afr_multiple 0
+    /system/bin/setprop persist.sys.afr_delay 3
+    /system/bin/setprop persist.sys.afr_always_frac false
+    /system/bin/setprop persist.sys.afr_play_pause false
+    /system/bin/setprop persist.storm.hdr_mode adaptive
+    /system/bin/setprop persist.sys.hdmi.keep_awake true
+    /system/bin/setprop persist.storm.display_rev 25
     /system/bin/settings put global encoded_surround_output 0
 
     # Clean auto-resolution state (preserve user Quick Settings DPI/mode on dirty flash)
@@ -560,7 +570,7 @@ if [ "$(/system/bin/getprop persist.storm.bt_pair_prompted 2>/dev/null)" != "1" 
 fi
 
 # Trigger asynchronous AOT speed-compile oneshot service (never block storm_firstboot synchronously)
-if [ "$(/system/bin/getprop persist.storm.aot_ver 2>/dev/null)" != "24" ]; then
+if [ "$(/system/bin/getprop persist.storm.aot_ver 2>/dev/null)" != "25" ]; then
     /system/bin/setprop persist.storm.run_aot 1
 fi
 
@@ -752,10 +762,25 @@ for op in ACTIVATE_VPN GET_USAGE_STATS REQUEST_INSTALL_PACKAGES SCHEDULE_EXACT_A
 done
 /system/bin/dumpsys deviceidle whitelist +com.adguard.android >/dev/null 2>&1
 
-# Sync PQ version property with early post-fs-data marker (Build 24)
-if [ -f /mnt/vendor/param/pq/.storm_pq_24 ]; then
-    /system/bin/setprop persist.storm.pq_ver 24
+# Dirty-flash / OTA migration to Build 25 smooth dynamic display (QMS/Seamless)
+if [ "$IS_CLEAN" = "0" ] && [ "$(/system/bin/getprop persist.storm.display_rev 2>/dev/null)" != "25" ]; then
+    SC_SVC="vendor.amlogic.hardware.systemcontrol@1.0::ISystemControl/default"
+    /system/bin/lshal debug "$SC_SVC" -b set ubootenv.var.qms_en 1 >/dev/null 2>&1
+    /system/bin/settings put secure match_content_frame_rate 1
+    /system/bin/setprop persist.sys.afr_multiple 0
+    /system/bin/setprop persist.sys.afr_delay 3
+    /system/bin/setprop persist.sys.afr_always_frac false
+    /system/bin/setprop persist.sys.afr_play_pause false
+    if [ "$(/system/bin/getprop persist.storm.afr_user_override 2>/dev/null)" != "1" ]; then
+        /system/bin/setprop persist.sys.afr_enable 0
+    fi
+    /system/bin/setprop persist.storm.display_rev 25
 fi
 
-# Mark firstboot setup complete (persist.storm.perms_ver 24 is set ONLY in storm_delayed.sh after post-settle pass)
-/system/bin/setprop persist.storm.setup_ver 24
+# Sync PQ version property with early post-fs-data marker (Build 25)
+if [ -f /mnt/vendor/param/pq/.storm_pq_25 ]; then
+    /system/bin/setprop persist.storm.pq_ver 25
+fi
+
+# Mark firstboot setup complete (persist.storm.perms_ver 25 is set ONLY in storm_delayed.sh after post-settle pass)
+/system/bin/setprop persist.storm.setup_ver 25

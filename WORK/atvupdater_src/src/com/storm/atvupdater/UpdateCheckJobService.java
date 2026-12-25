@@ -25,6 +25,9 @@ public class UpdateCheckJobService extends JobService {
             try {
                 TimeRegionSync.syncIfStale(getApplicationContext());
                 if (!Thread.currentThread().isInterrupted() && !state.stopped.get()) {
+                    FirmwareOtaManager.checkSilently(getApplicationContext(), true);
+                }
+                if (!Thread.currentThread().isInterrupted() && !state.stopped.get()) {
                     UpdateStore.computeAndPublish(getApplicationContext(), true);
                 }
             } finally {

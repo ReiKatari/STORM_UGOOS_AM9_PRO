@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproducibly patch ProjectivyLauncher.apk (4.74, versionCode 101) statusbar for AM9 PRO (Build 24).
+"""Reproducibly patch ProjectivyLauncher.apk (4.74, versionCode 101) statusbar for AM9 PRO (Build 25).
 
 1. Convert the unused battery slot (MainTitleView.v) into a permanent Android Settings icon button
    sitting next to Projectivy Settings (w) and left of the Clock (u). The Android robot card icon
@@ -73,7 +73,7 @@ AAPT2 = str(SDK / "build-tools" / BT_VER / f"aapt2{EXE}")
 ZIPALIGN = str(SDK / "build-tools" / BT_VER / f"zipalign{EXE}")
 DEXDUMP = str(SDK / "build-tools" / BT_VER / f"dexdump{EXE}")
 DOCKER_IMAGE = os.environ.get("STORM_DOCKER_IMAGE", "am9pro-tools:v2")
-DOCKER_LIMITS = ["--cpus=4", "--memory=8g"]
+DOCKER_LIMITS = cfg.docker_limits()
 KS_PASS = cfg.keystore_password()
 
 SRC_APK = WORK / "apks" / "ProjectivyLauncher.apk"
@@ -553,12 +553,25 @@ def run(cmd):
     return p
 
 
-def docker(script, mount_sdk=False):
+def docker(script, mount_sdk=False, env_vars=None):
     cmd = ["docker", "run", "--rm", *DOCKER_LIMITS, "-v", f"{WORK}:/work"]
     if mount_sdk:
         cmd += ["-v", f"{SDK}:/sdk:ro"]
+    run_env = None
+    if env_vars:
+        run_env = os.environ.copy()
+        for k, v in env_vars.items():
+            cmd += ["-e", k]
+            run_env[k] = v
     cmd += [DOCKER_IMAGE, "bash", "-c", script]
-    return run(cmd)
+    p = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, errors="replace", env=run_env)
+    if p.stdout.strip():
+        print(p.stdout.strip()[-4000:], flush=True)
+    if p.stderr.strip():
+        print(p.stderr.strip()[-4000:], flush=True)
+    if p.returncode != 0:
+        raise RuntimeError(f"Command failed rc={p.returncode}: {cmd[0]}")
+    return p
 
 
 def validate_source_apk():
@@ -895,11 +908,12 @@ def main():
     docker(
         "set -e\n"
         f"java -jar {apksigner} sign "
-        f"--ks /work/keys/storm_am9pro.p12 --ks-pass pass:{KS_PASS} --ks-key-alias storm --key-pass pass:{KS_PASS} "
+        "--ks /work/keys/storm_am9pro.p12 --ks-pass env:STORM_KS_PASS --ks-key-alias storm --key-pass env:STORM_KS_PASS "
         "--v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true "
         "--out /work/build/apks/ProjectivyLauncher_storm.apk /work/build/tmp/proj_patch/aligned.apk\n"
         f"java -jar {apksigner} verify --verbose --print-certs /work/build/apks/ProjectivyLauncher_storm.apk\n",
         mount_sdk=True,
+        env_vars={"STORM_KS_PASS": KS_PASS},
     )
     run([AAPT2, "dump", "badging", str(OUT_APK)])
     print(f"DONE: {OUT_APK} ({OUT_APK.stat().st_size} B)")

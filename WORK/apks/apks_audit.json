@@ -14,7 +14,10 @@
     "apksigner_verified": true,
     "cert_sha256": "0cfb4663831a0fb8d6973aad44e221a8ba78f7f684bd0b17d3b44bec82316484",
     "cert_dn": "CN=\"rockz5555 OU=Droid Freedom Unit O=Droid Freedom Inc L=Unknown S=Unknown C=LK\"",
-    "signing_status": "mod/repack (rockz5555 / Droid Freedom Inc, pre-unlocked TV VPN)"
+    "signing_status": "mod/repack (rockz5555 / Droid Freedom Inc, pre-unlocked TV VPN)",
+    "signature_trust": "approved_exception",
+    "exception_reason": "User-approved rockz5555 build preserving unlocked AdGuard TV local VPN functionality; pinned by cert_sha256.",
+    "allow_debug_signer": false
   },
   "AmneziaWG.apk": {
     "size": 17839913,
@@ -31,7 +34,9 @@
     "apksigner_verified": true,
     "cert_sha256": "76e3a7128368b69e24f752247cee4dbfe9bda4870d95e829cdb99548eb339f90",
     "cert_dn": "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US",
-    "signing_status": "official upstream (AmneziaWG Android build)"
+    "signing_status": "official upstream (AmneziaWG Android build)",
+    "signature_trust": "official",
+    "allow_debug_signer": false
   },
   "ATVSearch.apk": {
     "size": 4940791,
@@ -46,7 +51,9 @@
     "apksigner_verified": true,
     "cert_sha256": "f651ecc2f5e06e9b7ee2ed7c0a44e58362260055d08b53a93e1f04233e6cb589",
     "cert_dn": "CN=slavenja, OU=ATVRUsearch, O=slavenja, L=Moscow, ST=Moscow, C=RU",
-    "signing_status": "official (slavenja / ATVRUsearch)"
+    "signing_status": "official (slavenja / ATVRUsearch)",
+    "signature_trust": "official",
+    "allow_debug_signer": false
   },
   "Lampa.apk": {
     "size": 11870589,
@@ -63,7 +70,9 @@
     "apksigner_verified": true,
     "cert_sha256": "8adaaa27bf99293ec260fe372e77d142ac9166fe339f348f1148a3bf987d9872",
     "cert_dn": "CN=top.rootu",
-    "signing_status": "official (top.rootu / Lampa)"
+    "signing_status": "official (top.rootu / Lampa)",
+    "signature_trust": "official",
+    "allow_debug_signer": false
   },
   "Lift.apk": {
     "size": 22554006,
@@ -80,7 +89,9 @@
     "apksigner_verified": true,
     "cert_sha256": "ccc96373b012b745844558a28edef61e6b2e06fcb43d7d6bbb5f4446379f3c01",
     "cert_dn": "C=DE, ST=Germany, L=Berlin, O=LIFT, OU=Mobile, CN=Werner Heisenberg",
-    "signing_status": "official (LIFT)"
+    "signing_status": "official (LIFT)",
+    "signature_trust": "official",
+    "allow_debug_signer": false
   },
   "LiftTorrent.apk": {
     "size": 41314192,
@@ -97,7 +108,10 @@
     "apksigner_verified": true,
     "cert_sha256": "f1c85276d9704d5b1f88c99e19fc27f4bd5a4bf088f99f57d5d73327e1f3e2ea",
     "cert_dn": "C=US, O=Android, CN=Android Debug",
-    "signing_status": "upstream debug-signed (api.twemd.ws/app/torrent.apk, Android Debug key)"
+    "signing_status": "upstream debug-signed (api.twemd.ws/app/torrent.apk, Android Debug key)",
+    "signature_trust": "approved_exception",
+    "exception_reason": "User-approved official upstream LiftTorrent build published by developer on api.twemd.ws with Android Debug key; pinned by cert_sha256.",
+    "allow_debug_signer": true
   },
   "LocalSend.apk": {
     "size": 46890169,
@@ -114,7 +128,9 @@
     "apksigner_verified": true,
     "cert_sha256": "3220c353a73cfbd0c2f3052471c445324cf452bcba26de1c473a52fe5c44e1d6",
     "cert_dn": "O=LocalSend",
-    "signing_status": "official (LocalSend)"
+    "signing_status": "official (LocalSend)",
+    "signature_trust": "official",
+    "allow_debug_signer": false
   },
   "MoeTV.apk": {
     "size": 7707577,
@@ -131,7 +147,9 @@
     "apksigner_verified": true,
     "cert_sha256": "2961a2a3a5495f75e599330a43c5e8824554771482b76feaa7e9d46cc83afcec",
     "cert_dn": "CN=OwnTV, O=dimzon, C=RU",
-    "signing_status": "official (dimzon / OwnTV)"
+    "signing_status": "official (dimzon / OwnTV)",
+    "signature_trust": "official",
+    "allow_debug_signer": false
   },
   "NUM.apk": {
     "size": 17780870,
@@ -148,7 +166,9 @@
     "apksigner_verified": true,
     "cert_sha256": "870dd0e9f539439e052644d5d94fa014905410a2f0e298112775e4252292b190",
     "cert_dn": "CN=YouROK, C=RU",
-    "signing_status": "official (YouROK)"
+    "signing_status": "official (YouROK)",
+    "signature_trust": "official",
+    "allow_debug_signer": false
   },
   "ProjectivyLauncher.apk": {
     "size": 11488308,
@@ -165,7 +185,9 @@
     "apksigner_verified": true,
     "cert_sha256": "f6697bf4082ee97511e4de07863193884a015b7ab5860430321bda1042b0aadd",
     "cert_dn": "CN=Despesse Mickael, OU=Unknown, O=Unknown, L=Villeurbanne, ST=Unknown, C=FR",
-    "signing_status": "official base (Spocky / Despesse Mickael; firmware installs re-signed ProjectivyLauncher_storm.apk)"
+    "signing_status": "official base (Spocky / Despesse Mickael; firmware installs re-signed ProjectivyLauncher_storm.apk)",
+    "signature_trust": "official",
+    "allow_debug_signer": false
   },
   "SmartTube.apk": {
     "size": 26895008,
@@ -182,7 +204,9 @@
     "apksigner_verified": true,
     "cert_sha256": "109735aa24fe85e2e1623ebb3b1ecc4bf4263f4c6374e4411d646bfa2eda482a",
     "cert_dn": "CN=Yurii L, OU=Android Development, O=SmartTube, C=US",
-    "signing_status": "official (Yurii L / SmartTube)"
+    "signing_status": "official (Yurii L / SmartTube)",
+    "signature_trust": "official",
+    "allow_debug_signer": false
   },
   "TorrServeMatriX.apk": {
     "size": 11984650,
@@ -199,7 +223,9 @@
     "apksigner_verified": true,
     "cert_sha256": "6cbc24b62d7c7cbcdfa534a863b3612e8abde28af6ab41a566a3a9b879293f4e",
     "cert_dn": "CN=Yuri Yushkin, L=Russian Federation, C=RU",
-    "signing_status": "official (YouROK / Yuri Yushkin)"
+    "signing_status": "official (YouROK / Yuri Yushkin)",
+    "signature_trust": "official",
+    "allow_debug_signer": false
   },
   "ViaBrowser.apk": {
     "size": 2946556,
@@ -214,7 +240,10 @@
     "apksigner_verified": true,
     "cert_sha256": "a66e83a5879cb0c89d75611b422a73801527420652c0fce355ca8cc36d882b4f",
     "cert_dn": "CN=Anatole, O=BAS, L=Kaliningrad",
-    "signing_status": "androidtvbox.ru RU mod/repack (Anatole / BAS, mark.via, updater-consistent)"
+    "signing_status": "androidtvbox.ru RU mod/repack (Anatole / BAS, mark.via, updater-consistent)",
+    "signature_trust": "approved_exception",
+    "exception_reason": "User-approved Anatole RU Via Browser build aligned with androidtvbox.ru catalog updates; pinned by cert_sha256.",
+    "allow_debug_signer": false
   },
   "VimuMediaPlayer.apk": {
     "size": 62618096,
@@ -231,7 +260,9 @@
     "apksigner_verified": true,
     "cert_sha256": "532f2ed32068eff138bdc2d3c0bfcad4bcfe5125df0f4fb7d26d9da4b62e7ff9",
     "cert_dn": "CN=TMC",
-    "signing_status": "official (TMC / gtvbox)"
+    "signing_status": "official (TMC / gtvbox)",
+    "signature_trust": "official",
+    "allow_debug_signer": false
   },
   "Xplore.apk": {
     "size": 16128930,
@@ -248,6 +279,9 @@
     "apksigner_verified": true,
     "cert_sha256": "0cfb4663831a0fb8d6973aad44e221a8ba78f7f684bd0b17d3b44bec82316484",
     "cert_dn": "CN=\"rockz5555 OU=Droid Freedom Unit O=Droid Freedom Inc L=Unknown S=Unknown C=LK\"",
-    "signing_status": "androidtvbox.ru mod/repack (rockz5555 / Droid Freedom Inc, standalone APK, updater-consistent)"
+    "signing_status": "androidtvbox.ru mod/repack (rockz5555 / Droid Freedom Inc, standalone APK, updater-consistent)",
+    "signature_trust": "approved_exception",
+    "exception_reason": "User-approved rockz5555 X-plore build aligned with androidtvbox.ru catalog updates; pinned by cert_sha256.",
+    "allow_debug_signer": false
   }
 }

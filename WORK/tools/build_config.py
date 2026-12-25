@@ -10,12 +10,15 @@ import sys
 from pathlib import Path
 
 # ---------------------------------------------------------------- build identity
-BUILD_NUM = 24
+BUILD_NUM = 25
 FW_BASE = "AM9PRO_2.2.0"
+FW_VERSION = f"2.2.{BUILD_NUM}"
 ORIG_IMG_NAME = f"{FW_BASE}.img"
 OUT_IMG_NAME = f"{FW_BASE}_STORM_CUSTOM.img"
 MIRROR_IMG_NAMES = (OUT_IMG_NAME, f"{FW_BASE}_STORM_CUSTOM_B{BUILD_NUM}.img")
-MIRROR_DIR = Path(r"C:\AM9")
+_WORK_FALLBACK = Path(__file__).resolve().parent.parent
+_mirror_env = os.environ.get("STORM_MIRROR_DIR", "").strip()
+MIRROR_DIR = Path(_mirror_env) if _mirror_env else (_WORK_FALLBACK / "output")
 
 # ---------------------------------------------------------------- paths
 _TOOLS_DIR = Path(__file__).resolve().parent
@@ -52,6 +55,8 @@ TARGET_SDK = 34
 KEYSTORE_REL = "keys/storm_am9pro.p12"
 KEYSTORE_ALIAS = "storm"
 KEYSTORE_PASS_FILE_REL = "keys/storm_am9pro.pass"
+OTA_KEY_REL = "keys/storm_ota.pem"
+OTA_CERT_REL = "keys/storm_ota.x509.pem"
 
 
 def keystore_password() -> str:

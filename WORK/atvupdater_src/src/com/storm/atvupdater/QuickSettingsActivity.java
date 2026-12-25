@@ -47,7 +47,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public class QuickSettingsActivity extends Activity {
     private static final int BG_DARK = Color.parseColor("#0B1220");
-    private static final int SURFACE = Color.parseColor("#131C31");
     private static final int ACCENT = Color.parseColor("#38BDF8");
     private static final int TEXT_PRIMARY = Color.parseColor("#F1F5F9");
     private static final int TEXT_SECONDARY = Color.parseColor("#94A3B8");
@@ -58,44 +57,17 @@ public class QuickSettingsActivity extends Activity {
     private static final String FILE_ZAPRET_PROFILE = "zapret_profile";
     private static final String FILE_ZAPRET_STATUS = "zapret_status";
     private static final String FILE_AFR_REQ = "afr_req";
+    private static final String FILE_HDR_REQ = "hdr_req";
+    private static final String FILE_HDMI_AWAKE_REQ = "hdmi_awake_req";
     private static final String FILE_DPI_REQ = "dpi_req";
     private static final String FILE_GAME_REQ = "game_mode_req";
     private static final String FILE_GAME_STATUS = "game_mode_status";
     private static final String FILE_TORRSERVE_REQ = "torrserve_req";
 
     private static final String[] DPI_KEYS = { "reset", "213", "192", "160", "280" };
-    private static final String[] DPI_LABELS = {
-            "240 dpi - Стандарт ТВ 100% (рекомендуется)",
-            "213 dpi - Компактный TVDPI (больше места на экране)",
-            "192 dpi - Уменьшенный (для мобильных приложений)",
-            "160 dpi - 1:1 (максимум рабочего поля 1920x1080 dp)",
-            "280 dpi - Крупный шрифт и элементы"
-    };
-
-    private static final String[] AFR_KEYS = { "0", "1", "2" };
-    private static final String[] AFR_LABELS = {
-            "Выкл",
-            "Только частота кадров (рекомендуется)",
-            "Частота кадров и разрешение"
-    };
-
+    private static final String[] AFR_KEYS = { "smooth", "1", "2" };
+    private static final String[] HDR_KEYS = { "adaptive", "always_hdr" };
     private static final String[] ZAPRET_KEYS = { "1", "2", "3", "4", "5", "off" };
-    private static final String[] ZAPRET_SHORT = {
-            "Профиль 1 (Авто - Fake+Multisplit)",
-            "Профиль 2 (Multisplit SNI - МТС / Билайн)",
-            "Профиль 3 (Badsum - Ростелеком / Дом.ру)",
-            "Профиль 4 (Fakedsplit + QUIC UDP 443)",
-            "Профиль 5 (Hostfakesplit TCP)",
-            "Выкл"
-    };
-    private static final String[] ZAPRET_LABELS = {
-            "Профиль 1 (Авто - Fake+Multisplit TCP, без QUIC)",
-            "Профиль 2 (Чистый Multisplit SNI - МТС / Билайн)",
-            "Профиль 3 (Fake+Multidisorder badsum - Ростелеком / Дом.ру)",
-            "Профиль 4 (Fakedsplit + AutoTTL + QUIC UDP 443)",
-            "Профиль 5 (Hostfakesplit TCP - резерв при жёстком ТСПУ)",
-            "Выкл (отключить DPI-обход)"
-    };
 
     private final ExecutorService executor = Executors.newCachedThreadPool(r -> {
         Thread t = new Thread(r, "StormQuickSettings");
@@ -107,15 +79,64 @@ public class QuickSettingsActivity extends Activity {
     private final AtomicBoolean zapretBusy = new AtomicBoolean(false);
     private final AtomicBoolean gameBusy = new AtomicBoolean(false);
     private final AtomicBoolean afrBusy = new AtomicBoolean(false);
+    private final AtomicBoolean hdrBusy = new AtomicBoolean(false);
+    private final AtomicBoolean hdmiAwakeBusy = new AtomicBoolean(false);
     private final AtomicBoolean dpiBusy = new AtomicBoolean(false);
     private final AtomicBoolean timeBusy = new AtomicBoolean(false);
     private final AtomicBoolean torrBusy = new AtomicBoolean(false);
 
     private TextView diagText;
-    private SettingCard cardResolution, cardAfr, cardDpi, cardAiColor;
+    private SettingCard cardResolution, cardAfr, cardHdr, cardHdmiAwake, cardDpi, cardAiColor;
     private SettingCard cardZapret;
     private SettingCard cardGameMode, cardTorrServe;
-    private SettingCard cardSyncTime, cardBtPair, cardBack;
+    private SettingCard cardFirmware, cardSyncTime, cardBtPair, cardBack;
+
+    private String[] getDpiLabels() {
+        return new String[] {
+                getString(R.string.qs_dpi_240),
+                getString(R.string.qs_dpi_213),
+                getString(R.string.qs_dpi_192),
+                getString(R.string.qs_dpi_160),
+                getString(R.string.qs_dpi_280)
+        };
+    }
+
+    private String[] getAfrLabels() {
+        return new String[] {
+                getString(R.string.qs_afr_smooth),
+                getString(R.string.qs_afr_rate),
+                getString(R.string.qs_afr_rate_res)
+        };
+    }
+
+    private String[] getHdrLabels() {
+        return new String[] {
+                getString(R.string.qs_hdr_adaptive),
+                getString(R.string.qs_hdr_always)
+        };
+    }
+
+    private String[] getZapretShortLabels() {
+        return new String[] {
+                getString(R.string.qs_zapret_short_1),
+                getString(R.string.qs_zapret_short_2),
+                getString(R.string.qs_zapret_short_3),
+                getString(R.string.qs_zapret_short_4),
+                getString(R.string.qs_zapret_short_5),
+                getString(R.string.qs_zapret_short_off)
+        };
+    }
+
+    private String[] getZapretLabels() {
+        return new String[] {
+                getString(R.string.qs_zapret_lbl_1),
+                getString(R.string.qs_zapret_lbl_2),
+                getString(R.string.qs_zapret_lbl_3),
+                getString(R.string.qs_zapret_lbl_4),
+                getString(R.string.qs_zapret_lbl_5),
+                getString(R.string.qs_zapret_lbl_off)
+        };
+    }
 
     private static final class SettingCard {
         final LinearLayout root;
@@ -155,6 +176,12 @@ public class QuickSettingsActivity extends Activity {
         boolean gameOn;
         String afrEn;
         String afrMult;
+        String qmsDetected;
+        String hdrMode;
+        String hdmiKeepAwake;
+        boolean fwUpdatePending;
+        String fwVer;
+        String fwSlot;
         int curDpi;
         boolean torrRunning;
     }
@@ -189,41 +216,47 @@ public class QuickSettingsActivity extends Activity {
         root.setPadding(dp(48), dp(28), dp(48), dp(28));
 
         TextView title = new TextView(this);
-        title.setText("STORM - Быстрые настройки");
+        title.setText(R.string.qs_title);
         title.setTextColor(TEXT_PRIMARY);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         root.addView(title);
 
         diagText = new TextView(this);
-        diagText.setText("Загрузка состояния системы...");
+        diagText.setText(R.string.qs_loading_state);
         diagText.setTextColor(TEXT_SECONDARY);
         diagText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         diagText.setPadding(0, dp(6), 0, dp(14));
         root.addView(diagText);
 
+        String loading = getString(R.string.common_loading);
+
         // Section 1: Video & Display
-        addSectionHeader(root, "Видео и экран");
-        cardResolution = addCard(root, "Разрешение и частота (Гц)", "Загрузка...", v -> openDisplaySoundSettings(null));
-        cardAfr = addCard(root, "Авточастота кадров (AFR)", "Загрузка...", v -> showAfrDialog());
-        cardDpi = addCard(root, "Масштаб интерфейса (DPI)", "Загрузка...", v -> showDpiDialog());
-        cardAiColor = addCard(root, "ИИ-цветокоррекция (AI-Color)", "Настройка аппаратной цветокоррекции NPU",
+        addSectionHeader(root, getString(R.string.qs_sec_video));
+        cardResolution = addCard(root, getString(R.string.qs_card_res), loading, v -> openDisplaySoundSettings(null));
+        cardAfr = addCard(root, getString(R.string.qs_card_afr), loading, v -> showAfrDialog());
+        cardHdr = addCard(root, getString(R.string.qs_card_hdr), loading, v -> showHdrDialog());
+        cardHdmiAwake = addCard(root, getString(R.string.qs_card_hdmi_awake), loading, v -> toggleHdmiAwake());
+        cardDpi = addCard(root, getString(R.string.qs_card_dpi), loading, v -> showDpiDialog());
+        cardAiColor = addCard(root, getString(R.string.ai_color_title), getString(R.string.qs_card_ai_color_sub),
                 v -> startActivity(new Intent(this, AiColorActivity.class)));
 
         // Section 2: Network & YouTube
-        addSectionHeader(root, "Сеть и YouTube");
-        cardZapret = addCard(root, "YouTube DPI-обход (SmartTube)", "Загрузка...", v -> showZapretDialog());
+        addSectionHeader(root, getString(R.string.qs_sec_network));
+        cardZapret = addCard(root, getString(R.string.qs_card_zapret), loading, v -> showZapretDialog());
 
         // Section 3: Games & Torrents
-        addSectionHeader(root, "Игры и торренты");
-        cardGameMode = addCard(root, "Игровой режим (PS1 / PS2 / Wii)", "Загрузка...", v -> toggleGameMode());
-        cardTorrServe = addCard(root, "Веб-интерфейс TorrServe (:8090)", "Загрузка...", v -> openTorrServeWebUi());
+        addSectionHeader(root, getString(R.string.qs_sec_games));
+        cardGameMode = addCard(root, getString(R.string.qs_card_game_mode), loading, v -> toggleGameMode());
+        cardTorrServe = addCard(root, getString(R.string.qs_card_torrserve), loading, v -> openTorrServeWebUi());
 
         // Section 4: System & Remote
-        addSectionHeader(root, "Система и пульт");
-        cardSyncTime = addCard(root, "Синхронизация времени и региона", "Загрузка...", v -> syncTimeNow());
-        cardBtPair = addCard(root, "Сопряжение BT-пульта UR02", "Мастер подключения Bluetooth-устройств", v -> openBtPairing());
-        cardBack = addCard(root, "Назад", "Закрыть быстрые настройки", v -> finish());
+        addSectionHeader(root, getString(R.string.qs_sec_system));
+        cardFirmware = addCard(root, getString(R.string.qs_card_firmware), loading,
+                v -> startActivity(new Intent(this, FirmwareUpdateActivity.class)));
+        cardSyncTime = addCard(root, getString(R.string.qs_card_sync_time), loading, v -> syncTimeNow());
+        cardBtPair = addCard(root, getString(R.string.qs_card_bt_pair), getString(R.string.qs_card_bt_pair_sub), v -> openBtPairing());
+        cardBack = addCard(root, getString(R.string.common_back), getString(R.string.qs_card_back_sub), v -> finish());
 
         scroll.addView(root);
         setContentView(scroll);
@@ -232,7 +265,7 @@ public class QuickSettingsActivity extends Activity {
 
     private void addSectionHeader(LinearLayout parent, String text) {
         TextView tv = new TextView(this);
-        tv.setText(text.toUpperCase(Locale.ROOT));
+        tv.setText(text.toUpperCase(Locale.getDefault()));
         tv.setTextColor(ACCENT);
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
@@ -298,26 +331,48 @@ public class QuickSettingsActivity extends Activity {
         s.zapretStatus = parseZapretStatus(readInternalText(FILE_ZAPRET_STATUS));
         s.gameOn = isGameModeActive();
         s.afrEn = SystemControlHal.getSysProp("persist.sys.afr_enable", "0");
-        s.afrMult = SystemControlHal.getSysProp("persist.sys.afr_multiple", "1");
+        s.afrMult = SystemControlHal.getSysProp("persist.sys.afr_multiple", "0");
+        s.qmsDetected = SystemControlHal.getSysProp("persist.storm.qms_detected", "0");
+        s.hdrMode = SystemControlHal.getSysProp("persist.storm.hdr_mode", "adaptive");
+        s.hdmiKeepAwake = SystemControlHal.getSysProp("persist.sys.hdmi.keep_awake", "true");
+        s.fwUpdatePending = FirmwareOtaManager.hasPendingFirmwareUpdate(appCtx);
+        s.fwVer = FirmwareOtaManager.getCurrentVersion();
+        s.fwSlot = FirmwareOtaManager.getCurrentSlot();
         s.curDpi = getResources().getDisplayMetrics().densityDpi;
         s.torrRunning = isLocalPortOpen(8090, 250);
         return s;
     }
 
     private void applySnapshot(StateSnapshot s) {
-        String adbInfo = s.ipStr != null ? ("ADB Wi-Fi: " + s.ipStr + ":5555") : "ADB Wi-Fi: сеть не подключена";
-        diagText.setText("Время: " + s.timeSummary + "  |  " + adbInfo);
+        String adbInfo = s.ipStr != null
+                ? getString(R.string.qs_adb_online, s.ipStr)
+                : getString(R.string.qs_adb_offline);
+        diagText.setText(getString(R.string.qs_diag_fmt, s.timeSummary, adbInfo));
 
         cardResolution.setValue(s.modeStr, TEXT_SECONDARY);
 
         if (!afrBusy.get()) {
-            String afrLabel = afrModeSummary(s.afrEn, s.afrMult);
-            boolean afrOn = !"0".equals(s.afrEn) && !s.afrEn.isEmpty();
-            cardAfr.setValue(afrLabel, afrOn ? SUCCESS : TEXT_SECONDARY);
+            String afrLabel = afrModeSummary(s.afrEn, s.qmsDetected);
+            boolean smoothMode = "0".equals(s.afrEn) || s.afrEn.isEmpty();
+            cardAfr.setValue(afrLabel, smoothMode ? SUCCESS : WARNING);
+        }
+
+        if (!hdrBusy.get()) {
+            boolean alwaysHdr = "always_hdr".equals(s.hdrMode);
+            cardHdr.setValue(
+                    getString(alwaysHdr ? R.string.qs_hdr_state_always : R.string.qs_hdr_state_adaptive),
+                    alwaysHdr ? SUCCESS : TEXT_SECONDARY);
+        }
+
+        if (!hdmiAwakeBusy.get()) {
+            boolean awakeOn = !"false".equalsIgnoreCase(s.hdmiKeepAwake);
+            cardHdmiAwake.setValue(
+                    getString(awakeOn ? R.string.qs_hdmi_awake_on : R.string.qs_hdmi_awake_off),
+                    awakeOn ? SUCCESS : TEXT_SECONDARY);
         }
 
         if (!dpiBusy.get()) {
-            cardDpi.setValue(s.curDpi + " dpi (" + dpiLabelForValue(s.curDpi) + ")", TEXT_SECONDARY);
+            cardDpi.setValue(getString(R.string.qs_dpi_val_fmt, s.curDpi, dpiLabelForValue(s.curDpi)), TEXT_SECONDARY);
         }
 
         if (!zapretBusy.get()) {
@@ -335,35 +390,38 @@ public class QuickSettingsActivity extends Activity {
 
         if (!gameBusy.get()) {
             cardGameMode.setValue(
-                    s.gameOn ? "ВКЛ - CPU/GPU max, TorrServe на паузе" : "ВЫКЛ - обычный режим",
+                    getString(s.gameOn ? R.string.qs_gm_state_on : R.string.qs_gm_state_off),
                     s.gameOn ? WARNING : TEXT_SECONDARY);
         }
 
         if (!torrBusy.get()) {
             String tsUrl = "http://" + (s.ipStr != null ? s.ipStr : "127.0.0.1") + ":8090";
-            String tsState = s.torrRunning ? "активен" : "остановлен (запустится при открытии)";
+            String tsState = getString(s.torrRunning ? R.string.qs_torr_active : R.string.qs_torr_stopped);
             cardTorrServe.setValue(tsUrl + " - " + tsState, s.torrRunning ? SUCCESS : TEXT_SECONDARY);
         }
 
         if (!timeBusy.get()) {
             cardSyncTime.setValue(s.timeSummary, TEXT_SECONDARY);
         }
+
+        if (s.fwUpdatePending) {
+            FirmwareOtaManager.FirmwareManifest fm = FirmwareOtaManager.getCachedManifest(getApplicationContext());
+            String newVer = fm != null ? fm.version : "";
+            cardFirmware.setValue(getString(R.string.qs_fw_available, newVer), ACCENT);
+        } else {
+            cardFirmware.setValue(getString(R.string.qs_fw_current, s.fwVer, s.fwSlot), SUCCESS);
+        }
     }
 
-    private static String afrModeSummary(String afrEn, String afrMult) {
+    private String afrModeSummary(String afrEn, String qmsDetected) {
         if ("0".equals(afrEn) || afrEn.isEmpty()) {
-            return "ВЫКЛ";
+            if ("1".equals(qmsDetected)) {
+                return getString(R.string.qs_afr_sum_qms);
+            }
+            return getString(R.string.qs_afr_sum_smooth);
         }
-        String modeDesc = "2".equals(afrEn) ? "Частота и разрешение" : "Только частота";
-        String multDesc;
-        if ("1".equals(afrMult)) {
-            multDesc = "удвоение ВКЛ";
-        } else if ("2".equals(afrMult)) {
-            multDesc = "точное совпадение";
-        } else {
-            multDesc = "без переключения кратных";
-        }
-        return "ВКЛ - " + modeDesc + " (" + multDesc + ")";
+        String modeDesc = getString("2".equals(afrEn) ? R.string.qs_afr_mode_rate_res : R.string.qs_afr_mode_rate);
+        return getString(R.string.qs_afr_sum_cinema, modeDesc);
     }
 
     private AlertDialog.Builder darkDialog() {
@@ -372,7 +430,7 @@ public class QuickSettingsActivity extends Activity {
 
     private void showZapretDialog() {
         if (zapretBusy.get()) {
-            Toast.makeText(this, "Применяется профиль DPI-обхода...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.qs_toast_zapret_busy, Toast.LENGTH_SHORT).show();
             return;
         }
         String cur = readZapretProfile();
@@ -384,26 +442,26 @@ public class QuickSettingsActivity extends Activity {
             }
         }
         darkDialog()
-                .setTitle("YouTube DPI-обход (zapret / SmartTube)")
-                .setSingleChoiceItems(ZAPRET_LABELS, checked, (dialog, which) -> {
+                .setTitle(R.string.qs_dlg_zapret_title)
+                .setSingleChoiceItems(getZapretLabels(), checked, (dialog, which) -> {
                     final String key = ZAPRET_KEYS[which];
                     dialog.dismiss();
                     applyZapretProfileAsync(key);
                 })
-                .setNegativeButton("Отмена", null)
+                .setNegativeButton(R.string.common_cancel, null)
                 .show();
     }
 
     private void applyZapretProfileAsync(final String key) {
         if (!zapretBusy.compareAndSet(false, true)) return;
-        cardZapret.setValue("Применение: " + zapretShortLabel(key) + "...", WARNING);
+        cardZapret.setValue(getString(R.string.qs_applying_fmt, zapretShortLabel(key)), WARNING);
         executor.execute(() -> {
             boolean saved = writeInternalText(FILE_ZAPRET_PROFILE, key);
             if (!saved) {
                 zapretBusy.set(false);
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
-                    Toast.makeText(this, "Не удалось сохранить профиль DPI-обхода", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, R.string.qs_toast_zapret_save_err, Toast.LENGTH_LONG).show();
                     refreshStateAsync();
                 });
                 return;
@@ -429,11 +487,11 @@ public class QuickSettingsActivity extends Activity {
                 if (isFinishing() || isDestroyed()) return;
                 refreshStateAsync();
                 if (finalSt == null) {
-                    Toast.makeText(this, "Профиль сохранён, демон применяет изменения...", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.qs_toast_zapret_pending, Toast.LENGTH_SHORT).show();
                 } else if ("failed".equals(finalSt.state)) {
-                    Toast.makeText(this, "Ошибка запуска nfqws для " + zapretShortLabel(key), Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, getString(R.string.qs_toast_zapret_err, zapretShortLabel(key)), Toast.LENGTH_LONG).show();
                 } else {
-                    Toast.makeText(this, "Применено: " + zapretShortLabel(key), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.qs_toast_applied_fmt, zapretShortLabel(key)), Toast.LENGTH_SHORT).show();
                 }
             });
         });
@@ -441,75 +499,145 @@ public class QuickSettingsActivity extends Activity {
 
     private void showAfrDialog() {
         if (afrBusy.get()) {
-            Toast.makeText(this, "Применяется настройка AFR...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.qs_toast_afr_busy, Toast.LENGTH_SHORT).show();
             return;
         }
         String cur = SystemControlHal.getSysProp("persist.sys.afr_enable", "0");
+        String curKey = ("1".equals(cur) || "2".equals(cur)) ? cur : "smooth";
         int checked = 0;
         for (int i = 0; i < AFR_KEYS.length; i++) {
-            if (AFR_KEYS[i].equals(cur)) {
+            if (AFR_KEYS[i].equals(curKey)) {
                 checked = i;
                 break;
             }
         }
+        String[] labels = getAfrLabels();
         darkDialog()
-                .setTitle("Авточастота кадров (AFR)")
-                .setSingleChoiceItems(AFR_LABELS, checked, (dialog, which) -> {
+                .setTitle(R.string.qs_card_afr)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                     final String target = AFR_KEYS[which];
-                    final String label = AFR_LABELS[which];
+                    final String label = labels[which];
                     dialog.dismiss();
                     applyAfrAsync(target, label);
                 })
-                .setNeutralButton("Настройки ТВ", (d, w) -> openDisplaySoundSettings("Откройте «Автоматическая подстройка частоты»"))
-                .setNegativeButton("Отмена", null)
+                .setNeutralButton(R.string.qs_btn_tv_settings,
+                        (d, w) -> openDisplaySoundSettings(getString(R.string.qs_toast_open_afr_hint)))
+                .setNegativeButton(R.string.common_cancel, null)
                 .show();
     }
 
-    private void applyAfrAsync(final String target, final String label) {
+    private void applyAfrAsync(final String targetKey, final String label) {
         if (!afrBusy.compareAndSet(false, true)) return;
-        cardAfr.setValue("Применение: " + label + "...", WARNING);
+        final String expectedProp = "smooth".equals(targetKey) ? "0" : targetKey;
+        cardAfr.setValue(getString(R.string.qs_applying_fmt, label), WARNING);
         executor.execute(() -> {
-            SystemControlHal.setProperty("persist.sys.afr_enable", target);
+            writeInternalText(FILE_AFR_REQ, targetKey);
+            SystemControlHal.setProperty("persist.sys.afr_enable", expectedProp);
+            SystemControlHal.setProperty("persist.storm.afr_user_override", "1");
             String after = SystemControlHal.getSysProp("persist.sys.afr_enable", "");
-            if (!target.equals(after)) {
-                writeInternalText(FILE_AFR_REQ, target);
-                long deadline = System.currentTimeMillis() + 5000L;
-                while (System.currentTimeMillis() < deadline) {
-                    sleepQuietly(350L);
-                    after = SystemControlHal.getSysProp("persist.sys.afr_enable", "");
-                    if (target.equals(after)) break;
-                }
+            long deadline = System.currentTimeMillis() + 5000L;
+            while (System.currentTimeMillis() < deadline && !expectedProp.equals(after)) {
+                sleepQuietly(350L);
+                after = SystemControlHal.getSysProp("persist.sys.afr_enable", "");
             }
-            final boolean verified = target.equals(after);
+            final boolean verified = expectedProp.equals(after);
             afrBusy.set(false);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 refreshStateAsync();
                 if (verified) {
-                    Toast.makeText(this, "AFR: " + label, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.qs_toast_applied_fmt, label), Toast.LENGTH_SHORT).show();
                 } else {
-                    openDisplaySoundSettings("Откройте «Автоматическая подстройка частоты»");
+                    openDisplaySoundSettings(getString(R.string.qs_toast_open_afr_hint));
                 }
+            });
+        });
+    }
+
+    private void showHdrDialog() {
+        if (hdrBusy.get()) {
+            Toast.makeText(this, R.string.qs_toast_hdr_busy, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String cur = SystemControlHal.getSysProp("persist.storm.hdr_mode", "adaptive");
+        int checked = "always_hdr".equals(cur) ? 1 : 0;
+        String[] labels = getHdrLabels();
+        darkDialog()
+                .setTitle(R.string.qs_dlg_hdr_title)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    final String key = HDR_KEYS[which];
+                    final String label = labels[which];
+                    dialog.dismiss();
+                    applyHdrAsync(key, label);
+                })
+                .setNegativeButton(R.string.common_cancel, null)
+                .show();
+    }
+
+    private void applyHdrAsync(final String key, final String label) {
+        if (!hdrBusy.compareAndSet(false, true)) return;
+        cardHdr.setValue(getString(R.string.qs_applying_hdr), WARNING);
+        executor.execute(() -> {
+            writeInternalText(FILE_HDR_REQ, key);
+            long deadline = System.currentTimeMillis() + 5000L;
+            String after = "";
+            while (System.currentTimeMillis() < deadline) {
+                sleepQuietly(350L);
+                after = SystemControlHal.getSysProp("persist.storm.hdr_mode", "");
+                if (key.equals(after)) break;
+            }
+            hdrBusy.set(false);
+            final boolean ok = key.equals(after);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                refreshStateAsync();
+                Toast.makeText(this,
+                        getString(ok ? R.string.qs_toast_hdr_ok : R.string.qs_toast_hdr_sent, label),
+                        Toast.LENGTH_SHORT).show();
+            });
+        });
+    }
+
+    private void toggleHdmiAwake() {
+        if (!hdmiAwakeBusy.compareAndSet(false, true)) return;
+        String cur = SystemControlHal.getSysProp("persist.sys.hdmi.keep_awake", "true");
+        final String target = "false".equalsIgnoreCase(cur) ? "true" : "false";
+        cardHdmiAwake.setValue(getString(R.string.qs_applying_hdmi_awake), WARNING);
+        executor.execute(() -> {
+            writeInternalText(FILE_HDMI_AWAKE_REQ, target);
+            SystemControlHal.setProperty("persist.sys.hdmi.keep_awake", target);
+            long deadline = System.currentTimeMillis() + 4500L;
+            String after = SystemControlHal.getSysProp("persist.sys.hdmi.keep_awake", "");
+            while (System.currentTimeMillis() < deadline && !target.equalsIgnoreCase(after)) {
+                sleepQuietly(300L);
+                after = SystemControlHal.getSysProp("persist.sys.hdmi.keep_awake", "");
+            }
+            hdmiAwakeBusy.set(false);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                refreshStateAsync();
+                String state = getString("true".equals(target) ? R.string.common_on : R.string.common_off);
+                Toast.makeText(this, getString(R.string.qs_toast_hdmi_awake, state), Toast.LENGTH_SHORT).show();
             });
         });
     }
 
     private void toggleGameMode() {
         if (!gameBusy.compareAndSet(false, true)) {
-            Toast.makeText(this, "Переключение Игрового режима...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.qs_toast_gm_busy, Toast.LENGTH_SHORT).show();
             return;
         }
         final boolean targetOn = !isGameModeActive();
         final String reqVal = targetOn ? "on" : "off";
         final String expectToken = targetOn ? "state=on" : "state=off";
-        cardGameMode.setValue(targetOn ? "Включение (CPU/GPU max)..." : "Выключение...", WARNING);
+        cardGameMode.setValue(getString(targetOn ? R.string.qs_gm_enabling : R.string.qs_gm_disabling), WARNING);
 
         executor.execute(() -> {
             if (!writeInternalText(FILE_GAME_REQ, reqVal)) {
                 gameBusy.set(false);
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
-                    Toast.makeText(this, "Не удалось переключить Игровой режим", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, R.string.qs_toast_gm_err, Toast.LENGTH_LONG).show();
                     refreshStateAsync();
                 });
                 return;
@@ -530,10 +658,10 @@ public class QuickSettingsActivity extends Activity {
                 refreshStateAsync();
                 if (ok) {
                     Toast.makeText(this,
-                            targetOn ? "Игровой режим ВКЛ (CPU/GPU max)" : "Игровой режим ВЫКЛ",
+                            targetOn ? R.string.qs_toast_gm_on : R.string.qs_toast_gm_off,
                             Toast.LENGTH_SHORT).show();
                 } else {
-                    Toast.makeText(this, "Служба управления не ответила на переключение Игрового режима", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, R.string.qs_toast_gm_timeout, Toast.LENGTH_LONG).show();
                 }
             });
         });
@@ -541,7 +669,7 @@ public class QuickSettingsActivity extends Activity {
 
     private void showDpiDialog() {
         if (dpiBusy.get()) {
-            Toast.makeText(this, "Применяется масштаб интерфейса...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.qs_toast_dpi_busy, Toast.LENGTH_SHORT).show();
             return;
         }
         int curDpi = getResources().getDisplayMetrics().densityDpi;
@@ -553,27 +681,28 @@ public class QuickSettingsActivity extends Activity {
                 break;
             }
         }
+        String[] labels = getDpiLabels();
         darkDialog()
-                .setTitle("Масштаб интерфейса (текущий: " + curDpi + " dpi)")
-                .setSingleChoiceItems(DPI_LABELS, checked, (dialog, which) -> {
+                .setTitle(getString(R.string.qs_dlg_dpi_title, curDpi))
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                     final String key = DPI_KEYS[which];
-                    final String label = DPI_LABELS[which];
+                    final String label = labels[which];
                     dialog.dismiss();
                     applyDpiAsync(key, label);
                 })
-                .setNegativeButton("Отмена", null)
+                .setNegativeButton(R.string.common_cancel, null)
                 .show();
     }
 
     private void applyDpiAsync(final String key, final String label) {
         if (!dpiBusy.compareAndSet(false, true)) return;
-        cardDpi.setValue("Применение: " + label + "...", WARNING);
+        cardDpi.setValue(getString(R.string.qs_applying_fmt, label), WARNING);
         executor.execute(() -> {
             if (!writeInternalText(FILE_DPI_REQ, key)) {
                 dpiBusy.set(false);
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
-                    Toast.makeText(this, "Не удалось сохранить настройку DPI", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, R.string.qs_toast_dpi_save_err, Toast.LENGTH_LONG).show();
                     refreshStateAsync();
                 });
                 return;
@@ -593,7 +722,7 @@ public class QuickSettingsActivity extends Activity {
                 if (isFinishing() || isDestroyed()) return;
                 refreshStateAsync();
                 Toast.makeText(this,
-                        ok ? ("Масштаб применён: " + label) : "Служба управления не применила DPI",
+                        ok ? getString(R.string.qs_toast_dpi_ok, label) : getString(R.string.qs_toast_dpi_timeout),
                         Toast.LENGTH_SHORT).show();
             });
         });
@@ -601,16 +730,16 @@ public class QuickSettingsActivity extends Activity {
 
     private void openTorrServeWebUi() {
         if (!torrBusy.compareAndSet(false, true)) {
-            Toast.makeText(this, "Запуск TorrServe...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.qs_toast_torr_busy, Toast.LENGTH_SHORT).show();
             return;
         }
-        cardTorrServe.setValue("Проверка сервера :8090...", WARNING);
+        cardTorrServe.setValue(getString(R.string.qs_torr_checking), WARNING);
         executor.execute(() -> {
             boolean reachable = isLocalPortOpen(8090, 350);
             if (!reachable) {
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
-                        cardTorrServe.setValue("Запуск службы TorrServe...", WARNING);
+                        cardTorrServe.setValue(getString(R.string.qs_torr_starting), WARNING);
                     }
                 });
                 writeInternalText(FILE_TORRSERVE_REQ, "start");
@@ -648,7 +777,7 @@ public class QuickSettingsActivity extends Activity {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, uri));
         } catch (Throwable t) {
-            Toast.makeText(this, "Не найден браузер для открытия :8090", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.qs_toast_no_browser, Toast.LENGTH_LONG).show();
         }
     }
 
@@ -661,20 +790,20 @@ public class QuickSettingsActivity extends Activity {
         if (launch != null) {
             try {
                 startActivity(launch);
-                Toast.makeText(this, "Сервер :8090 запускается - открыто приложение TorrServe", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, R.string.qs_toast_torr_opened_app, Toast.LENGTH_LONG).show();
                 return;
             } catch (Throwable ignored) {
             }
         }
-        Toast.makeText(this, "Сервер TorrServe (:8090) не отвечает. Запустите TorrServe вручную.", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, R.string.qs_toast_torr_unreachable, Toast.LENGTH_LONG).show();
     }
 
     private void syncTimeNow() {
         if (!timeBusy.compareAndSet(false, true)) {
-            Toast.makeText(this, "Синхронизация уже выполняется...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.qs_toast_time_busy, Toast.LENGTH_SHORT).show();
             return;
         }
-        cardSyncTime.setValue("Синхронизация времени и часового пояса...", WARNING);
+        cardSyncTime.setValue(getString(R.string.qs_time_syncing), WARNING);
         final Context appCtx = getApplicationContext();
         executor.execute(() -> {
             boolean ok = TimeRegionSync.syncNow(appCtx, true);
@@ -685,7 +814,7 @@ public class QuickSettingsActivity extends Activity {
                 if (isFinishing() || isDestroyed()) return;
                 refreshStateAsync();
                 Toast.makeText(this,
-                        (ok ? "Синхронизировано: " : "Нет доступа к сети/серверам: ") + summary,
+                        getString(ok ? R.string.qs_toast_time_ok : R.string.qs_toast_time_err, summary),
                         Toast.LENGTH_LONG).show();
             });
         });
@@ -701,7 +830,7 @@ public class QuickSettingsActivity extends Activity {
                 Toast.makeText(this, toastMsg, Toast.LENGTH_LONG).show();
             }
         } catch (Throwable t) {
-            Toast.makeText(this, "Не удалось открыть настройки экрана", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.qs_toast_display_err, Toast.LENGTH_LONG).show();
         }
     }
 
@@ -716,15 +845,15 @@ public class QuickSettingsActivity extends Activity {
         try {
             Intent bt = new Intent(Settings.ACTION_BLUETOOTH_SETTINGS);
             startActivity(bt);
-            Toast.makeText(this, "Открыты настройки Bluetooth для сопряжения пульта UR02", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.qs_toast_bt_opened, Toast.LENGTH_LONG).show();
             return;
         } catch (Throwable ignored) {
         }
         try {
             startActivity(new Intent(Settings.ACTION_SETTINGS));
-            Toast.makeText(this, "Откройте раздел «Пульты и аксессуары»", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.qs_toast_bt_settings_hint, Toast.LENGTH_LONG).show();
         } catch (Throwable t) {
-            Toast.makeText(this, "Мастер BT-пульта недоступен", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.qs_toast_bt_unavailable, Toast.LENGTH_LONG).show();
         }
     }
 
@@ -736,13 +865,14 @@ public class QuickSettingsActivity extends Activity {
         return "1";
     }
 
-    private static String zapretShortLabel(String key) {
+    private String zapretShortLabel(String key) {
+        String[] shortLabels = getZapretShortLabels();
         for (int i = 0; i < ZAPRET_KEYS.length; i++) {
             if (ZAPRET_KEYS[i].equals(key)) {
-                return ZAPRET_SHORT[i];
+                return shortLabels[i];
             }
         }
-        return ZAPRET_SHORT[0];
+        return shortLabels[0];
     }
 
     private static ZapretStatus parseZapretStatus(String statusRaw) {
@@ -763,23 +893,25 @@ public class QuickSettingsActivity extends Activity {
         return new ZapretStatus(stProf, stState, stPid);
     }
 
-    private static String formatZapretState(String desiredProf, ZapretStatus st) {
+    private String formatZapretState(String desiredProf, ZapretStatus st) {
         if ("off".equals(desiredProf) && (st.state.isEmpty() || "stopped".equals(st.state))) {
-            return "выкл";
+            return getString(R.string.qs_zapret_state_off);
         }
         if (!st.profile.isEmpty() && !desiredProf.equals(st.profile)) {
-            return "переключение...";
+            return getString(R.string.qs_zapret_state_switching);
         }
         if ("running".equals(st.state)) {
-            return "активен" + (!st.pid.isEmpty() && !"0".equals(st.pid) ? (" (PID " + st.pid + ")") : "");
+            return (!st.pid.isEmpty() && !"0".equals(st.pid))
+                    ? getString(R.string.qs_zapret_state_active_pid, st.pid)
+                    : getString(R.string.qs_zapret_state_active);
         }
         if ("stopped".equals(st.state)) {
-            return "выкл";
+            return getString(R.string.qs_zapret_state_off);
         }
         if ("failed".equals(st.state)) {
-            return "ошибка запуска";
+            return getString(R.string.qs_zapret_state_failed);
         }
-        return "запускается...";
+        return getString(R.string.qs_zapret_state_starting);
     }
 
     private boolean isGameModeActive() {
@@ -831,13 +963,13 @@ public class QuickSettingsActivity extends Activity {
         }
     }
 
-    private static String dpiLabelForValue(int dpi) {
-        if (dpi == 240) return "Стандарт 100%";
-        if (dpi == 213) return "Компактный";
-        if (dpi == 192) return "Уменьшенный";
-        if (dpi == 160) return "1:1";
-        if (dpi == 280) return "Крупный";
-        return "Пользовательский";
+    private String dpiLabelForValue(int dpi) {
+        if (dpi == 240) return getString(R.string.qs_dpi_name_240);
+        if (dpi == 213) return getString(R.string.qs_dpi_name_213);
+        if (dpi == 192) return getString(R.string.qs_dpi_name_192);
+        if (dpi == 160) return getString(R.string.qs_dpi_name_160);
+        if (dpi == 280) return getString(R.string.qs_dpi_name_280);
+        return getString(R.string.qs_dpi_name_custom);
     }
 
     private String getDisplayModeString() {
@@ -846,12 +978,12 @@ public class QuickSettingsActivity extends Activity {
             Display d = dm != null ? dm.getDisplay(Display.DEFAULT_DISPLAY) : null;
             Display.Mode m = d != null ? d.getMode() : null;
             if (m != null) {
-                return String.format(Locale.US, "%dx%d @ %.2f Гц",
+                return getString(R.string.qs_res_fmt,
                         m.getPhysicalWidth(), m.getPhysicalHeight(), m.getRefreshRate());
             }
         } catch (Throwable ignored) {
         }
-        return "неизвестно";
+        return getString(R.string.common_unknown);
     }
 
     private static String getLanIpAddress() {

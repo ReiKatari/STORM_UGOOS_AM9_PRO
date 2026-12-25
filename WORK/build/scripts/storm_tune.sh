@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Fast synchronous kernel, CPU/GPU, uclamp, cpuset, VM/I/O, network, display, IME, a11y, and provisioning launcher (Build 24).
+# Fast synchronous kernel, CPU/GPU, uclamp, cpuset, VM/I/O, network, display, IME, a11y, and provisioning launcher (Build 25).
 # Core kernel tuning runs IMMEDIATELY before storm_firstboot.sh so clean/dirty boots are snappy from second 0.
 
 # 1. CPU min freq (1000 MHz min voltage OPP), schedutil responsiveness, EAS off, uclamp.min, cpuset isolation
@@ -74,11 +74,28 @@ done
 /system/bin/am broadcast -a com.storm.atvupdater.ACTION_SYNC_TIME --include-stopped-packages -p com.storm.atvupdater >/dev/null 2>&1
 
 # 2. Run one-time / versioned first-boot & dirty-flash provisioning synchronously after fast kernel tuning
-if [ "$(/system/bin/getprop persist.storm.setup_ver 2>/dev/null)" != "24" ]; then
+if [ "$(/system/bin/getprop persist.storm.setup_ver 2>/dev/null)" != "25" ]; then
     /system/bin/sh /product/bin/storm_firstboot.sh
 fi
 
 /system/bin/setprop persist.vendor.filter.non16_9 false
+
+# Auto-detect HDMI 2.1 QMS/VRR capability for smooth zero-blink dynamic refresh rate (unless user chose a profile)
+if [ "$(/system/bin/getprop persist.storm.afr_user_override 2>/dev/null)" != "1" ]; then
+    QMS_OK=0
+    if [ -r /sys/class/amhdmitx/amhdmitx0/vrr_cap ]; then
+        if grep -qiE '(qms|vrr)[^0-9]*1|capable[^0-9]*1' /sys/class/amhdmitx/amhdmitx0/vrr_cap 2>/dev/null; then
+            QMS_OK=1
+        fi
+    fi
+    if [ "$QMS_OK" = "1" ]; then
+        /system/bin/setprop persist.sys.afr_enable 1
+        /system/bin/setprop persist.storm.qms_detected 1
+    else
+        /system/bin/setprop persist.sys.afr_enable 0
+        /system/bin/setprop persist.storm.qms_detected 0
+    fi
+fi
 
 # Clear accidental stale wm size override if present (preserve auto EDID resolution)
 if /system/bin/wm size 2>/dev/null | grep -q 'Override size:'; then
@@ -162,7 +179,7 @@ ensure_a11y_services
 /system/bin/am start-foreground-service -n com.google.android.tv.remote.service/.RemoteService >/dev/null 2>&1
 
 # Ensure async AOT runs if still pending after an interrupted boot
-if [ "$(/system/bin/getprop persist.storm.aot_ver 2>/dev/null)" != "24" ]; then
+if [ "$(/system/bin/getprop persist.storm.aot_ver 2>/dev/null)" != "25" ]; then
     /system/bin/setprop persist.storm.run_aot 1
 fi
 

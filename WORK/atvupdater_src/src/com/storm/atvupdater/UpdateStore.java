@@ -120,8 +120,9 @@ public final class UpdateStore {
                         if (entry.isInstalled) installed++;
                         if (entry.hasUpdate) updates++;
                     }
-                    publish(appCtx, updates, installed);
-                    result = updates;
+                    int fwAdd = FirmwareOtaManager.hasPendingFirmwareUpdate(appCtx) ? 1 : 0;
+                    publish(appCtx, updates + fwAdd, installed);
+                    result = updates + fwAdd;
                 }
                 if (PENDING_ONLINE_SYNC.compareAndSet(true, false)) {
                     doNetwork = true;

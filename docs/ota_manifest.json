@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "device": "AM9PRO",
+  "version": "2.2.25",
+  "build_num": 25,
+  "min_build_num": 25,
+  "released_at": "2026-12-26",
+  "changelog_ru": "Сборка 25 (2.2.25): плавный динамический экран без миганий по умолчанию (HDMI 2.1 QMS/Seamless, исключение SmartTube из AFR, режимы HDR и HDMI Keep-Awake в Быстрых настройках), нативное Virtual A/B OTA-обновление прошивки с STORM GAMES WORLD и GitHub (тихая фоновая проверка, ключ OTA только STORM RSA-2048 и SHA-256, строгий HTTPS без user CA, автооткат при сбое, сохранение данных), полная RU/EN локализация STORM Обновления и улучшенная маршрутизация кнопки микрофона пульта.",
+  "payload_size": 1403040867,
+  "payload_sha256": "919a71a376857b5d6caaa70a9462cc4c7273954585d4eb762cd78e6404463d55",
+  "payload_headers": [
+    "FILE_HASH=kZpxo3aFe11sqqcKlGLMTHJzlUWF1Ot2LNeOZARGPVU=",
+    "FILE_SIZE=1403040867",
+    "METADATA_HASH=5uWXBh61NeFeOl0jhRusyXjGjxDq6e7iUb5kpjzgSM0=",
+    "METADATA_SIZE=52101"
+  ],
+  "parts": [
+    {
+      "name": "STORM_AM9PRO_OTA_2.2.25.bin.001",
+      "size": 367001600,
+      "sha256": "60959340e37610d682adf689b235d6f966db8d62393e87c0592bd3dc92b39286",
+      "urls": [
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.25.bin.001",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.25/STORM_AM9PRO_OTA_2.2.25.bin.001"
+      ]
+    },
+    {
+      "name": "STORM_AM9PRO_OTA_2.2.25.bin.002",
+      "size": 367001600,
+      "sha256": "ef968154a613f07dc5529d037da4a8439edfa3c8b8712c43cab97ba244de0a13",
+      "urls": [
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.25.bin.002",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.25/STORM_AM9PRO_OTA_2.2.25.bin.002"
+      ]
+    },
+    {
+      "name": "STORM_AM9PRO_OTA_2.2.25.bin.003",
+      "size": 367001600,
+      "sha256": "46f6f901fad6ecc429b2f44e5ffc687de8f09f49d6be78f95dc6ee60cced79e0",
+      "urls": [
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.25.bin.003",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.25/STORM_AM9PRO_OTA_2.2.25.bin.003"
+      ]
+    },
+    {
+      "name": "STORM_AM9PRO_OTA_2.2.25.bin.004",
+      "size": 302036067,
+      "sha256": "0698d725e27adf527ae5b515e4d6fc55c3d1a9170979c3b6c290d180af2e2bad",
+      "urls": [
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.25.bin.004",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.25/STORM_AM9PRO_OTA_2.2.25.bin.004"
+      ]
+    }
+  ]
+}

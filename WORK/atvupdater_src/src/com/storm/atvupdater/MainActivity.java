@@ -87,6 +87,7 @@ public class MainActivity extends Activity {
     private Drawable fallbackIcon;
 
     private TextView statusText;
+    private Button btnFirmwareOta;
     private Button btnTabUpdates, btnTabAll, btnTabVideo, btnTabSystem, btnTabTv;
     private Button btnQuickSettings, btnRefresh, btnUpdateAll, btnSearch;
     private ListView listView;
@@ -97,7 +98,7 @@ public class MainActivity extends Activity {
     };
     private final Runnable busyWatchdogRunnable = () -> {
         if (isBusy) {
-            setBusy(false, "Операция завершена по таймауту (можно повторить)");
+            setBusy(false, getString(R.string.main_status_timeout));
         }
     };
 
@@ -106,7 +107,7 @@ public class MainActivity extends Activity {
         public void onReceive(Context context, Intent intent) {
             Intent confirm = intent.getParcelableExtra("confirmIntent", Intent.class);
             if (confirm != null) {
-                setBusy(false, "Требуется подтверждение установки...");
+                setBusy(false, getString(R.string.inst_res_need_confirm));
                 try {
                     confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(confirm);
@@ -116,7 +117,7 @@ public class MainActivity extends Activity {
             }
             boolean ok = intent.getBooleanExtra("ok", false);
             String msg = intent.getStringExtra("message");
-            setBusy(false, msg != null ? msg : (ok ? "Готово" : "Ошибка"));
+            setBusy(false, msg != null ? msg : getString(ok ? R.string.common_done : R.string.common_error));
 
             if (intent.getBooleanExtra(InstallResultReceiver.EXTRA_DOWNGRADE, false)) {
                 String pkg = intent.getStringExtra("pkg");
@@ -152,11 +153,41 @@ public class MainActivity extends Activity {
         buildUi();
         registerReceiver(uiReceiver, new IntentFilter(InstallResultReceiver.ACTION_UI_EVENT), Context.RECEIVER_NOT_EXPORTED);
 
-        setStatus("Загрузка каталога androidtvbox.ru...");
+        setStatus(getString(R.string.main_status_loading_catalog));
         loadInitialCatalogAsync();
         refreshCatalogOnline();
+        checkFirmwareBannerSilently();
         UpdateStore.scheduleJobs(this);
         actionExecutor.execute(() -> ApkInstaller.cleanupStaleDownloads(getApplicationContext()));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateFirmwareBannerUi();
+    }
+
+    private void checkFirmwareBannerSilently() {
+        final Context appCtx = getApplicationContext();
+        catalogExecutor.execute(() -> {
+            FirmwareOtaManager.checkSilently(appCtx, false);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                updateFirmwareBannerUi();
+            });
+        });
+    }
+
+    private void updateFirmwareBannerUi() {
+        if (btnFirmwareOta == null) return;
+        if (FirmwareOtaManager.hasPendingFirmwareUpdate(this)) {
+            FirmwareOtaManager.FirmwareManifest fm = FirmwareOtaManager.getCachedManifest(this);
+            String ver = fm != null ? fm.version : "";
+            btnFirmwareOta.setText(getString(R.string.main_fw_banner, ver));
+            btnFirmwareOta.setVisibility(View.VISIBLE);
+        } else {
+            btnFirmwareOta.setVisibility(View.GONE);
+        }
     }
 
     @Override
@@ -172,7 +203,7 @@ public class MainActivity extends Activity {
         if (!searchQuery.isEmpty()) {
             searchQuery = "";
             applyFilter(null);
-            Toast.makeText(this, "Поиск сброшен", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.main_toast_search_reset, Toast.LENGTH_SHORT).show();
             return;
         }
         super.onBackPressed();
@@ -202,7 +233,7 @@ public class MainActivity extends Activity {
         header.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView title = new TextView(this);
-        title.setText("STORM Обновления");
+        title.setText(R.string.app_name);
         title.setTextColor(TEXT_PRIMARY);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
         title.setTypeface(Typeface.DEFAULT_BOLD);
@@ -212,23 +243,32 @@ public class MainActivity extends Activity {
         tlp.rightMargin = dp(12);
         header.addView(title, tlp);
 
-        btnQuickSettings = makeButton("Настройки STORM");
+        btnQuickSettings = makeButton(getString(R.string.main_btn_settings));
         btnQuickSettings.setOnClickListener(v -> startActivity(new Intent(this, QuickSettingsActivity.class)));
         header.addView(btnQuickSettings, marginEnd(dp(8)));
 
-        btnUpdateAll = makeButton("Обновить все");
+        btnUpdateAll = makeButton(getString(R.string.main_btn_update_all));
         btnUpdateAll.setOnClickListener(v -> updateAll());
         header.addView(btnUpdateAll, marginEnd(dp(8)));
 
-        btnSearch = makeButton("Поиск");
+        btnSearch = makeButton(getString(R.string.main_btn_search));
         btnSearch.setOnClickListener(v -> showSearchDialog());
         header.addView(btnSearch, marginEnd(dp(8)));
 
-        btnRefresh = makeButton("Обновить");
+        btnRefresh = makeButton(getString(R.string.main_btn_refresh));
         btnRefresh.setOnClickListener(v -> refreshCatalogOnline());
         header.addView(btnRefresh);
 
         root.addView(header);
+
+        btnFirmwareOta = makeButton("");
+        btnFirmwareOta.setTextColor(ACCENT);
+        btnFirmwareOta.setVisibility(View.GONE);
+        btnFirmwareOta.setOnClickListener(v -> startActivity(new Intent(this, FirmwareUpdateActivity.class)));
+        LinearLayout.LayoutParams fwLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        fwLp.topMargin = dp(10);
+        root.addView(btnFirmwareOta, fwLp);
 
         LinearLayout tabs = new LinearLayout(this);
         tabs.setOrientation(LinearLayout.HORIZONTAL);
@@ -237,11 +277,11 @@ public class MainActivity extends Activity {
         tabRowLp.topMargin = dp(12);
         tabRowLp.bottomMargin = dp(8);
 
-        btnTabUpdates = makeTabButton("Обновления", TAB_UPDATES);
-        btnTabAll = makeTabButton("Все", TAB_ALL);
-        btnTabVideo = makeTabButton("Кино и Видео", TAB_VIDEO);
-        btnTabSystem = makeTabButton("Системные", TAB_SYSTEM);
-        btnTabTv = makeTabButton("ТВ и Радио", TAB_TV);
+        btnTabUpdates = makeTabButton(getString(R.string.main_tab_updates), TAB_UPDATES);
+        btnTabAll = makeTabButton(getString(R.string.main_tab_all), TAB_ALL);
+        btnTabVideo = makeTabButton(getString(R.string.main_tab_video), TAB_VIDEO);
+        btnTabSystem = makeTabButton(getString(R.string.main_tab_system), TAB_SYSTEM);
+        btnTabTv = makeTabButton(getString(R.string.main_tab_tv), TAB_TV);
 
         tabs.addView(btnTabUpdates, marginEnd(dp(8)));
         tabs.addView(btnTabAll, marginEnd(dp(8)));
@@ -389,11 +429,11 @@ public class MainActivity extends Activity {
         catalogExecutor.execute(() -> {
             String cached = CatalogParser.readCachedJson(appCtx);
             if (cached != null) {
-                parseAndDisplayOnCatalogThread(appCtx, cached, "Загружен кэш каталога. Синхронизация с androidtvbox.ru...");
+                parseAndDisplayOnCatalogThread(appCtx, cached, getString(R.string.main_status_cached_syncing));
             } else {
                 String seed = CatalogParser.readBundledSeedJson(appCtx);
                 if (seed != null) {
-                    parseAndDisplayOnCatalogThread(appCtx, seed, "Показан встроенный каталог. Синхронизация с androidtvbox.ru...");
+                    parseAndDisplayOnCatalogThread(appCtx, seed, getString(R.string.main_status_seed_syncing));
                 }
             }
         });
@@ -401,12 +441,12 @@ public class MainActivity extends Activity {
 
     private void refreshCatalogOnline() {
         if (isBusy) {
-            Toast.makeText(this, "Дождитесь завершения текущей операции", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.main_toast_wait_op, Toast.LENGTH_SHORT).show();
             return;
         }
         setStatus(allEntries.isEmpty()
-                ? "Загрузка каталога с androidtvbox.ru..."
-                : "Синхронизация с androidtvbox.ru (в списке " + allEntries.size() + " приложений)...");
+                ? getString(R.string.main_status_loading_catalog)
+                : getString(R.string.main_status_syncing_count, allEntries.size()));
         final Context appCtx = getApplicationContext();
         catalogExecutor.execute(() -> {
             try {
@@ -415,10 +455,10 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
-                    String prefix = allEntries.isEmpty()
-                            ? "Нет связи с androidtvbox.ru: "
-                            : ("Показан локальный каталог (" + allEntries.size() + " шт.). Нет сети: ");
-                    statusText.setText(prefix + e.getMessage());
+                    String msg = e.getMessage() != null ? e.getMessage() : "";
+                    statusText.setText(allEntries.isEmpty()
+                            ? getString(R.string.main_status_offline_empty, msg)
+                            : getString(R.string.main_status_offline_cached, allEntries.size(), msg));
                 });
             }
         });
@@ -459,7 +499,7 @@ public class MainActivity extends Activity {
                 applyFilter(overrideStatus);
             });
         } catch (Exception e) {
-            setStatus("Ошибка разбора каталога: " + e.getMessage());
+            setStatus(getString(R.string.main_status_parse_error, e.getMessage() != null ? e.getMessage() : ""));
         }
     }
 
@@ -494,18 +534,18 @@ public class MainActivity extends Activity {
             if (matchTab) shownEntries.add(e);
         }
 
-        btnTabUpdates.setText("Обновления (" + updatesCount + ")");
+        btnTabUpdates.setText(getString(R.string.main_tab_updates_count, updatesCount));
         btnTabUpdates.setTextColor(updatesCount > 0 ? WARNING : TEXT_PRIMARY);
-        btnTabAll.setText("Все (" + allEntries.size() + ")");
-        btnTabVideo.setText("Кино и Видео (" + videoCount + ")");
-        btnTabSystem.setText("Системные (" + systemCount + ")");
-        btnTabTv.setText("ТВ и Радио (" + tvCount + ")");
+        btnTabAll.setText(getString(R.string.main_tab_all_count, allEntries.size()));
+        btnTabVideo.setText(getString(R.string.main_tab_video_count, videoCount));
+        btnTabSystem.setText(getString(R.string.main_tab_system_count, systemCount));
+        btnTabTv.setText(getString(R.string.main_tab_tv_count, tvCount));
 
         if (updatesCount > 0) {
-            btnUpdateAll.setText("Обновить все (" + updatesCount + ")");
+            btnUpdateAll.setText(getString(R.string.main_btn_update_all_count, updatesCount));
             btnUpdateAll.setTextColor(WARNING);
         } else {
-            btnUpdateAll.setText("Обновить все");
+            btnUpdateAll.setText(R.string.main_btn_update_all);
             btnUpdateAll.setTextColor(TEXT_SECONDARY);
         }
 
@@ -524,16 +564,16 @@ public class MainActivity extends Activity {
         if (overrideStatus != null) {
             statusText.setText(overrideStatus);
         } else {
-            String qSuffix = q.isEmpty() ? "" : (" | Поиск: '" + searchQuery + "' (Назад - сброс)");
-            statusText.setText("Приложений: " + allEntries.size() + " | Установлено: " + installedCount
-                    + " | Обновлений: " + updatesCount + qSuffix);
+            String qSuffix = q.isEmpty() ? "" : getString(R.string.main_status_search_suffix, searchQuery);
+            statusText.setText(getString(R.string.main_status_summary,
+                    allEntries.size(), installedCount, updatesCount, qSuffix));
         }
     }
 
     private void showSearchDialog() {
         final EditText input = new EditText(this);
         input.setText(searchQuery);
-        input.setHint("Название или пакет (пусто - сброс)");
+        input.setHint(R.string.main_search_hint);
         input.setTextColor(TEXT_PRIMARY);
         input.setHintTextColor(TEXT_SECONDARY);
         input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
@@ -546,10 +586,10 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         final AlertDialog dlg = darkDialog()
-                .setTitle("Поиск в каталоге androidtvbox.ru")
+                .setTitle(R.string.main_search_title)
                 .setView(box)
-                .setPositiveButton("Найти", (d, w) -> applySearchQuery(input.getText().toString()))
-                .setNegativeButton("Сброс", (d, w) -> {
+                .setPositiveButton(R.string.main_search_find, (d, w) -> applySearchQuery(input.getText().toString()))
+                .setNegativeButton(R.string.main_search_reset, (d, w) -> {
                     searchQuery = "";
                     applyFilter(null);
                 })
@@ -579,16 +619,16 @@ public class MainActivity extends Activity {
     private void onEntrySelected(Model.AppEntry entry) {
         if (entry.isStormManaged) {
             Toast.makeText(this,
-                    entry.title + " управляется прошивкой STORM и обновляется вместе с прошивкой",
+                    getString(R.string.main_toast_storm_managed, entry.title),
                     Toast.LENGTH_LONG).show();
             return;
         }
         if (isBusy) {
-            Toast.makeText(this, "Дождитесь завершения текущей установки", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.main_toast_wait_install, Toast.LENGTH_SHORT).show();
             return;
         }
         if (entry.variants.isEmpty()) {
-            setBusy(true, "Загрузка ссылок APK для " + entry.title + "...");
+            setBusy(true, getString(R.string.main_status_fetching_links, entry.title));
             actionExecutor.execute(() -> {
                 try {
                     List<Model.ApkVariant> fetched = CatalogParser.fetchVariantsForEntry(entry);
@@ -599,8 +639,8 @@ public class MainActivity extends Activity {
                             applyFilter(null);
                             darkDialog()
                                     .setTitle(entry.title)
-                                    .setMessage("На странице androidtvbox.ru пока нет прямой ссылки на APK (приложение устанавливается из RuStore / Google Play).\n\nСсылка: " + entry.postUrl)
-                                    .setPositiveButton("ОК", null)
+                                    .setMessage(getString(R.string.main_dlg_no_apk, entry.postUrl))
+                                    .setPositiveButton(R.string.common_ok, null)
                                     .show();
                         } else {
                             entry.variants = fetched;
@@ -611,7 +651,8 @@ public class MainActivity extends Activity {
                         }
                     });
                 } catch (Exception ex) {
-                    setBusy(false, "Не удалось загрузить ссылки: " + ex.getMessage());
+                    setBusy(false, getString(R.string.main_status_links_failed,
+                            ex.getMessage() != null ? ex.getMessage() : ""));
                 }
             });
             return;
@@ -627,25 +668,25 @@ public class MainActivity extends Activity {
         String[] labels = new String[entry.variants.size()];
         for (int i = 0; i < entry.variants.size(); i++) {
             Model.ApkVariant v = entry.variants.get(i);
-            labels[i] = (v == entry.bestVariant ? "[Рекомендуется] " : "") + v.label;
+            labels[i] = (v == entry.bestVariant ? getString(R.string.main_variant_recommended_prefix) : "") + v.label;
         }
         darkDialog()
-                .setTitle(entry.title + " - выбор APK")
+                .setTitle(getString(R.string.main_dlg_pick_apk_title, entry.title))
                 .setItems(labels, (d, idx) -> confirmAndInstall(entry, entry.variants.get(idx)))
-                .setNegativeButton("Отмена", null)
+                .setNegativeButton(R.string.common_cancel, null)
                 .show();
     }
 
     private void confirmAndInstall(Model.AppEntry entry, Model.ApkVariant variant) {
-        String action = entry.isInstalled ? "Обновить / переустановить" : "Установить";
-        String info = "Пакет: " + (entry.resolvedPackage.isEmpty() ? entry.hintPackage : entry.resolvedPackage)
-                + "\nФайл: " + variant.label
-                + (entry.isInstalled ? ("\nУстановлено сейчас: " + entry.installedVersionName) : "");
+        String action = getString(entry.isInstalled ? R.string.main_action_reinstall : R.string.main_action_install);
+        String pkg = entry.resolvedPackage.isEmpty() ? entry.hintPackage : entry.resolvedPackage;
+        String info = getString(R.string.main_dlg_confirm_info, pkg, variant.label)
+                + (entry.isInstalled ? getString(R.string.main_dlg_confirm_installed, entry.installedVersionName) : "");
         darkDialog()
                 .setTitle(action + ": " + entry.title)
                 .setMessage(info)
                 .setPositiveButton(action, (d, w) -> startInstall(entry, variant))
-                .setNegativeButton("Отмена", null)
+                .setNegativeButton(R.string.common_cancel, null)
                 .show();
     }
 
@@ -653,16 +694,15 @@ public class MainActivity extends Activity {
         if (isFinishing() || isDestroyed()) return;
         String detail;
         if (installedVer != null && !installedVer.isEmpty() && siteVer != null && !siteVer.isEmpty()) {
-            detail = "На устройстве уже установлена более новая версия (" + installedVer + ") пакета "
-                    + (pkg != null ? pkg : "") + ", чем выложена на сайте (" + siteVer + ").\n\n"
-                    + "Откат версии отменён, настройки приложения сохранены.";
+            detail = getString(R.string.main_dlg_downgrade_detail,
+                    installedVer, pkg != null ? pkg : "", siteVer);
         } else {
-            detail = fallbackMsg != null ? fallbackMsg : "Установлена более новая версия приложения.";
+            detail = fallbackMsg != null ? fallbackMsg : getString(R.string.main_dlg_downgrade_fallback);
         }
         darkDialog()
-                .setTitle("Установлена более новая версия")
+                .setTitle(R.string.main_dlg_downgrade_title)
                 .setMessage(detail)
-                .setPositiveButton("ОК", null)
+                .setPositiveButton(R.string.common_ok, null)
                 .show();
     }
 
@@ -678,22 +718,25 @@ public class MainActivity extends Activity {
             return;
         }
         darkDialog()
-                .setTitle("Несовместимая подпись APK")
-                .setMessage("Установленная версия «" + pkg + "» подписана другим ключом и не может быть обновлена поверх (целевая: " + ver + ").\n\nУдалить старую версию и установить новую? Настройки этого приложения будут сброшены.")
-                .setPositiveButton("Заменить (удалить и установить)", (d, w) -> {
-                    setBusy(true, "Замена " + pkg + "...");
+                .setTitle(R.string.main_dlg_sig_title)
+                .setMessage(getString(R.string.main_dlg_sig_msg, pkg, ver))
+                .setPositiveButton(R.string.main_dlg_sig_replace, (d, w) -> {
+                    setBusy(true, getString(R.string.main_status_replacing, pkg));
                     actionExecutor.execute(() -> {
                         try {
                             ApkInstaller.uninstallAndInstallCached(
                                     MainActivity.this, cachePath, postId, pkg, mod, ver, url, this::setStatus);
                         } catch (Throwable e) {
-                            setBusy(false, "Ошибка замены: " + e.getMessage());
+                            String errMsg = e.getMessage() != null ? e.getMessage() : "";
+                            setBusy(false, getString(R.string.main_status_replace_error, errMsg));
                             runOnUiThread(() -> Toast.makeText(
-                                    MainActivity.this, "Ошибка замены: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                                    MainActivity.this,
+                                    getString(R.string.main_status_replace_error, errMsg),
+                                    Toast.LENGTH_LONG).show());
                         }
                     });
                 })
-                .setNegativeButton("Отмена", (d, w) -> deleteFileQuietly(cachePath))
+                .setNegativeButton(R.string.common_cancel, (d, w) -> deleteFileQuietly(cachePath))
                 .setOnCancelListener(d -> deleteFileQuietly(cachePath))
                 .show();
     }
@@ -707,20 +750,23 @@ public class MainActivity extends Activity {
     }
 
     private void startInstall(Model.AppEntry entry, Model.ApkVariant variant) {
-        setBusy(true, "Подготовка установки " + entry.title + "...");
+        setBusy(true, getString(R.string.main_status_preparing_install, entry.title));
         actionExecutor.execute(() -> {
             try {
                 ApkInstaller.downloadAndInstall(this, entry, variant, this::setStatus);
             } catch (Throwable e) {
-                setBusy(false, "Ошибка: " + e.getMessage());
-                runOnUiThread(() -> Toast.makeText(this, "Ошибка: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                String errMsg = e.getMessage() != null ? e.getMessage() : "";
+                setBusy(false, getString(R.string.main_status_error_prefix, errMsg));
+                runOnUiThread(() -> Toast.makeText(this,
+                        getString(R.string.main_status_error_prefix, errMsg),
+                        Toast.LENGTH_LONG).show());
             }
         });
     }
 
     private void updateAll() {
         if (isBusy) {
-            Toast.makeText(this, "Дождитесь завершения текущей установки", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.main_toast_wait_install, Toast.LENGTH_SHORT).show();
             return;
         }
         List<Model.AppEntry> toUpdate = new ArrayList<>();
@@ -728,10 +774,10 @@ public class MainActivity extends Activity {
             if (e.hasUpdate && e.bestVariant != null && !e.isStormManaged) toUpdate.add(e);
         }
         if (toUpdate.isEmpty()) {
-            Toast.makeText(this, "Все отслеживаемые приложения уже актуальны", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.main_toast_all_current, Toast.LENGTH_SHORT).show();
             return;
         }
-        setBusy(true, "Пакетное обновление: " + toUpdate.size() + " шт...");
+        setBusy(true, getString(R.string.main_status_batch_start, toUpdate.size()));
         actionExecutor.execute(() -> {
             int okCount = 0;
             for (int i = 0; i < toUpdate.size(); i++) {
@@ -742,15 +788,17 @@ public class MainActivity extends Activity {
                             msg -> setStatus("[" + idx + "/" + toUpdate.size() + "] " + msg));
                     if (ok) okCount++;
                 } catch (Exception ex) {
-                    setStatus("Пропуск " + item.title + ": " + ex.getMessage());
+                    setStatus(getString(R.string.main_status_batch_skip,
+                            item.title, ex.getMessage() != null ? ex.getMessage() : ""));
                 }
             }
             final int finalOk = okCount;
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
-                setBusy(false, "Пакетное обновление завершено: " + finalOk + " / " + toUpdate.size());
+                setBusy(false, getString(R.string.main_status_batch_done, finalOk, toUpdate.size()));
                 Toast.makeText(MainActivity.this,
-                        "Обновлено: " + finalOk + " из " + toUpdate.size(), Toast.LENGTH_LONG).show();
+                        getString(R.string.main_toast_batch_done, finalOk, toUpdate.size()),
+                        Toast.LENGTH_LONG).show();
                 reloadCatalogFromCache();
             });
         });
@@ -867,26 +915,28 @@ public class MainActivity extends Activity {
             String sizeStr = e.bestVariant != null && !e.bestVariant.sizeLabel.isEmpty() ? (" | " + e.bestVariant.sizeLabel) : "";
             String dateStr = e.modified.length() >= 10 ? (" | " + e.modified.substring(0, 10)) : "";
             String verShow = CatalogParser.cleanVer(remoteVer);
-            String leftVer = verShow.isEmpty() ? (e.variants.isEmpty() ? "Страница сайта" : "APK на сайте") : ("На сайте: " + verShow);
+            String leftVer = verShow.isEmpty()
+                    ? getString(e.variants.isEmpty() ? R.string.main_row_site_page : R.string.main_row_site_apk)
+                    : getString(R.string.main_row_site_ver, verShow);
             tvSub.setText(leftVer + sizeStr + dateStr
                     + (pkgShow.isEmpty() ? "" : (" | " + pkgShow))
-                    + (e.variants.size() > 1 ? (" | Вариантов: " + e.variants.size()) : ""));
+                    + (e.variants.size() > 1 ? getString(R.string.main_row_variants, e.variants.size()) : ""));
 
             int badgeColor;
             if (e.isStormManaged) {
-                tvBadge.setText("ПРОШИВКА STORM (" + e.installedVersionName + ")");
+                tvBadge.setText(getString(R.string.main_badge_storm, e.installedVersionName));
                 badgeColor = ACCENT;
             } else if (e.hasUpdate) {
-                tvBadge.setText("ОБНОВИТЬ (" + e.installedVersionName + " -> " + verShow + ")");
+                tvBadge.setText(getString(R.string.main_badge_update, e.installedVersionName, verShow));
                 badgeColor = WARNING;
             } else if (e.isInstalled) {
-                tvBadge.setText("УСТАНОВЛЕНО (" + e.installedVersionName + ")");
+                tvBadge.setText(getString(R.string.main_badge_installed, e.installedVersionName));
                 badgeColor = SUCCESS;
             } else if (e.variants.isEmpty()) {
-                tvBadge.setText("ОТКРЫТЬ");
+                tvBadge.setText(R.string.main_badge_open);
                 badgeColor = TEXT_SECONDARY;
             } else {
-                tvBadge.setText("УСТАНОВИТЬ");
+                tvBadge.setText(R.string.main_badge_install);
                 badgeColor = ACCENT;
             }
             tvBadge.setTextColor(badgeColor);

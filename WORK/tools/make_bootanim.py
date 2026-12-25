@@ -2,6 +2,7 @@
 """Generate custom cinematic 1280x720 24fps STORM TV bootanimation.zip (ZIP_STORED)."""
 import io
 import math
+import os
 import zipfile
 from pathlib import Path
 
@@ -18,8 +19,32 @@ P0_FRAMES = 30   # 1.25s intro
 P1_FRAMES = 32   # 1.33s seamless loop (32 * 1280 * 720 * 4 = 112.50 MiB < 120 MiB)
 P2_FRAMES = 12   # 0.50s clean fade-out
 
-FONT_BOLD = r"C:\Windows\Fonts\seguibl.ttf"
-FONT_SUB = r"C:\Windows\Fonts\bahnschrift.ttf"
+
+def _resolve_font(env_var: str, candidates: list[str]) -> str:
+    env_val = os.environ.get(env_var, "").strip()
+    if env_val and Path(env_val).is_file():
+        return env_val
+    for cand in candidates:
+        if cand and Path(cand).is_file():
+            return cand
+    raise FileNotFoundError(f"Font not found for {env_var}; checked: {candidates}")
+
+
+_WIN_FONTS = Path(os.environ.get("WINDIR", "")) / "Fonts" if os.environ.get("WINDIR") else None
+FONT_BOLD = _resolve_font("STORM_FONT_BOLD", [
+    str(_WIN_FONTS / "seguibl.ttf") if _WIN_FONTS else "",
+    str(_WIN_FONTS / "arialbd.ttf") if _WIN_FONTS else "",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
+])
+FONT_SUB = _resolve_font("STORM_FONT_SUB", [
+    str(_WIN_FONTS / "bahnschrift.ttf") if _WIN_FONTS else "",
+    str(_WIN_FONTS / "segoeui.ttf") if _WIN_FONTS else "",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+    "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+])
 
 MAX_ZIP_BYTES = 8 * 1024 * 1024
 MAX_LOOP_RAM_BYTES = 120 * 1024 * 1024

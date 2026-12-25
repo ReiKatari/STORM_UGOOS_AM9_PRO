@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Asynchronous oneshot AOT speed compilation service (Build 24).
+# Asynchronous oneshot AOT speed compilation service (Build 25).
 # Triggered strictly when sys.boot_completed=1 && persist.storm.run_aot=1.
 
 if [ "$(/system/bin/getprop sys.boot_completed 2>/dev/null)" != "1" ]; then
@@ -46,6 +46,6 @@ done
 
 # Mark AOT complete only if compilation actually succeeded (never mark done on failed early run)
 if [ "$PROJ_OK" = "1" ] && [ "$COMPILED_OK" -ge 2 ]; then
-    /system/bin/setprop persist.storm.aot_ver 24
+    /system/bin/setprop persist.storm.aot_ver 25
     /system/bin/setprop persist.storm.run_aot 0
 fi

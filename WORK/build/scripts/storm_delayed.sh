@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Delayed post-boot housekeeping running in dedicated storm_delayed oneshot init service (Build 24).
+# Delayed post-boot housekeeping running in dedicated storm_delayed oneshot init service (Build 25).
 # Runs asynchronously after storm_tune.sh without blocking boot_completed.
 
 /system/bin/sleep 10
@@ -8,8 +8,8 @@
 /system/bin/appops set org.amnezia.awg ACTIVATE_VPN allow 2>/dev/null
 /system/bin/appops set com.adguard.android ACTIVATE_VPN allow 2>/dev/null
 
-# One-time post-settle permission, AppOps & Doze verification pass (Build 24, decoupled from ts_seeded)
-if [ "$(/system/bin/getprop persist.storm.perms_ver 2>/dev/null)" != "24" ]; then
+# One-time post-settle permission, AppOps & Doze verification pass (Build 25, decoupled from ts_seeded)
+if [ "$(/system/bin/getprop persist.storm.perms_ver 2>/dev/null)" != "25" ]; then
     /system/bin/pm grant --user 0 com.storm.atvupdater android.permission.BLUETOOTH_CONNECT 2>/dev/null
     /system/bin/pm grant --user 0 com.storm.atvupdater android.permission.POST_NOTIFICATIONS 2>/dev/null
     /system/bin/pm grant --user 0 com.storm.tvkeyboard android.permission.RECORD_AUDIO 2>/dev/null
@@ -141,12 +141,12 @@ if [ "$(/system/bin/getprop persist.storm.perms_ver 2>/dev/null)" != "24" ]; the
         /system/bin/appops set --uid "$pkg" MANAGE_EXTERNAL_STORAGE allow 2>/dev/null
     done
 
-    /system/bin/setprop persist.storm.perms_ver 24
+    /system/bin/setprop persist.storm.perms_ver 25
 fi
 
 # One-time Ugoos Screen Position -2 steps (98% width / 98% height) applied live on real HDMI display
-# Skip if headless (dummy_l/empty) or if display_control binder call fails; never mark pos_ver=24 on failure
-if [ "$(/system/bin/getprop persist.storm.pos_ver 2>/dev/null)" != "24" ]; then
+# Skip if headless (dummy_l/empty) or if display_control binder call fails; never mark pos_ver=25 on failure
+if [ "$(/system/bin/getprop persist.storm.pos_ver 2>/dev/null)" != "25" ]; then
     CUR_W=""
     CUR_H=""
     DMODE=$(cat /sys/class/display/mode 2>/dev/null | tr -d '\r\n ')
@@ -198,7 +198,7 @@ if [ "$(/system/bin/getprop persist.storm.pos_ver 2>/dev/null)" != "24" ]; then
             *"00000000 00000004"*)
                 # Already has non-zero left/top overscan (either Build 22 98% or user-customized)
                 POS_SKIP=1
-                /system/bin/setprop persist.storm.pos_ver 24
+                /system/bin/setprop persist.storm.pos_ver 25
                 ;;
         esac
         if [ "$POS_SKIP" = "0" ]; then
@@ -209,7 +209,7 @@ if [ "$(/system/bin/getprop persist.storm.pos_ver 2>/dev/null)" != "24" ]; then
             SC_OUT=$(/system/bin/service call display_control 2 i32 "$POS_L" i32 "$POS_T" i32 "$POS_R" i32 "$POS_B" 2>&1)
             case "$SC_OUT" in
                 *"Result: Parcel(00000000"*)
-                    /system/bin/setprop persist.storm.pos_ver 24
+                    /system/bin/setprop persist.storm.pos_ver 25
                     ;;
             esac
         fi

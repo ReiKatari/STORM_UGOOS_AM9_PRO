@@ -1,5 +1,5 @@
 on post-fs-data
-    # Synchronously clear cached PQ state once before early-boot systemcontrol loads it (Build 24)
+    # Synchronously clear cached PQ state once before early-boot systemcontrol loads it (Build 25)
     exec_start storm_pq_reset
 
 on property:sys.boot_completed=1
@@ -12,7 +12,7 @@ on property:sys.boot_completed=1 && property:persist.storm.run_aot=1
 on property:sys.boot_completed=1 && property:sys.storm.run_delayed=1
     start storm_delayed
 
-service storm_pq_reset /system/bin/sh -c "if [ -d /mnt/vendor/param/pq ] && [ ! -f /mnt/vendor/param/pq/.storm_pq_24 ]; then /system/bin/rm -f /mnt/vendor/param/pq/ssm_data && /system/bin/touch /mnt/vendor/param/pq/.storm_pq_24; fi"
+service storm_pq_reset /system/bin/sh -c "if [ -d /mnt/vendor/param/pq ] && [ ! -f /mnt/vendor/param/pq/.storm_pq_25 ]; then /system/bin/rm -f /mnt/vendor/param/pq/ssm_data && /system/bin/touch /mnt/vendor/param/pq/.storm_pq_25; fi"
     class main
     user root
     group root

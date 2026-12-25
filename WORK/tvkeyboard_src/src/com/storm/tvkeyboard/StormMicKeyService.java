@@ -5,18 +5,33 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.os.Build;
 import android.util.Log;
+import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+
 /**
  * Routes the remote Mic button to STORM TV Keyboard when the on-screen keyboard is open,
- * or forwards to ATV Search when the keyboard is hidden.
+ * or forwards dedicated Mic / Assist keys (and launcher KEYCODE_SEARCH) to ATV Search
+ * without hijacking KEYCODE_SEARCH inside regular foreground applications.
  */
 public class StormMicKeyService extends AccessibilityService {
     private static final String TAG = "StormMicKeySvc";
     private static final String ATV_SEARCH_PKG = "com.tvvoicesearch.app";
     private static final String ATV_SEARCH_ACT = "com.tvvoicesearch.app.VoiceSearchActivity";
+
+    private static final Set<Integer> REMOTE_MIC_SCANCODES = new HashSet<>(Arrays.asList(
+            217, 582, 583
+    ));
+    private static final Set<String> HOME_LAUNCHERS = new HashSet<>(Arrays.asList(
+            "com.spocky.projengmenu",
+            "com.android.tv.launcher",
+            "com.google.android.tvlauncher"
+    ));
 
     private int consumedDownKeyCode = -1;
     private volatile String lastWindowPkg = null;
@@ -67,12 +82,35 @@ public class StormMicKeyService extends AccessibilityService {
             return true;
         }
 
-        String activePkg = getActiveWindowPackage();
+        AccessibilityNodeInfo root = getSafeRootWindow();
+        String activePkg = null;
+        if (root != null) {
+            CharSequence pkg = root.getPackageName();
+            if (pkg != null && pkg.length() > 0) {
+                activePkg = pkg.toString();
+            }
+        }
         if (activePkg == null) {
             activePkg = lastWindowPkg;
         }
         if (ATV_SEARCH_PKG.equals(activePkg)) {
+            recycleCompat(root);
             return false;
+        }
+
+        if (keyCode == KeyEvent.KEYCODE_SEARCH) {
+            InputDevice dev = event.getDevice();
+            boolean isFullKeyboard = (dev != null
+                    && dev.getKeyboardType() == InputDevice.KEYBOARD_TYPE_ALPHABETIC);
+            boolean editableFocused = isInputFocusedEditable(root);
+            boolean isDedicatedMicScan = REMOTE_MIC_SCANCODES.contains(event.getScanCode());
+            boolean isHomeLauncher = (activePkg != null && HOME_LAUNCHERS.contains(activePkg));
+            recycleCompat(root);
+            if (isFullKeyboard || editableFocused || (!isDedicatedMicScan && !isHomeLauncher)) {
+                return false;
+            }
+        } else {
+            recycleCompat(root);
         }
 
         consumedDownKeyCode = keyCode;
@@ -82,18 +120,35 @@ public class StormMicKeyService extends AccessibilityService {
         return true;
     }
 
-    private String getActiveWindowPackage() {
+    private AccessibilityNodeInfo getSafeRootWindow() {
         try {
-            AccessibilityNodeInfo root = getRootInActiveWindow();
-            if (root == null) return null;
-            CharSequence pkg = root.getPackageName();
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                root.recycle();
-            }
-            return pkg != null ? pkg.toString() : null;
+            return getRootInActiveWindow();
         } catch (Throwable t) {
-            Log.w(TAG, "getActiveWindowPackage failed", t);
+            Log.w(TAG, "getRootInActiveWindow failed", t);
             return null;
+        }
+    }
+
+    private boolean isInputFocusedEditable(AccessibilityNodeInfo root) {
+        if (root == null) return false;
+        AccessibilityNodeInfo focus = null;
+        try {
+            focus = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
+            return focus != null && focus.isEditable();
+        } catch (Throwable t) {
+            Log.w(TAG, "findFocus failed", t);
+            return false;
+        } finally {
+            recycleCompat(focus);
+        }
+    }
+
+    private static void recycleCompat(AccessibilityNodeInfo node) {
+        if (node != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            try {
+                node.recycle();
+            } catch (Throwable ignored) {
+            }
         }
     }
 

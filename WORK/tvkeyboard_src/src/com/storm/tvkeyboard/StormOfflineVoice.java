@@ -45,8 +45,7 @@ public class StormOfflineVoice {
 
     private static final String[] MODEL_PATHS = {
             "/system_ext/etc/storm_vosk_ru",
-            "/product/etc/storm_vosk_ru",
-            "/data/local/tmp/storm_vosk_ru"
+            "/product/etc/storm_vosk_ru"
     };
 
     public interface Listener {

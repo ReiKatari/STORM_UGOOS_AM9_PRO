@@ -20,9 +20,8 @@ public class UpdateCheckReceiver extends BroadcastReceiver {
         final boolean isBoot = Intent.ACTION_BOOT_COMPLETED.equals(action);
         final boolean isPkgReplaced = Intent.ACTION_MY_PACKAGE_REPLACED.equals(action);
         final boolean explicit = UpdateStore.ACTION_REFRESH_NOW.equals(action);
-        final boolean timeOnly = TimeRegionSync.ACTION_SYNC_TIME.equals(action);
 
-        if (!isBoot && !isPkgReplaced && !explicit && !timeOnly) {
+        if (!isBoot && !isPkgReplaced && !explicit) {
             return;
         }
 
@@ -42,13 +41,9 @@ public class UpdateCheckReceiver extends BroadcastReceiver {
 
         Thread t = new Thread(() -> {
             try {
-                if (timeOnly) {
-                    TimeRegionSync.triggerOnEvent(appCtx, true);
-                } else {
-                    TimeRegionSync.triggerOnEvent(appCtx, explicit);
-                    UpdateStore.computeAndPublish(appCtx, explicit);
-                    UpdateStore.scheduleJobs(appCtx);
-                }
+                TimeRegionSync.triggerOnEvent(appCtx, explicit);
+                UpdateStore.computeAndPublish(appCtx, explicit);
+                UpdateStore.scheduleJobs(appCtx);
             } finally {
                 pr.finish();
             }

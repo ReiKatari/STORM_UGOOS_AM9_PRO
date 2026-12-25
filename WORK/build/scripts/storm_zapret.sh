@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Persistent YouTube/SmartTube kernel DPI bypass daemon (bol-van/zapret 72.13 nfqws) + IPC & time-sync helper (Build 23).
+# Persistent YouTube/SmartTube kernel DPI bypass daemon (bol-van/zapret 72.13 nfqws) + IPC, display & OTA helper (Build 25).
 
 NFQWS=/product/bin/nfqws
 HOSTS=/product/etc/zapret/youtube_hosts.txt
@@ -11,10 +11,14 @@ PROFILE_FILE=$CTL_DIR/zapret_profile
 STATUS_FILE=$CTL_DIR/zapret_status
 ZAPRET_LOG=$CTL_DIR/zapret.log
 AFR_REQ_FILE=$CTL_DIR/afr_req
+HDR_REQ_FILE=$CTL_DIR/hdr_req
+HDMI_AWAKE_REQ_FILE=$CTL_DIR/hdmi_awake_req
+OTA_REQ_FILE=$CTL_DIR/ota_req
 DPI_REQ_FILE=$CTL_DIR/dpi_req
 GAME_REQ_FILE=$CTL_DIR/game_mode_req
 GAME_STATUS_FILE=$CTL_DIR/game_mode_status
 TORR_REQ_FILE=$CTL_DIR/torrserve_req
+SC_SVC="vendor.amlogic.hardware.systemcontrol@1.0::ISystemControl/default"
 GPU_DIR=/sys/devices/platform/fd000000.valhall/devfreq/fd000000.valhall
 QNUM=200
 FWMARK=0x40000000
@@ -292,12 +296,70 @@ handle_torrserve_request() {
 handle_afr_request() {
     [ -r "$AFR_REQ_FILE" ] || return 0
     REQ_VAL=$(tr -d '\r\n ' < "$AFR_REQ_FILE" 2>/dev/null)
+    rm -f "$AFR_REQ_FILE" 2>/dev/null
     case "$REQ_VAL" in
+        smooth)
+            /system/bin/lshal debug "$SC_SVC" -b set ubootenv.var.qms_en 1 >/dev/null 2>&1
+            /system/bin/settings put secure match_content_frame_rate 1 2>/dev/null
+            /system/bin/setprop persist.sys.afr_enable 0 2>/dev/null
+            /system/bin/setprop persist.sys.afr_multiple 0 2>/dev/null
+            /system/bin/setprop persist.sys.afr_delay 3 2>/dev/null
+            /system/bin/setprop persist.sys.afr_always_frac false 2>/dev/null
+            /system/bin/setprop persist.sys.afr_play_pause false 2>/dev/null
+            /system/bin/setprop persist.storm.afr_user_override 1 2>/dev/null
+            ;;
         0|1|2)
+            /system/bin/lshal debug "$SC_SVC" -b set ubootenv.var.qms_en 1 >/dev/null 2>&1
+            /system/bin/settings put secure match_content_frame_rate 1 2>/dev/null
             /system/bin/setprop persist.sys.afr_enable "$REQ_VAL" 2>/dev/null
+            /system/bin/setprop persist.sys.afr_multiple 0 2>/dev/null
+            /system/bin/setprop persist.sys.afr_delay 3 2>/dev/null
+            /system/bin/setprop persist.sys.afr_always_frac false 2>/dev/null
+            /system/bin/setprop persist.sys.afr_play_pause false 2>/dev/null
+            /system/bin/setprop persist.storm.afr_user_override 1 2>/dev/null
             ;;
     esac
-    rm -f "$AFR_REQ_FILE" 2>/dev/null
+}
+
+handle_hdr_request() {
+    [ -r "$HDR_REQ_FILE" ] || return 0
+    H_VAL=$(tr -d '\r\n ' < "$HDR_REQ_FILE" 2>/dev/null)
+    rm -f "$HDR_REQ_FILE" 2>/dev/null
+    case "$H_VAL" in
+        adaptive)
+            /system/bin/lshal debug "$SC_SVC" -b set ubootenv.var.hdr_policy 1 >/dev/null 2>&1
+            /system/bin/settings put global hdr_conversion_mode 1 2>/dev/null
+            /system/bin/setprop persist.storm.hdr_mode adaptive 2>/dev/null
+            ;;
+        always_hdr)
+            /system/bin/lshal debug "$SC_SVC" -b set ubootenv.var.hdr_policy 0 >/dev/null 2>&1
+            /system/bin/settings put global hdr_conversion_mode 3 2>/dev/null
+            /system/bin/settings put global hdr_conversion_force_hdr_type 2 2>/dev/null
+            /system/bin/setprop persist.storm.hdr_mode always_hdr 2>/dev/null
+            ;;
+    esac
+}
+
+handle_hdmi_awake_request() {
+    [ -r "$HDMI_AWAKE_REQ_FILE" ] || return 0
+    W_VAL=$(tr -d '\r\n ' < "$HDMI_AWAKE_REQ_FILE" 2>/dev/null)
+    rm -f "$HDMI_AWAKE_REQ_FILE" 2>/dev/null
+    case "$W_VAL" in
+        true|false)
+            /system/bin/setprop persist.sys.hdmi.keep_awake "$W_VAL" 2>/dev/null
+            ;;
+    esac
+}
+
+handle_ota_request() {
+    [ -r "$OTA_REQ_FILE" ] || return 0
+    O_VAL=$(tr -d '\r\n ' < "$OTA_REQ_FILE" 2>/dev/null)
+    rm -f "$OTA_REQ_FILE" 2>/dev/null
+    case "$O_VAL" in
+        apply|cancel|reboot|status)
+            /system/bin/sh /product/bin/storm_ota.sh "$O_VAL" >/dev/null 2>&1 &
+            ;;
+    esac
 }
 
 handle_dpi_request() {
@@ -323,10 +385,44 @@ handle_game_mode_request() {
             if is_torrserve_listening || /system/bin/pgrep -x torrserver >/dev/null 2>&1; then
                 TORR_WAS_PAUSED=1
             fi
+            # Save original GPU governor and min_freq idempotently before overriding
+            if [ ! -f /dev/storm_gm_orig_gpu_gov ] && [ -r "$GPU_DIR/governor" ]; then
+                ORIG_GOV=$(tr -d '\r\n ' < "$GPU_DIR/governor" 2>/dev/null)
+                [ -n "$ORIG_GOV" ] && printf '%s\n' "$ORIG_GOV" > /dev/storm_gm_orig_gpu_gov 2>/dev/null
+            fi
+            if [ ! -f /dev/storm_gm_orig_gpu_min ] && [ -r "$GPU_DIR/min_freq" ]; then
+                ORIG_MIN=$(tr -d '\r\n ' < "$GPU_DIR/min_freq" 2>/dev/null)
+                [ -n "$ORIG_MIN" ] && printf '%s\n' "$ORIG_MIN" > /dev/storm_gm_orig_gpu_min 2>/dev/null
+            fi
             /system/bin/cmd power set-fixed-performance-mode-enabled true 2>/dev/null
-            [ -w /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor ] && echo performance > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null
-            [ -w "$GPU_DIR/governor" ] && echo performance > "$GPU_DIR/governor" 2>/dev/null
-            [ -w "$GPU_DIR/min_freq" ] && echo 800000000 > "$GPU_DIR/min_freq" 2>/dev/null
+            CPU_SET=0
+            for cpupol in /sys/devices/system/cpu/cpufreq/policy*; do
+                if [ -w "$cpupol/scaling_governor" ]; then
+                    echo performance > "$cpupol/scaling_governor" 2>/dev/null
+                    CPU_SET=1
+                fi
+            done
+            if [ "$CPU_SET" = "0" ] && [ -w /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor ]; then
+                echo performance > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null
+            fi
+            if [ -w "$GPU_DIR/governor" ]; then
+                AVAIL_GOV=""
+                [ -r "$GPU_DIR/available_governors" ] && AVAIL_GOV=" $(tr '\r\n' '  ' < "$GPU_DIR/available_governors" 2>/dev/null) "
+                case "$AVAIL_GOV" in
+                    ""|*" performance "*) echo performance > "$GPU_DIR/governor" 2>/dev/null ;;
+                esac
+            fi
+            if [ -w "$GPU_DIR/min_freq" ]; then
+                REQ_MIN=800000000
+                if [ -r "$GPU_DIR/max_freq" ]; then
+                    GPU_MAX=$(tr -d '\r\n ' < "$GPU_DIR/max_freq" 2>/dev/null)
+                    case "$GPU_MAX" in
+                        ""|*[!0-9]*) ;;
+                        *) [ "$REQ_MIN" -gt "$GPU_MAX" ] && REQ_MIN="$GPU_MAX" ;;
+                    esac
+                fi
+                echo "$REQ_MIN" > "$GPU_DIR/min_freq" 2>/dev/null
+            fi
             [ -w /dev/cpuctl/top-app/cpu.uclamp.min ] && echo 65 > /dev/cpuctl/top-app/cpu.uclamp.min 2>/dev/null
             [ -w /proc/sys/kernel/sched_interactive_task_util ] && echo 200 > /proc/sys/kernel/sched_interactive_task_util 2>/dev/null
             /system/bin/am force-stop ru.yourok.torrserve 2>/dev/null
@@ -337,9 +433,19 @@ handle_game_mode_request() {
             ;;
         off|0)
             /system/bin/cmd power set-fixed-performance-mode-enabled false 2>/dev/null
-            [ -w /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor ] && echo schedutil > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null
-            [ -w /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq ] && echo 1000000 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq 2>/dev/null
-            for gov in /sys/devices/system/cpu/cpufreq/schedutil /sys/devices/system/cpu/cpu*/cpufreq/schedutil; do
+            CPU_RST=0
+            for cpupol in /sys/devices/system/cpu/cpufreq/policy*; do
+                if [ -w "$cpupol/scaling_governor" ]; then
+                    echo schedutil > "$cpupol/scaling_governor" 2>/dev/null
+                    CPU_RST=1
+                fi
+                [ -w "$cpupol/scaling_min_freq" ] && echo 1000000 > "$cpupol/scaling_min_freq" 2>/dev/null
+            done
+            if [ "$CPU_RST" = "0" ]; then
+                [ -w /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor ] && echo schedutil > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null
+                [ -w /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq ] && echo 1000000 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq 2>/dev/null
+            fi
+            for gov in /sys/devices/system/cpu/cpufreq/schedutil /sys/devices/system/cpu/cpufreq/policy*/schedutil /sys/devices/system/cpu/cpu*/cpufreq/schedutil; do
                 if [ -w "$gov/up_rate_limit_us" ]; then
                     echo 500 > "$gov/up_rate_limit_us" 2>/dev/null
                     [ -w "$gov/down_rate_limit_us" ] && echo 20000 > "$gov/down_rate_limit_us" 2>/dev/null
@@ -347,8 +453,29 @@ handle_game_mode_request() {
                     echo 1000 > "$gov/rate_limit_us" 2>/dev/null
                 fi
             done
-            [ -w "$GPU_DIR/governor" ] && echo simple_ondemand > "$GPU_DIR/governor" 2>/dev/null
-            [ -w "$GPU_DIR/min_freq" ] && echo 400000000 > "$GPU_DIR/min_freq" 2>/dev/null
+            RESTORE_GOV="simple_ondemand"
+            if [ -r /dev/storm_gm_orig_gpu_gov ]; then
+                SAVED_GOV=$(tr -d '\r\n ' < /dev/storm_gm_orig_gpu_gov 2>/dev/null)
+                [ -n "$SAVED_GOV" ] && RESTORE_GOV="$SAVED_GOV"
+            fi
+            if [ -w "$GPU_DIR/governor" ]; then
+                AVAIL_GOV=""
+                [ -r "$GPU_DIR/available_governors" ] && AVAIL_GOV=" $(tr '\r\n' '  ' < "$GPU_DIR/available_governors" 2>/dev/null) "
+                case "$AVAIL_GOV" in
+                    ""|*" $RESTORE_GOV "*) echo "$RESTORE_GOV" > "$GPU_DIR/governor" 2>/dev/null ;;
+                    *" simple_ondemand "*) echo simple_ondemand > "$GPU_DIR/governor" 2>/dev/null ;;
+                esac
+            fi
+            RESTORE_MIN="400000000"
+            if [ -r /dev/storm_gm_orig_gpu_min ]; then
+                SAVED_MIN=$(tr -d '\r\n ' < /dev/storm_gm_orig_gpu_min 2>/dev/null)
+                case "$SAVED_MIN" in
+                    ""|*[!0-9]*) ;;
+                    *) RESTORE_MIN="$SAVED_MIN" ;;
+                esac
+            fi
+            [ -w "$GPU_DIR/min_freq" ] && echo "$RESTORE_MIN" > "$GPU_DIR/min_freq" 2>/dev/null
+            rm -f /dev/storm_gm_orig_gpu_gov /dev/storm_gm_orig_gpu_min 2>/dev/null
             [ -w "$GPU_DIR/polling_interval" ] && echo 20 > "$GPU_DIR/polling_interval" 2>/dev/null
             [ -w /dev/cpuctl/top-app/cpu.uclamp.min ] && echo 35 > /dev/cpuctl/top-app/cpu.uclamp.min 2>/dev/null
             [ -w /dev/cpuctl/foreground/cpu.uclamp.min ] && echo 15 > /dev/cpuctl/foreground/cpu.uclamp.min 2>/dev/null
@@ -410,6 +537,9 @@ read_desired_profile() {
 
 while true; do
     handle_afr_request
+    handle_hdr_request
+    handle_hdmi_awake_request
+    handle_ota_request
     handle_dpi_request
     handle_game_mode_request
     handle_torrserve_request

@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import android.content.pm.SigningInfo;
 import android.os.Build;
 
 import java.io.File;
@@ -15,11 +17,17 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.security.MessageDigest;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class ApkInstaller {
     private static final long STALE_DOWNLOAD_MAX_AGE_MS = 10L * 60L * 1000L;
+    private static final AtomicInteger NEXT_REQ_CODE = new AtomicInteger(10000);
 
     public interface Listener {
         void onProgress(String msg);
@@ -66,14 +74,14 @@ public class ApkInstaller {
             String url,
             Listener listener) throws Exception {
         if (cachePath == null || cachePath.isEmpty()) {
-            throw new Exception("Кэшированный APK не найден");
+            throw new Exception(ctx.getString(R.string.apk_err_cache_missing));
         }
         File cacheApk = new File(cachePath);
         if (!cacheApk.isFile()) {
-            throw new Exception("Файл кэша APK уже удален");
+            throw new Exception(ctx.getString(R.string.apk_err_cache_deleted));
         }
         if (InstallResultReceiver.isSystemPackage(ctx, pkg)) {
-            throw new Exception("Нельзя удалять системное приложение (" + pkg + ")");
+            throw new Exception(ctx.getString(R.string.apk_err_cannot_uninstall_sys, pkg));
         }
 
         PackageManager pm = ctx.getPackageManager();
@@ -81,13 +89,14 @@ public class ApkInstaller {
         InstallResultReceiver.BatchWaiter waiter = InstallResultReceiver.registerUninstallWaiter(pkg);
         boolean success = false;
         try {
-            listener.onProgress("Удаление старой подписи " + pkg + "...");
+            listener.onProgress(ctx.getString(R.string.apk_prog_removing_old_sig, pkg));
             Intent intent = new Intent(InstallResultReceiver.ACTION_UNINSTALL_RESULT);
             intent.setClass(ctx, InstallResultReceiver.class);
             intent.setPackage(ctx.getPackageName());
             intent.putExtra("pkg", pkg);
             int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE;
-            PendingIntent piIntent = PendingIntent.getBroadcast(ctx, pkg.hashCode(), intent, flags);
+            int reqCode = NEXT_REQ_CODE.incrementAndGet();
+            PendingIntent piIntent = PendingIntent.getBroadcast(ctx, reqCode, intent, flags);
             pi.uninstall(pkg, piIntent.getIntentSender());
 
             waiter.latch.await(30, TimeUnit.SECONDS);
@@ -98,7 +107,7 @@ public class ApkInstaller {
                 stillInstalled = false;
             }
             if (!waiter.ok && stillInstalled) {
-                throw new Exception("Не удалось удалить старую версию " + pkg);
+                throw new Exception(ctx.getString(R.string.apk_err_uninstall_failed, pkg));
             }
             success = commitCachedApk(ctx, cacheApk, postId, pkg, mod, verStr, url, false, listener);
         } finally {
@@ -112,36 +121,81 @@ public class ApkInstaller {
         }
     }
 
-    private static boolean downloadAndInstallInternal(Context ctx, Model.AppEntry entry, Model.ApkVariant variant, Listener listener, boolean await) throws Exception {
-        listener.onProgress("Скачивание: " + entry.title + "...");
-        File cacheApk = new File(ctx.getCacheDir(), "dl_" + entry.postId + ".apk");
+    private static boolean downloadAndInstallInternal(
+            Context ctx,
+            Model.AppEntry entry,
+            Model.ApkVariant variant,
+            Listener listener,
+            boolean await) throws Exception {
+        listener.onProgress(ctx.getString(R.string.apk_prog_downloading_title, entry.title));
+        File cacheApk = new File(ctx.getCacheDir(),
+                "dl_" + entry.postId + "_" + NEXT_REQ_CODE.incrementAndGet() + ".apk");
         boolean committed = false;
+        boolean keepCacheForReplace = false;
 
         try {
-            downloadFile(variant.url, cacheApk, listener);
+            downloadFile(ctx, variant.url, cacheApk, listener);
             if (!verifyZipMagic(cacheApk)) {
-                throw new Exception("Скачанный файл поврежден или не является APK (не ZIP)");
+                throw new Exception(ctx.getString(R.string.apk_err_not_zip));
             }
 
             PackageManager pm = ctx.getPackageManager();
-            PackageInfo arch = pm.getPackageArchiveInfo(cacheApk.getAbsolutePath(), 0);
+            PackageInfo arch = pm.getPackageArchiveInfo(
+                    cacheApk.getAbsolutePath(), PackageManager.GET_SIGNING_CERTIFICATES);
             if (arch == null || arch.packageName == null || arch.packageName.isEmpty()) {
-                throw new Exception("Скачанный файл не является корректным APK");
+                throw new Exception(ctx.getString(R.string.apk_err_invalid_apk));
+            }
+
+            Set<String> archSigners = extractSignerDigests(arch.signingInfo);
+            if (archSigners.isEmpty()) {
+                throw new Exception(ctx.getString(R.string.apk_err_no_signature));
+            }
+
+            if (entry.hintPackage != null && !entry.hintPackage.isEmpty()
+                    && !entry.hintPackage.equals(arch.packageName)) {
+                throw new Exception(ctx.getString(R.string.apk_err_pkg_mismatch, arch.packageName, entry.hintPackage));
             }
 
             PackageInfo curInfo = null;
             try {
-                curInfo = pm.getPackageInfo(arch.packageName, 0);
+                curInfo = pm.getPackageInfo(arch.packageName, PackageManager.GET_SIGNING_CERTIFICATES);
             } catch (PackageManager.NameNotFoundException ignored) {
             }
 
             String verRaw = arch.versionName != null ? arch.versionName : (variant.version != null ? variant.version : "");
             String verStr = CatalogParser.stripVersionPrefix(verRaw);
+
+            if (curInfo != null) {
+                Set<String> curSigners = extractSignerDigests(curInfo.signingInfo);
+                if (!curSigners.isEmpty() && Collections.disjoint(curSigners, archSigners)) {
+                    boolean sysPkg = InstallResultReceiver.isSystemPackage(ctx, arch.packageName);
+                    if (await || sysPkg) {
+                        throw new Exception(ctx.getString(R.string.apk_err_sig_mismatch, arch.packageName));
+                    }
+                    String conflictMsg = ctx.getString(R.string.inst_res_sig_conflict, arch.packageName);
+                    listener.onProgress(conflictMsg);
+                    keepCacheForReplace = true;
+                    Intent ui = new Intent(InstallResultReceiver.ACTION_UI_EVENT);
+                    ui.setPackage(ctx.getPackageName());
+                    ui.putExtra("ok", false);
+                    ui.putExtra("message", conflictMsg);
+                    ui.putExtra("signatureConflict", true);
+                    ui.putExtra("pkg", arch.packageName);
+                    ui.putExtra("ver", verStr);
+                    ui.putExtra("postId", entry.postId);
+                    ui.putExtra("mod", entry.modified != null ? entry.modified : "");
+                    ui.putExtra("url", variant.url != null ? variant.url : "");
+                    ui.putExtra("cachePath", cacheApk.getAbsolutePath());
+                    ctx.sendBroadcast(ui);
+                    return false;
+                }
+            }
+
             if (curInfo != null && curInfo.getLongVersionCode() > arch.getLongVersionCode()) {
                 String installedVer = curInfo.versionName != null && !curInfo.versionName.isEmpty()
                         ? CatalogParser.stripVersionPrefix(curInfo.versionName)
                         : String.valueOf(curInfo.getLongVersionCode());
-                String msg = "Установлена более новая версия " + installedVer + " (на сайте " + verStr + ")";
+                String msg = ctx.getString(R.string.apk_msg_newer_installed, installedVer, verStr);
                 listener.onProgress(msg);
                 if (!await) {
                     Intent ui = new Intent(InstallResultReceiver.ACTION_UI_EVENT);
@@ -162,7 +216,7 @@ public class ApkInstaller {
                 if (curVn.equals(newVn)) {
                     CatalogParser.recordInstalledMapping(ctx, entry.postId, arch.packageName, entry.modified, verStr, variant.url);
                     UpdateStore.computeAndPublish(ctx, false);
-                    String msg = "На сайте выложена та же версия (" + verStr + ") - отмечено как актуальное";
+                    String msg = ctx.getString(R.string.apk_msg_same_version, verStr);
                     listener.onProgress(msg);
                     if (!await) {
                         Intent ui = new Intent(InstallResultReceiver.ACTION_UI_EVENT);
@@ -178,13 +232,38 @@ public class ApkInstaller {
             committed = commitCachedApk(ctx, cacheApk, entry.postId, arch.packageName, entry.modified, verStr, variant.url, await, listener);
             return committed;
         } finally {
-            if (!committed && cacheApk.exists()) {
+            if (!committed && !keepCacheForReplace && cacheApk.exists()) {
                 try {
                     cacheApk.delete();
                 } catch (Throwable ignored) {
                 }
             }
         }
+    }
+
+    private static Set<String> extractSignerDigests(SigningInfo signingInfo) {
+        Set<String> out = new HashSet<>();
+        if (signingInfo == null) return out;
+        Signature[] sigs = signingInfo.hasMultipleSigners()
+                ? signingInfo.getApkContentsSigners()
+                : signingInfo.getSigningCertificateHistory();
+        if (sigs == null) return out;
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            for (Signature s : sigs) {
+                if (s == null) continue;
+                md.reset();
+                byte[] d = md.digest(s.toByteArray());
+                StringBuilder sb = new StringBuilder(64);
+                for (byte b : d) {
+                    sb.append(String.format(Locale.US, "%02x", b & 0xFF));
+                }
+                out.add(sb.toString());
+            }
+        } catch (Throwable ignored) {
+            return Collections.emptySet();
+        }
+        return out;
     }
 
     private static boolean commitCachedApk(
@@ -203,7 +282,7 @@ public class ApkInstaller {
         InstallResultReceiver.BatchWaiter waiter = null;
         try {
             String cleanVer = CatalogParser.stripVersionPrefix(verStr);
-            listener.onProgress("Установка " + pkg + " (" + cleanVer + ")...");
+            listener.onProgress(ctx.getString(R.string.apk_prog_installing, pkg, cleanVer));
             pi = ctx.getPackageManager().getPackageInstaller();
             PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
                     PackageInstaller.SessionParams.MODE_FULL_INSTALL);
@@ -225,7 +304,7 @@ public class ApkInstaller {
                     int n;
                     while ((n = in.read(buf)) != -1) {
                         if (Thread.currentThread().isInterrupted()) {
-                            throw new InterruptedException("Установка отменена");
+                            throw new InterruptedException(ctx.getString(R.string.apk_err_install_cancelled));
                         }
                         out.write(buf, 0, n);
                     }
@@ -279,13 +358,23 @@ public class ApkInstaller {
         return sig[0] == 0x50 && sig[1] == 0x4B && sig[2] == 0x03 && sig[3] == 0x04;
     }
 
-    private static void downloadFile(String urlStr, File dst, Listener listener) throws Exception {
-        String curr = urlStr.replace(" ", "%20");
+    private static String upgradeSiteHttp(String urlStr) {
+        if (urlStr != null && urlStr.regionMatches(true, 0, "http://androidtvbox.ru/", 0, 23)) {
+            return "https://" + urlStr.substring(7);
+        }
+        return urlStr;
+    }
+
+    private static void downloadFile(Context ctx, String urlStr, File dst, Listener listener) throws Exception {
+        String curr = upgradeSiteHttp(urlStr.replace(" ", "%20"));
         for (int hop = 0; hop < 6; hop++) {
             if (Thread.currentThread().isInterrupted()) {
-                throw new InterruptedException("Скачивание отменено");
+                throw new InterruptedException(ctx.getString(R.string.apk_err_dl_cancelled));
             }
             URL url = new URL(curr);
+            if (!"https".equalsIgnoreCase(url.getProtocol())) {
+                throw new Exception(ctx.getString(R.string.apk_err_https_required));
+            }
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setInstanceFollowRedirects(false);
             conn.setConnectTimeout(20000);
@@ -303,13 +392,18 @@ public class ApkInstaller {
             if (code >= 300 && code < 400) {
                 String loc = conn.getHeaderField("Location");
                 conn.disconnect();
-                if (loc == null || loc.trim().isEmpty()) throw new Exception("Пустой редирект");
-                curr = new URL(url, loc.trim().replace(" ", "%20")).toString().replace(" ", "%20");
+                if (loc == null || loc.trim().isEmpty()) {
+                    throw new Exception(ctx.getString(R.string.apk_err_empty_redirect));
+                }
+                curr = upgradeSiteHttp(new URL(url, loc.trim().replace(" ", "%20")).toString().replace(" ", "%20"));
+                if (!"https".equalsIgnoreCase(new URL(curr).getProtocol())) {
+                    throw new Exception(ctx.getString(R.string.apk_err_https_required));
+                }
                 continue;
             }
             if (code != 200) {
                 conn.disconnect();
-                throw new Exception("HTTP " + code + " при скачивании APK");
+                throw new Exception(ctx.getString(R.string.apk_err_http_code, code));
             }
             long total = conn.getContentLengthLong();
             boolean ok = false;
@@ -321,7 +415,7 @@ public class ApkInstaller {
                 long lastUi = 0;
                 while ((n = in.read(buf)) != -1) {
                     if (Thread.currentThread().isInterrupted()) {
-                        throw new InterruptedException("Скачивание отменено");
+                        throw new InterruptedException(ctx.getString(R.string.apk_err_dl_cancelled));
                     }
                     fos.write(buf, 0, n);
                     got += n;
@@ -331,21 +425,19 @@ public class ApkInstaller {
                         if (total > 0) {
                             int pct = (int) Math.min(100L, (got * 100L) / total);
                             if (total >= 1024L * 1024L) {
-                                listener.onProgress(String.format(Locale.US,
-                                        "Скачивание: %d%% (%.1f / %.1f МБ)",
+                                listener.onProgress(ctx.getString(R.string.apk_prog_dl_pct_mb,
                                         pct, got / (1024.0 * 1024.0), total / (1024.0 * 1024.0)));
                             } else {
-                                listener.onProgress(String.format(Locale.US,
-                                        "Скачивание: %d%% (%.1f / %.1f КБ)",
+                                listener.onProgress(ctx.getString(R.string.apk_prog_dl_pct_kb,
                                         pct, got / 1024.0, total / 1024.0));
                             }
                         } else {
                             if (got >= 1024L * 1024L) {
-                                listener.onProgress(String.format(Locale.US,
-                                        "Скачивание: %.1f МБ", got / (1024.0 * 1024.0)));
+                                listener.onProgress(ctx.getString(R.string.apk_prog_dl_mb,
+                                        got / (1024.0 * 1024.0)));
                             } else {
-                                listener.onProgress(String.format(Locale.US,
-                                        "Скачивание: %.1f КБ", got / 1024.0));
+                                listener.onProgress(ctx.getString(R.string.apk_prog_dl_kb,
+                                        got / 1024.0));
                             }
                         }
                     }
@@ -362,6 +454,6 @@ public class ApkInstaller {
             }
             return;
         }
-        throw new Exception("Слишком много редиректов при скачивании");
+        throw new Exception(ctx.getString(R.string.apk_err_too_many_redirects));
     }
 }

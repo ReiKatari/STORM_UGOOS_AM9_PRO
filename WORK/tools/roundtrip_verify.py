@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end roundtrip verification of the final Amlogic Burn 2 .img (Build 23).
+"""End-to-end roundtrip verification of the final Amlogic Burn 2 .img (Build 25).
 
 Runs inside Docker (with /work and /sdk mounted) or auto-reinvokes itself inside Docker.
 Verifies:
@@ -10,9 +10,9 @@ Verifies:
 4. All 8 Group A EROFS partitions: fsck.erofs, UUID, capabilities, root metadata, ALL DELETE_PATHS
    absent, ALL ADD_DIRS/ADD_FILES modes/uid/gid/SELinux xattrs, ALL surviving stock inodes parity,
    byte-for-byte content match of every injected & replaced file (including all 14 Vosk files and
-   bootanimation.zip), XML/JSON validity, shell syntax (`sh -n`) on all 5 `storm_*.sh`,
-   Build 23 script/config/vendor invariants (no false-green stock assertions),
-   and `apksigner verify` + cert SHA-256 pinning (when WORK/apks/apks_audit.json is present).
+   bootanimation.zip), XML/JSON validity, shell syntax (`sh -n`) on all 6 `storm_*.sh`,
+   Build 25 script/config/vendor invariants (no false-green stock assertions),
+   and `apksigner verify` + cert SHA-256 pinning & explicit exception policy (`WORK/apks/apks_audit.json`).
 """
 import hashlib
 import json
@@ -46,32 +46,37 @@ def strip_sh_comments(text: str) -> str:
     return "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("#"))
 
 
-def load_cert_pins(work: Path) -> dict:
-    """Load expected APK signer SHA-256 pins from WORK/apks/apks_audit.json if present."""
+def load_apk_audit(work: Path) -> dict:
+    """Load expected APK audit records (cert_sha256, signature_trust, exceptions) from WORK/apks/apks_audit.json."""
     audit_p = work / "apks" / "apks_audit.json"
     if not audit_p.is_file():
-        return {}
+        raise RuntimeError(f"Missing APK audit file (fail-closed): {audit_p}")
     data = json.loads(audit_p.read_text(encoding="utf-8"))
-    pins = {}
-    if isinstance(data, dict):
-        items = data.get("apks", data.get("files", data))
-        if isinstance(items, dict):
-            for k, v in items.items():
-                if isinstance(v, dict):
-                    pin = v.get("cert_sha256") or v.get("signer_sha256") or v.get("signer_cert_sha256")
-                    if pin:
-                        pins[Path(k).name] = pin.lower()
-        elif isinstance(items, list):
-            for row in items:
-                if isinstance(row, dict):
-                    fn = row.get("file") or row.get("apk") or row.get("name")
-                    pin = row.get("cert_sha256") or row.get("signer_sha256") or row.get("signer_cert_sha256")
-                    if fn and pin:
-                        pins[Path(fn).name] = pin.lower()
-    return pins
+    if not isinstance(data, dict):
+        raise RuntimeError("Invalid apks_audit.json root format")
+    items = data.get("apks", data.get("files", data))
+    records = {}
+    if isinstance(items, dict):
+        for k, v in items.items():
+            if isinstance(v, dict):
+                pin = v.get("cert_sha256") or v.get("signer_sha256") or v.get("signer_cert_sha256")
+                if pin:
+                    rec = dict(v)
+                    rec["cert_sha256"] = pin.lower()
+                    records[Path(k).name] = rec
+    elif isinstance(items, list):
+        for row in items:
+            if isinstance(row, dict):
+                fn = row.get("file") or row.get("apk") or row.get("name")
+                pin = row.get("cert_sha256") or row.get("signer_sha256") or row.get("signer_cert_sha256")
+                if fn and pin:
+                    rec = dict(row)
+                    rec["cert_sha256"] = pin.lower()
+                    records[Path(fn).name] = rec
+    return records
 
 
-def verify_apk_signature(apk_path: Path, apksigner_jar: Path, expected_cert_sha256: str = None):
+def verify_apk_signature(apk_path: Path, apksigner_jar: Path, audit_rec: dict = None, require_audit: bool = False):
     r = subprocess.run(
         ["java", "-jar", str(apksigner_jar), "verify", "--verbose", "--print-certs", str(apk_path)],
         capture_output=True, text=True, errors="replace",
@@ -82,8 +87,22 @@ def verify_apk_signature(apk_path: Path, apksigner_jar: Path, expected_cert_sha2
     if not m:
         raise RuntimeError(f"Could not parse signer SHA-256 for {apk_path.name}")
     got_pin = m.group(1).lower()
-    if expected_cert_sha256 and got_pin != expected_cert_sha256.lower():
-        raise RuntimeError(f"Signer cert pin mismatch for {apk_path.name}: got {got_pin}, expected {expected_cert_sha256}")
+    dn_m = re.search(r"Signer #1 certificate DN:\s*(.+)", r.stdout)
+    got_dn = dn_m.group(1).strip() if dn_m else ""
+
+    if require_audit and audit_rec is None:
+        raise RuntimeError(f"Unpinned preinstall APK in apks_audit.json (fail-closed): {apk_path.name}")
+    if audit_rec is not None:
+        expected_pin = audit_rec["cert_sha256"].lower()
+        if got_pin != expected_pin:
+            raise RuntimeError(f"Signer cert pin mismatch for {apk_path.name}: got {got_pin}, expected {expected_pin}")
+        trust = audit_rec.get("signature_trust", "")
+        if "CN=Android Debug" in got_dn:
+            if trust != "approved_exception" or not audit_rec.get("allow_debug_signer") or not audit_rec.get("exception_reason"):
+                raise RuntimeError(f"Unapproved Android Debug signer on {apk_path.name}: {got_dn}")
+        if any(tok in got_dn for tok in ("rockz5555", "CN=Anatole")):
+            if trust != "approved_exception" or not audit_rec.get("exception_reason"):
+                raise RuntimeError(f"Unapproved third-party repack signer on {apk_path.name}: {got_dn}")
     return got_pin
 
 
@@ -110,7 +129,7 @@ def main():
     hdr = json.loads((work / "analysis" / "img_header.json").read_text(encoding="utf-8"))
     item_sz = hdr["item_sz"]
     add_dirs, add_files = bcf.build_add_maps(work)
-    cert_pins = load_cert_pins(work)
+    apk_audit = load_apk_audit(work)
     apksigner_jar = Path(f"/sdk/build-tools/{cfg.BUILD_TOOLS}/lib/apksigner.jar")
     if not apksigner_jar.is_file():
         raise RuntimeError(f"Missing apksigner.jar inside container: {apksigner_jar} (mount SDK at /sdk:ro)")
@@ -260,8 +279,15 @@ def main():
                     if sh_chk.returncode != 0:
                         raise RuntimeError(f"sh -n failed on {name}{rel}: {sh_chk.stderr}")
                 elif rel.endswith(".apk"):
-                    pin = verify_apk_signature(a, apksigner_jar, cert_pins.get(Path(src_rel).name))
-                    apk_pins_seen[Path(src_rel).name] = pin
+                    is_preinstall = (name == "product_a" and rel.startswith("/preinstall/"))
+                    apk_name = Path(src_rel).name
+                    pin = verify_apk_signature(
+                        a,
+                        apksigner_jar,
+                        apk_audit.get(apk_name),
+                        require_audit=is_preinstall,
+                    )
+                    apk_pins_seen[apk_name] = pin
             for rel, src_rel, force_lf in bcf.REPLACE_FILES[name]:
                 a = ext / rel.lstrip("/")
                 if not a.is_file():
@@ -276,7 +302,7 @@ def main():
                 flush=True,
             )
 
-            # 3c. Partition-specific Build 23 invariants (every check asserts a real delta vs stock)
+            # 3c. Partition-specific Build 25 invariants (every check asserts a real delta vs stock)
             if name == "product_a":
                 if (ext / "etc/storm_atvsearch_prefs.xml").exists():
                     raise RuntimeError("Obsolete storm_atvsearch_prefs.xml still present in product_a")
@@ -289,6 +315,8 @@ def main():
                     "persist.sys.pointer_timeout=0",
                     "persist.adb.tls_server.enable=1",
                     "ro.config.density_override=240",
+                    f"ro.storm.build_num={cfg.BUILD_NUM}",
+                    f"ro.storm.fw_version={cfg.FW_VERSION}",
                 ):
                     if p_req not in pbp:
                         raise RuntimeError(f"Missing product_a prop: {p_req}")
@@ -334,7 +362,23 @@ def main():
 
                 aot = (ext / "bin/storm_aot.sh").read_text(encoding="utf-8")
                 if f"persist.storm.aot_ver {cfg.BUILD_NUM}" not in aot or "org.smarttube.stable" not in aot:
-                    raise RuntimeError("Missing Build 23 AOT checks in storm_aot.sh")
+                    raise RuntimeError(f"Missing Build {cfg.BUILD_NUM} AOT checks in storm_aot.sh")
+
+                ota = (ext / "bin/storm_ota.sh").read_text(encoding="utf-8")
+                for req in (
+                    "validate_headers",
+                    "FILE_HASH=",
+                    "FILE_SIZE=",
+                    "METADATA_HASH=",
+                    "METADATA_SIZE=",
+                    "/dev/storm_ota.cancel",
+                    "$LOCK_DIR/pid",
+                    "update_engine_client",
+                    "--update",
+                    "cleanup_payload",
+                ):
+                    if req not in ota:
+                        raise RuntimeError(f"Missing in storm_ota.sh: {req!r}")
 
                 rc = (ext / "etc/init/storm_defaults.rc").read_text(encoding="utf-8")
                 if "start storm_zapret" not in rc or "sys.boot_completed=1 && property:persist.storm.run_aot=1" not in rc:
@@ -348,6 +392,10 @@ def main():
                     "torrserve_req",
                     "--ip-id=zero",
                     "handle_game_mode_request",
+                    "/dev/storm_gm_orig_gpu_gov",
+                    "handle_hdr_request",
+                    "handle_hdmi_awake_request",
+                    "handle_ota_request",
                     "PREROUTING",
                 ):
                     if req not in zp:
@@ -413,7 +461,14 @@ def main():
                 gkl = (ext / "system/usr/keylayout/Generic.kl").read_text(encoding="utf-8")
                 if "key 582   SEARCH" not in gkl or "key 583   SEARCH" not in gkl:
                     raise RuntimeError("Generic.kl not patched")
-                print(f"  OK system_a: Build {cfg.BUILD_NUM} props/AtvRemoteService/keylayouts verified", flush=True)
+                import zipfile as _zf
+                with _zf.ZipFile(ext / "system/etc/security/otacerts.zip", "r") as zf:
+                    certs = set(zf.namelist())
+                if "testkey.x509.pem" in certs:
+                    raise RuntimeError(f"Forbidden AOSP testkey.x509.pem found in otacerts.zip: {certs}")
+                if certs != {"storm_ota.x509.pem"}:
+                    raise RuntimeError(f"otacerts.zip must contain only storm_ota.x509.pem, got: {certs}")
+                print(f"  OK system_a: Build {cfg.BUILD_NUM} props/AtvRemoteService/keylayouts/otacerts(STORM-only) verified", flush=True)
 
             elif name == "vendor_a":
                 bp = (ext / "build.prop").read_text(encoding="utf-8").splitlines()
@@ -426,7 +481,7 @@ def main():
                     "dalvik.vm.heapsize=512m",
                     "dalvik.vm.heapminfree=2m",
                     "dalvik.vm.heapmaxfree=16m",
-                    # Stock VSync offsets (app 2 ms <= sf 4 ms) restored in Build 23
+                    # Stock VSync offsets (app 2 ms <= sf 4 ms) preserved since Build 23
                     "ro.surface_flinger.vsync_event_phase_offset_ns=2000000",
                     "ro.surface_flinger.vsync_sf_event_phase_offset_ns=4000000",
                     "persist.vendor.mouse_touch_input=1",
@@ -444,6 +499,7 @@ def main():
                     "ro.surface_flinger.use_content_detection_for_refresh_rate=false",
                     "ro.sf.lcd_density=240",
                     "vendor.tv.hdmi.device_volume_behavior=0",
+                    "persist.sys.hdmi.keep_awake=true",
                 ):
                     if req not in bp:
                         raise RuntimeError(f"Missing vendor_a prop: {req}")
@@ -468,6 +524,8 @@ def main():
                 afr_list = (ext / "etc/default_afr_apps_list").read_text(encoding="utf-8")
                 if "net.gtvbox.videoplayer" in afr_list or "net.gtvbox.vimuhd" in afr_list:
                     raise RuntimeError("Vimu still blocklisted in default_afr_apps_list")
+                if "org.smarttube.stable" not in afr_list:
+                    raise RuntimeError("org.smarttube.stable missing from default_afr_apps_list")
                 if "wait,zramsize=60%" not in (ext / "etc/fstab.amlogic").read_text(encoding="utf-8"):
                     raise RuntimeError("zramsize=60% missing in fstab.amlogic")
                 th = json.loads((ext / "etc/thermal_info_config.json").read_text(encoding="utf-8"))
@@ -520,7 +578,7 @@ def main():
         ok += 1
 
     shutil.rmtree(out, ignore_errors=True)
-    print(f"\nVerified {len(apk_pins_seen)} APK signatures inside final .img (pins loaded={len(cert_pins)})")
+    print(f"\nVerified {len(apk_pins_seen)} APK signatures inside final .img (audit records={len(apk_audit)})")
     for k in sorted(apk_pins_seen):
         print(f"  APK_CERT {k:32s} {apk_pins_seen[k]}")
     print("\n| partition | bytes | sha256 | fsck |")

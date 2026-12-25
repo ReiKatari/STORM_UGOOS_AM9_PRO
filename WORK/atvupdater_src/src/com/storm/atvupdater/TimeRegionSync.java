@@ -356,7 +356,7 @@ public final class TimeRegionSync {
             return t;
         });
         try {
-            // Phase 1: Parallel race of fast Stratum-1 SNTP hosts + plain HTTP Date probes + ip-api.com
+            // Phase 1: Parallel race of fast Stratum-1 SNTP hosts (works on cold boot) + HTTPS Date probes
             List<Callable<ProbeResult>> phase1 = new ArrayList<Callable<ProbeResult>>();
             if (autoTime) {
                 for (int i = 0; i < 5; i++) {
@@ -364,23 +364,19 @@ public final class TimeRegionSync {
                     phase1.add(() -> new ProbeResult("sntp:" + host, querySntp(host), null, false));
                 }
                 phase1.add(() -> {
-                    HttpResult res = fetchHttp("http://captive.apple.com/hotspot-detect.html", "HEAD", false);
+                    HttpResult res = fetchHttp("https://connectivitycheck.gstatic.com/generate_204", "HEAD", false);
                     long d = res != null ? res.dateMs : -1L;
-                    return new ProbeResult("http_date:captive.apple.com", d, null, false);
+                    return new ProbeResult("https_date:gstatic", d, null, false);
                 });
                 phase1.add(() -> {
-                    HttpResult res = fetchHttp("http://detectportal.firefox.com/canonical.html", "HEAD", false);
+                    HttpResult res = fetchHttp("https://detectportal.firefox.com/canonical.html", "HEAD", false);
                     long d = res != null ? res.dateMs : -1L;
-                    return new ProbeResult("http_date:firefox", d, null, false);
+                    return new ProbeResult("https_date:firefox", d, null, false);
                 });
             }
             phase1.add(() -> {
-                HttpResult res = fetchHttp("http://ip-api.com/json/?fields=status,timezone", "GET", true);
-                if (res == null) {
-                    return new ProbeResult("ip-api.com", -1L, null, true);
-                }
-                String tz = parseIpApiTimezone(res.body);
-                return new ProbeResult("ip-api.com", res.dateMs, tz, true);
+                String tz = fetchGeoJsonTimezone("https://get.geojs.io/v1/ip/geo.json", "timezone", null);
+                return new ProbeResult("get.geojs.io", -1L, tz, true);
             });
 
             CompletionService<ProbeResult> ecs1 = new ExecutorCompletionService<ProbeResult>(pool);
@@ -435,13 +431,13 @@ public final class TimeRegionSync {
             }
             cancelAll(futs1);
 
-            // Quick parallel UTC fallback if SNTP + apple + ip-api all failed (e.g. strict UDP/CDN filtering)
+            // Quick parallel UTC fallback over SNTP + HTTPS Date if Phase 1 timed out
             if (autoTime && !timeApplied && !Thread.currentThread().isInterrupted()) {
                 List<Callable<ProbeResult>> fb = new ArrayList<Callable<ProbeResult>>();
                 fb.add(() -> new ProbeResult("https:yandex.ru", fetchYandexTimeMs(), null, false));
                 fb.add(() -> {
-                    HttpResult r = fetchHttp("http://connectivitycheck.gstatic.com/generate_204", "HEAD", false);
-                    return new ProbeResult("http_date:gstatic", r != null ? r.dateMs : -1L, null, false);
+                    HttpResult r = fetchHttp("https://www.google.com/generate_204", "HEAD", false);
+                    return new ProbeResult("https_date:google", r != null ? r.dateMs : -1L, null, false);
                 });
                 fb.add(() -> new ProbeResult("sntp:" + SNTP_HOSTS[5], querySntp(SNTP_HOSTS[5]), null, false));
                 fb.add(() -> new ProbeResult("sntp:" + SNTP_HOSTS[6], querySntp(SNTP_HOSTS[6]), null, false));
@@ -697,9 +693,15 @@ public final class TimeRegionSync {
     }
 
     private static HttpResult fetchHttp(String urlStr, String method, boolean readBody) {
+        if (urlStr == null || !urlStr.regionMatches(true, 0, "https://", 0, 8)) {
+            return null;
+        }
         HttpURLConnection conn = null;
         try {
             URL url = new URL(urlStr);
+            if (!"https".equalsIgnoreCase(url.getProtocol())) {
+                return null;
+            }
             conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod(method);
             conn.setInstanceFollowRedirects(false);

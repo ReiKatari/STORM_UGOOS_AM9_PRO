@@ -185,7 +185,7 @@ public class CatalogParser {
      */
     public static String extractJsonArray(String raw) throws Exception {
         if (raw == null) {
-            throw new Exception("Пустой ответ сервера");
+            throw new Exception("Empty server response");
         }
         int start = 0;
         int n = raw.length();
@@ -217,11 +217,11 @@ public class CatalogParser {
         }
         String preview = raw.substring(start, Math.min(n, start + 80))
                 .replace('\n', ' ').replace('\r', ' ');
-        throw new Exception("Сервер вернул не JSON: " + preview);
+        throw new Exception("Server did not return JSON: " + preview);
     }
 
     public static String extractJsonObject(String raw) throws Exception {
-        if (raw == null) throw new Exception("Пустой ответ сервера");
+        if (raw == null) throw new Exception("Empty server response");
         int n = raw.length();
         for (int i = 0; i < n; i++) {
             if (raw.charAt(i) != '{') continue;
@@ -232,7 +232,7 @@ public class CatalogParser {
                 if (end > i) return raw.substring(i, end + 1);
             }
         }
-        throw new Exception("Объект JSON не найден в ответе");
+        throw new Exception("JSON object not found in response");
     }
 
     private static int findBalancedEnd(String s, int openIdx, char openCh, char closeCh) {
@@ -265,11 +265,22 @@ public class CatalogParser {
         return -1;
     }
 
+    private static String upgradeSiteHttp(String urlStr) {
+        if (urlStr == null) return "";
+        if (urlStr.regionMatches(true, 0, "http://androidtvbox.ru/", 0, 23)) {
+            return "https://" + urlStr.substring(7);
+        }
+        return urlStr;
+    }
+
     public static HttpResult httpGet(String urlStr, int connectMs, int readMs) throws IOException {
         String ua = UA_CHROME;
-        String curr = urlStr;
+        String curr = upgradeSiteHttp(urlStr);
         for (int hop = 0; hop < 6; hop++) {
             URL u = new URL(curr);
+            if (!"https".equalsIgnoreCase(u.getProtocol())) {
+                throw new IOException("HTTPS required: " + curr);
+            }
             HttpURLConnection conn = (HttpURLConnection) u.openConnection();
             conn.setInstanceFollowRedirects(false);
             conn.setConnectTimeout(connectMs);
@@ -284,9 +295,13 @@ public class CatalogParser {
                 if (code >= 300 && code < 400) {
                     String loc = conn.getHeaderField("Location");
                     if (loc == null || loc.isEmpty()) {
-                        throw new IOException("Пустой Redirect Location");
+                        throw new IOException("Empty redirect Location");
                     }
-                    curr = new URL(u, loc.trim().replace(" ", "%20")).toString();
+                    String next = upgradeSiteHttp(new URL(u, loc.trim().replace(" ", "%20")).toString());
+                    if (!"https".equalsIgnoreCase(new URL(next).getProtocol())) {
+                        throw new IOException("Blocked insecure redirect: " + next);
+                    }
+                    curr = next;
                     continue;
                 }
                 if ((code == 403 || code == 406) && ua.equals(UA_CHROME)) {
@@ -313,7 +328,7 @@ public class CatalogParser {
                 conn.disconnect();
             }
         }
-        throw new IOException("Слишком много редиректов: " + urlStr);
+        throw new IOException("Too many redirects: " + urlStr);
     }
 
     private static String getHeaderIgnoreCase(HttpURLConnection conn, String target) {
@@ -410,7 +425,7 @@ public class CatalogParser {
         }
 
         if (resultArr == null || resultArr.length() == 0) {
-            throw new Exception(errs.length() > 0 ? errs.toString() : "Сайт недоступен");
+            throw new Exception(errs.length() > 0 ? errs.toString() : ctx.getString(R.string.cat_site_unavailable));
         }
 
         String out = resultArr.toString();
@@ -434,7 +449,7 @@ public class CatalogParser {
                         return merged;
                     }
                     if (res.code != 200) {
-                        throw new IOException("HTTP " + res.code + " стр." + page);
+                        throw new IOException("HTTP " + res.code + " p." + page);
                     }
                     extractJsonArray(res.body);
                     okRes = res;
@@ -887,8 +902,10 @@ public class CatalogParser {
                 href = "https:" + href;
             } else if (href.startsWith("/")) {
                 href = BASE_URL + href;
+            } else {
+                href = upgradeSiteHttp(href);
             }
-            if (!(href.startsWith("https://") || href.startsWith("http://")) || !seenUrls.add(href)) continue;
+            if (!href.startsWith("https://") || !seenUrls.add(href)) continue;
             String rawText = sanitizeText(Html.fromHtml(m.group(2), Html.FROM_HTML_MODE_LEGACY).toString());
             Model.ApkVariant v = new Model.ApkVariant();
             v.url = href;

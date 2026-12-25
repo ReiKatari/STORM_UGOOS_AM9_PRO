@@ -115,6 +115,8 @@ TEXT_PATCHES = {
                 ("persist.sys.pointer_timeout=", "persist.sys.pointer_timeout=0\n"),
                 ("persist.adb.tls_server.enable=", "persist.adb.tls_server.enable=1\n"),
                 ("ro.config.density_override=", "ro.config.density_override=240\n"),
+                ("ro.storm.build_num=", f"ro.storm.build_num={cfg.BUILD_NUM}\n"),
+                ("ro.storm.fw_version=", f"ro.storm.fw_version={cfg.FW_VERSION}\n"),
             ],
         },
     },
@@ -183,6 +185,7 @@ TEXT_PATCHES = {
                 ("ro.sf.lcd_density=320", "ro.sf.lcd_density=240"),
                 ("ro.surface_flinger.max_graphics_width=1920", "ro.surface_flinger.max_graphics_width=3840"),
                 ("ro.surface_flinger.max_graphics_height=1080", "ro.surface_flinger.max_graphics_height=2160"),
+                ("persist.sys.hdmi.keep_awake=false", "persist.sys.hdmi.keep_awake=true"),
             ],
             "append_lines": [
                 ("persist.vendor.filter.non16_9=", "persist.vendor.filter.non16_9=false\n"),
@@ -204,11 +207,12 @@ TEXT_PATCHES = {
             ],
         },
         "/etc/default_afr_apps_list": {
-            # AFR blocklist: remove Vimu (so system AFR drives Vimu) and deleted preinstalls
+            # AFR blocklist: remove Vimu (so system AFR drives Vimu) and deleted preinstalls; exclude SmartTube stable
             "replacements": [
                 ("net.gtvbox.vimuhd\n", ""),
                 ("net.gtvbox.videoplayer\n", ""),
                 ("com.uapplication.uplayer\ncom.uapplication.uplayer.beta\ncom.ghisler.android.TotalCommander\n", ""),
+                ("com.teamsmart.videomanager.tv", "com.teamsmart.videomanager.tv\norg.smarttube.stable"),
             ],
         },
         "/etc/init/android.hardware.graphics.composer@3.2-service.droidlogic.rc": {
@@ -482,6 +486,7 @@ BASE_ADD_FILES = {
         ("/bin/storm_delayed.sh", "build/scripts/storm_delayed.sh", 0o755, 0, 2000, SELINUX_SYS, True),
         ("/bin/storm_aot.sh", "build/scripts/storm_aot.sh", 0o755, 0, 2000, SELINUX_SYS, True),
         ("/bin/storm_zapret.sh", "build/scripts/storm_zapret.sh", 0o755, 0, 2000, SELINUX_SYS, True),
+        ("/bin/storm_ota.sh", "build/scripts/storm_ota.sh", 0o755, 0, 2000, SELINUX_SYS, True),
         ("/bin/nfqws", "build/zapret/nfqws", 0o755, 0, 2000, SELINUX_SYS, False),
         ("/etc/zapret/youtube_hosts.txt", "build/scripts/storm_zapret_hosts.txt", 0o644, 0, 0, SELINUX_SYS, True),
         ("/etc/zapret/tls_clienthello_www_google_com.bin", "build/zapret/tls_clienthello_www_google_com.bin", 0o644, 0, 0, SELINUX_SYS, False),
@@ -518,7 +523,9 @@ REPLACE_FILES = {
         ("/lib64/hw/hwcomposer.amlogic.so", "build/vendor/lib64/hw/hwcomposer.amlogic.so", False),
     ],
     "system_ext_a": [],
-    "system_a": [],
+    "system_a": [
+        ("/system/etc/security/otacerts.zip", "build/otacerts.zip", False),
+    ],
 }
 
 

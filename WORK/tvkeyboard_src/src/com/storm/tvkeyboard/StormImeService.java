@@ -1079,7 +1079,7 @@ public class StormImeService extends InputMethodService {
             Notification notif = nb
                     .setContentTitle("STORM TV Keyboard")
                     .setContentText("Офлайн-распознавание голоса")
-                    .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+                    .setSmallIcon(R.drawable.ic_mic)
                     .setOngoing(true)
                     .build();
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
