@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes'?>
+<preferred-activities>
+    <item name="com.tvvoicesearch.app/com.tvvoicesearch.app.VoiceSearchActivity">
+        <filter>
+            <action name="android.intent.action.ASSIST" />
+            <cat name="android.intent.category.DEFAULT" />
+        </filter>
+    </item>
+    <item name="com.tvvoicesearch.app/com.tvvoicesearch.app.VoiceSearchActivity">
+        <filter>
+            <action name="android.intent.action.VOICE_ASSIST" />
+            <cat name="android.intent.category.DEFAULT" />
+        </filter>
+    </item>
+    <item name="com.tvvoicesearch.app/com.tvvoicesearch.app.VoiceSearchActivity">
+        <filter>
+            <action name="android.search.action.GLOBAL_SEARCH" />
+            <cat name="android.intent.category.DEFAULT" />
+        </filter>
+    </item>
+    <item name="com.tvvoicesearch.app/com.tvvoicesearch.app.VoiceSearchActivity">
+        <filter>
+            <action name="android.intent.action.SEARCH" />
+            <cat name="android.intent.category.DEFAULT" />
+        </filter>
+    </item>
+    <item name="com.tvvoicesearch.app/com.tvvoicesearch.app.VoiceSearchActivity">
+        <filter>
+            <action name="android.intent.action.WEB_SEARCH" />
+            <cat name="android.intent.category.DEFAULT" />
+        </filter>
+    </item>
+    <item name="com.tvvoicesearch.app/com.tvvoicesearch.app.VoiceSearchActivity">
+        <filter>
+            <action name="android.speech.action.RECOGNIZE_SPEECH" />
+            <cat name="android.intent.category.DEFAULT" />
+        </filter>
+    </item>
+    <item name="com.tvvoicesearch.app/com.tvvoicesearch.app.VoiceSearchActivity">
+        <filter>
+            <action name="android.speech.action.WEB_SEARCH" />
+            <cat name="android.intent.category.DEFAULT" />
+        </filter>
+    </item>
+    <item name="com.tvvoicesearch.app/com.tvvoicesearch.app.VoiceSearchActivity">
+        <filter>
+            <action name="android.speech.action.VOICE_SEARCH_HANDS_FREE" />
+            <cat name="android.intent.category.DEFAULT" />
+        </filter>
+    </item>
+</preferred-activities>

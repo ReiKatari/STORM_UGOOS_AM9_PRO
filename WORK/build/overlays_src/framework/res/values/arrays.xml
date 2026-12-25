@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="config_ntpServers">
+        <item>ntp://ntp1.vniiftri.ru</item>
+        <item>ntp://ntp2.vniiftri.ru</item>
+        <item>ntp://ru.pool.ntp.org</item>
+        <item>ntp://0.ru.pool.ntp.org</item>
+        <item>ntp://1.ru.pool.ntp.org</item>
+        <item>ntp://pool.ntp.org</item>
+        <item>ntp://0.pool.ntp.org</item>
+        <item>ntp://ntp.msk-ix.ru</item>
+        <item>ntp://time.cloudflare.com</item>
+    </string-array>
+</resources>

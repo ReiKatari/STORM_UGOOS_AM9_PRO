@@ -1,0 +1,30 @@
+FROM am9pro-tools:local
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    autoconf \
+    automake \
+    libtool \
+    liblz4-dev \
+    libzstd-dev \
+    liblzma-dev \
+    uuid-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY deps/erofs-utils_1.8.10.orig.tar.gz /tmp/
+COPY patch_erofs.py /tmp/
+
+RUN mkdir -p /tmp/erofs-src \
+    && tar -xzf /tmp/erofs-utils_1.8.10.orig.tar.gz -C /tmp/erofs-src --strip-components=1 \
+    && python3 /tmp/patch_erofs.py /tmp/erofs-src \
+    && cd /tmp/erofs-src \
+    && ./autogen.sh \
+    && ./configure --prefix=/usr/local --enable-lz4 --with-libzstd --disable-fuse \
+    && make -j4 \
+    && make install \
+    && hash -r \
+    && /usr/local/bin/dump.erofs -V \
+    && rm -rf /tmp/erofs-src /tmp/erofs-utils_1.8.10.orig.tar.gz /tmp/patch_erofs.py
+
+WORKDIR /work

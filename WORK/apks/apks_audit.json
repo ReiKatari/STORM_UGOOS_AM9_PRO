@@ -1,0 +1,253 @@
+{
+  "AdGuardTV.apk": {
+    "size": 44172787,
+    "sha256": "c004f081720eae0f580a0ac7aacbf624668a875e3e0ae9b26b823d5531196314",
+    "package": "com.adguard.android",
+    "versionCode": 42423002,
+    "versionName": "4.16.3",
+    "minSdk": null,
+    "targetSdk": 36,
+    "native_code": [
+      "'arm64-v8a'"
+    ],
+    "zipalign_p4_rc": 0,
+    "apksigner_verified": true,
+    "cert_sha256": "0cfb4663831a0fb8d6973aad44e221a8ba78f7f684bd0b17d3b44bec82316484",
+    "cert_dn": "CN=\"rockz5555 OU=Droid Freedom Unit O=Droid Freedom Inc L=Unknown S=Unknown C=LK\"",
+    "signing_status": "mod/repack (rockz5555 / Droid Freedom Inc, pre-unlocked TV VPN)"
+  },
+  "AmneziaWG.apk": {
+    "size": 17839913,
+    "sha256": "74f109a948f012e8b90b4055e98bb9bee77bbb8e5d0fe7d5a057dd9698009697",
+    "package": "org.amnezia.awg",
+    "versionCode": 12,
+    "versionName": "3.1.20260813",
+    "minSdk": null,
+    "targetSdk": 36,
+    "native_code": [
+      "'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'"
+    ],
+    "zipalign_p4_rc": 0,
+    "apksigner_verified": true,
+    "cert_sha256": "76e3a7128368b69e24f752247cee4dbfe9bda4870d95e829cdb99548eb339f90",
+    "cert_dn": "CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US",
+    "signing_status": "official upstream (AmneziaWG Android build)"
+  },
+  "ATVSearch.apk": {
+    "size": 4940791,
+    "sha256": "948ac0a9a5753920a3dc6edf86ddbad22e4e7cf7e4ba10c0348ebe4044bd426c",
+    "package": "com.tvvoicesearch.app",
+    "versionCode": 61,
+    "versionName": "7.0",
+    "minSdk": null,
+    "targetSdk": 37,
+    "native_code": [],
+    "zipalign_p4_rc": 0,
+    "apksigner_verified": true,
+    "cert_sha256": "f651ecc2f5e06e9b7ee2ed7c0a44e58362260055d08b53a93e1f04233e6cb589",
+    "cert_dn": "CN=slavenja, OU=ATVRUsearch, O=slavenja, L=Moscow, ST=Moscow, C=RU",
+    "signing_status": "official (slavenja / ATVRUsearch)"
+  },
+  "Lampa.apk": {
+    "size": 11870589,
+    "sha256": "88a000416e481368219f49f138051cd696ec11a7e05cfd33580db0f4d96e14fd",
+    "package": "top.rootu.lampa",
+    "versionCode": 611,
+    "versionName": "1.14.1",
+    "minSdk": null,
+    "targetSdk": 28,
+    "native_code": [
+      "'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'"
+    ],
+    "zipalign_p4_rc": 0,
+    "apksigner_verified": true,
+    "cert_sha256": "8adaaa27bf99293ec260fe372e77d142ac9166fe339f348f1148a3bf987d9872",
+    "cert_dn": "CN=top.rootu",
+    "signing_status": "official (top.rootu / Lampa)"
+  },
+  "Lift.apk": {
+    "size": 22554006,
+    "sha256": "bc8a3003b0f133f94aa30601543e318da6be45fd5ba8aef918a19bee63705b6d",
+    "package": "io.lift.app",
+    "versionCode": 43,
+    "versionName": "0.2.52",
+    "minSdk": null,
+    "targetSdk": 34,
+    "native_code": [
+      "'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'"
+    ],
+    "zipalign_p4_rc": 0,
+    "apksigner_verified": true,
+    "cert_sha256": "ccc96373b012b745844558a28edef61e6b2e06fcb43d7d6bbb5f4446379f3c01",
+    "cert_dn": "C=DE, ST=Germany, L=Berlin, O=LIFT, OU=Mobile, CN=Werner Heisenberg",
+    "signing_status": "official (LIFT)"
+  },
+  "LiftTorrent.apk": {
+    "size": 41314192,
+    "sha256": "fe2fe1a3cd9866551637efcc64314b18aed221d657f82088cc268472f9e7ad37",
+    "package": "io.lift.torrent.plugin",
+    "versionCode": 2,
+    "versionName": "0.2.0",
+    "minSdk": null,
+    "targetSdk": 34,
+    "native_code": [
+      "'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'"
+    ],
+    "zipalign_p4_rc": 0,
+    "apksigner_verified": true,
+    "cert_sha256": "f1c85276d9704d5b1f88c99e19fc27f4bd5a4bf088f99f57d5d73327e1f3e2ea",
+    "cert_dn": "C=US, O=Android, CN=Android Debug",
+    "signing_status": "upstream debug-signed (api.twemd.ws/app/torrent.apk, Android Debug key)"
+  },
+  "LocalSend.apk": {
+    "size": 46890169,
+    "sha256": "9e392521bab55d38a893b506da66700a5712b874fea63182932ed0b8aa8ccf2d",
+    "package": "org.localsend.localsend_app",
+    "versionCode": 663,
+    "versionName": "1.19.1",
+    "minSdk": null,
+    "targetSdk": 37,
+    "native_code": [
+      "'arm64-v8a'"
+    ],
+    "zipalign_p4_rc": 0,
+    "apksigner_verified": true,
+    "cert_sha256": "3220c353a73cfbd0c2f3052471c445324cf452bcba26de1c473a52fe5c44e1d6",
+    "cert_dn": "O=LocalSend",
+    "signing_status": "official (LocalSend)"
+  },
+  "MoeTV.apk": {
+    "size": 7707577,
+    "sha256": "bce528b2b43dcb9222f003278d3fa30432f5dec04f4d92293c005f2e6cdce6cc",
+    "package": "com.github.dimzon.owntv",
+    "versionCode": 285,
+    "versionName": "1.33",
+    "minSdk": null,
+    "targetSdk": 36,
+    "native_code": [
+      "'arm64-v8a' 'armeabi-v7a' 'x86_64'"
+    ],
+    "zipalign_p4_rc": 0,
+    "apksigner_verified": true,
+    "cert_sha256": "2961a2a3a5495f75e599330a43c5e8824554771482b76feaa7e9d46cc83afcec",
+    "cert_dn": "CN=OwnTV, O=dimzon, C=RU",
+    "signing_status": "official (dimzon / OwnTV)"
+  },
+  "NUM.apk": {
+    "size": 17780870,
+    "sha256": "92b8256d55793705b3bdd71b796fdf4bb831fb11fce40088e6189b3a66f5eb32",
+    "package": "ru.yourok.num",
+    "versionCode": 155,
+    "versionName": "1.0.155",
+    "minSdk": null,
+    "targetSdk": 29,
+    "native_code": [
+      "'arm64-v8a' 'armeabi-v7a'"
+    ],
+    "zipalign_p4_rc": 0,
+    "apksigner_verified": true,
+    "cert_sha256": "870dd0e9f539439e052644d5d94fa014905410a2f0e298112775e4252292b190",
+    "cert_dn": "CN=YouROK, C=RU",
+    "signing_status": "official (YouROK)"
+  },
+  "ProjectivyLauncher.apk": {
+    "size": 11488308,
+    "sha256": "754b13d8ed9cf12d1b42c99c0e79c41a61e4516ec36d0710ce3d8f6283e509fc",
+    "package": "com.spocky.projengmenu",
+    "versionCode": 101,
+    "versionName": "4.74",
+    "minSdk": null,
+    "targetSdk": 37,
+    "native_code": [
+      "'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'"
+    ],
+    "zipalign_p4_rc": 0,
+    "apksigner_verified": true,
+    "cert_sha256": "f6697bf4082ee97511e4de07863193884a015b7ab5860430321bda1042b0aadd",
+    "cert_dn": "CN=Despesse Mickael, OU=Unknown, O=Unknown, L=Villeurbanne, ST=Unknown, C=FR",
+    "signing_status": "official base (Spocky / Despesse Mickael; firmware installs re-signed ProjectivyLauncher_storm.apk)"
+  },
+  "SmartTube.apk": {
+    "size": 26895008,
+    "sha256": "d67be74193e4682a8d5c1287b6ebd5bae92f935036a63e5c0cdcdcf2faa167ba",
+    "package": "org.smarttube.stable",
+    "versionCode": 2489,
+    "versionName": "32.99",
+    "minSdk": null,
+    "targetSdk": 34,
+    "native_code": [
+      "'arm64-v8a'"
+    ],
+    "zipalign_p4_rc": 0,
+    "apksigner_verified": true,
+    "cert_sha256": "109735aa24fe85e2e1623ebb3b1ecc4bf4263f4c6374e4411d646bfa2eda482a",
+    "cert_dn": "CN=Yurii L, OU=Android Development, O=SmartTube, C=US",
+    "signing_status": "official (Yurii L / SmartTube)"
+  },
+  "TorrServeMatriX.apk": {
+    "size": 11984650,
+    "sha256": "776d8da843b062251604cb8d5a49f33c869f443f91884e42af8bcc04e7cc29a5",
+    "package": "ru.yourok.torrserve",
+    "versionCode": 145,
+    "versionName": "MatriX.145.Client",
+    "minSdk": null,
+    "targetSdk": 28,
+    "native_code": [
+      "'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'"
+    ],
+    "zipalign_p4_rc": 0,
+    "apksigner_verified": true,
+    "cert_sha256": "6cbc24b62d7c7cbcdfa534a863b3612e8abde28af6ab41a566a3a9b879293f4e",
+    "cert_dn": "CN=Yuri Yushkin, L=Russian Federation, C=RU",
+    "signing_status": "official (YouROK / Yuri Yushkin)"
+  },
+  "ViaBrowser.apk": {
+    "size": 2946556,
+    "sha256": "1d257934ee9468056f5b870b6db33ab5ed8d1ef1b1b3d5c2e10f03cf68c10193",
+    "package": "mark.via",
+    "versionCode": 20261214,
+    "versionName": "7.6.2",
+    "minSdk": null,
+    "targetSdk": 37,
+    "native_code": [],
+    "zipalign_p4_rc": 0,
+    "apksigner_verified": true,
+    "cert_sha256": "a66e83a5879cb0c89d75611b422a73801527420652c0fce355ca8cc36d882b4f",
+    "cert_dn": "CN=Anatole, O=BAS, L=Kaliningrad",
+    "signing_status": "androidtvbox.ru RU mod/repack (Anatole / BAS, mark.via, updater-consistent)"
+  },
+  "VimuMediaPlayer.apk": {
+    "size": 62618096,
+    "sha256": "ef08b3777e2f1617c3ab04a76b888646dfc3bcd6ccc9565cbddaffa538fa85bc",
+    "package": "net.gtvbox.videoplayer",
+    "versionCode": 1250,
+    "versionName": "12.50",
+    "minSdk": null,
+    "targetSdk": 36,
+    "native_code": [
+      "'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'"
+    ],
+    "zipalign_p4_rc": 0,
+    "apksigner_verified": true,
+    "cert_sha256": "532f2ed32068eff138bdc2d3c0bfcad4bcfe5125df0f4fb7d26d9da4b62e7ff9",
+    "cert_dn": "CN=TMC",
+    "signing_status": "official (TMC / gtvbox)"
+  },
+  "Xplore.apk": {
+    "size": 16128930,
+    "sha256": "d99bf5779c1eb72769463e14057ab92e3d7805d50cbb570d377abc9b64fb115d",
+    "package": "com.lonelycatgames.Xplore",
+    "versionCode": 45610,
+    "versionName": "4.56.10",
+    "minSdk": null,
+    "targetSdk": 37,
+    "native_code": [
+      "'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'"
+    ],
+    "zipalign_p4_rc": 0,
+    "apksigner_verified": true,
+    "cert_sha256": "0cfb4663831a0fb8d6973aad44e221a8ba78f7f684bd0b17d3b44bec82316484",
+    "cert_dn": "CN=\"rockz5555 OU=Droid Freedom Unit O=Droid Freedom Inc L=Unknown S=Unknown C=LK\"",
+    "signing_status": "androidtvbox.ru mod/repack (rockz5555 / Droid Freedom Inc, standalone APK, updater-consistent)"
+  }
+}

@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="assistant_prompt_shown" value="true" />
+    <string name="app_language">ru</string>
+    <boolean name="realtek_voice_fix" value="true" />
+</map>

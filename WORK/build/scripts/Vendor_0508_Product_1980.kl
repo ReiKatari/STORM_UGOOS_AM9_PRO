@@ -1,0 +1,30 @@
+# Ugoos UR02 BT remote (Vendor 0508, Product 1980) - STORM Build 23
+# Mic keys stay SEARCH (routed by StormMicKeyService), key 1 acts as BACK.
+key 1     BACK
+key 2     1
+key 3     2
+key 4     3
+key 5     4
+key 6     5
+key 7     6
+key 8     7
+key 9     8
+key 10    9
+key 11    0
+key 14    DEL
+key 103   DPAD_UP
+key 105   DPAD_LEFT
+key 106   DPAD_RIGHT
+key 108   DPAD_DOWN
+key 113   VOLUME_MUTE
+key 114   VOLUME_DOWN
+key 115   VOLUME_UP
+key 116   POWER
+key 139   MENU
+key 158   BACK
+key 163   MEDIA_NEXT
+key 164   MEDIA_PLAY_PAUSE
+key 165   MEDIA_PREVIOUS
+key 172   HOME
+key 217   SEARCH
+key 353   DPAD_CENTER

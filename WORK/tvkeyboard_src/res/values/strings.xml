@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ime_name">STORM TV Keyboard</string>
+    <string name="subtype_ru">Русская (ЙЦУКЕН)</string>
+    <string name="subtype_en">English (QWERTY)</string>
+    <string name="mic_service_label">STORM Перехват кнопки микрофона</string>
+    <string name="mic_service_description">Направляет кнопку микрофона пульта UR02 в голосовой ввод STORM TV Keyboard при открытой клавиатуре или в ATV Поиск.</string>
+</resources>

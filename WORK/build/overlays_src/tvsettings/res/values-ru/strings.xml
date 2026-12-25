@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storm_ai_color_title">ИИ-цветокоррекция (AI-Color)</string>
+    <string name="storm_ai_color_summary">Настройка аппаратной цветокоррекции NPU</string>
+</resources>

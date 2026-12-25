@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="general_onboarding_completed" value="true" />
+    <boolean name="general_default_launcher_asked" value="true" />
+    <boolean name="general_check_updates" value="false" />
+    <boolean name="accessibility_service_enable_reminder" value="false" />
+    <boolean name="appearance_statusbar_autohide" value="false" />
+    <boolean name="appearance_statusbar_clock_show" value="true" />
+    <boolean name="appearance_statusbar_maincontainer_show_connectivity" value="true" />
+    <boolean name="appearance_statusbar_maincontainer_show_settings" value="true" />
+    <boolean name="appearance_statusbar_maincontainer_show_notifications" value="true" />
+    <boolean name="appearance_statusbar_maincontainer_autohide_notifications" value="false" />
+    <boolean name="appearance_statusbar_show_system_statusbar" value="true" />
+    <int name="appearance_categories_default_category_id" value="3" />
+    <string name="action_categories_list">[{&quot;id&quot;:12,&quot;type&quot;:8,&quot;isVisible&quot;:false},{&quot;id&quot;:1,&quot;type&quot;:1,&quot;isVisible&quot;:false},{&quot;id&quot;:2,&quot;type&quot;:0,&quot;isVisible&quot;:false},{&quot;id&quot;:20,&quot;type&quot;:0,&quot;isVisible&quot;:false},{&quot;id&quot;:21,&quot;type&quot;:0,&quot;isVisible&quot;:false},{&quot;id&quot;:22,&quot;type&quot;:0,&quot;isVisible&quot;:false},{&quot;id&quot;:3,&quot;type&quot;:2,&quot;isVisible&quot;:true,&quot;hiddenItems&quot;:[-1605005728,650999717,-1046965711,-74304906,-1124935752,-1922314973,1156888975,512338055,-1370897507,-2017783534,-1050713937,1943552414,1079417633,-251142712,-629022960,-136033184]},{&quot;id&quot;:4,&quot;type&quot;:3,&quot;isVisible&quot;:true,&quot;hiddenItems&quot;:[-1605005728,650999717,-1046965711,-74304906,-1124935752,-1922314973,1156888975,512338055,-1370897507,-2017783534,-1050713937,1943552414,1079417633,-251142712,-629022960,-136033184]},{&quot;id&quot;:10,&quot;type&quot;:5,&quot;isVisible&quot;:false},{&quot;id&quot;:11,&quot;type&quot;:7,&quot;isVisible&quot;:false},{&quot;id&quot;:13,&quot;type&quot;:9,&quot;isVisible&quot;:false},{&quot;id&quot;:14,&quot;type&quot;:10,&quot;isVisible&quot;:false},{&quot;id&quot;:5,&quot;type&quot;:4,&quot;isVisible&quot;:false},{&quot;id&quot;:6,&quot;type&quot;:4,&quot;isVisible&quot;:false},{&quot;id&quot;:7,&quot;type&quot;:4,&quot;isVisible&quot;:false},{&quot;id&quot;:8,&quot;type&quot;:4,&quot;isVisible&quot;:false},{&quot;id&quot;:9,&quot;type&quot;:4,&quot;isVisible&quot;:false}]</string>
+</map>

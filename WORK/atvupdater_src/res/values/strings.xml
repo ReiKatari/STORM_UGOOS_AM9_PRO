@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">STORM Обновления</string>
+    <string name="ai_color_title">ИИ-цветокоррекция (AI-Color)</string>
+    <string name="quick_settings_title">Быстрые настройки STORM</string>
+</resources>

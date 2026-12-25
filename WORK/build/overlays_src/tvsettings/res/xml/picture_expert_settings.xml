@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="@*com.android.tv.settings:string/picture_settings_expert">
+
+    <ListPreference
+        android:key="video"
+        android:title="@*com.android.tv.settings:string/picture_settings_video"
+        android:dialogTitle="@*com.android.tv.settings:string/picture_settings_video"
+        android:entries="@*com.android.tv.settings:array/picture_settings_video_entries"
+        android:entryValues="@*com.android.tv.settings:array/picture_settings_video_values"
+        android:summary="%s" />
+
+    <ListPreference
+        android:key="noise"
+        android:title="@*com.android.tv.settings:string/picture_settings_noise"
+        android:dialogTitle="@*com.android.tv.settings:string/picture_settings_noise"
+        android:entries="@*com.android.tv.settings:array/picture_settings_noise_entries"
+        android:entryValues="@*com.android.tv.settings:array/picture_settings_noise_values"
+        android:summary="%s" />
+
+    <Preference
+        android:key="reset_expert"
+        android:title="@*com.android.tv.settings:string/picture_settings_reset_expert"
+        android:persistent="false" />
+
+    <PreferenceCategory
+        android:key="sr"
+        android:title="@*com.android.tv.settings:string/picture_settings_super_scaler"
+        android:orderingFromXml="false">
+
+        <SwitchPreference
+            android:key="super_scaler"
+            android:title="@*com.android.tv.settings:string/picture_settings_super_scaler"
+            android:persistent="false" />
+
+        <SeekBarPreference
+            android:key="sharpness"
+            android:title="@*com.android.tv.settings:string/picture_settings_sharpness" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="ai"
+        android:title="@*com.android.tv.settings:string/picture_settings_ai"
+        android:orderingFromXml="false">
+
+        <ListPreference
+            android:key="ai_scaler"
+            android:title="@*com.android.tv.settings:string/picture_settings_ai_scaler"
+            android:dialogTitle="@*com.android.tv.settings:string/picture_settings_ai_scaler"
+            android:entries="@*com.android.tv.settings:array/picture_settings_ai_entries"
+            android:entryValues="@*com.android.tv.settings:array/picture_settings_ai_values"
+            android:summary="%s" />
+
+        <ListPreference
+            android:key="ai_pq"
+            android:title="@*com.android.tv.settings:string/picture_settings_ai_pq"
+            android:dialogTitle="@*com.android.tv.settings:string/picture_settings_ai_pq"
+            android:entries="@*com.android.tv.settings:array/picture_settings_ai_entries"
+            android:entryValues="@*com.android.tv.settings:array/picture_settings_ai_values"
+            android:summary="%s" />
+
+        <Preference
+            android:key="ai_color"
+            android:title="@string/storm_ai_color_title"
+            android:summary="@string/storm_ai_color_summary"
+            android:persistent="false">
+            <intent
+                android:action="com.storm.atvupdater.ACTION_AI_COLOR"
+                android:targetPackage="com.storm.atvupdater"
+                android:targetClass="com.storm.atvupdater.AiColorActivity" />
+        </Preference>
+    </PreferenceCategory>
+</PreferenceScreen>

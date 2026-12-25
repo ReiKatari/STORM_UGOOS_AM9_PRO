@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="use_new_mediaengine" value="true" />
+    <string name="media_engine_mode">2</string>
+    <boolean name="force_softvideo" value="false" />
+    <boolean name="display_rate_switch" value="false" />
+    <boolean name="prefere_spdif" value="false" />
+    <string name="prefere_spdif_mode">autoplus</string>
+    <boolean name="subtitle_hq" value="true" />
+    <string name="app_language">ru</string>
+</map>
