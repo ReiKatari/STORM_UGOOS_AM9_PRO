@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Patch odm_ext_a.PARTITION (ext4, 16 MiB) with AI-Color unlock and calibrated 2.0.9-grade AI-SR tables."""
+import hashlib
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -146,11 +148,23 @@ def patch_pq_ini(ini_path: Path) -> None:
 
 def get_selinux_xattr(img: Path, rel: str) -> str:
     r = subprocess.run(["debugfs", "-R", f"ea_get {rel} security.selinux", str(img)], capture_output=True, text=True, check=True)
-    # debugfs ea_get outputs literal string or hex; parse clean context
+    # debugfs ea_get outputs literal string or hex; fail-closed if missing or malformed
     txt = r.stdout.strip()
-    import re
     m = re.search(r"u:object_r:[a-zA-Z0-9_]+:s0", txt)
-    return m.group(0) if m else "u:object_r:vendor_file:s0"
+    if not m:
+        raise RuntimeError(f"Failed to read valid security.selinux xattr for {rel}: stdout={txt!r} stderr={r.stderr!r}")
+    return m.group(0)
+
+
+def check_ext4_headroom(img: Path) -> None:
+    r = subprocess.run(["debugfs", "-R", "stats", str(img)], capture_output=True, text=True, check=True)
+    fb = re.search(r"Free blocks:\s+(\d+)", r.stdout)
+    fi = re.search(r"Free inodes:\s+(\d+)", r.stdout)
+    free_blocks = int(fb.group(1)) if fb else 0
+    free_inodes = int(fi.group(1)) if fi else 0
+    if free_blocks < 32 or free_inodes < 16:
+        raise RuntimeError(f"Insufficient ext4 headroom in {img.name}: free_blocks={free_blocks}, free_inodes={free_inodes}")
+    print(f"odm_ext_a ext4 headroom OK: free_blocks={free_blocks}, free_inodes={free_inodes}")
 
 
 def main() -> None:
@@ -190,13 +204,18 @@ def main() -> None:
         f'ea_set {db_rel} security.selinux "{db_ctx}\\000"',
     ])
     r = subprocess.run(["debugfs", "-w", str(tmp_img)], input=cmds, text=True, capture_output=True)
-    if r.returncode != 0:
-        raise RuntimeError(f"debugfs failed: {r.stderr}")
+    bad_stderr = [
+        ln for ln in r.stderr.splitlines()
+        if ln.strip() and not ln.strip().startswith("debugfs ")
+    ]
+    if r.returncode != 0 or bad_stderr:
+        raise RuntimeError(f"debugfs failed (rc={r.returncode}): {r.stderr}")
 
     # Verify ext4 filesystem integrity cleanly
     chk = subprocess.run(["e2fsck", "-fn", str(tmp_img)], capture_output=True, text=True)
     print("e2fsck -fn rc=", chk.returncode, chk.stdout.strip().splitlines()[-1] if chk.stdout.strip() else "")
     assert chk.returncode == 0, f"e2fsck failed:\n{chk.stdout}\n{chk.stderr}"
+    check_ext4_headroom(tmp_img)
 
     # Verify dumped xattrs & content match
     assert get_selinux_xattr(tmp_img, ini_rel) == ini_ctx
@@ -204,8 +223,11 @@ def main() -> None:
     assert tmp_img.stat().st_size == 16777216
 
     OUT_PART.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(tmp_img, OUT_PART)
-    print(f"Wrote {OUT_PART} ({OUT_PART.stat().st_size:,} B) OK")
+    tmp_out = OUT_PART.with_suffix(".PARTITION.tmp")
+    shutil.copyfile(tmp_img, tmp_out)
+    tmp_out.replace(OUT_PART)
+    out_sha = hashlib.sha256(OUT_PART.read_bytes()).hexdigest()
+    print(f"Wrote {OUT_PART} ({OUT_PART.stat().st_size:,} B, sha256={out_sha}) OK")
 
 
 if __name__ == "__main__":

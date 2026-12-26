@@ -1,0 +1,6 @@
+*
+!deps/erofs-utils_1.8.10.orig.tar.gz
+!deps/avbtool.py
+!deps/unpack_bootimg.py
+!deps/mkbootimg.py
+!patch_erofs.py

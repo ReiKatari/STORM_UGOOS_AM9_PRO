@@ -1,15 +1,24 @@
 #!/system/bin/sh
-# Delayed post-boot housekeeping running in dedicated storm_delayed oneshot init service (Build 25).
+# Delayed post-boot housekeeping running in dedicated storm_delayed oneshot init service (Build __STORM_BUILD_NUM__).
 # Runs asynchronously after storm_tune.sh without blocking boot_completed.
 
 /system/bin/sleep 10
+
+fix_app_ctx() {
+    pkg="$1"
+    target="$2"
+    if [ -d "/data/data/$pkg" ]; then
+        /system/bin/chcon --reference="/data/data/$pkg" -R "$target" 2>/dev/null \
+            || /system/bin/restorecon -R "$target" 2>/dev/null || true
+    fi
+}
 
 # Ensure VPN pre-consent appops stay granted across reboots
 /system/bin/appops set org.amnezia.awg ACTIVATE_VPN allow 2>/dev/null
 /system/bin/appops set com.adguard.android ACTIVATE_VPN allow 2>/dev/null
 
-# One-time post-settle permission, AppOps & Doze verification pass (Build 25, decoupled from ts_seeded)
-if [ "$(/system/bin/getprop persist.storm.perms_ver 2>/dev/null)" != "25" ]; then
+# One-time post-settle permission, AppOps & Doze verification pass (Build __STORM_BUILD_NUM__, decoupled from ts_seeded)
+if [ "$(/system/bin/getprop persist.storm.perms_ver 2>/dev/null)" != "__STORM_BUILD_NUM__" ]; then
     /system/bin/pm grant --user 0 com.storm.atvupdater android.permission.BLUETOOTH_CONNECT 2>/dev/null
     /system/bin/pm grant --user 0 com.storm.atvupdater android.permission.POST_NOTIFICATIONS 2>/dev/null
     /system/bin/pm grant --user 0 com.storm.tvkeyboard android.permission.RECORD_AUDIO 2>/dev/null
@@ -141,12 +150,12 @@ if [ "$(/system/bin/getprop persist.storm.perms_ver 2>/dev/null)" != "25" ]; the
         /system/bin/appops set --uid "$pkg" MANAGE_EXTERNAL_STORAGE allow 2>/dev/null
     done
 
-    /system/bin/setprop persist.storm.perms_ver 25
+    /system/bin/setprop persist.storm.perms_ver __STORM_BUILD_NUM__
 fi
 
 # One-time Ugoos Screen Position -2 steps (98% width / 98% height) applied live on real HDMI display
-# Skip if headless (dummy_l/empty) or if display_control binder call fails; never mark pos_ver=25 on failure
-if [ "$(/system/bin/getprop persist.storm.pos_ver 2>/dev/null)" != "25" ]; then
+# Skip if headless (dummy_l/empty) or if display_control binder call fails; never mark pos_ver=__STORM_BUILD_NUM__ on failure
+if [ "$(/system/bin/getprop persist.storm.pos_ver 2>/dev/null)" != "__STORM_BUILD_NUM__" ]; then
     CUR_W=""
     CUR_H=""
     DMODE=$(cat /sys/class/display/mode 2>/dev/null | tr -d '\r\n ')
@@ -198,7 +207,7 @@ if [ "$(/system/bin/getprop persist.storm.pos_ver 2>/dev/null)" != "25" ]; then
             *"00000000 00000004"*)
                 # Already has non-zero left/top overscan (either Build 22 98% or user-customized)
                 POS_SKIP=1
-                /system/bin/setprop persist.storm.pos_ver 25
+                /system/bin/setprop persist.storm.pos_ver __STORM_BUILD_NUM__
                 ;;
         esac
         if [ "$POS_SKIP" = "0" ]; then
@@ -209,35 +218,38 @@ if [ "$(/system/bin/getprop persist.storm.pos_ver 2>/dev/null)" != "25" ]; then
             SC_OUT=$(/system/bin/service call display_control 2 i32 "$POS_L" i32 "$POS_T" i32 "$POS_R" i32 "$POS_B" 2>&1)
             case "$SC_OUT" in
                 *"Result: Parcel(00000000"*)
-                    /system/bin/setprop persist.storm.pos_ver 25
+                    /system/bin/setprop persist.storm.pos_ver __STORM_BUILD_NUM__
                     ;;
             esac
         fi
     fi
 fi
 
-# Ensure accessibility services remain intact (merge, preserve user-enabled services)
-ATV_A11Y="com.tvvoicesearch.app/com.tvvoicesearch.app.SearchKeyAccessibilityService"
-PROJ_A11Y="com.spocky.projengmenu/com.spocky.projengmenu.services.ProjectivyAccessibilityService"
-KBD_A11Y="com.storm.tvkeyboard/com.storm.tvkeyboard.StormMicKeyService"
+# One-time per build accessibility verification (merge, preserve user choices on later reboots)
+if [ "$(/system/bin/getprop persist.storm.a11y_ver 2>/dev/null)" != "__STORM_BUILD_NUM__" ]; then
+    ATV_A11Y="com.tvvoicesearch.app/com.tvvoicesearch.app.SearchKeyAccessibilityService"
+    PROJ_A11Y="com.spocky.projengmenu/com.spocky.projengmenu.services.ProjectivyAccessibilityService"
+    KBD_A11Y="com.storm.tvkeyboard/com.storm.tvkeyboard.StormMicKeyService"
 
-CUR_A11Y=$(/system/bin/settings get secure enabled_accessibility_services 2>/dev/null)
-NEW_A11Y="${KBD_A11Y}:${PROJ_A11Y}:${ATV_A11Y}"
-if [ -n "$CUR_A11Y" ] && [ "$CUR_A11Y" != "null" ]; then
-    OLD_IFS="$IFS"
-    IFS=':'
-    for svc in $CUR_A11Y; do
-        case "$svc" in
-            ""|"null"|"$KBD_A11Y"|"$PROJ_A11Y"|"$ATV_A11Y") ;;
-            *) NEW_A11Y="${NEW_A11Y}:${svc}" ;;
-        esac
-    done
-    IFS="$OLD_IFS"
+    CUR_A11Y=$(/system/bin/settings get secure enabled_accessibility_services 2>/dev/null)
+    NEW_A11Y="${KBD_A11Y}:${PROJ_A11Y}:${ATV_A11Y}"
+    if [ -n "$CUR_A11Y" ] && [ "$CUR_A11Y" != "null" ]; then
+        OLD_IFS="$IFS"
+        IFS=':'
+        for svc in $CUR_A11Y; do
+            case "$svc" in
+                ""|"null"|"$KBD_A11Y"|"$PROJ_A11Y"|"$ATV_A11Y") ;;
+                *) NEW_A11Y="${NEW_A11Y}:${svc}" ;;
+            esac
+        done
+        IFS="$OLD_IFS"
+    fi
+    if [ "$NEW_A11Y" != "$CUR_A11Y" ]; then
+        /system/bin/settings put secure enabled_accessibility_services "$NEW_A11Y" 2>/dev/null
+    fi
+    /system/bin/settings put secure accessibility_enabled 1 2>/dev/null
+    /system/bin/setprop persist.storm.a11y_ver __STORM_BUILD_NUM__
 fi
-if [ "$NEW_A11Y" != "$CUR_A11Y" ]; then
-    /system/bin/settings put secure enabled_accessibility_services "$NEW_A11Y" 2>/dev/null
-fi
-/system/bin/settings put secure accessibility_enabled 1 2>/dev/null
 
 # Keep Wi-Fi low-latency power_save disabled (also refreshed on reconnect by storm_zapret.sh)
 /system/bin/iw dev wlan0 set power_save off 2>/dev/null
@@ -254,7 +266,7 @@ if [ ! -f /data/data/com.tvvoicesearch.app/shared_prefs/settings.xml ] \
         /system/bin/chown -R "$ATV_UG" /data/data/com.tvvoicesearch.app/shared_prefs
         /system/bin/chmod 771 /data/data/com.tvvoicesearch.app/shared_prefs
         /system/bin/chmod 660 /data/data/com.tvvoicesearch.app/shared_prefs/settings.xml
-        /system/bin/restorecon -R /data/data/com.tvvoicesearch.app/shared_prefs 2>/dev/null
+        fix_app_ctx com.tvvoicesearch.app /data/data/com.tvvoicesearch.app/shared_prefs
     fi
 fi
 
@@ -273,7 +285,7 @@ if [ ! -f /data/data/top.rootu.lampa/shared_prefs/storage.xml ] \
         /system/bin/chown -R "$LAMPA_UG" /data/data/top.rootu.lampa/shared_prefs
         /system/bin/chmod 771 /data/data/top.rootu.lampa/shared_prefs
         /system/bin/chmod 660 /data/data/top.rootu.lampa/shared_prefs/storage.xml
-        /system/bin/restorecon -R /data/data/top.rootu.lampa/shared_prefs 2>/dev/null
+        fix_app_ctx top.rootu.lampa /data/data/top.rootu.lampa/shared_prefs
     fi
 fi
 
@@ -288,7 +300,7 @@ if [ ! -f /data/data/net.gtvbox.videoplayer/shared_prefs/net.gtvbox.videoplayer_
         /system/bin/chown -R "$VIMU_UG" /data/data/net.gtvbox.videoplayer/shared_prefs
         /system/bin/chmod 771 /data/data/net.gtvbox.videoplayer/shared_prefs
         /system/bin/chmod 660 /data/data/net.gtvbox.videoplayer/shared_prefs/net.gtvbox.videoplayer_preferences.xml
-        /system/bin/restorecon -R /data/data/net.gtvbox.videoplayer/shared_prefs 2>/dev/null
+        fix_app_ctx net.gtvbox.videoplayer /data/data/net.gtvbox.videoplayer/shared_prefs
     fi
 fi
 
@@ -303,7 +315,7 @@ if [ ! -f /data/data/ru.yourok.torrserve/shared_prefs/ru.yourok.torrserve_prefer
         /system/bin/chown -R "$TS_UG" /data/data/ru.yourok.torrserve/shared_prefs
         /system/bin/chmod 771 /data/data/ru.yourok.torrserve/shared_prefs
         /system/bin/chmod 660 /data/data/ru.yourok.torrserve/shared_prefs/ru.yourok.torrserve_preferences.xml
-        /system/bin/restorecon -R /data/data/ru.yourok.torrserve/shared_prefs 2>/dev/null
+        fix_app_ctx ru.yourok.torrserve /data/data/ru.yourok.torrserve/shared_prefs
     fi
 fi
 
@@ -318,7 +330,7 @@ if [ ! -f /data/data/io.lift.app/shared_prefs/native_tv_display_preferences.xml 
         /system/bin/chown -R "$LIFT_UG" /data/data/io.lift.app/shared_prefs
         /system/bin/chmod 771 /data/data/io.lift.app/shared_prefs
         /system/bin/chmod 660 /data/data/io.lift.app/shared_prefs/native_tv_display_preferences.xml
-        /system/bin/restorecon -R /data/data/io.lift.app/shared_prefs 2>/dev/null
+        fix_app_ctx io.lift.app /data/data/io.lift.app/shared_prefs
     fi
 fi
 
@@ -333,7 +345,7 @@ if [ ! -f /data/data/org.smarttube.stable/files/app_prefs/video_player_tweaks_da
         /system/bin/chown -R "$ST_UG" /data/data/org.smarttube.stable/files
         /system/bin/chmod 771 /data/data/org.smarttube.stable/files /data/data/org.smarttube.stable/files/app_prefs
         /system/bin/chmod 660 /data/data/org.smarttube.stable/files/app_prefs/video_player_tweaks_data
-        /system/bin/restorecon -R /data/data/org.smarttube.stable/files 2>/dev/null
+        fix_app_ctx org.smarttube.stable /data/data/org.smarttube.stable/files
     fi
 fi
 
@@ -355,7 +367,7 @@ if [ -d /data/data/ru.yourok.torrserve ] && [ -f /product/etc/torrserver ] && [ 
             /system/bin/chown -R "$TS_UG" /data/data/ru.yourok.torrserve/files
             /system/bin/chmod 771 /data/data/ru.yourok.torrserve/files
             /system/bin/chmod 755 "$TS_BIN"
-            /system/bin/restorecon -R /data/data/ru.yourok.torrserve/files 2>/dev/null
+            fix_app_ctx ru.yourok.torrserve /data/data/ru.yourok.torrserve/files
             NEW_HASH=$(/system/bin/toybox sha256sum /product/etc/torrserver 2>/dev/null | cut -d' ' -f1)
             [ -n "$NEW_HASH" ] && /system/bin/setprop persist.storm.ts_bin_sha "$NEW_HASH"
         fi
@@ -365,7 +377,7 @@ fi
 # One-time TorrServe 128 MB RAM-cache BTSets API configuration after TorrService comes up
 # Probe 127.0.0.1:8090 first to avoid Android 14 FGS timeout if TorrService is already running;
 # pass --ez need_foreground true when starting via start-foreground-service, and preserve MatriX.152 defaults.
-if [ "$(/system/bin/getprop persist.storm.ts_seeded 2>/dev/null)" != "1" ] && [ -d /data/data/ru.yourok.torrserve ]; then
+if [ "$(/system/bin/getprop persist.storm.ts_seeded 2>/dev/null)" != "1" ] && [ -d /data/data/ru.yourok.torrserve ] && [ ! -s /data/data/ru.yourok.torrserve/files/settings.json ]; then
     TS_UP=$(printf "GET /echo HTTP/1.1\r\nHost: 127.0.0.1:8090\r\nConnection: close\r\n\r\n" | /system/bin/toybox nc -w 1 -W 2 127.0.0.1 8090 2>/dev/null)
     case "$TS_UP" in
         *"200 OK"*) ;;
@@ -380,7 +392,7 @@ if [ "$(/system/bin/getprop persist.storm.ts_seeded 2>/dev/null)" != "1" ] && [ 
             ;;
     esac
     DEF_TRACKERS='http://retracker.local/announce\nhttp://bt4.t-ru.org/ann?magnet\nhttp://retracker.mgts.by:80/announce\nhttp://tracker.city9x.com:2710/announce\nhttp://tracker.electro-torrent.pl:80/announce\nhttp://tracker.internetwarriors.net:1337/announce\nhttp://tracker2.itzmx.com:6961/announce\nudp://opentor.org:2710\nudp://public.popcorn-tracker.org:6969/announce\nudp://tracker.opentrackr.org:1337/announce\nhttp://bt.svao-ix.ru/announce\nudp://explodie.org:6969/announce\nwss://tracker.btorrent.xyz\nwss://tracker.openwebtorrent.com'
-    BODY="{\"action\":\"set\",\"sets\":{\"CacheSize\":134217728,\"ReaderReadAHead\":95,\"PreloadCache\":40,\"UseDisk\":false,\"RemoveCacheOnDrop\":false,\"ForceEncrypt\":false,\"RetrackersMode\":1,\"DefaultTrackers\":\"${DEF_TRACKERS}\",\"TorrentDisconnectTimeout\":30,\"EnableDebug\":false,\"EnableDLNA\":false,\"EnableBonjour\":true,\"EnableRutorSearch\":false,\"EnableIPv6\":false,\"DisableTCP\":false,\"DisableUTP\":false,\"DisableUPNP\":false,\"DisableDHT\":false,\"DisablePEX\":false,\"DisableUpload\":false,\"EnableLPD\":true,\"LPDIPv6\":false,\"DownloadRateLimit\":0,\"UploadRateLimit\":0,\"ConnectionsLimit\":25,\"PeersListenPort\":0,\"ResponsiveMode\":true,\"ShowFSActiveTorr\":true,\"StoreSettingsInJson\":true}}"
+    BODY="{\"action\":\"set\",\"sets\":{\"CacheSize\":134217728,\"ReaderReadAHead\":95,\"PreloadCache\":40,\"UseDisk\":false,\"RemoveCacheOnDrop\":true,\"ForceEncrypt\":false,\"RetrackersMode\":1,\"DefaultTrackers\":\"${DEF_TRACKERS}\",\"TorrentDisconnectTimeout\":15,\"EnableDebug\":false,\"EnableDLNA\":false,\"EnableBonjour\":true,\"EnableRutorSearch\":false,\"EnableIPv6\":false,\"DisableTCP\":false,\"DisableUTP\":false,\"DisableUPNP\":false,\"DisableDHT\":false,\"DisablePEX\":false,\"DisableUpload\":false,\"EnableLPD\":true,\"LPDIPv6\":false,\"DownloadRateLimit\":0,\"UploadRateLimit\":0,\"ConnectionsLimit\":25,\"PeersListenPort\":0,\"ResponsiveMode\":true,\"ShowFSActiveTorr\":true,\"StoreSettingsInJson\":true}}"
     LEN=${#BODY}
     k=0
     while [ $k -lt 15 ]; do

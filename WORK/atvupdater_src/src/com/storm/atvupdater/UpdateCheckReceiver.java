@@ -41,7 +41,7 @@ public class UpdateCheckReceiver extends BroadcastReceiver {
 
         Thread t = new Thread(() -> {
             try {
-                TimeRegionSync.triggerOnEvent(appCtx, explicit);
+                TimeRegionSync.scheduleJobs(appCtx, true);
                 UpdateStore.computeAndPublish(appCtx, explicit);
                 UpdateStore.scheduleJobs(appCtx);
             } finally {

@@ -57,7 +57,4 @@ WORK/tools/__pycache__/
 # One-off local analysis scripts containing host paths
 WORK/tools/analyze_*.py
 WORK/tools/inspect_*.py
-WORK/tools/unpack_img.py
-WORK/tools/fetch_and_audit_apks.py
 WORK/tools/extract_*.py
-WORK/tools/patch_erofs.py

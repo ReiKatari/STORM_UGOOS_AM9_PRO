@@ -78,6 +78,7 @@ public final class FirmwareOtaManager {
         public final int minBuildNum;
         public final String releasedAt;
         public final String changelogRu;
+        public final String changelogEn;
         public final long payloadSize;
         public final String payloadSha256;
         public final List<String> payloadHeaders;
@@ -85,7 +86,7 @@ public final class FirmwareOtaManager {
 
         FirmwareManifest(
                 int schema, String device, String version, int buildNum, int minBuildNum,
-                String releasedAt, String changelogRu, long payloadSize, String payloadSha256,
+                String releasedAt, String changelogRu, String changelogEn, long payloadSize, String payloadSha256,
                 List<String> payloadHeaders, List<OtaPart> parts) {
             this.schema = schema;
             this.device = device;
@@ -94,10 +95,22 @@ public final class FirmwareOtaManager {
             this.minBuildNum = minBuildNum;
             this.releasedAt = releasedAt;
             this.changelogRu = changelogRu;
+            this.changelogEn = changelogEn;
             this.payloadSize = payloadSize;
             this.payloadSha256 = payloadSha256;
             this.payloadHeaders = payloadHeaders;
             this.parts = parts;
+        }
+
+        public String getLocalizedChangelog() {
+            String lang = Locale.getDefault() != null ? Locale.getDefault().getLanguage() : "ru";
+            if (!"ru".equalsIgnoreCase(lang) && changelogEn != null && !changelogEn.isEmpty()) {
+                return changelogEn;
+            }
+            if (changelogRu != null && !changelogRu.isEmpty()) {
+                return changelogRu;
+            }
+            return changelogEn != null ? changelogEn : "";
         }
     }
 
@@ -273,6 +286,8 @@ public final class FirmwareOtaManager {
         Thread t = new Thread(() -> {
             File stageDir = new File(appCtx.getFilesDir(), STAGE_DIR_NAME);
             File stageBin = new File(stageDir, STAGE_BIN_NAME);
+            File targetShaFile = new File(stageDir, "stage_target.sha256");
+            boolean wipeAllStage = false;
             try {
                 if (manifest == null || manifest.parts.isEmpty() || manifest.payloadSize <= 0L) {
                     cb.onProgress(0, appCtx.getString(R.string.ota_err_bad_manifest), true, false, false);
@@ -283,8 +298,31 @@ public final class FirmwareOtaManager {
                     return;
                 }
 
+                // Bind cached verified chunks strictly to current manifest payload SHA-256
+                String prevTargetSha = "";
+                if (targetShaFile.isFile()) {
+                    try {
+                        prevTargetSha = readTextFile(targetShaFile).trim();
+                    } catch (Throwable ignored) {
+                    }
+                }
+                if (!manifest.payloadSha256.equalsIgnoreCase(prevTargetSha)) {
+                    cleanupStage(stageDir);
+                    try (FileOutputStream tfos = new FileOutputStream(targetShaFile)) {
+                        tfos.write(manifest.payloadSha256.getBytes(StandardCharsets.UTF_8));
+                    }
+                }
+
+                long cachedVerifiedBytes = 0L;
+                for (OtaPart p : manifest.parts) {
+                    File okf = safeStageFile(stageDir, p.name + ".part.ok");
+                    if (okf != null && okf.isFile() && okf.length() == p.size) {
+                        cachedVerifiedBytes += p.size;
+                    }
+                }
+
                 long avail = getDataAvailableBytes();
-                long need = manifest.payloadSize + MIN_EXTRA_FREE_BYTES;
+                long need = Math.max(0L, manifest.payloadSize - cachedVerifiedBytes) + MIN_EXTRA_FREE_BYTES;
                 if (avail > 0L && avail < need) {
                     String msg = appCtx.getString(R.string.ota_err_low_space,
                             avail / 1_073_741_824.0, need / 1_073_741_824.0);
@@ -292,22 +330,41 @@ public final class FirmwareOtaManager {
                     return;
                 }
 
-                // Clean stale partial payload before fresh download
+                // Clean stale partial assembled payload before reassembly (keep verified *.part.ok chunks!)
                 if (stageBin.exists()) stageBin.delete();
 
                 long totalBytes = manifest.payloadSize;
                 long downloadedSoFar = 0L;
+                List<File> verifiedParts = new ArrayList<>();
 
                 for (int i = 0; i < manifest.parts.size(); i++) {
                     if (CANCEL_REQUESTED.get()) {
+                        wipeAllStage = true;
                         cb.onProgress(0, appCtx.getString(R.string.ota_msg_cancelled), true, false, false);
                         return;
                     }
                     OtaPart part = manifest.parts.get(i);
-                    File partFile = new File(stageDir, part.name + ".part");
+                    File partFile = safeStageFile(stageDir, part.name + ".part");
+                    File okFile = safeStageFile(stageDir, part.name + ".part.ok");
+                    if (partFile == null || okFile == null) {
+                        wipeAllStage = true;
+                        cb.onProgress(0, appCtx.getString(R.string.ota_err_bad_manifest), true, false, false);
+                        return;
+                    }
                     final int partIdx = i + 1;
                     final int partCnt = manifest.parts.size();
                     final long baseDone = downloadedSoFar;
+
+                    if (okFile.isFile() && okFile.length() == part.size
+                            && part.sha256.equalsIgnoreCase(sha256File(okFile))) {
+                        downloadedSoFar += part.size;
+                        verifiedParts.add(okFile);
+                        int pct = (int) Math.min(49L, (downloadedSoFar * 48L) / Math.max(1L, totalBytes));
+                        cb.onProgress(pct, appCtx.getString(R.string.ota_prog_verify_part, partIdx, partCnt),
+                                false, false, false);
+                        continue;
+                    }
+                    if (okFile.exists()) okFile.delete();
 
                     boolean partOk = downloadPartWithMirrors(part, partFile, (got) -> {
                         int pct = (int) Math.min(48L, ((baseDone + got) * 48L) / Math.max(1L, totalBytes));
@@ -319,6 +376,7 @@ public final class FirmwareOtaManager {
                     });
 
                     if (CANCEL_REQUESTED.get()) {
+                        wipeAllStage = true;
                         cb.onProgress(0, appCtx.getString(R.string.ota_msg_cancelled), true, false, false);
                         return;
                     }
@@ -339,22 +397,32 @@ public final class FirmwareOtaManager {
                         return;
                     }
 
-                    // Append verified part into storm_ota.bin and delete temp part immediately
-                    appendFile(partFile, stageBin);
-                    partFile.delete();
+                    // Keep verified chunk as .part.ok so retries resume cleanly without re-downloading prior chunks
+                    if (!partFile.renameTo(okFile)) {
+                        appendFile(partFile, okFile);
+                        partFile.delete();
+                    }
+                    verifiedParts.add(okFile);
                     downloadedSoFar += part.size;
                 }
 
                 cb.onProgress(50, appCtx.getString(R.string.ota_prog_verify_full), false, false, false);
+                for (File okf : verifiedParts) {
+                    appendFile(okf, stageBin);
+                    okf.delete();
+                }
                 if (stageBin.length() != manifest.payloadSize) {
+                    wipeAllStage = true;
                     cb.onProgress(0, appCtx.getString(R.string.ota_err_bad_size), true, false, false);
                     return;
                 }
                 String fullSha = sha256File(stageBin);
                 if (!manifest.payloadSha256.equalsIgnoreCase(fullSha)) {
+                    wipeAllStage = true;
                     cb.onProgress(0, appCtx.getString(R.string.ota_err_full_sha), true, false, false);
                     return;
                 }
+                wipeAllStage = true;
 
                 // Hand off to privileged root storm_ota.sh via storm_zapret.sh IPC
                 StringBuilder hdr = new StringBuilder();
@@ -434,6 +502,7 @@ public final class FirmwareOtaManager {
                     }
                 }
 
+                writeControlFile(appCtx, FILE_OTA_REQ, "cancel");
                 if (!sawFreshStatus) {
                     cb.onProgress(0, appCtx.getString(R.string.ota_err_ue_timeout), true, false, false);
                 } else {
@@ -443,7 +512,11 @@ public final class FirmwareOtaManager {
                 String detail = err.getMessage() != null ? err.getMessage() : err.getClass().getSimpleName();
                 cb.onProgress(0, appCtx.getString(R.string.ota_err_generic, detail), true, false, false);
             } finally {
-                cleanupStage(stageDir);
+                if (wipeAllStage) {
+                    cleanupStage(stageDir);
+                } else if (stageBin.exists()) {
+                    stageBin.delete();
+                }
                 INSTALL_RUNNING.set(false);
             }
         }, "StormFwOta");
@@ -625,7 +698,7 @@ public final class FirmwareOtaManager {
                 for (int j = 0; j < urlArr.length(); j++) {
                     urls.add(urlArr.getString(j));
                 }
-                if (sz <= 0L || sha.length() != 64 || urls.isEmpty()) return null;
+                if (!isSafePartName(name) || sz <= 0L || sha.length() != 64 || urls.isEmpty()) return null;
                 parts.add(new OtaPart(name, sz, sha, urls));
             }
             if (parts.isEmpty()) return null;
@@ -633,7 +706,32 @@ public final class FirmwareOtaManager {
                     schema, device, ver, buildNum, minBuild,
                     obj.optString("released_at", ""),
                     obj.optString("changelog_ru", ""),
+                    obj.optString("changelog_en", ""),
                     payloadSize, payloadSha, headers, parts);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static boolean isSafePartName(String name) {
+        if (name == null || name.isEmpty() || name.length() > 128) return false;
+        if (name.contains("..") || name.contains("/") || name.contains("\\")) return false;
+        for (int i = 0; i < name.length(); i++) {
+            char c = name.charAt(i);
+            boolean ok = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
+                    || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-';
+            if (!ok) return false;
+        }
+        return true;
+    }
+
+    private static File safeStageFile(File stageDir, String fileName) {
+        if (!isSafePartName(fileName)) return null;
+        try {
+            File base = stageDir.getCanonicalFile();
+            File f = new File(base, fileName).getCanonicalFile();
+            if (!base.equals(f.getParentFile())) return null;
+            return f;
         } catch (Throwable ignored) {
             return null;
         }

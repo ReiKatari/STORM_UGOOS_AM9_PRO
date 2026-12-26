@@ -113,7 +113,6 @@ TEXT_PATCHES = {
                 ("debug.hwui.skia_atrace_enabled=", "debug.hwui.skia_atrace_enabled=false\n"),
                 ("persist.sys.mouse_right=", "persist.sys.mouse_right=1\n"),
                 ("persist.sys.pointer_timeout=", "persist.sys.pointer_timeout=0\n"),
-                ("persist.adb.tls_server.enable=", "persist.adb.tls_server.enable=1\n"),
                 ("ro.config.density_override=", "ro.config.density_override=240\n"),
                 ("ro.storm.build_num=", f"ro.storm.build_num={cfg.BUILD_NUM}\n"),
                 ("ro.storm.fw_version=", f"ro.storm.fw_version={cfg.FW_VERSION}\n"),
@@ -136,11 +135,9 @@ TEXT_PATCHES = {
             "append_lines": [
                 ("dalvik.vm.dex2oat-threads=", "dalvik.vm.dex2oat-threads=4\n"),
                 ("persist.sys.lmk.reportkills=", "persist.sys.lmk.reportkills=false\n"),
-                ("persist.sys.timezone=", "persist.sys.timezone=Europe/Moscow\n"),
                 ("ro.config.nocheckin=", "ro.config.nocheckin=1\n"),
                 ("profiler.force_disable_err_rpt=", "profiler.force_disable_err_rpt=1\n"),
                 ("profiler.force_disable_ulog=", "profiler.force_disable_ulog=1\n"),
-                ("log.tag.stats_log=", "log.tag.stats_log=OFF\n"),
                 ("persist.logd.size=", "persist.logd.size=256K\n"),
             ],
         },
@@ -171,7 +168,8 @@ TEXT_PATCHES = {
                 ("service.sf.prime_shader_cache=0", "service.sf.prime_shader_cache=1"),
                 ("log.tag.HDMI=DEBUG", "log.tag.HDMI=WARN"),
                 ("log.tag.stats_log=I", "log.tag.stats_log=OFF"),
-                ("ro.hwui.use_vulkan=", "ro.hwui.use_vulkan=true"),
+                ("\nro.hwui.use_vulkan=\n", "\nro.hwui.use_vulkan=true\n"),
+                ("\nro.product.ota.host=http://ota.ugoos.com\n", "\n# ro.product.ota.host=http://ota.ugoos.com\n"),
                 ("dalvik.vm.heapstartsize=8m", "dalvik.vm.heapstartsize=16m"),
                 ("\ndalvik.vm.heapgrowthlimit=256m", "\ndalvik.vm.heapgrowthlimit=384m"),
                 ("dalvik.vm.heapsize=384m", "dalvik.vm.heapsize=512m"),
@@ -306,7 +304,7 @@ TEXT_PATCHES = {
         },
         "/etc/init/hw/init.amlogic.media.rc": {
             "replacements": [
-                ("    write /sys/devices/platform/ffe40000.bifrost/dvfs_period 50", "    # write /sys/devices/platform/ffe40000.bifrost/dvfs_period 50"),
+                ("    write /sys/devices/platform/ffe40000.bifrost/dvfs_period 50", "    write /sys/devices/platform/fd000000.valhall/dvfs_period 50"),
                 ("    write /proc/sys/kernel/sched_energy_aware 1", "    write /proc/sys/kernel/sched_energy_aware 0"),
             ],
         },
@@ -496,7 +494,6 @@ BASE_ADD_FILES = {
         ("/priv-app/AndroidTvBoxUpdater/AndroidTvBoxUpdater.apk", "build/apks/AndroidTvBoxUpdater.apk", 0o644, 0, 0, SELINUX_SYS, False),
         # StormTvKeyboard.apk uses extractNativeLibs="false" with 4K-aligned STORED arm64 libs inside APK
         ("/priv-app/StormTvKeyboard/StormTvKeyboard.apk", "build/apks/StormTvKeyboard.apk", 0o644, 0, 0, SELINUX_SYS, False),
-        ("/etc/default-permissions/default-permissions-storm-tvkeyboard.xml", "tvkeyboard_src/default-permissions-storm-tvkeyboard.xml", 0o644, 0, 0, SELINUX_SYS, True),
         ("/etc/permissions/privapp-permissions-storm-tvkeyboard.xml", "tvkeyboard_src/privapp-permissions-storm-tvkeyboard.xml", 0o644, 0, 0, SELINUX_SYS, True),
         ("/etc/permissions/privapp-permissions-storm-atvupdater.xml", "atvupdater_src/privapp-permissions-storm-atvupdater.xml", 0o644, 0, 0, SELINUX_SYS, True),
         ("/etc/preferred-apps/storm_atvsearch.xml", "build/scripts/storm_atvsearch_preferred.xml", 0o644, 0, 0, SELINUX_SYS, True),
@@ -652,6 +649,32 @@ def run_checked(cmd):
         raise RuntimeError(f"Command failed rc={p.returncode}: {cmd}")
 
 
+TEMPLATE_SCRIPT_RELS = {
+    "/etc/init/storm_defaults.rc",
+    "/bin/storm_firstboot.sh",
+    "/bin/storm_tune.sh",
+    "/bin/storm_delayed.sh",
+    "/bin/storm_aot.sh",
+    "/bin/storm_zapret.sh",
+    "/bin/storm_ota.sh",
+}
+
+
+def render_added_file_bytes(rel: str, data: bytes, force_lf: bool) -> bytes:
+    """Normalize LF and expand SSOT build tokens (__STORM_BUILD_NUM__, etc.) for STORM scripts."""
+    if force_lf:
+        data = data.replace(b"\r\n", b"\n")
+    if rel in TEMPLATE_SCRIPT_RELS:
+        text = data.decode("utf-8")
+        text = (
+            text.replace("__STORM_BUILD_NUM__", str(cfg.BUILD_NUM))
+            .replace("__STORM_PQ_EPOCH__", str(cfg.PQ_EPOCH))
+            .replace("__STORM_FW_VERSION__", cfg.FW_VERSION)
+        )
+        data = text.encode("utf-8")
+    return data
+
+
 def _apply_append_line(text: str, prefix: str, line: str, target_desc: str) -> str:
     """Line-anchored append: refuses silent no-ops if a matching key already exists with another value."""
     pat = re.compile(r"^" + re.escape(prefix) + r".*$", re.M)
@@ -737,9 +760,7 @@ def build_partition(part: str, erofs_meta, add_dirs: dict, add_files: dict):
             raise FileNotFoundError(f"Missing add source for {part}{rel}: {src}")
         dst = ext_root / rel.lstrip("/")
         dst.parent.mkdir(parents=True, exist_ok=True)
-        data = src.read_bytes()
-        if force_lf:
-            data = data.replace(b"\r\n", b"\n")
+        data = render_added_file_bytes(rel, src.read_bytes(), force_lf)
         dst.write_bytes(data)
         new_meta[rel] = (mode, uid, gid, xattrs)
 
@@ -891,11 +912,24 @@ def verify_all(erofs_meta, add_dirs: dict, add_files: dict, extract_parts=None):
                         raise RuntimeError(f"Appended line missing in {part}{rel}: {line.strip()!r}")
             for rel, src_rel, _, _, _, _, force_lf in add_files[part]:
                 ext_f = vdir / rel.lstrip("/")
-                expected_bytes = (WORK / src_rel).read_bytes()
-                if force_lf:
-                    expected_bytes = expected_bytes.replace(b"\r\n", b"\n")
+                expected_bytes = render_added_file_bytes(rel, (WORK / src_rel).read_bytes(), force_lf)
                 if ext_f.read_bytes() != expected_bytes:
                     raise RuntimeError(f"Added file content mismatch in {part}{rel}")
+            for prop_rel in ("/etc/build.prop", "/system/build.prop", "/build.prop"):
+                prop_f = vdir / prop_rel.lstrip("/")
+                if prop_f.is_file():
+                    seen_keys = {}
+                    for lno, raw_ln in enumerate(prop_f.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                        s = raw_ln.strip()
+                        if not s or s.startswith("#") or "=" not in s:
+                            continue
+                        k, v = s.split("=", 1)
+                        if k in seen_keys and seen_keys[k] != v:
+                            raise RuntimeError(
+                                f"Conflicting duplicate build.prop key in {part}{prop_rel}:{lno}: "
+                                f"{k}={seen_keys[k]!r} vs {v!r}"
+                            )
+                        seen_keys[k] = v
             for rel, src_rel, force_lf in REPLACE_FILES[part]:
                 ext_f = vdir / rel.lstrip("/")
                 expected_bytes = (WORK / src_rel).read_bytes()
@@ -941,6 +975,33 @@ def verify_all(erofs_meta, add_dirs: dict, add_files: dict, extract_parts=None):
         raise RuntimeError(f"Group A overflow: {total_a} > {MAX_GROUP_A_BYTES}")
     if aligned_end > cfg.SUPER_SIZE:
         raise RuntimeError(f"Super aligned overflow: {aligned_end} > {cfg.SUPER_SIZE}")
+
+    # Emit deterministic release_manifest.json with SHA-256 of stock-immutable & rebuilt partitions
+    def _sha256_path(p: Path) -> str:
+        import hashlib
+        h = hashlib.sha256()
+        with p.open("rb") as f:
+            while chunk := f.read(4 * 1024 * 1024):
+                h.update(chunk)
+        return h.hexdigest()
+
+    manifest = {
+        "fw_version": cfg.FW_VERSION,
+        "build_num": cfg.BUILD_NUM,
+        "pq_epoch": cfg.PQ_EPOCH,
+        "source_date_epoch": cfg.SOURCE_DATE_EPOCH,
+        "rebuilt_parts": {nm: {"size": group_a[nm].stat().st_size, "sha256": _sha256_path(group_a[nm])} for nm in cfg.REBUILT_PARTS},
+        "stock_parts_immutable": {nm: {"size": group_a[nm].stat().st_size, "sha256": _sha256_path(group_a[nm])} for nm in cfg.STOCK_PARTS},
+    }
+    odm_ext_p = WORK / "build" / "odm_ext_a.PARTITION"
+    if odm_ext_p.is_file():
+        manifest["odm_ext_a"] = {"size": odm_ext_p.stat().st_size, "sha256": _sha256_path(odm_ext_p)}
+    otacerts_p = WORK / "build" / "otacerts.zip"
+    if otacerts_p.is_file():
+        manifest["otacerts_zip"] = {"size": otacerts_p.stat().st_size, "sha256": _sha256_path(otacerts_p)}
+    rm_path = WORK / "build" / "release_manifest.json"
+    rm_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    print(f"Wrote {rm_path} (build={cfg.BUILD_NUM}, ver={cfg.FW_VERSION})")
 
 
 def main():

@@ -1,0 +1,50 @@
+{
+  "fw_version": "2.2.26",
+  "build_num": 26,
+  "pq_epoch": 26,
+  "source_date_epoch": 1230768000,
+  "rebuilt_parts": {
+    "product_a": {
+      "size": 367816704,
+      "sha256": "62b71fa01e511fbd27830ccbe9f7d862360250e68761a53966bd95c3f2cd7cf8"
+    },
+    "system_ext_a": {
+      "size": 184385536,
+      "sha256": "72008292abeaadb9eef8648de8ed7be461e00fe464e8e214a84be2366b1c6448"
+    },
+    "vendor_a": {
+      "size": 169316352,
+      "sha256": "a05790fffd97954f95b7c0fde117ef17e9f14a12293ca7b78bdd907eae38d943"
+    },
+    "system_a": {
+      "size": 1032601600,
+      "sha256": "bb2e0e3853b5d7cf78a0709476a3a11622766be10ed6bd139d955e63d111eb35"
+    }
+  },
+  "stock_parts_immutable": {
+    "odm_a": {
+      "size": 385024,
+      "sha256": "769adaa47687a6fd3edc08aa396b8a1ab642e9bf466c68e0ee328897b09617f7"
+    },
+    "vendor_dlkm_a": {
+      "size": 37707776,
+      "sha256": "f9f491e5f06680c3d1a2e73f5225f3882b21d329774fa9995567d7d29d768181"
+    },
+    "system_dlkm_a": {
+      "size": 1323008,
+      "sha256": "711381f51e598c7bdb8be9d511d3a6fd00154e6ff9bb6c836b4e0452c2de8891"
+    },
+    "odm_dlkm_a": {
+      "size": 532480,
+      "sha256": "51905d655771ecd9da06df7e0edd633b7b982c481a0366cfe763d8403d5e23dd"
+    }
+  },
+  "odm_ext_a": {
+    "size": 16777216,
+    "sha256": "2fda66fcdddd276789a1d7cbf2fa7ab9a36ce5852862fe1f11a71284e13e9858"
+  },
+  "otacerts_zip": {
+    "size": 1044,
+    "sha256": "502556154ff07610e2e879791b26719acf531450f09e252e3c89c7011459ec8d"
+  }
+}

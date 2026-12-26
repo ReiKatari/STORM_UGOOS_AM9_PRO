@@ -9,6 +9,8 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Permission-protected receiver for system-triggered time and timezone sync broadcasts.
+ * Delegates immediately to TimeSyncJobService via JobScheduler to stay strictly within
+ * BroadcastReceiver execution budgets (zero ANR risk on slow or offline networks).
  */
 public class TimeSyncReceiver extends BroadcastReceiver {
     private static final long SYNC_RATE_LIMIT_MS = 25_000L;
@@ -30,20 +32,7 @@ public class TimeSyncReceiver extends BroadcastReceiver {
             return;
         }
 
-        final PendingResult pr = goAsync();
-        final Context appCtx = context.getApplicationContext();
-        Thread t = new Thread(() -> {
-            try {
-                TimeRegionSync.triggerOnEvent(appCtx, true);
-            } finally {
-                pr.finish();
-            }
-        }, "StormTimeSyncRx");
-        t.setDaemon(true);
-        try {
-            t.start();
-        } catch (Throwable ignored) {
-            pr.finish();
-        }
+        Context appCtx = context.getApplicationContext();
+        TimeRegionSync.scheduleJobs(appCtx, true);
     }
 }

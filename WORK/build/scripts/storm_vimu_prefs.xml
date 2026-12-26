@@ -4,7 +4,7 @@
     <string name="media_engine_mode">2</string>
     <boolean name="force_softvideo" value="false" />
     <boolean name="display_rate_switch" value="false" />
-    <boolean name="prefere_spdif" value="false" />
+    <boolean name="prefere_spdif" value="true" />
     <string name="prefere_spdif_mode">autoplus</string>
     <boolean name="subtitle_hq" value="true" />
     <string name="app_language">ru</string>

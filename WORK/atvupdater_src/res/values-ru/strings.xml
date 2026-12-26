@@ -309,4 +309,17 @@
     <string name="qs_toast_bt_settings_hint">Откройте «Пульты и аксессуары»</string>
     <string name="qs_toast_bt_unavailable">Мастер BT-пульта недоступен</string>
     <string name="qs_res_fmt">%1$dx%2$d @ %3$.2f Гц</string>
+    <string name="qs_card_cec_vol">Громкость HDMI-CEC (ТВ/Ресивер)</string>
+    <string name="qs_cec_vol_on">ВКЛ - пульт управляет громкостью ТВ/ресивера по CEC</string>
+    <string name="qs_cec_vol_off">ВЫКЛ - системная громкость приставки</string>
+    <string name="qs_applying_cec_vol">Применение громкости HDMI-CEC...</string>
+    <string name="qs_toast_cec_vol">Громкость HDMI-CEC: %1$s</string>
+    <string name="qs_card_adb_wifi">Сетевой ADB (порт 5555)</string>
+    <string name="qs_adb_wifi_on_ip">ВКЛ - %1$s:5555 (отключайте после отладки)</string>
+    <string name="qs_adb_wifi_on">ВКЛ - порт 5555</string>
+    <string name="qs_adb_wifi_off">ВЫКЛ - безопасный режим для домашней сети</string>
+    <string name="qs_lan_adb_off">LAN: %1$s (ADB по сети выкл)</string>
+    <string name="qs_applying_adb_wifi">Переключение сетевого ADB...</string>
+    <string name="qs_toast_adb_wifi">Сетевой ADB (5555): %1$s</string>
+    <string name="qs_toast_apply_err">Служба управления не применила настройку</string>
 </resources>

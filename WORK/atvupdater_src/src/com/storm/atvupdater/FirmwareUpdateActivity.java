@@ -209,9 +209,10 @@ public class FirmwareUpdateActivity extends Activity {
         String datePart = (m.releasedAt != null && !m.releasedAt.isEmpty())
                 ? getString(R.string.fw_date_prefix, m.releasedAt)
                 : "";
-        txtChangelog.setText(datePart + (m.changelogRu.isEmpty()
+        String localizedChangelog = m.getLocalizedChangelog();
+        txtChangelog.setText(datePart + (localizedChangelog.isEmpty()
                 ? getString(R.string.fw_default_changelog)
-                : m.changelogRu));
+                : localizedChangelog));
         txtStatus.setText(getString(R.string.fw_status_ready_dl, FirmwareOtaManager.getTargetSlot()));
         txtStatus.setTextColor(ACCENT);
 

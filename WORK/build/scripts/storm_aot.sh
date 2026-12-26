@@ -1,8 +1,12 @@
 #!/system/bin/sh
-# Asynchronous oneshot AOT speed compilation service (Build 25).
-# Triggered strictly when sys.boot_completed=1 && persist.storm.run_aot=1.
+# Asynchronous oneshot AOT compilation service (Build __STORM_BUILD_NUM__).
+# Uses full speed AOT only for latency-critical core TV shell apps and low-wear speed-profile
+# for preinstalled media/utility apps to minimize eMMC HS400 write amplification.
 
 if [ "$(/system/bin/getprop sys.boot_completed 2>/dev/null)" != "1" ]; then
+    exit 0
+fi
+if [ "$(/system/bin/getprop persist.storm.setup_ver 2>/dev/null)" != "__STORM_BUILD_NUM__" ]; then
     exit 0
 fi
 
@@ -14,16 +18,28 @@ if /system/bin/cmd package path com.spocky.projengmenu >/dev/null 2>&1; then
     if /system/bin/cmd package compile -m speed -f com.spocky.projengmenu >/dev/null 2>&1; then
         PROJ_OK=1
     fi
+else
+    PROJ_OK=1
 fi
 
-# Compile remaining core and preinstalled apps after launcher settles
-/system/bin/sleep 12
+# Compile core STORM shell/input apps with speed, then preinstalled media apps with speed-profile
+/system/bin/sleep 10
 
+TARGET_CNT=0
 COMPILED_OK=0
 for pkg in \
     com.storm.atvupdater \
     com.storm.tvkeyboard \
-    com.tvvoicesearch.app \
+    com.tvvoicesearch.app; do
+    if /system/bin/cmd package path "$pkg" >/dev/null 2>&1; then
+        TARGET_CNT=$((TARGET_CNT + 1))
+        if /system/bin/cmd package compile -m speed -f "$pkg" >/dev/null 2>&1; then
+            COMPILED_OK=$((COMPILED_OK + 1))
+        fi
+    fi
+done
+
+for pkg in \
     org.smarttube.stable \
     top.rootu.lampa \
     net.gtvbox.videoplayer \
@@ -38,14 +54,19 @@ for pkg in \
     org.localsend.localsend_app \
     org.amnezia.awg; do
     if /system/bin/cmd package path "$pkg" >/dev/null 2>&1; then
-        if /system/bin/cmd package compile -m speed -f "$pkg" >/dev/null 2>&1; then
+        TARGET_CNT=$((TARGET_CNT + 1))
+        if /system/bin/cmd package compile -m speed-profile "$pkg" >/dev/null 2>&1; then
             COMPILED_OK=$((COMPILED_OK + 1))
         fi
     fi
 done
 
-# Mark AOT complete only if compilation actually succeeded (never mark done on failed early run)
-if [ "$PROJ_OK" = "1" ] && [ "$COMPILED_OK" -ge 2 ]; then
-    /system/bin/setprop persist.storm.aot_ver 25
+# Mark AOT complete when launcher succeeded and at least half of present target apps (or >=2) compiled cleanly
+REQ_OK=2
+if [ "$TARGET_CNT" -lt 2 ]; then
+    REQ_OK="$TARGET_CNT"
+fi
+if [ "$PROJ_OK" = "1" ] && [ "$COMPILED_OK" -ge "$REQ_OK" ]; then
+    /system/bin/setprop persist.storm.aot_ver __STORM_BUILD_NUM__
     /system/bin/setprop persist.storm.run_aot 0
 fi

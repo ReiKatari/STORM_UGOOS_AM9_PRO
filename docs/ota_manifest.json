@@ -1,54 +1,55 @@
 {
   "schema": 1,
   "device": "AM9PRO",
-  "version": "2.2.25",
-  "build_num": 25,
+  "version": "2.2.26",
+  "build_num": 26,
   "min_build_num": 25,
-  "released_at": "2026-12-26",
-  "changelog_ru": "Сборка 25 (2.2.25): плавный динамический экран без миганий по умолчанию (HDMI 2.1 QMS/Seamless, исключение SmartTube из AFR, режимы HDR и HDMI Keep-Awake в Быстрых настройках), нативное Virtual A/B OTA-обновление прошивки с STORM GAMES WORLD и GitHub (тихая фоновая проверка, ключ OTA только STORM RSA-2048 и SHA-256, строгий HTTPS без user CA, автооткат при сбое, сохранение данных), полная RU/EN локализация STORM Обновления и улучшенная маршрутизация кнопки микрофона пульта.",
-  "payload_size": 1403040867,
-  "payload_sha256": "919a71a376857b5d6caaa70a9462cc4c7273954585d4eb762cd78e6404463d55",
+  "released_at": "2026-12-27",
+  "changelog_ru": "Сборка 26 (2.2.26):\n- Исправлена коллизия package-id 0x7f в StormTvSettingsOverlay (AI-Color в настройках экрана)\n- Zapret NOQUIC теперь исключает VPN-интерфейсы (tun+, wg+, awg+, ppp+) без блокировки QUIC в AmneziaWG/AdGuardTV\n- Тюнинг сети и USB-Ethernet: включен глобальный RFS (rps_sock_flow_entries=32768), RPS/XPS для eth1/usb0/enx*, буферы BBR и autosuspend=-1\n- Исправлен парсер QMS/VRR в storm_tune.sh, путь GPU DVFS Mali Valhall (fd000000.valhall) и термозащита Game Mode (>=85 C)\n- Оптимизация eMMC и памяти: speed-profile AOT вместо массового speed -f, vm.swappiness=90, zram0 read_ahead_kb=0\n- Обновлен StormUpdater: исправлен D-pad поиск, ANR в TimeSyncReceiver, сохранение чанков OTA для докачки, поддержка changelog_en, тумблеры ADB по Wi-Fi и CEC-громкости\n- Обновлен StormTvKeyboard 1.0.13: EN/RU строки, фикс гонки commDeviceSet и приоритет BT-микрофона пульта UR02\n- Усилена безопасность root-IPC (chcon --reference, chmod 700/600, stale-lock PID, symlink-проверки) и добавлены фирменные 1080p обои STORM",
+  "changelog_en": "Build 26 (2.2.26):\n- Fixed 0x7f package-id collision in StormTvSettingsOverlay (AI-Color in display settings)\n- Excluded VPN interfaces (tun+, wg+, awg+, ppp+) from Zapret NOQUIC so QUIC works inside AmneziaWG/AdGuardTV\n- Added global RFS (rps_sock_flow_entries=32768), USB-Ethernet RPS/XPS (eth1/usb0/enx*), BBR buffers, and USB autosuspend=-1\n- Fixed QMS/VRR parser in storm_tune.sh, Mali Valhall GPU DVFS path (fd000000.valhall), and Game Mode thermal rollback (>=85 C)\n- Reduced eMMC wear via speed-profile AOT, tuned vm.swappiness=90 and zram0 read_ahead_kb=0\n- Updated StormUpdater: fixed search D-pad submit, TimeSyncReceiver ANR, resumable OTA chunks, EN/RU changelog, ADB Wi-Fi and CEC volume toggles\n- Updated StormTvKeyboard 1.0.13: EN/RU strings, commDeviceSet race fix, and UR02 BT mic priority\n- Hardened root-IPC (chcon --reference, chmod 700/600, stale-lock PID, symlink checks) and added 1080p STORM wallpaper",
+  "payload_size": 1403730593,
+  "payload_sha256": "0cbca390f5eb4b577d8d27f717117ef66ca7708aadfeca1d509242aec28b6564",
   "payload_headers": [
-    "FILE_HASH=kZpxo3aFe11sqqcKlGLMTHJzlUWF1Ot2LNeOZARGPVU=",
-    "FILE_SIZE=1403040867",
-    "METADATA_HASH=5uWXBh61NeFeOl0jhRusyXjGjxDq6e7iUb5kpjzgSM0=",
-    "METADATA_SIZE=52101"
+    "FILE_HASH=DLyjkPXrS1d9jSf3FxF+9myncIqt/sodUJJCrsKLZWQ=",
+    "FILE_SIZE=1403730593",
+    "METADATA_HASH=x+94EMjDMXRum5SWHw92iSooK+hAPnhzrNjxJh/ko9U=",
+    "METADATA_SIZE=52159"
   ],
   "parts": [
     {
-      "name": "STORM_AM9PRO_OTA_2.2.25.bin.001",
+      "name": "STORM_AM9PRO_OTA_2.2.26.bin.001",
       "size": 367001600,
-      "sha256": "60959340e37610d682adf689b235d6f966db8d62393e87c0592bd3dc92b39286",
+      "sha256": "fe8c658c1bcc013df9a5dff83f12c3d234661bb8418e8e3a54197283181e32ff",
       "urls": [
-        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.25.bin.001",
-        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.25/STORM_AM9PRO_OTA_2.2.25.bin.001"
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.26.bin.001",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.26/STORM_AM9PRO_OTA_2.2.26.bin.001"
       ]
     },
     {
-      "name": "STORM_AM9PRO_OTA_2.2.25.bin.002",
+      "name": "STORM_AM9PRO_OTA_2.2.26.bin.002",
       "size": 367001600,
-      "sha256": "ef968154a613f07dc5529d037da4a8439edfa3c8b8712c43cab97ba244de0a13",
+      "sha256": "528fa35577b325c5b3ad66cddc1292a46367be3925f258f911f8e2d7901b1eb0",
       "urls": [
-        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.25.bin.002",
-        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.25/STORM_AM9PRO_OTA_2.2.25.bin.002"
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.26.bin.002",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.26/STORM_AM9PRO_OTA_2.2.26.bin.002"
       ]
     },
     {
-      "name": "STORM_AM9PRO_OTA_2.2.25.bin.003",
+      "name": "STORM_AM9PRO_OTA_2.2.26.bin.003",
       "size": 367001600,
-      "sha256": "46f6f901fad6ecc429b2f44e5ffc687de8f09f49d6be78f95dc6ee60cced79e0",
+      "sha256": "8f59df3557ee07f0fa5b14c9acfd6cce6f031da613199dabddbc1c15c8bab3df",
       "urls": [
-        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.25.bin.003",
-        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.25/STORM_AM9PRO_OTA_2.2.25.bin.003"
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.26.bin.003",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.26/STORM_AM9PRO_OTA_2.2.26.bin.003"
       ]
     },
     {
-      "name": "STORM_AM9PRO_OTA_2.2.25.bin.004",
-      "size": 302036067,
-      "sha256": "0698d725e27adf527ae5b515e4d6fc55c3d1a9170979c3b6c290d180af2e2bad",
+      "name": "STORM_AM9PRO_OTA_2.2.26.bin.004",
+      "size": 302725793,
+      "sha256": "acbcdd851645f291ee15f6428a39e43679a3ad4803a447732369f939464a26b4",
       "urls": [
-        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.25.bin.004",
-        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.25/STORM_AM9PRO_OTA_2.2.25.bin.004"
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.26.bin.004",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.26/STORM_AM9PRO_OTA_2.2.26.bin.004"
       ]
     }
   ]

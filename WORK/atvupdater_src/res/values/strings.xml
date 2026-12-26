@@ -309,4 +309,17 @@
     <string name="qs_toast_bt_settings_hint">Open \"Remotes &amp; Accessories\"</string>
     <string name="qs_toast_bt_unavailable">BT remote pairing wizard unavailable</string>
     <string name="qs_res_fmt">%1$dx%2$d @ %3$.2f Hz</string>
+    <string name="qs_card_cec_vol">HDMI-CEC Volume (AVR/TV)</string>
+    <string name="qs_cec_vol_on">ON - remote controls TV/AVR volume via CEC</string>
+    <string name="qs_cec_vol_off">OFF - local Android TV volume</string>
+    <string name="qs_applying_cec_vol">Applying HDMI-CEC Volume...</string>
+    <string name="qs_toast_cec_vol">HDMI-CEC Volume: %1$s</string>
+    <string name="qs_card_adb_wifi">Network ADB (port 5555)</string>
+    <string name="qs_adb_wifi_on_ip">ON - %1$s:5555 (disable when done)</string>
+    <string name="qs_adb_wifi_on">ON - port 5555</string>
+    <string name="qs_adb_wifi_off">OFF - safe default for home LAN</string>
+    <string name="qs_lan_adb_off">LAN: %1$s (ADB Wi-Fi off)</string>
+    <string name="qs_applying_adb_wifi">Switching Network ADB...</string>
+    <string name="qs_toast_adb_wifi">Network ADB (5555): %1$s</string>
+    <string name="qs_toast_apply_err">Control daemon did not apply setting</string>
 </resources>

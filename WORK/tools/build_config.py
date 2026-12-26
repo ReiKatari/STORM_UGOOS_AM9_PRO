@@ -10,12 +10,45 @@ import sys
 from pathlib import Path
 
 # ---------------------------------------------------------------- build identity
-BUILD_NUM = 25
+BUILD_NUM = 26
 FW_BASE = "AM9PRO_2.2.0"
 FW_VERSION = f"2.2.{BUILD_NUM}"
 ORIG_IMG_NAME = f"{FW_BASE}.img"
 OUT_IMG_NAME = f"{FW_BASE}_STORM_CUSTOM.img"
 MIRROR_IMG_NAMES = (OUT_IMG_NAME, f"{FW_BASE}_STORM_CUSTOM_B{BUILD_NUM}.img")
+PQ_EPOCH = BUILD_NUM
+
+# ---------------------------------------------------------------- OTA release SSOT
+MIN_OTA_BUILD_NUM = 25
+SECURITY_PATCH_LEVEL = "2025-06-05"
+STOCK_BUILD_DATE_UTC = 1788437953
+OTA_RELEASED_AT = "2026-12-27"
+OTA_MAX_TIMESTAMP = STOCK_BUILD_DATE_UTC + BUILD_NUM * 3600
+VAB_MIN_HEADROOM_BYTES = 256 * 1024 * 1024
+
+OTA_CHANGELOG_RU = (
+    "Сборка 26 (2.2.26):\n"
+    "- Исправлена коллизия package-id 0x7f в StormTvSettingsOverlay (AI-Color в настройках экрана)\n"
+    "- Zapret NOQUIC теперь исключает VPN-интерфейсы (tun+, wg+, awg+, ppp+) без блокировки QUIC в AmneziaWG/AdGuardTV\n"
+    "- Тюнинг сети и USB-Ethernet: включен глобальный RFS (rps_sock_flow_entries=32768), RPS/XPS для eth1/usb0/enx*, буферы BBR и autosuspend=-1\n"
+    "- Исправлен парсер QMS/VRR в storm_tune.sh, путь GPU DVFS Mali Valhall (fd000000.valhall) и термозащита Game Mode (>=85 C)\n"
+    "- Оптимизация eMMC и памяти: speed-profile AOT вместо массового speed -f, vm.swappiness=90, zram0 read_ahead_kb=0\n"
+    "- Обновлен StormUpdater: исправлен D-pad поиск, ANR в TimeSyncReceiver, сохранение чанков OTA для докачки, поддержка changelog_en, тумблеры ADB по Wi-Fi и CEC-громкости\n"
+    "- Обновлен StormTvKeyboard 1.0.13: EN/RU строки, фикс гонки commDeviceSet и приоритет BT-микрофона пульта UR02\n"
+    "- Усилена безопасность root-IPC (chcon --reference, chmod 700/600, stale-lock PID, symlink-проверки) и добавлены фирменные 1080p обои STORM"
+)
+
+OTA_CHANGELOG_EN = (
+    "Build 26 (2.2.26):\n"
+    "- Fixed 0x7f package-id collision in StormTvSettingsOverlay (AI-Color in display settings)\n"
+    "- Excluded VPN interfaces (tun+, wg+, awg+, ppp+) from Zapret NOQUIC so QUIC works inside AmneziaWG/AdGuardTV\n"
+    "- Added global RFS (rps_sock_flow_entries=32768), USB-Ethernet RPS/XPS (eth1/usb0/enx*), BBR buffers, and USB autosuspend=-1\n"
+    "- Fixed QMS/VRR parser in storm_tune.sh, Mali Valhall GPU DVFS path (fd000000.valhall), and Game Mode thermal rollback (>=85 C)\n"
+    "- Reduced eMMC wear via speed-profile AOT, tuned vm.swappiness=90 and zram0 read_ahead_kb=0\n"
+    "- Updated StormUpdater: fixed search D-pad submit, TimeSyncReceiver ANR, resumable OTA chunks, EN/RU changelog, ADB Wi-Fi and CEC volume toggles\n"
+    "- Updated StormTvKeyboard 1.0.13: EN/RU strings, commDeviceSet race fix, and UR02 BT mic priority\n"
+    "- Hardened root-IPC (chcon --reference, chmod 700/600, stale-lock PID, symlink checks) and added 1080p STORM wallpaper"
+)
 _WORK_FALLBACK = Path(__file__).resolve().parent.parent
 _mirror_env = os.environ.get("STORM_MIRROR_DIR", "").strip()
 MIRROR_DIR = Path(_mirror_env) if _mirror_env else (_WORK_FALLBACK / "output")

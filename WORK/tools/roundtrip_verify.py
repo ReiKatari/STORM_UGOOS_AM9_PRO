@@ -265,9 +265,7 @@ def main():
                 a = ext / rel.lstrip("/")
                 if not a.is_file():
                     raise RuntimeError(f"Missing extracted file {name}{rel}")
-                src_b = (work / src_rel).read_bytes()
-                if force_lf:
-                    src_b = src_b.replace(b"\r\n", b"\n")
+                src_b = bcf.render_added_file_bytes(rel, (work / src_rel).read_bytes(), force_lf)
                 if a.read_bytes() != src_b:
                     raise RuntimeError(f"Content mismatch {name}{rel}")
                 if rel.endswith(".xml"):
@@ -281,10 +279,15 @@ def main():
                 elif rel.endswith(".apk"):
                     is_preinstall = (name == "product_a" and rel.startswith("/preinstall/"))
                     apk_name = Path(src_rel).name
+                    rec = apk_audit.get(apk_name)
+                    if is_preinstall and rec and rec.get("sha256"):
+                        got_apk_sha = hashlib.sha256(a.read_bytes()).hexdigest()
+                        if got_apk_sha != rec["sha256"].lower():
+                            raise RuntimeError(f"Preinstall APK file SHA-256 drift for {apk_name}: {got_apk_sha} != {rec['sha256']}")
                     pin = verify_apk_signature(
                         a,
                         apksigner_jar,
-                        apk_audit.get(apk_name),
+                        rec,
                         require_audit=is_preinstall,
                     )
                     apk_pins_seen[apk_name] = pin
@@ -302,7 +305,7 @@ def main():
                 flush=True,
             )
 
-            # 3c. Partition-specific Build 25 invariants (every check asserts a real delta vs stock)
+            # 3c. Partition-specific Build 26+ invariants (every check asserts a real delta vs stock)
             if name == "product_a":
                 if (ext / "etc/storm_atvsearch_prefs.xml").exists():
                     raise RuntimeError("Obsolete storm_atvsearch_prefs.xml still present in product_a")
@@ -313,13 +316,14 @@ def main():
                     "persist.sys.timezone=Europe/Moscow",
                     "persist.sys.mouse_right=1",
                     "persist.sys.pointer_timeout=0",
-                    "persist.adb.tls_server.enable=1",
                     "ro.config.density_override=240",
                     f"ro.storm.build_num={cfg.BUILD_NUM}",
                     f"ro.storm.fw_version={cfg.FW_VERSION}",
                 ):
                     if p_req not in pbp:
                         raise RuntimeError(f"Missing product_a prop: {p_req}")
+                if "persist.adb.tls_server.enable=1" in pbp:
+                    raise RuntimeError("ADB over Wi-Fi should not be forced on by default in product_a/etc/build.prop")
 
                 fb = (ext / "bin/storm_firstboot.sh").read_text(encoding="utf-8")
                 for req in (
@@ -357,11 +361,20 @@ def main():
                 tn = (ext / "bin/storm_tune.sh").read_text(encoding="utf-8")
                 if f'"{cfg.BUILD_NUM}"' not in tn and f" {cfg.BUILD_NUM}" not in tn:
                     raise RuntimeError(f"Missing Build {cfg.BUILD_NUM} version reference in storm_tune.sh")
-                if "ACTION_SYNC_TIME" not in tn or "sys.storm.run_delayed 1" not in tn:
-                    raise RuntimeError("Missing time sync / delayed trigger in storm_tune.sh")
+                for req in (
+                    "ACTION_SYNC_TIME",
+                    "sys.storm.run_delayed 1",
+                    "rps_sock_flow_entries",
+                    "vm/swappiness",
+                    "zram*/queue",
+                    "clear-user-preferred-display-mode",
+                    "persist.storm.a11y_ver",
+                ):
+                    if req not in tn:
+                        raise RuntimeError(f"Missing in storm_tune.sh: {req!r}")
 
                 aot = (ext / "bin/storm_aot.sh").read_text(encoding="utf-8")
-                if f"persist.storm.aot_ver {cfg.BUILD_NUM}" not in aot or "org.smarttube.stable" not in aot:
+                if f"persist.storm.aot_ver {cfg.BUILD_NUM}" not in aot or "org.smarttube.stable" not in aot or "speed-profile" not in aot:
                     raise RuntimeError(f"Missing Build {cfg.BUILD_NUM} AOT checks in storm_aot.sh")
 
                 ota = (ext / "bin/storm_ota.sh").read_text(encoding="utf-8")
@@ -376,30 +389,47 @@ def main():
                     "update_engine_client",
                     "--update",
                     "cleanup_payload",
+                    "StormOta",
+                    "MERGE_TIMEOUT_S",
+                    "is_regular_nolink",
                 ):
                     if req not in ota:
                         raise RuntimeError(f"Missing in storm_ota.sh: {req!r}")
 
                 rc = (ext / "etc/init/storm_defaults.rc").read_text(encoding="utf-8")
-                if "start storm_zapret" not in rc or "sys.boot_completed=1 && property:persist.storm.run_aot=1" not in rc:
-                    raise RuntimeError("storm_defaults.rc missing zapret or boot-gated AOT trigger")
+                if (
+                    "start storm_zapret" not in rc
+                    or f"sys.boot_completed=1 && property:persist.storm.run_aot=1 && property:persist.storm.setup_ver={cfg.BUILD_NUM}" not in rc
+                    or f".storm_pq_{cfg.PQ_EPOCH}" not in rc
+                ):
+                    raise RuntimeError("storm_defaults.rc missing zapret, boot+setup-gated AOT trigger, or PQ epoch")
 
                 zp = (ext / "bin/storm_zapret.sh").read_text(encoding="utf-8")
                 for req in (
                     "-o tun+ -j RETURN",
                     "-o wg+ -j RETURN",
+                    "-o awg+ -j RETURN",
                     "-o ppp+ -j RETURN",
+                    "STORM_ZAPRET_NOQUIC -o tun+ -j RETURN",
                     "torrserve_req",
+                    "torrserve_status",
                     "--ip-id=zero",
                     "handle_game_mode_request",
+                    "check_game_mode_thermal",
                     "/dev/storm_gm_orig_gpu_gov",
                     "handle_hdr_request",
                     "handle_hdmi_awake_request",
+                    "handle_cec_vol_request",
+                    "handle_adb_wifi_request",
                     "handle_ota_request",
                     "PREROUTING",
                 ):
                     if req not in zp:
                         raise RuntimeError(f"Missing in storm_zapret.sh: {req!r}")
+
+                vp = (ext / "etc/storm_vimu_prefs.xml").read_text(encoding="utf-8")
+                if 'name="prefere_spdif" value="true"' not in vp:
+                    raise RuntimeError("storm_vimu_prefs.xml must have prefere_spdif=true")
 
                 zh = (ext / "etc/zapret/youtube_hosts.txt").read_text(encoding="utf-8")
                 for host in ("sponsor.ajay.app", "www.googleapis.com", "releases.yourok.ru", "youtubei.googleapis.com"):
@@ -430,6 +460,8 @@ def main():
             elif name == "system_ext_a":
                 if (ext / "priv-app/StormTvKeyboard/lib").exists():
                     raise RuntimeError("Duplicate pre-extracted StormTvKeyboard/lib still present in system_ext_a")
+                if (ext / "etc/default-permissions/default-permissions-storm-tvkeyboard.xml").exists():
+                    raise RuntimeError("Duplicate default-permissions-storm-tvkeyboard.xml still present in system_ext_a")
                 pa_upd = (ext / "etc/permissions/privapp-permissions-storm-atvupdater.xml").read_text(encoding="utf-8")
                 if "android.permission.SET_TIME" not in pa_upd or "android.permission.SET_TIME_ZONE" not in pa_upd:
                     raise RuntimeError("AndroidTvBoxUpdater missing SET_TIME/SET_TIME_ZONE privapp permissions")
@@ -505,6 +537,8 @@ def main():
                         raise RuntimeError(f"Missing vendor_a prop: {req}")
                 if "ro.sf.lcd_density=320" in bp:
                     raise RuntimeError("Stock ro.sf.lcd_density=320 still present in vendor_a")
+                if "ro.product.ota.host=http://ota.ugoos.com" in bp:
+                    raise RuntimeError("Uncommented stock http://ota.ugoos.com still present in vendor_a/build.prop")
                 vpc = (ext / "etc/selinux/vendor_property_contexts").read_text(encoding="utf-8")
                 if "persist.vendor.mouse_touch_input" not in vpc or "persist.vendor.filter.non16_9" not in vpc:
                     raise RuntimeError("Missing vendor_property_contexts entries")
@@ -547,8 +581,9 @@ def main():
                     raise RuntimeError("init.amlogic.rc missing swappiness/watermark/uclamp tunables")
                 if "BtSnoopSaveLog=false" not in (ext / "etc/bluetooth/rtkbt.conf").read_text(encoding="utf-8"):
                     raise RuntimeError("BtSnoopSaveLog still true")
-                if "sched_energy_aware 1" in (ext / "etc/init/hw/init.amlogic.media.rc").read_text(encoding="utf-8"):
-                    raise RuntimeError("sched_energy_aware 1 still in init.amlogic.media.rc")
+                med_rc = (ext / "etc/init/hw/init.amlogic.media.rc").read_text(encoding="utf-8")
+                if "sched_energy_aware 1" in med_rc or "fd000000.valhall/dvfs_period 50" not in med_rc:
+                    raise RuntimeError("init.amlogic.media.rc missing Valhall dvfs_period or still has sched_energy_aware 1")
                 aac = json.loads((ext / "etc/aml_audio_config.json").read_text(encoding="utf-8"))
                 if aac.get("Passthrough_Audio_Config") != 1 or aac.get("Dolby_DRC_Audio_Config") != 1:
                     raise RuntimeError("aml_audio_config.json patch missing")

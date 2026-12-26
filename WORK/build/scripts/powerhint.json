@@ -63,7 +63,7 @@
     {
       "PowerHint": "INTERACTION",
       "Node": "CPUCmd",
-      "Duration": 0,
+      "Duration": 1500,
       "Value": "preheat"
     }
   ]

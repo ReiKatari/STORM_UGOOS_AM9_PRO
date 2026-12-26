@@ -1,6 +1,6 @@
 #!/system/bin/sh
-# Synchronized first-boot & dirty-flash upgrade provisioning (Build 25).
-# Executed synchronously from storm_tune.sh when persist.storm.setup_ver != 25.
+# Synchronized first-boot & dirty-flash upgrade provisioning (Build __STORM_BUILD_NUM__).
+# Executed synchronously from storm_tune.sh when persist.storm.setup_ver != __STORM_BUILD_NUM__.
 # Distinguishes clean boot (PREV_VER empty) from dirty-flash upgrade to preserve user customization.
 
 PREV_VER=$(/system/bin/getprop persist.storm.setup_ver 2>/dev/null)
@@ -17,6 +17,15 @@ restore_role_bypass() {
     fi
 }
 trap restore_role_bypass EXIT INT TERM
+
+fix_app_ctx() {
+    pkg="$1"
+    target="$2"
+    if [ -d "/data/data/$pkg" ]; then
+        /system/bin/chcon --reference="/data/data/$pkg" -R "$target" 2>/dev/null \
+            || /system/bin/restorecon -R "$target" 2>/dev/null || true
+    fi
+}
 
 # 0. Prioritize HOME launcher (Projectivy) IMMEDIATELY before preinstall APK loop
 h=0
@@ -60,7 +69,7 @@ if [ "$PROJ_SEEDED" = "0" ]; then
         /system/bin/chown -R "${PROJ_UID}:${PROJ_UID}" /data/data/com.spocky.projengmenu/shared_prefs
         /system/bin/chmod 771 /data/data/com.spocky.projengmenu/shared_prefs
         /system/bin/chmod 660 "$PROJ_PREFS"
-        /system/bin/restorecon -R /data/data/com.spocky.projengmenu/shared_prefs 2>/dev/null
+        fix_app_ctx com.spocky.projengmenu /data/data/com.spocky.projengmenu/shared_prefs
     fi
 elif [ -f "$PROJ_PREFS" ] && grep -q '&quot;hiddenItems&quot;:\[' "$PROJ_PREFS" 2>/dev/null; then
     # Migrate Projectivy hiddenItems safely on dirty-flash:
@@ -80,26 +89,31 @@ elif [ -f "$PROJ_PREFS" ] && grep -q '&quot;hiddenItems&quot;:\[' "$PROJ_PREFS" 
     if ! grep -q 'general_check_updates' "$PROJ_PREFS" 2>/dev/null; then
         NEED_PROJ_FIX=1
     fi
-    if [ "$NEED_PROJ_FIX" = "1" ]; then
+    if [ "$NEED_PROJ_FIX" = "1" ] && [ ! -L "$PROJ_PREFS" ]; then
         PROJ_UID=$(stat -c %u /data/data/com.spocky.projengmenu 2>/dev/null)
         /system/bin/am force-stop com.spocky.projengmenu 2>/dev/null
-        for hid in 1079417633 -251142712 -629022960 -136033184; do
-            # Strip any existing occurrences (including duplicates) cleanly, then insert exactly once (escape & in sed replacement!)
-            sed -i -e "s|,${hid},|,|g" -e "s|,${hid},|,|g" -e "s|\[${hid},|\[|g" -e "s|,${hid}\]|\]|g" -e "s|\[${hid}\]|\[\]|g" "$PROJ_PREFS" 2>/dev/null
-            if grep -q '&quot;hiddenItems&quot;:\[\]' "$PROJ_PREFS" 2>/dev/null; then
-                sed -i "s|&quot;hiddenItems&quot;:\[\]|\\&quot;hiddenItems\\&quot;:[${hid}]|g" "$PROJ_PREFS" 2>/dev/null
-            else
-                sed -i "s|&quot;hiddenItems&quot;:\[|\\&quot;hiddenItems\\&quot;:[${hid},|g" "$PROJ_PREFS" 2>/dev/null
+        PROJ_TMP="${PROJ_PREFS}.tmp.$$"
+        if /system/bin/cp "$PROJ_PREFS" "$PROJ_TMP" 2>/dev/null; then
+            for hid in 1079417633 -251142712 -629022960 -136033184; do
+                sed -i -e "s|,${hid},|,|g" -e "s|,${hid},|,|g" -e "s|\[${hid},|\[|g" -e "s|,${hid}\]|\]|g" -e "s|\[${hid}\]|\[\]|g" "$PROJ_TMP" 2>/dev/null
+                if grep -q '&quot;hiddenItems&quot;:\[\]' "$PROJ_TMP" 2>/dev/null; then
+                    sed -i "s|&quot;hiddenItems&quot;:\[\]|\\&quot;hiddenItems\\&quot;:[${hid}]|g" "$PROJ_TMP" 2>/dev/null
+                else
+                    sed -i "s|&quot;hiddenItems&quot;:\[|\\&quot;hiddenItems\\&quot;:[${hid},|g" "$PROJ_TMP" 2>/dev/null
+                fi
+            done
+            if ! grep -q 'general_check_updates' "$PROJ_TMP" 2>/dev/null; then
+                sed -i 's|</map>|    <boolean name="general_check_updates" value="false" />\n</map>|' "$PROJ_TMP" 2>/dev/null
             fi
-        done
-        if ! grep -q 'general_check_updates' "$PROJ_PREFS" 2>/dev/null; then
-            sed -i 's|</map>|    <boolean name="general_check_updates" value="false" />\n</map>|' "$PROJ_PREFS" 2>/dev/null
+            if grep -q '</map>' "$PROJ_TMP" 2>/dev/null; then
+                [ -n "$PROJ_UID" ] && /system/bin/chown "${PROJ_UID}:${PROJ_UID}" "$PROJ_TMP" 2>/dev/null
+                /system/bin/chmod 660 "$PROJ_TMP" 2>/dev/null
+                fix_app_ctx com.spocky.projengmenu "$PROJ_TMP"
+                mv -f "$PROJ_TMP" "$PROJ_PREFS" 2>/dev/null
+            else
+                rm -f "$PROJ_TMP" 2>/dev/null
+            fi
         fi
-        if [ -n "$PROJ_UID" ]; then
-            /system/bin/chown "${PROJ_UID}:${PROJ_UID}" "$PROJ_PREFS" 2>/dev/null
-        fi
-        /system/bin/chmod 660 "$PROJ_PREFS" 2>/dev/null
-        /system/bin/restorecon "$PROJ_PREFS" 2>/dev/null
     fi
 fi
 
@@ -182,10 +196,13 @@ done
 /system/bin/settings put secure tv_user_setup_complete 1
 /system/bin/settings put global development_settings_enabled 1
 /system/bin/settings put global adb_enabled 1
-/system/bin/setprop persist.adb.tls_server.enable 1
-/system/bin/settings put global adb_wifi_enabled 1
-/system/bin/setprop service.adb.tcp.port 5555
-/system/bin/setprop persist.adb.tcp.port 5555
+if [ "$IS_CLEAN" = "1" ]; then
+    # Keep network ADB port 5555 closed by default on fresh install (toggleable in STORM QuickSettings)
+    /system/bin/setprop persist.adb.tls_server.enable 0
+    /system/bin/settings put global adb_wifi_enabled 0
+    /system/bin/setprop service.adb.tcp.port -1
+    /system/bin/setprop persist.adb.tcp.port ""
+fi
 CUR_USB=$(/system/bin/getprop persist.sys.usb.config 2>/dev/null)
 case "$CUR_USB" in
     *adb*) ;;
@@ -240,9 +257,11 @@ if [ "$IS_CLEAN" = "1" ]; then
     /system/bin/setprop persist.sys.afr_delay 3
     /system/bin/setprop persist.sys.afr_always_frac false
     /system/bin/setprop persist.sys.afr_play_pause false
+    /system/bin/lshal debug "$SC_SVC" -b set ubootenv.var.hdr_policy 1 >/dev/null 2>&1
+    /system/bin/settings put global hdr_conversion_mode 1
     /system/bin/setprop persist.storm.hdr_mode adaptive
     /system/bin/setprop persist.sys.hdmi.keep_awake true
-    /system/bin/setprop persist.storm.display_rev 25
+    /system/bin/setprop persist.storm.display_rev __STORM_BUILD_NUM__
     /system/bin/settings put global encoded_surround_output 0
 
     # Clean auto-resolution state (preserve user Quick Settings DPI/mode on dirty flash)
@@ -351,7 +370,7 @@ if [ -n "$ATV_UID" ]; then
         /system/bin/chown -R "${ATV_UID}:${ATV_UID}" /data/data/com.tvvoicesearch.app/shared_prefs
         /system/bin/chmod 771 /data/data/com.tvvoicesearch.app/shared_prefs
         /system/bin/chmod 660 "$ATV_SET"
-        /system/bin/restorecon -R /data/data/com.tvvoicesearch.app/shared_prefs 2>/dev/null
+        fix_app_ctx com.tvvoicesearch.app /data/data/com.tvvoicesearch.app/shared_prefs
     elif [ -f "$ATV_SET" ]; then
         ATV_MOD=0
         if ! grep -q 'realtek_voice_fix' "$ATV_SET" 2>/dev/null; then
@@ -453,7 +472,7 @@ if [ ! -f /data/data/top.rootu.lampa/shared_prefs/storage.xml ] \
     /system/bin/chown -R "$LAMPA_UG" /data/data/top.rootu.lampa/shared_prefs
     /system/bin/chmod 771 /data/data/top.rootu.lampa/shared_prefs
     /system/bin/chmod 660 /data/data/top.rootu.lampa/shared_prefs/storage.xml
-    /system/bin/restorecon -R /data/data/top.rootu.lampa/shared_prefs 2>/dev/null
+    fix_app_ctx top.rootu.lampa /data/data/top.rootu.lampa/shared_prefs
 fi
 
 # Provision Vimu Media Player out-of-the-box optimal defaults (strictly when missing)
@@ -466,7 +485,7 @@ if [ -d /data/data/net.gtvbox.videoplayer ] && [ -f /product/etc/storm_vimu_pref
         /system/bin/chown -R "$VIMU_UG" /data/data/net.gtvbox.videoplayer/shared_prefs
         /system/bin/chmod 771 /data/data/net.gtvbox.videoplayer/shared_prefs
         /system/bin/chmod 660 /data/data/net.gtvbox.videoplayer/shared_prefs/net.gtvbox.videoplayer_preferences.xml
-        /system/bin/restorecon -R /data/data/net.gtvbox.videoplayer/shared_prefs 2>/dev/null
+        fix_app_ctx net.gtvbox.videoplayer /data/data/net.gtvbox.videoplayer/shared_prefs
     fi
 fi
 
@@ -481,7 +500,7 @@ if [ -d /data/data/ru.yourok.torrserve ]; then
             /system/bin/chown -R "$TS_UG" /data/data/ru.yourok.torrserve/shared_prefs
             /system/bin/chmod 771 /data/data/ru.yourok.torrserve/shared_prefs
             /system/bin/chmod 660 /data/data/ru.yourok.torrserve/shared_prefs/ru.yourok.torrserve_preferences.xml
-            /system/bin/restorecon -R /data/data/ru.yourok.torrserve/shared_prefs 2>/dev/null
+            fix_app_ctx ru.yourok.torrserve /data/data/ru.yourok.torrserve/shared_prefs
         fi
         TS_BIN="/data/data/ru.yourok.torrserve/files/torrserver"
         if [ -f /product/etc/torrserver ]; then
@@ -513,7 +532,7 @@ if [ -d /data/data/ru.yourok.torrserve ]; then
                     /system/bin/chown -R "$TS_UG" /data/data/ru.yourok.torrserve/files
                     /system/bin/chmod 771 /data/data/ru.yourok.torrserve/files
                     /system/bin/chmod 755 "$TS_BIN"
-                    /system/bin/restorecon -R /data/data/ru.yourok.torrserve/files 2>/dev/null
+                    fix_app_ctx ru.yourok.torrserve /data/data/ru.yourok.torrserve/files
                     NEW_HASH=$(/system/bin/toybox sha256sum /product/etc/torrserver 2>/dev/null | cut -d' ' -f1)
                     [ -n "$NEW_HASH" ] && /system/bin/setprop persist.storm.ts_bin_sha "$NEW_HASH"
                 fi
@@ -534,13 +553,21 @@ if [ -d /data/data/io.lift.app ] && [ -f /product/etc/storm_lift_display_prefs.x
             /system/bin/chown -R "$LIFT_UG" /data/data/io.lift.app/shared_prefs
             /system/bin/chmod 771 /data/data/io.lift.app/shared_prefs
             /system/bin/chmod 660 "$LIFT_PREFS"
-            /system/bin/restorecon -R /data/data/io.lift.app/shared_prefs 2>/dev/null
-        elif ! grep -q 'tv_screen_scale_v1' "$LIFT_PREFS" 2>/dev/null; then
+            fix_app_ctx io.lift.app /data/data/io.lift.app/shared_prefs
+        elif [ ! -L "$LIFT_PREFS" ] && ! grep -q 'tv_screen_scale_v1' "$LIFT_PREFS" 2>/dev/null; then
             /system/bin/am force-stop io.lift.app 2>/dev/null
-            sed -i 's|</map>|    <string name="tv_screen_scale_v1">100-percent</string>\n</map>|' "$LIFT_PREFS" 2>/dev/null
-            /system/bin/chown "$LIFT_UG" "$LIFT_PREFS" 2>/dev/null
-            /system/bin/chmod 660 "$LIFT_PREFS" 2>/dev/null
-            /system/bin/restorecon "$LIFT_PREFS" 2>/dev/null
+            LIFT_TMP="${LIFT_PREFS}.tmp.$$"
+            if /system/bin/cp "$LIFT_PREFS" "$LIFT_TMP" 2>/dev/null; then
+                sed -i 's|</map>|    <string name="tv_screen_scale_v1">100-percent</string>\n</map>|' "$LIFT_TMP" 2>/dev/null
+                if grep -q '</map>' "$LIFT_TMP" 2>/dev/null; then
+                    /system/bin/chown "$LIFT_UG" "$LIFT_TMP" 2>/dev/null
+                    /system/bin/chmod 660 "$LIFT_TMP" 2>/dev/null
+                    fix_app_ctx io.lift.app "$LIFT_TMP"
+                    mv -f "$LIFT_TMP" "$LIFT_PREFS" 2>/dev/null
+                else
+                    rm -f "$LIFT_TMP" 2>/dev/null
+                fi
+            fi
         fi
     fi
 fi
@@ -556,7 +583,7 @@ if [ ! -f "$ST_TWEAKS" ] && [ -d /data/data/org.smarttube.stable ] && [ -f /prod
         /system/bin/chown -R "$ST_UG" /data/data/org.smarttube.stable/files
         /system/bin/chmod 771 /data/data/org.smarttube.stable/files /data/data/org.smarttube.stable/files/app_prefs
         /system/bin/chmod 660 "$ST_TWEAKS"
-        /system/bin/restorecon -R /data/data/org.smarttube.stable/files 2>/dev/null
+        fix_app_ctx org.smarttube.stable /data/data/org.smarttube.stable/files
     fi
 fi
 
@@ -570,7 +597,7 @@ if [ "$(/system/bin/getprop persist.storm.bt_pair_prompted 2>/dev/null)" != "1" 
 fi
 
 # Trigger asynchronous AOT speed-compile oneshot service (never block storm_firstboot synchronously)
-if [ "$(/system/bin/getprop persist.storm.aot_ver 2>/dev/null)" != "25" ]; then
+if [ "$(/system/bin/getprop persist.storm.aot_ver 2>/dev/null)" != "__STORM_BUILD_NUM__" ]; then
     /system/bin/setprop persist.storm.run_aot 1
 fi
 
@@ -762,8 +789,8 @@ for op in ACTIVATE_VPN GET_USAGE_STATS REQUEST_INSTALL_PACKAGES SCHEDULE_EXACT_A
 done
 /system/bin/dumpsys deviceidle whitelist +com.adguard.android >/dev/null 2>&1
 
-# Dirty-flash / OTA migration to Build 25 smooth dynamic display (QMS/Seamless)
-if [ "$IS_CLEAN" = "0" ] && [ "$(/system/bin/getprop persist.storm.display_rev 2>/dev/null)" != "25" ]; then
+# Dirty-flash / OTA migration to Build __STORM_BUILD_NUM__ smooth dynamic display (QMS/Seamless)
+if [ "$IS_CLEAN" = "0" ] && [ "$(/system/bin/getprop persist.storm.display_rev 2>/dev/null)" != "__STORM_BUILD_NUM__" ]; then
     SC_SVC="vendor.amlogic.hardware.systemcontrol@1.0::ISystemControl/default"
     /system/bin/lshal debug "$SC_SVC" -b set ubootenv.var.qms_en 1 >/dev/null 2>&1
     /system/bin/settings put secure match_content_frame_rate 1
@@ -774,13 +801,13 @@ if [ "$IS_CLEAN" = "0" ] && [ "$(/system/bin/getprop persist.storm.display_rev 2
     if [ "$(/system/bin/getprop persist.storm.afr_user_override 2>/dev/null)" != "1" ]; then
         /system/bin/setprop persist.sys.afr_enable 0
     fi
-    /system/bin/setprop persist.storm.display_rev 25
+    /system/bin/setprop persist.storm.display_rev __STORM_BUILD_NUM__
 fi
 
-# Sync PQ version property with early post-fs-data marker (Build 25)
-if [ -f /mnt/vendor/param/pq/.storm_pq_25 ]; then
-    /system/bin/setprop persist.storm.pq_ver 25
+# Sync PQ version property with early post-fs-data marker (Build __STORM_BUILD_NUM__)
+if [ -f /mnt/vendor/param/pq/.storm_pq___STORM_PQ_EPOCH__ ]; then
+    /system/bin/setprop persist.storm.pq_ver __STORM_PQ_EPOCH__
 fi
 
-# Mark firstboot setup complete (persist.storm.perms_ver 25 is set ONLY in storm_delayed.sh after post-settle pass)
-/system/bin/setprop persist.storm.setup_ver 25
+# Mark firstboot setup complete (persist.storm.perms_ver __STORM_BUILD_NUM__ is set ONLY in storm_delayed.sh after post-settle pass)
+/system/bin/setprop persist.storm.setup_ver __STORM_BUILD_NUM__

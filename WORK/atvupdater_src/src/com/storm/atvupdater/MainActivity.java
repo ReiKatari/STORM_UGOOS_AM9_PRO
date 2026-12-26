@@ -292,7 +292,7 @@ public class MainActivity extends Activity {
 
         statusText = new TextView(this);
         statusText.setTextColor(TEXT_SECONDARY);
-        statusText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        statusText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         statusText.setSingleLine(true);
         statusText.setEllipsize(TextUtils.TruncateAt.END);
         statusText.setPadding(dp(4), 0, dp(4), dp(10));
@@ -596,8 +596,9 @@ public class MainActivity extends Activity {
                 .create();
 
         input.setOnEditorActionListener((v, actionId, event) -> {
+            // Do NOT intercept KEYCODE_DPAD_CENTER here: pressing OK on EditText must open the on-screen keyboard.
             boolean isEnter = event != null && event.getAction() == KeyEvent.ACTION_DOWN
-                    && (event.getKeyCode() == KeyEvent.KEYCODE_ENTER || event.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER);
+                    && (event.getKeyCode() == KeyEvent.KEYCODE_ENTER || event.getKeyCode() == KeyEvent.KEYCODE_NUMPAD_ENTER);
             if (actionId == EditorInfo.IME_ACTION_SEARCH || actionId == EditorInfo.IME_ACTION_DONE || isEnter) {
                 applySearchQuery(input.getText().toString());
                 dlg.dismiss();
@@ -869,7 +870,7 @@ public class MainActivity extends Activity {
 
                 tvSub = new TextView(MainActivity.this);
                 tvSub.setTextColor(TEXT_SECONDARY);
-                tvSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+                tvSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
                 tvSub.setSingleLine(true);
                 tvSub.setEllipsize(TextUtils.TruncateAt.END);
                 tvSub.setPadding(0, dp(2), 0, 0);
@@ -880,7 +881,7 @@ public class MainActivity extends Activity {
                 row.addView(left, llp);
 
                 tvBadge = new TextView(MainActivity.this);
-                tvBadge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+                tvBadge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
                 tvBadge.setTypeface(Typeface.DEFAULT_BOLD);
                 tvBadge.setSingleLine(true);
                 tvBadge.setEllipsize(TextUtils.TruncateAt.END);

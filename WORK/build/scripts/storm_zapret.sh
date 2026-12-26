@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Persistent YouTube/SmartTube kernel DPI bypass daemon (bol-van/zapret 72.13 nfqws) + IPC, display & OTA helper (Build 25).
+# Persistent YouTube/SmartTube kernel DPI bypass daemon (bol-van/zapret 72.13 nfqws) + IPC, display, Game Mode, TorrServer & OTA helper (Build __STORM_BUILD_NUM__).
 
 NFQWS=/product/bin/nfqws
 HOSTS=/product/etc/zapret/youtube_hosts.txt
@@ -13,11 +13,17 @@ ZAPRET_LOG=$CTL_DIR/zapret.log
 AFR_REQ_FILE=$CTL_DIR/afr_req
 HDR_REQ_FILE=$CTL_DIR/hdr_req
 HDMI_AWAKE_REQ_FILE=$CTL_DIR/hdmi_awake_req
+CEC_VOL_REQ_FILE=$CTL_DIR/cec_vol_req
+ADB_WIFI_REQ_FILE=$CTL_DIR/adb_wifi_req
 OTA_REQ_FILE=$CTL_DIR/ota_req
 DPI_REQ_FILE=$CTL_DIR/dpi_req
 GAME_REQ_FILE=$CTL_DIR/game_mode_req
 GAME_STATUS_FILE=$CTL_DIR/game_mode_status
 TORR_REQ_FILE=$CTL_DIR/torrserve_req
+TORR_STATUS_FILE=$CTL_DIR/torrserve_status
+GM_STATE_FILE=/dev/storm_gm_state
+GM_TORR_FILE=/dev/storm_gm_torr_paused
+GM_THERMAL_THROTTLED=0
 SC_SVC="vendor.amlogic.hardware.systemcontrol@1.0::ISystemControl/default"
 GPU_DIR=/sys/devices/platform/fd000000.valhall/devfreq/fd000000.valhall
 QNUM=200
@@ -29,27 +35,42 @@ NFQ_PID=""
 STATUS_SYNCED=0
 APPLIED_NOQUIC_UIDS=""
 GAME_STATE="off"
+if [ -f "$GM_STATE_FILE" ] && [ ! -L "$GM_STATE_FILE" ]; then
+    SAVED_GM=$(head -c 8 "$GM_STATE_FILE" 2>/dev/null | tr -d '\r\n ')
+    [ "$SAVED_GM" = "on" ] && GAME_STATE="on"
+fi
 GAME_SYNCED=0
-TORR_WAS_PAUSED=0
+TORR_STATUS_LAST=""
 NET_UP_PREV=0
 LOOP_TICK=0
 LAST_NET_CHECK=-60
 LAST_TIME_TRIG=-60
 LAST_UID_CHECK=-60
+LAST_IPT_CHECK=-60
+LAST_TORR_CHECK=-60
 CRASH_COUNT=0
 NEXT_RETRY_TICK=0
 
+apply_app_ctx() {
+    target="$1"
+    if [ -d "$APP_DIR" ]; then
+        /system/bin/chcon --reference="$APP_DIR" "$target" 2>/dev/null \
+            || /system/bin/restorecon "$target" 2>/dev/null || true
+    fi
+}
+
 ensure_ctl_dir() {
-    [ -d "$APP_DIR" ] || return 1
+    [ -d "$APP_DIR" ] && [ ! -L "$APP_DIR" ] || return 1
     APP_UG=$(stat -c '%u:%g' "$APP_DIR" 2>/dev/null)
     if [ ! -d "$CTL_DIR" ]; then
         /system/bin/mkdir -p "$CTL_DIR" 2>/dev/null
         if [ -n "$APP_UG" ]; then
             /system/bin/chown "$APP_UG" "$CTL_DIR" 2>/dev/null
         fi
-        /system/bin/chmod 771 "$CTL_DIR" 2>/dev/null
-        /system/bin/restorecon "$CTL_DIR" 2>/dev/null
+        /system/bin/chmod 700 "$CTL_DIR" 2>/dev/null
+        apply_app_ctx "$CTL_DIR"
     fi
+    [ ! -L "$CTL_DIR" ] || return 1
     return 0
 }
 
@@ -57,12 +78,49 @@ write_ctl_file() {
     target="$1"
     content="$2"
     ensure_ctl_dir || return 0
-    printf "%s\n" "$content" > "$target" 2>/dev/null
+    tmp="${target}.tmp.$$"
+    [ ! -L "$tmp" ] || rm -f "$tmp" 2>/dev/null
+    printf "%s\n" "$content" > "$tmp" 2>/dev/null || return 0
     if [ -n "$APP_UG" ]; then
-        /system/bin/chown "$APP_UG" "$target" 2>/dev/null
+        /system/bin/chown "$APP_UG" "$tmp" 2>/dev/null
     fi
-    /system/bin/chmod 644 "$target" 2>/dev/null
-    /system/bin/restorecon "$target" 2>/dev/null
+    /system/bin/chmod 600 "$tmp" 2>/dev/null
+    apply_app_ctx "$tmp"
+    [ ! -L "$target" ] || rm -f "$target" 2>/dev/null
+    mv -f "$tmp" "$target" 2>/dev/null
+}
+
+# Safe IPC reader: regular file only, no symlink/FIFO, max 64 bytes
+read_req_file() {
+    f="$1"
+    [ -f "$f" ] && [ ! -L "$f" ] || return 1
+    head -c 64 "$f" 2>/dev/null | tr -d '\r\n '
+    return 0
+}
+
+sleep_short() {
+    /system/bin/sleep 0.1 2>/dev/null || /system/bin/sleep 1
+}
+
+tune_usb_net_interfaces() {
+    [ -w /proc/sys/net/core/rps_sock_flow_entries ] && echo 32768 > /proc/sys/net/core/rps_sock_flow_entries 2>/dev/null
+    for iface_path in /sys/class/net/eth* /sys/class/net/wlan* /sys/class/net/usb* /sys/class/net/enx*; do
+        [ -d "$iface_path" ] || continue
+        iface="${iface_path##*/}"
+        v6p="/proc/sys/net/ipv6/conf/${iface}/disable_ipv6"
+        [ -w "$v6p" ] && echo 1 > "$v6p" 2>/dev/null
+        for rps in "$iface_path"/queues/rx-*/rps_cpus; do
+            [ -w "$rps" ] && echo f > "$rps" 2>/dev/null
+        done
+        for rfc in "$iface_path"/queues/rx-*/rps_flow_cnt; do
+            [ -w "$rfc" ] && echo 32768 > "$rfc" 2>/dev/null
+        done
+        for xps in "$iface_path"/queues/tx-*/xps_cpus; do
+            [ -w "$xps" ] && echo f > "$xps" 2>/dev/null
+        done
+        [ -w "$iface_path/device/../power/autosuspend" ] && echo -1 > "$iface_path/device/../power/autosuspend" 2>/dev/null
+        [ -w "$iface_path/device/../power/control" ] && echo on > "$iface_path/device/../power/control" 2>/dev/null
+    done
 }
 
 collect_noquic_uids() {
@@ -121,6 +179,7 @@ apply_iptables() {
         "$IPT" -t mangle -A STORM_ZAPRET -o lo -j RETURN
         "$IPT" -t mangle -A STORM_ZAPRET -o tun+ -j RETURN
         "$IPT" -t mangle -A STORM_ZAPRET -o wg+ -j RETURN
+        "$IPT" -t mangle -A STORM_ZAPRET -o awg+ -j RETURN
         "$IPT" -t mangle -A STORM_ZAPRET -o ppp+ -j RETURN
         "$IPT" -t mangle -A STORM_ZAPRET -m mark --mark ${FWMARK}/${FWMARK} -j RETURN
         "$IPT" -t mangle -A STORM_ZAPRET -p tcp --dport 443 -m connbytes --connbytes-dir=original --connbytes-mode=packets --connbytes 1:9 -j NFQUEUE --queue-num ${QNUM} --queue-bypass
@@ -130,6 +189,7 @@ apply_iptables() {
             "$IPT" -t mangle -A STORM_ZAPRET_IN -i lo -j RETURN
             "$IPT" -t mangle -A STORM_ZAPRET_IN -i tun+ -j RETURN
             "$IPT" -t mangle -A STORM_ZAPRET_IN -i wg+ -j RETURN
+            "$IPT" -t mangle -A STORM_ZAPRET_IN -i awg+ -j RETURN
             "$IPT" -t mangle -A STORM_ZAPRET_IN -i ppp+ -j RETURN
             "$IPT" -t mangle -A STORM_ZAPRET_IN -p tcp --sport 443 --tcp-flags SYN,ACK SYN,ACK -j NFQUEUE --queue-num ${QNUM} --queue-bypass
             "$IPT" -t mangle -I PREROUTING 1 -j STORM_ZAPRET_IN
@@ -138,6 +198,12 @@ apply_iptables() {
 
         if [ "$prof" != "4" ] && [ -n "$NOQUIC_UIDS" ]; then
             "$IPT" -t filter -N STORM_ZAPRET_NOQUIC 2>/dev/null || true
+            # Never block QUIC inside VPN tunnels (AmneziaWG, WireGuard, AdGuardTV VpnService)
+            "$IPT" -t filter -A STORM_ZAPRET_NOQUIC -o lo -j RETURN
+            "$IPT" -t filter -A STORM_ZAPRET_NOQUIC -o tun+ -j RETURN
+            "$IPT" -t filter -A STORM_ZAPRET_NOQUIC -o wg+ -j RETURN
+            "$IPT" -t filter -A STORM_ZAPRET_NOQUIC -o awg+ -j RETURN
+            "$IPT" -t filter -A STORM_ZAPRET_NOQUIC -o ppp+ -j RETURN
             for QUID in $NOQUIC_UIDS; do
                 "$IPT" -t filter -A STORM_ZAPRET_NOQUIC -p udp --dport 443 -m owner --uid-owner "$QUID" -j REJECT 2>/dev/null \
                     || "$IPT" -t filter -A STORM_ZAPRET_NOQUIC -p udp --dport 443 -m owner --uid-owner "$QUID" -j DROP 2>/dev/null
@@ -148,19 +214,39 @@ apply_iptables() {
     APPLIED_NOQUIC_UIDS="$NOQUIC_UIDS"
 }
 
+check_iptables_intact() {
+    prof="$1"
+    [ "$prof" != "off" ] || return 0
+    if ! /system/bin/iptables -t mangle -C POSTROUTING -j STORM_ZAPRET 2>/dev/null; then
+        apply_iptables "$prof"
+        return 0
+    fi
+    if [ "$prof" != "4" ] && [ -n "$APPLIED_NOQUIC_UIDS" ]; then
+        if ! /system/bin/iptables -t filter -C OUTPUT -j STORM_ZAPRET_NOQUIC 2>/dev/null; then
+            apply_iptables "$prof"
+        fi
+    fi
+}
+
 stop_all_nfqws() {
     if [ -n "$NFQ_PID" ]; then
         kill "$NFQ_PID" 2>/dev/null
-        /system/bin/sleep 1
+        w=0
+        while [ $w -lt 8 ] && kill -0 "$NFQ_PID" 2>/dev/null; do
+            sleep_short
+            w=$((w + 1))
+        done
         kill -9 "$NFQ_PID" 2>/dev/null
         wait "$NFQ_PID" 2>/dev/null
         NFQ_PID=""
     fi
     /system/bin/pkill -x nfqws 2>/dev/null
-    if /system/bin/pgrep -x nfqws >/dev/null 2>&1; then
-        /system/bin/sleep 1
-        /system/bin/pkill -9 -x nfqws 2>/dev/null
-    fi
+    w=0
+    while [ $w -lt 8 ] && /system/bin/pgrep -x nfqws >/dev/null 2>&1; do
+        sleep_short
+        w=$((w + 1))
+    done
+    /system/bin/pgrep -x nfqws >/dev/null 2>&1 && /system/bin/pkill -9 -x nfqws 2>/dev/null
 }
 
 cleanup_and_exit() {
@@ -200,12 +286,13 @@ start_nfqws() {
 
     ERR_OUT=/dev/null
     if ensure_ctl_dir; then
+        [ ! -L "$ZAPRET_LOG" ] || rm -f "$ZAPRET_LOG" 2>/dev/null
         : > "$ZAPRET_LOG" 2>/dev/null
         if [ -n "$APP_UG" ]; then
             /system/bin/chown "$APP_UG" "$ZAPRET_LOG" 2>/dev/null
         fi
-        /system/bin/chmod 644 "$ZAPRET_LOG" 2>/dev/null
-        /system/bin/restorecon "$ZAPRET_LOG" 2>/dev/null
+        /system/bin/chmod 600 "$ZAPRET_LOG" 2>/dev/null
+        apply_app_ctx "$ZAPRET_LOG"
         ERR_OUT="$ZAPRET_LOG"
     fi
 
@@ -244,7 +331,12 @@ start_nfqws() {
     esac
 
     NFQ_PID=$!
-    /system/bin/sleep 1
+    w=0
+    while [ $w -lt 4 ]; do
+        sleep_short
+        kill -0 "$NFQ_PID" 2>/dev/null || break
+        w=$((w + 1))
+    done
     if kill -0 "$NFQ_PID" 2>/dev/null; then
         CRASH_COUNT=0
         NEXT_RETRY_TICK=0
@@ -264,13 +356,43 @@ start_nfqws() {
     fi
 }
 
+# HTTP /echo health probe instead of raw TCP connect
 is_torrserve_listening() {
-    /system/bin/toybox nc -z -w 1 127.0.0.1 8090 >/dev/null 2>&1
+    RESP=$(printf 'GET /echo HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n' | /system/bin/toybox nc -w 1 127.0.0.1 8090 2>/dev/null | head -n 1)
+    case "$RESP" in
+        *"200"*) return 0 ;;
+    esac
+    return 1
+}
+
+sync_torrserve_status() {
+    if is_torrserve_listening; then
+        NEW_ST="running"
+    else
+        NEW_ST="stopped"
+    fi
+    if [ "$NEW_ST" != "$TORR_STATUS_LAST" ] && [ -d "$APP_DIR" ]; then
+        write_ctl_file "$TORR_STATUS_FILE" "state=${NEW_ST}"
+        TORR_STATUS_LAST="$NEW_ST"
+    fi
+}
+
+stop_torrserve_service() {
+    /system/bin/am force-stop ru.yourok.torrserve 2>/dev/null
+    /system/bin/pkill -x torrserver 2>/dev/null
+    w=0
+    while [ $w -lt 10 ] && /system/bin/pgrep -x torrserver >/dev/null 2>&1; do
+        sleep_short
+        w=$((w + 1))
+    done
+    /system/bin/pgrep -x torrserver >/dev/null 2>&1 && /system/bin/pkill -9 -x torrserver 2>/dev/null
+    sync_torrserve_status
 }
 
 start_torrserve_service() {
     [ -d /data/data/ru.yourok.torrserve ] || return 1
     if is_torrserve_listening; then
+        sync_torrserve_status
         return 0
     fi
     /system/bin/am start-foreground-service \
@@ -280,22 +402,28 @@ start_torrserve_service() {
     || /system/bin/am startservice \
         -n ru.yourok.torrserve/ru.yourok.torrserve.server.local.TorrService \
         -a ru.yourok.torrserve.server.action_start >/dev/null 2>&1
+    sync_torrserve_status
 }
 
 handle_torrserve_request() {
-    [ -r "$TORR_REQ_FILE" ] || return 0
-    T_VAL=$(tr -d '\r\n ' < "$TORR_REQ_FILE" 2>/dev/null)
+    T_VAL=$(read_req_file "$TORR_REQ_FILE") || return 0
     rm -f "$TORR_REQ_FILE" 2>/dev/null
     case "$T_VAL" in
         start|1)
+            start_torrserve_service
+            ;;
+        stop|0)
+            stop_torrserve_service
+            ;;
+        restart)
+            stop_torrserve_service
             start_torrserve_service
             ;;
     esac
 }
 
 handle_afr_request() {
-    [ -r "$AFR_REQ_FILE" ] || return 0
-    REQ_VAL=$(tr -d '\r\n ' < "$AFR_REQ_FILE" 2>/dev/null)
+    REQ_VAL=$(read_req_file "$AFR_REQ_FILE") || return 0
     rm -f "$AFR_REQ_FILE" 2>/dev/null
     case "$REQ_VAL" in
         smooth)
@@ -322,8 +450,7 @@ handle_afr_request() {
 }
 
 handle_hdr_request() {
-    [ -r "$HDR_REQ_FILE" ] || return 0
-    H_VAL=$(tr -d '\r\n ' < "$HDR_REQ_FILE" 2>/dev/null)
+    H_VAL=$(read_req_file "$HDR_REQ_FILE") || return 0
     rm -f "$HDR_REQ_FILE" 2>/dev/null
     case "$H_VAL" in
         adaptive)
@@ -341,8 +468,7 @@ handle_hdr_request() {
 }
 
 handle_hdmi_awake_request() {
-    [ -r "$HDMI_AWAKE_REQ_FILE" ] || return 0
-    W_VAL=$(tr -d '\r\n ' < "$HDMI_AWAKE_REQ_FILE" 2>/dev/null)
+    W_VAL=$(read_req_file "$HDMI_AWAKE_REQ_FILE") || return 0
     rm -f "$HDMI_AWAKE_REQ_FILE" 2>/dev/null
     case "$W_VAL" in
         true|false)
@@ -351,9 +477,45 @@ handle_hdmi_awake_request() {
     esac
 }
 
+handle_cec_vol_request() {
+    C_VAL=$(read_req_file "$CEC_VOL_REQ_FILE") || return 0
+    rm -f "$CEC_VOL_REQ_FILE" 2>/dev/null
+    case "$C_VAL" in
+        on|1)
+            /system/bin/settings put global hdmi_control_volume_control_enabled 1 2>/dev/null
+            ;;
+        off|0)
+            /system/bin/settings put global hdmi_control_volume_control_enabled 0 2>/dev/null
+            ;;
+    esac
+}
+
+handle_adb_wifi_request() {
+    A_VAL=$(read_req_file "$ADB_WIFI_REQ_FILE") || return 0
+    rm -f "$ADB_WIFI_REQ_FILE" 2>/dev/null
+    case "$A_VAL" in
+        on|1)
+            /system/bin/settings put global adb_enabled 1 2>/dev/null
+            /system/bin/settings put global adb_wifi_enabled 1 2>/dev/null
+            /system/bin/setprop persist.adb.tls_server.enable 1 2>/dev/null
+            /system/bin/setprop service.adb.tcp.port 5555 2>/dev/null
+            /system/bin/setprop persist.adb.tcp.port 5555 2>/dev/null
+            /system/bin/stop adbd 2>/dev/null
+            /system/bin/start adbd 2>/dev/null
+            ;;
+        off|0)
+            /system/bin/settings put global adb_wifi_enabled 0 2>/dev/null
+            /system/bin/setprop persist.adb.tls_server.enable 0 2>/dev/null
+            /system/bin/setprop service.adb.tcp.port -1 2>/dev/null
+            /system/bin/setprop persist.adb.tcp.port "" 2>/dev/null
+            /system/bin/stop adbd 2>/dev/null
+            /system/bin/start adbd 2>/dev/null
+            ;;
+    esac
+}
+
 handle_ota_request() {
-    [ -r "$OTA_REQ_FILE" ] || return 0
-    O_VAL=$(tr -d '\r\n ' < "$OTA_REQ_FILE" 2>/dev/null)
+    O_VAL=$(read_req_file "$OTA_REQ_FILE") || return 0
     rm -f "$OTA_REQ_FILE" 2>/dev/null
     case "$O_VAL" in
         apply|cancel|reboot|status)
@@ -363,8 +525,8 @@ handle_ota_request() {
 }
 
 handle_dpi_request() {
-    [ -r "$DPI_REQ_FILE" ] || return 0
-    DPI_VAL=$(tr -d '\r\n ' < "$DPI_REQ_FILE" 2>/dev/null)
+    DPI_VAL=$(read_req_file "$DPI_REQ_FILE") || return 0
+    rm -f "$DPI_REQ_FILE" 2>/dev/null
     case "$DPI_VAL" in
         reset)
             /system/bin/wm density reset 2>/dev/null
@@ -373,19 +535,53 @@ handle_dpi_request() {
             /system/bin/wm density "$DPI_VAL" 2>/dev/null
             ;;
     esac
-    rm -f "$DPI_REQ_FILE" 2>/dev/null
+}
+
+read_soc_temp_mc() {
+    MAX_T=0
+    for tz in /sys/class/thermal/thermal_zone*/temp; do
+        [ -r "$tz" ] || continue
+        T=$(tr -d '\r\n ' < "$tz" 2>/dev/null)
+        case "$T" in
+            ""|*[!0-9]*) continue ;;
+        esac
+        [ "$T" -gt "$MAX_T" ] && MAX_T="$T"
+    done
+    echo "$MAX_T"
+}
+
+check_game_mode_thermal() {
+    [ "$GAME_STATE" = "on" ] || return 0
+    T_MC=$(read_soc_temp_mc)
+    if [ "$GM_THERMAL_THROTTLED" = "0" ] && [ "$T_MC" -ge 85000 ] 2>/dev/null; then
+        # Passive thermal guard: relax GPU boost before hitting hardware 95 C throttle
+        GM_THERMAL_THROTTLED=1
+        [ -w "$GPU_DIR/governor" ] && echo simple_ondemand > "$GPU_DIR/governor" 2>/dev/null
+        [ -w "$GPU_DIR/min_freq" ] && echo 400000000 > "$GPU_DIR/min_freq" 2>/dev/null
+        /system/bin/log -p w -t StormGameMode "Thermal guard triggered at ${T_MC} mC: relaxed GPU boost" 2>/dev/null || true
+    elif [ "$GM_THERMAL_THROTTLED" = "1" ] && [ "$T_MC" -gt 0 ] && [ "$T_MC" -le 75000 ] 2>/dev/null; then
+        GM_THERMAL_THROTTLED=0
+        if [ -w "$GPU_DIR/governor" ]; then
+            AVAIL_GOV=""
+            [ -r "$GPU_DIR/available_governors" ] && AVAIL_GOV=" $(tr '\r\n' '  ' < "$GPU_DIR/available_governors" 2>/dev/null) "
+            case "$AVAIL_GOV" in
+                ""|*" performance "*) echo performance > "$GPU_DIR/governor" 2>/dev/null ;;
+            esac
+        fi
+        [ -w "$GPU_DIR/min_freq" ] && echo 800000000 > "$GPU_DIR/min_freq" 2>/dev/null
+        /system/bin/log -p i -t StormGameMode "Thermal guard cleared at ${T_MC} mC: restored GPU boost" 2>/dev/null || true
+    fi
 }
 
 handle_game_mode_request() {
-    [ -r "$GAME_REQ_FILE" ] || return 0
-    G_VAL=$(tr -d '\r\n ' < "$GAME_REQ_FILE" 2>/dev/null)
+    G_VAL=$(read_req_file "$GAME_REQ_FILE") || return 0
     rm -f "$GAME_REQ_FILE" 2>/dev/null
     case "$G_VAL" in
         on|1)
             if is_torrserve_listening || /system/bin/pgrep -x torrserver >/dev/null 2>&1; then
-                TORR_WAS_PAUSED=1
+                printf '1\n' > "$GM_TORR_FILE" 2>/dev/null
             fi
-            # Save original GPU governor and min_freq idempotently before overriding
+            # Save original CPU/GPU/uclamp state idempotently before overriding
             if [ ! -f /dev/storm_gm_orig_gpu_gov ] && [ -r "$GPU_DIR/governor" ]; then
                 ORIG_GOV=$(tr -d '\r\n ' < "$GPU_DIR/governor" 2>/dev/null)
                 [ -n "$ORIG_GOV" ] && printf '%s\n' "$ORIG_GOV" > /dev/storm_gm_orig_gpu_gov 2>/dev/null
@@ -394,7 +590,10 @@ handle_game_mode_request() {
                 ORIG_MIN=$(tr -d '\r\n ' < "$GPU_DIR/min_freq" 2>/dev/null)
                 [ -n "$ORIG_MIN" ] && printf '%s\n' "$ORIG_MIN" > /dev/storm_gm_orig_gpu_min 2>/dev/null
             fi
-            /system/bin/cmd power set-fixed-performance-mode-enabled true 2>/dev/null
+            if [ ! -f /dev/storm_gm_orig_cpu_min ] && [ -r /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq ]; then
+                ORIG_CMIN=$(tr -d '\r\n ' < /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq 2>/dev/null)
+                [ -n "$ORIG_CMIN" ] && printf '%s\n' "$ORIG_CMIN" > /dev/storm_gm_orig_cpu_min 2>/dev/null
+            fi
             CPU_SET=0
             for cpupol in /sys/devices/system/cpu/cpufreq/policy*; do
                 if [ -w "$cpupol/scaling_governor" ]; then
@@ -425,25 +624,33 @@ handle_game_mode_request() {
             fi
             [ -w /dev/cpuctl/top-app/cpu.uclamp.min ] && echo 65 > /dev/cpuctl/top-app/cpu.uclamp.min 2>/dev/null
             [ -w /proc/sys/kernel/sched_interactive_task_util ] && echo 200 > /proc/sys/kernel/sched_interactive_task_util 2>/dev/null
-            /system/bin/am force-stop ru.yourok.torrserve 2>/dev/null
-            /system/bin/pkill -x torrserver 2>/dev/null
+            stop_torrserve_service
+            GM_THERMAL_THROTTLED=0
             GAME_STATE="on"
+            printf 'on\n' > "$GM_STATE_FILE" 2>/dev/null
             write_ctl_file "$GAME_STATUS_FILE" "state=on"
             GAME_SYNCED=1
             ;;
         off|0)
-            /system/bin/cmd power set-fixed-performance-mode-enabled false 2>/dev/null
+            RESTORE_CMIN="1000000"
+            if [ -r /dev/storm_gm_orig_cpu_min ]; then
+                SAVED_CMIN=$(tr -d '\r\n ' < /dev/storm_gm_orig_cpu_min 2>/dev/null)
+                case "$SAVED_CMIN" in
+                    ""|*[!0-9]*) ;;
+                    *) RESTORE_CMIN="$SAVED_CMIN" ;;
+                esac
+            fi
             CPU_RST=0
             for cpupol in /sys/devices/system/cpu/cpufreq/policy*; do
                 if [ -w "$cpupol/scaling_governor" ]; then
                     echo schedutil > "$cpupol/scaling_governor" 2>/dev/null
                     CPU_RST=1
                 fi
-                [ -w "$cpupol/scaling_min_freq" ] && echo 1000000 > "$cpupol/scaling_min_freq" 2>/dev/null
+                [ -w "$cpupol/scaling_min_freq" ] && echo "$RESTORE_CMIN" > "$cpupol/scaling_min_freq" 2>/dev/null
             done
             if [ "$CPU_RST" = "0" ]; then
                 [ -w /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor ] && echo schedutil > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null
-                [ -w /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq ] && echo 1000000 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq 2>/dev/null
+                [ -w /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq ] && echo "$RESTORE_CMIN" > /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq 2>/dev/null
             fi
             for gov in /sys/devices/system/cpu/cpufreq/schedutil /sys/devices/system/cpu/cpufreq/policy*/schedutil /sys/devices/system/cpu/cpu*/cpufreq/schedutil; do
                 if [ -w "$gov/up_rate_limit_us" ]; then
@@ -475,16 +682,18 @@ handle_game_mode_request() {
                 esac
             fi
             [ -w "$GPU_DIR/min_freq" ] && echo "$RESTORE_MIN" > "$GPU_DIR/min_freq" 2>/dev/null
-            rm -f /dev/storm_gm_orig_gpu_gov /dev/storm_gm_orig_gpu_min 2>/dev/null
+            rm -f /dev/storm_gm_orig_gpu_gov /dev/storm_gm_orig_gpu_min /dev/storm_gm_orig_cpu_min 2>/dev/null
             [ -w "$GPU_DIR/polling_interval" ] && echo 20 > "$GPU_DIR/polling_interval" 2>/dev/null
             [ -w /dev/cpuctl/top-app/cpu.uclamp.min ] && echo 35 > /dev/cpuctl/top-app/cpu.uclamp.min 2>/dev/null
             [ -w /dev/cpuctl/foreground/cpu.uclamp.min ] && echo 15 > /dev/cpuctl/foreground/cpu.uclamp.min 2>/dev/null
             [ -w /proc/sys/kernel/sched_interactive_task_util ] && echo 150 > /proc/sys/kernel/sched_interactive_task_util 2>/dev/null
-            if [ "$TORR_WAS_PAUSED" = "1" ]; then
-                TORR_WAS_PAUSED=0
+            if [ -f "$GM_TORR_FILE" ]; then
+                rm -f "$GM_TORR_FILE" 2>/dev/null
                 start_torrserve_service
             fi
+            GM_THERMAL_THROTTLED=0
             GAME_STATE="off"
+            printf 'off\n' > "$GM_STATE_FILE" 2>/dev/null
             write_ctl_file "$GAME_STATUS_FILE" "state=off"
             GAME_SYNCED=1
             ;;
@@ -509,6 +718,8 @@ check_network_time_sync() {
         if [ "$NET_UP_PREV" = "0" ]; then
             DO_SYNC=1
             /system/bin/iw dev wlan0 set power_save off >/dev/null 2>&1
+            tune_usb_net_interfaces
+            [ -n "$ACTIVE_PROFILE" ] && [ "$ACTIVE_PROFILE" != "off" ] && check_iptables_intact "$ACTIVE_PROFILE"
         elif [ -n "$NOW_S" ] && [ "$NOW_S" -le 1790000000 ] && [ $((LOOP_TICK - LAST_TIME_TRIG)) -ge 30 ]; then
             DO_SYNC=1
         fi
@@ -523,15 +734,13 @@ check_network_time_sync() {
 }
 
 read_desired_profile() {
-    if [ -r "$PROFILE_FILE" ]; then
-        RAW=$(tr -d '\r\n ' < "$PROFILE_FILE" 2>/dev/null)
-        case "$RAW" in
-            1|2|3|4|5|off)
-                echo "$RAW"
-                return 0
-                ;;
-        esac
-    fi
+    RAW=$(read_req_file "$PROFILE_FILE") || { echo "1"; return 0; }
+    case "$RAW" in
+        1|2|3|4|5|off)
+            echo "$RAW"
+            return 0
+            ;;
+    esac
     echo "1"
 }
 
@@ -539,10 +748,13 @@ while true; do
     handle_afr_request
     handle_hdr_request
     handle_hdmi_awake_request
+    handle_cec_vol_request
+    handle_adb_wifi_request
     handle_ota_request
     handle_dpi_request
     handle_game_mode_request
     handle_torrserve_request
+    check_game_mode_thermal
     check_network_time_sync
     DESIRED=$(read_desired_profile)
 
@@ -561,11 +773,15 @@ while true; do
                 STATUS_SYNCED=1
             fi
         fi
-    elif [ "$ACTIVE_PROFILE" != "off" ] && [ "$ACTIVE_PROFILE" != "4" ] && [ $((LOOP_TICK - LAST_UID_CHECK)) -ge 10 ]; then
-        LAST_UID_CHECK=$LOOP_TICK
-        CUR_NOQUIC_UIDS=$(collect_noquic_uids)
-        if [ "$CUR_NOQUIC_UIDS" != "$APPLIED_NOQUIC_UIDS" ]; then
-            apply_iptables "$ACTIVE_PROFILE"
+    elif [ "$ACTIVE_PROFILE" != "off" ] && [ $((LOOP_TICK - LAST_IPT_CHECK)) -ge 20 ]; then
+        LAST_IPT_CHECK=$LOOP_TICK
+        check_iptables_intact "$ACTIVE_PROFILE"
+        if [ "$ACTIVE_PROFILE" != "4" ] && [ $((LOOP_TICK - LAST_UID_CHECK)) -ge 10 ]; then
+            LAST_UID_CHECK=$LOOP_TICK
+            CUR_NOQUIC_UIDS=$(collect_noquic_uids)
+            if [ "$CUR_NOQUIC_UIDS" != "$APPLIED_NOQUIC_UIDS" ]; then
+                apply_iptables "$ACTIVE_PROFILE"
+            fi
         fi
     elif [ "$STATUS_SYNCED" = "0" ] && [ -d "$APP_DIR" ]; then
         if [ "$ACTIVE_PROFILE" = "off" ]; then
@@ -581,6 +797,11 @@ while true; do
     if [ "$GAME_SYNCED" = "0" ] && [ -d "$APP_DIR" ]; then
         write_ctl_file "$GAME_STATUS_FILE" "state=${GAME_STATE}"
         GAME_SYNCED=1
+    fi
+
+    if [ $((LOOP_TICK - LAST_TORR_CHECK)) -ge 12 ]; then
+        LAST_TORR_CHECK=$LOOP_TICK
+        sync_torrserve_status
     fi
 
     /system/bin/sleep 2

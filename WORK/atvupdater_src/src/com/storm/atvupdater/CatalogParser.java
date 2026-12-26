@@ -148,25 +148,29 @@ public class CatalogParser {
         return map;
     }
 
+    private static final Object MAPPING_LOCK = new Object();
+
     public static void recordInstalledMapping(Context ctx, int postId, String pkg, String modified, String verLabel, String variantUrl) {
         if (pkg == null || pkg.isEmpty()) return;
-        SharedPreferences sp = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        try {
-            JSONObject p2p = new JSONObject(sp.getString(KEY_POST_TO_PKG, "{}"));
-            if (postId > 0) p2p.put(String.valueOf(postId), pkg);
-            JSONObject p2m = new JSONObject(sp.getString(KEY_PKG_TO_MOD, "{}"));
-            if (modified != null && !modified.isEmpty()) p2m.put(pkg, modified);
-            JSONObject p2v = new JSONObject(sp.getString(KEY_PKG_TO_VER, "{}"));
-            if (verLabel != null && !verLabel.isEmpty()) p2v.put(pkg, verLabel);
-            JSONObject p2u = new JSONObject(sp.getString(KEY_PKG_TO_URL, "{}"));
-            if (variantUrl != null && !variantUrl.isEmpty()) p2u.put(pkg, variantUrl);
-            sp.edit()
-                    .putString(KEY_POST_TO_PKG, p2p.toString())
-                    .putString(KEY_PKG_TO_MOD, p2m.toString())
-                    .putString(KEY_PKG_TO_VER, p2v.toString())
-                    .putString(KEY_PKG_TO_URL, p2u.toString())
-                    .apply();
-        } catch (Exception ignored) {
+        synchronized (MAPPING_LOCK) {
+            SharedPreferences sp = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            try {
+                JSONObject p2p = new JSONObject(sp.getString(KEY_POST_TO_PKG, "{}"));
+                if (postId > 0) p2p.put(String.valueOf(postId), pkg);
+                JSONObject p2m = new JSONObject(sp.getString(KEY_PKG_TO_MOD, "{}"));
+                if (modified != null && !modified.isEmpty()) p2m.put(pkg, modified);
+                JSONObject p2v = new JSONObject(sp.getString(KEY_PKG_TO_VER, "{}"));
+                if (verLabel != null && !verLabel.isEmpty()) p2v.put(pkg, verLabel);
+                JSONObject p2u = new JSONObject(sp.getString(KEY_PKG_TO_URL, "{}"));
+                if (variantUrl != null && !variantUrl.isEmpty()) p2u.put(pkg, variantUrl);
+                sp.edit()
+                        .putString(KEY_POST_TO_PKG, p2p.toString())
+                        .putString(KEY_PKG_TO_MOD, p2m.toString())
+                        .putString(KEY_PKG_TO_VER, p2v.toString())
+                        .putString(KEY_PKG_TO_URL, p2u.toString())
+                        .apply();
+            } catch (Exception ignored) {
+            }
         }
     }
 
@@ -430,8 +434,19 @@ public class CatalogParser {
 
         String out = resultArr.toString();
         File cf = new File(ctx.getFilesDir(), CACHE_FILE);
-        try (FileOutputStream fos = new FileOutputStream(cf)) {
-            fos.write(out.getBytes(StandardCharsets.UTF_8));
+        File tmp = new File(ctx.getFilesDir(), CACHE_FILE + ".tmp");
+        synchronized (MAPPING_LOCK) {
+            try (FileOutputStream fos = new FileOutputStream(tmp)) {
+                fos.write(out.getBytes(StandardCharsets.UTF_8));
+                fos.flush();
+            }
+            if (!tmp.renameTo(cf)) {
+                try (FileOutputStream fos = new FileOutputStream(cf)) {
+                    fos.write(out.getBytes(StandardCharsets.UTF_8));
+                    fos.flush();
+                }
+                tmp.delete();
+            }
         }
         return out;
     }
@@ -460,7 +475,9 @@ public class CatalogParser {
                     if (attempt < 2) {
                         try {
                             Thread.sleep(900);
-                        } catch (InterruptedException ignored) {
+                        } catch (InterruptedException ie) {
+                            Thread.currentThread().interrupt();
+                            throw new IOException("Interrupted during catalog fetch", ie);
                         }
                     }
                 }

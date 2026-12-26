@@ -79,7 +79,7 @@ public class StormOfflineVoice {
     private boolean workerRunning = false;
     private long pendingOpenDelayMs = 0L;
     private AudioRecord activeRecorder;
-    private boolean commDeviceSet = false;
+    private volatile boolean commDeviceSet = false;
 
     public StormOfflineVoice(Context context, Listener listener) {
         this.appContext = context.getApplicationContext();
@@ -214,9 +214,9 @@ public class StormOfflineVoice {
         }
         wakeSleeper();
         stopQuietly(recToStop);
-        clearCommunicationDevice();
         try {
             asrExecutor.execute(() -> {
+                clearCommunicationDevice();
                 Model toClose;
                 synchronized (stateLock) {
                     toClose = model;
@@ -231,6 +231,7 @@ public class StormOfflineVoice {
             });
             asrExecutor.shutdown();
         } catch (Throwable ignored) {
+            clearCommunicationDevice();
         }
     }
 
@@ -247,6 +248,15 @@ public class StormOfflineVoice {
                 if (!TextUtils.isEmpty(nativeDir)) {
                     System.setProperty("jna.library.path", nativeDir);
                     System.setProperty("jna.boot.library.path", nativeDir);
+                }
+                // With extractNativeLibs=false, preload APK-mapped .so libraries via ClassLoader.
+                try {
+                    System.loadLibrary("jnidispatch");
+                } catch (Throwable ignored) {
+                }
+                try {
+                    System.loadLibrary("vosk");
+                } catch (Throwable ignored) {
                 }
                 LibVosk.setLogLevel(LogLevel.WARNINGS);
                 String foundPath = findModelDir();
@@ -627,32 +637,36 @@ public class StormOfflineVoice {
                 || type == AudioDeviceInfo.TYPE_BLE_HEADSET
                 || type == TYPE_BLUETOOTH_BLE_HIDDEN);
         if (!isBtComm) return;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            try {
-                List<AudioDeviceInfo> commDevs = audioManager.getAvailableCommunicationDevices();
-                for (AudioDeviceInfo dev : commDevs) {
-                    if (dev != null && (dev.getId() == extMic.getId() || dev.getType() == type)) {
-                        if (audioManager.setCommunicationDevice(dev)) {
-                            commDeviceSet = true;
-                            Log.i(TAG, "setCommunicationDevice ok type=" + dev.getType());
+        synchronized (stateLock) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                try {
+                    List<AudioDeviceInfo> commDevs = audioManager.getAvailableCommunicationDevices();
+                    for (AudioDeviceInfo dev : commDevs) {
+                        if (dev != null && (dev.getId() == extMic.getId() || dev.getType() == type)) {
+                            if (audioManager.setCommunicationDevice(dev)) {
+                                commDeviceSet = true;
+                                Log.i(TAG, "setCommunicationDevice ok type=" + dev.getType());
+                            }
+                            break;
                         }
-                        break;
                     }
+                } catch (Throwable t) {
+                    Log.w(TAG, "setCommunicationDevice failed", t);
                 }
-            } catch (Throwable t) {
-                Log.w(TAG, "setCommunicationDevice failed", t);
             }
         }
     }
 
     private void clearCommunicationDevice() {
-        if (!commDeviceSet || audioManager == null) return;
-        commDeviceSet = false;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            try {
-                audioManager.clearCommunicationDevice();
-            } catch (Throwable t) {
-                Log.w(TAG, "clearCommunicationDevice failed", t);
+        synchronized (stateLock) {
+            if (!commDeviceSet || audioManager == null) return;
+            commDeviceSet = false;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                try {
+                    audioManager.clearCommunicationDevice();
+                } catch (Throwable t) {
+                    Log.w(TAG, "clearCommunicationDevice failed", t);
+                }
             }
         }
     }
@@ -674,12 +688,13 @@ public class StormOfflineVoice {
         try {
             AudioDeviceInfo[] devs = audioManager.getDevices(AudioManager.GET_DEVICES_INPUTS);
             if (devs == null) return null;
+            // Prioritize UR02 Bluetooth remote mic profiles ahead of generic USB audio devices.
             int[] priority = {
-                    AudioDeviceInfo.TYPE_USB_HEADSET,
-                    AudioDeviceInfo.TYPE_USB_DEVICE,
                     AudioDeviceInfo.TYPE_BLE_HEADSET,
                     AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
-                    TYPE_BLUETOOTH_BLE_HIDDEN
+                    TYPE_BLUETOOTH_BLE_HIDDEN,
+                    AudioDeviceInfo.TYPE_USB_HEADSET,
+                    AudioDeviceInfo.TYPE_USB_DEVICE
             };
             for (int targetType : priority) {
                 for (AudioDeviceInfo dev : devs) {

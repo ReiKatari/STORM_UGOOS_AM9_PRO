@@ -108,7 +108,7 @@ def clean(*paths):
             p.unlink()
 
 
-def build_overlay(name, src_dir, extra_includes=None):
+def build_overlay(name, src_dir, extra_includes=None, package_id=None):
     flat = BUILD_TMP / f"{name}_res.zip"
     linked = BUILD_TMP / f"{name}_linked.apk"
     unaligned = BUILD_TMP / f"{name}_unaligned.apk"
@@ -118,8 +118,11 @@ def build_overlay(name, src_dir, extra_includes=None):
     link_cmd = [AAPT2, "link", "-o", linked, "-I", ANDROID_JAR]
     for inc in (extra_includes or []):
         link_cmd.extend(["-I", inc])
+    if package_id:
+        link_cmd.extend(["--package-id", package_id])
     link_cmd.extend(["--manifest", src_dir / "AndroidManifest.xml", flat,
                      "--min-sdk-version", str(cfg.MIN_SDK), "--target-sdk-version", str(cfg.TARGET_SDK),
+                     "--no-resource-deduping", "--no-resource-removal",
                      "--auto-add-overlay"])
     run(link_cmd)
     normalize_zip(linked, unaligned)
@@ -189,6 +192,7 @@ def main():
             "StormTvSettingsOverlay",
             WORK / "build" / "overlays_src" / "tvsettings",
             extra_includes=[WORK / "unpacked" / "fs" / "system_ext_a" / "priv-app" / "TvSettings" / "TvSettings.apk"],
+            package_id="0x80",
         )
     if only in ("all", "updater"):
         build_java_apk(WORK / "atvupdater_src", "upd", "AndroidTvBoxUpdater.apk")

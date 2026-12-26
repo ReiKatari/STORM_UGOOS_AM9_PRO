@@ -59,6 +59,8 @@ public class QuickSettingsActivity extends Activity {
     private static final String FILE_AFR_REQ = "afr_req";
     private static final String FILE_HDR_REQ = "hdr_req";
     private static final String FILE_HDMI_AWAKE_REQ = "hdmi_awake_req";
+    private static final String FILE_CEC_VOL_REQ = "cec_vol_req";
+    private static final String FILE_ADB_WIFI_REQ = "adb_wifi_req";
     private static final String FILE_DPI_REQ = "dpi_req";
     private static final String FILE_GAME_REQ = "game_mode_req";
     private static final String FILE_GAME_STATUS = "game_mode_status";
@@ -81,15 +83,17 @@ public class QuickSettingsActivity extends Activity {
     private final AtomicBoolean afrBusy = new AtomicBoolean(false);
     private final AtomicBoolean hdrBusy = new AtomicBoolean(false);
     private final AtomicBoolean hdmiAwakeBusy = new AtomicBoolean(false);
+    private final AtomicBoolean cecVolBusy = new AtomicBoolean(false);
+    private final AtomicBoolean adbWifiBusy = new AtomicBoolean(false);
     private final AtomicBoolean dpiBusy = new AtomicBoolean(false);
     private final AtomicBoolean timeBusy = new AtomicBoolean(false);
     private final AtomicBoolean torrBusy = new AtomicBoolean(false);
 
     private TextView diagText;
-    private SettingCard cardResolution, cardAfr, cardHdr, cardHdmiAwake, cardDpi, cardAiColor;
+    private SettingCard cardResolution, cardAfr, cardHdr, cardHdmiAwake, cardCecVol, cardDpi, cardAiColor;
     private SettingCard cardZapret;
     private SettingCard cardGameMode, cardTorrServe;
-    private SettingCard cardFirmware, cardSyncTime, cardBtPair, cardBack;
+    private SettingCard cardFirmware, cardSyncTime, cardAdbWifi, cardBtPair, cardBack;
 
     private String[] getDpiLabels() {
         return new String[] {
@@ -179,6 +183,8 @@ public class QuickSettingsActivity extends Activity {
         String qmsDetected;
         String hdrMode;
         String hdmiKeepAwake;
+        boolean cecVolOn;
+        boolean adbWifiOn;
         boolean fwUpdatePending;
         String fwVer;
         String fwSlot;
@@ -237,6 +243,7 @@ public class QuickSettingsActivity extends Activity {
         cardAfr = addCard(root, getString(R.string.qs_card_afr), loading, v -> showAfrDialog());
         cardHdr = addCard(root, getString(R.string.qs_card_hdr), loading, v -> showHdrDialog());
         cardHdmiAwake = addCard(root, getString(R.string.qs_card_hdmi_awake), loading, v -> toggleHdmiAwake());
+        cardCecVol = addCard(root, getString(R.string.qs_card_cec_vol), loading, v -> toggleCecVol());
         cardDpi = addCard(root, getString(R.string.qs_card_dpi), loading, v -> showDpiDialog());
         cardAiColor = addCard(root, getString(R.string.ai_color_title), getString(R.string.qs_card_ai_color_sub),
                 v -> startActivity(new Intent(this, AiColorActivity.class)));
@@ -255,6 +262,7 @@ public class QuickSettingsActivity extends Activity {
         cardFirmware = addCard(root, getString(R.string.qs_card_firmware), loading,
                 v -> startActivity(new Intent(this, FirmwareUpdateActivity.class)));
         cardSyncTime = addCard(root, getString(R.string.qs_card_sync_time), loading, v -> syncTimeNow());
+        cardAdbWifi = addCard(root, getString(R.string.qs_card_adb_wifi), loading, v -> toggleAdbWifi());
         cardBtPair = addCard(root, getString(R.string.qs_card_bt_pair), getString(R.string.qs_card_bt_pair_sub), v -> openBtPairing());
         cardBack = addCard(root, getString(R.string.common_back), getString(R.string.qs_card_back_sub), v -> finish());
 
@@ -335,6 +343,8 @@ public class QuickSettingsActivity extends Activity {
         s.qmsDetected = SystemControlHal.getSysProp("persist.storm.qms_detected", "0");
         s.hdrMode = SystemControlHal.getSysProp("persist.storm.hdr_mode", "adaptive");
         s.hdmiKeepAwake = SystemControlHal.getSysProp("persist.sys.hdmi.keep_awake", "true");
+        s.cecVolOn = readCecVolumeEnabled(appCtx);
+        s.adbWifiOn = readAdbWifiEnabled(appCtx);
         s.fwUpdatePending = FirmwareOtaManager.hasPendingFirmwareUpdate(appCtx);
         s.fwVer = FirmwareOtaManager.getCurrentVersion();
         s.fwSlot = FirmwareOtaManager.getCurrentSlot();
@@ -344,9 +354,14 @@ public class QuickSettingsActivity extends Activity {
     }
 
     private void applySnapshot(StateSnapshot s) {
-        String adbInfo = s.ipStr != null
-                ? getString(R.string.qs_adb_online, s.ipStr)
-                : getString(R.string.qs_adb_offline);
+        String adbInfo;
+        if (s.ipStr == null) {
+            adbInfo = getString(R.string.qs_adb_offline);
+        } else if (s.adbWifiOn) {
+            adbInfo = getString(R.string.qs_adb_online, s.ipStr);
+        } else {
+            adbInfo = getString(R.string.qs_lan_adb_off, s.ipStr);
+        }
         diagText.setText(getString(R.string.qs_diag_fmt, s.timeSummary, adbInfo));
 
         cardResolution.setValue(s.modeStr, TEXT_SECONDARY);
@@ -369,6 +384,19 @@ public class QuickSettingsActivity extends Activity {
             cardHdmiAwake.setValue(
                     getString(awakeOn ? R.string.qs_hdmi_awake_on : R.string.qs_hdmi_awake_off),
                     awakeOn ? SUCCESS : TEXT_SECONDARY);
+        }
+
+        if (!cecVolBusy.get()) {
+            cardCecVol.setValue(
+                    getString(s.cecVolOn ? R.string.qs_cec_vol_on : R.string.qs_cec_vol_off),
+                    s.cecVolOn ? SUCCESS : TEXT_SECONDARY);
+        }
+
+        if (!adbWifiBusy.get()) {
+            String val = s.adbWifiOn
+                    ? (s.ipStr != null ? getString(R.string.qs_adb_wifi_on_ip, s.ipStr) : getString(R.string.qs_adb_wifi_on))
+                    : getString(R.string.qs_adb_wifi_off);
+            cardAdbWifi.setValue(val, s.adbWifiOn ? WARNING : TEXT_SECONDARY);
         }
 
         if (!dpiBusy.get()) {
@@ -613,11 +641,86 @@ public class QuickSettingsActivity extends Activity {
                 after = SystemControlHal.getSysProp("persist.sys.hdmi.keep_awake", "");
             }
             hdmiAwakeBusy.set(false);
+            final boolean ok = target.equalsIgnoreCase(after);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 refreshStateAsync();
                 String state = getString("true".equals(target) ? R.string.common_on : R.string.common_off);
-                Toast.makeText(this, getString(R.string.qs_toast_hdmi_awake, state), Toast.LENGTH_SHORT).show();
+                Toast.makeText(this,
+                        ok ? getString(R.string.qs_toast_hdmi_awake, state) : getString(R.string.qs_toast_apply_err),
+                        Toast.LENGTH_SHORT).show();
+            });
+        });
+    }
+
+    private static boolean readCecVolumeEnabled(Context ctx) {
+        try {
+            return Settings.Global.getInt(ctx.getContentResolver(), "hdmi_control_volume_control_enabled", 0) != 0;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static boolean readAdbWifiEnabled(Context ctx) {
+        try {
+            String tcp = SystemControlHal.getSysProp("service.adb.tcp.port", "");
+            if ("5555".equals(tcp)) return true;
+            String ptcp = SystemControlHal.getSysProp("persist.adb.tcp.port", "");
+            if ("5555".equals(ptcp)) return true;
+            return Settings.Global.getInt(ctx.getContentResolver(), "adb_wifi_enabled", 0) != 0;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private void toggleCecVol() {
+        if (!cecVolBusy.compareAndSet(false, true)) return;
+        final Context appCtx = getApplicationContext();
+        final boolean targetOn = !readCecVolumeEnabled(appCtx);
+        cardCecVol.setValue(getString(R.string.qs_applying_cec_vol), WARNING);
+        executor.execute(() -> {
+            boolean saved = writeInternalText(FILE_CEC_VOL_REQ, targetOn ? "on" : "off");
+            long deadline = System.currentTimeMillis() + 4500L;
+            boolean after = readCecVolumeEnabled(appCtx);
+            while (saved && System.currentTimeMillis() < deadline && after != targetOn) {
+                sleepQuietly(300L);
+                after = readCecVolumeEnabled(appCtx);
+            }
+            cecVolBusy.set(false);
+            final boolean ok = saved && (after == targetOn);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                refreshStateAsync();
+                String state = getString(targetOn ? R.string.common_on : R.string.common_off);
+                Toast.makeText(this,
+                        ok ? getString(R.string.qs_toast_cec_vol, state) : getString(R.string.qs_toast_apply_err),
+                        Toast.LENGTH_SHORT).show();
+            });
+        });
+    }
+
+    private void toggleAdbWifi() {
+        if (!adbWifiBusy.compareAndSet(false, true)) return;
+        final Context appCtx = getApplicationContext();
+        final boolean targetOn = !readAdbWifiEnabled(appCtx);
+        cardAdbWifi.setValue(getString(R.string.qs_applying_adb_wifi), WARNING);
+        executor.execute(() -> {
+            boolean saved = writeInternalText(FILE_ADB_WIFI_REQ, targetOn ? "on" : "off");
+            long deadline = System.currentTimeMillis() + 5000L;
+            boolean after = readAdbWifiEnabled(appCtx);
+            while (saved && System.currentTimeMillis() < deadline && after != targetOn) {
+                sleepQuietly(350L);
+                after = readAdbWifiEnabled(appCtx);
+            }
+            adbWifiBusy.set(false);
+            final boolean ok = saved && (after == targetOn);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                refreshStateAsync();
+                String state = getString(targetOn ? R.string.common_on : R.string.common_off);
+                Toast.makeText(this,
+                        ok ? getString(R.string.qs_toast_adb_wifi, state) : getString(R.string.qs_toast_apply_err),
+                        Toast.LENGTH_SHORT).show();
             });
         });
     }
@@ -937,9 +1040,21 @@ public class QuickSettingsActivity extends Activity {
     }
 
     private boolean writeInternalText(String name, String text) {
-        try (FileOutputStream fos = openFileOutput(name, Context.MODE_PRIVATE)) {
-            fos.write(text.getBytes(StandardCharsets.UTF_8));
-            fos.flush();
+        try {
+            File dir = getFilesDir();
+            File tmp = new File(dir, name + ".tmp");
+            File dst = new File(dir, name);
+            try (FileOutputStream fos = new FileOutputStream(tmp)) {
+                fos.write(text.getBytes(StandardCharsets.UTF_8));
+                fos.flush();
+            }
+            if (!tmp.renameTo(dst)) {
+                try (FileOutputStream fos = openFileOutput(name, Context.MODE_PRIVATE)) {
+                    fos.write(text.getBytes(StandardCharsets.UTF_8));
+                    fos.flush();
+                }
+                tmp.delete();
+            }
             return true;
         } catch (Throwable ignored) {
             return false;

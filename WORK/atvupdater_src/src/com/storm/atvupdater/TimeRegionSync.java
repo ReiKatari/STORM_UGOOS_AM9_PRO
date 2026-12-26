@@ -199,6 +199,27 @@ public final class TimeRegionSync {
         scheduleJobs(appCtx, !ok);
     }
 
+    public static void ensurePeriodicJob(Context ctx) {
+        try {
+            Context appCtx = ctx.getApplicationContext();
+            JobScheduler js = (JobScheduler) appCtx.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+            if (js == null) return;
+            ComponentName svc = new ComponentName(appCtx, TimeSyncJobService.class);
+            NetworkRequest netReq = new NetworkRequest.Builder()
+                    .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    .build();
+            if (js.getPendingJob(JOB_ID_TIME_PERIODIC) == null) {
+                JobInfo periodic = new JobInfo.Builder(JOB_ID_TIME_PERIODIC, svc)
+                        .setRequiredNetwork(netReq)
+                        .setPeriodic(PERIODIC_INTERVAL_MS)
+                        .setPersisted(true)
+                        .build();
+                js.schedule(periodic);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     public static void scheduleJobs(Context ctx, boolean needOneshot) {
         try {
             Context appCtx = ctx.getApplicationContext();
@@ -385,11 +406,15 @@ public final class TimeRegionSync {
                 futs1.add(ecs1.submit(c));
             }
 
+            // Prefer TLS-authenticated HTTPS Date probes first, keeping SNTP as fast fallback.
             long p1Deadline = SystemClock.elapsedRealtime() + PHASE1_DEADLINE_MS;
             boolean ipApiDone = false;
+            boolean httpsTimeApplied = false;
+            long fallbackSntpMs = -1L;
+            String fallbackSntpSrc = null;
             int pending1 = futs1.size();
             while (pending1 > 0) {
-                boolean timeDone = timeApplied;
+                boolean timeDone = httpsTimeApplied;
                 boolean tzDone = tzApplied || ipApiDone;
                 if (timeDone && tzDone) {
                     break;
@@ -398,7 +423,6 @@ public final class TimeRegionSync {
                 if (rem <= 0L) {
                     break;
                 }
-                // After time is ready, give ip-api.com at most 600ms extra before switching to Phase 2 race
                 long waitMs = (timeDone && autoTz && !ipApiDone) ? Math.min(rem, 600L) : rem;
                 Future<ProbeResult> done = ecs1.poll(waitMs, TimeUnit.MILLISECONDS);
                 if (done == null) {
@@ -411,11 +435,18 @@ public final class TimeRegionSync {
                         if (pr.isIpApi) {
                             ipApiDone = true;
                         }
-                        if (autoTime && !timeApplied && isValidEpochMs(pr.utcMs)) {
-                            if (applyUtcTimeIfNeeded(alarmManager, pr.utcMs, pr.source)) {
-                                syncedUtcMs = pr.utcMs;
-                                timeSource = pr.source;
-                                timeApplied = true;
+                        if (autoTime && isValidEpochMs(pr.utcMs)) {
+                            boolean isHttps = pr.source != null && pr.source.startsWith("https_date:");
+                            if (isHttps && !httpsTimeApplied) {
+                                if (applyUtcTimeIfNeeded(alarmManager, pr.utcMs, pr.source)) {
+                                    syncedUtcMs = pr.utcMs;
+                                    timeSource = pr.source;
+                                    timeApplied = true;
+                                    httpsTimeApplied = true;
+                                }
+                            } else if (!isHttps && fallbackSntpMs < 0L) {
+                                fallbackSntpMs = pr.utcMs;
+                                fallbackSntpSrc = pr.source;
                             }
                         }
                         if (autoTz && !tzApplied && isValidIanaTimeZone(pr.tzId)) {
@@ -427,6 +458,13 @@ public final class TimeRegionSync {
                         }
                     }
                 } catch (Throwable ignored) {
+                }
+            }
+            if (autoTime && !timeApplied && isValidEpochMs(fallbackSntpMs)) {
+                if (applyUtcTimeIfNeeded(alarmManager, fallbackSntpMs, fallbackSntpSrc)) {
+                    syncedUtcMs = fallbackSntpMs;
+                    timeSource = fallbackSntpSrc;
+                    timeApplied = true;
                 }
             }
             cancelAll(futs1);
@@ -546,13 +584,6 @@ public final class TimeRegionSync {
         if (timeOk && tzOk) {
             lastSuccessfulElapsedMs = SystemClock.elapsedRealtime();
             ONESHOT_RETRIES.set(0);
-            try {
-                JobScheduler js = (JobScheduler) appCtx.getSystemService(Context.JOB_SCHEDULER_SERVICE);
-                if (js != null) {
-                    js.cancel(JOB_ID_TIME_ONESHOT);
-                }
-            } catch (Throwable ignored) {
-            }
             return true;
         }
         return false;

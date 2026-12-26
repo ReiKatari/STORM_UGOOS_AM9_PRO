@@ -88,10 +88,24 @@ def build_super(img_map, out_raw_img, out_sparse_img=None):
         else:
             parts_meta.append((name, attrs, len(extents), 0, grp_idx))
 
+    sizes_a = [psz for _, _, psz, _ in payload_writes]
+    aligned_a = cfg.aligned_group_bytes(sizes_a)
     if total_a_bytes > GROUP_MAX_SIZE:
         raise RuntimeError(f"Group A overflow: {total_a_bytes} > {GROUP_MAX_SIZE}")
+    if aligned_a > GROUP_MAX_SIZE:
+        raise RuntimeError(f"Aligned Group A overflow: {aligned_a} > {GROUP_MAX_SIZE}")
+    headroom_bytes = GROUP_MAX_SIZE - aligned_a
+    if headroom_bytes < cfg.VAB_MIN_HEADROOM_BYTES:
+        raise RuntimeError(
+            f"Virtual A/B headroom too low: {headroom_bytes / (1024*1024):.2f} MiB "
+            f"< {cfg.VAB_MIN_HEADROOM_BYTES / (1024*1024):.2f} MiB"
+        )
     if cur_sector * SECTOR_SIZE > SUPER_SIZE:
         raise RuntimeError(f"Super overflow: {cur_sector * SECTOR_SIZE} > {SUPER_SIZE}")
+    if FIRST_SECTOR * SECTOR_SIZE + aligned_a != cur_sector * SECTOR_SIZE:
+        raise RuntimeError(
+            f"Aligned layout drift: {FIRST_SECTOR * SECTOR_SIZE + aligned_a} != {cur_sector * SECTOR_SIZE}"
+        )
 
     # Build tables: partitions, extents, groups, block_devices
     parts_buf = bytearray()
@@ -224,6 +238,48 @@ def build_super(img_map, out_raw_img, out_sparse_img=None):
             sf.seek(0)
             sf.write(struct.pack("<IHHHHIIII", 0xED26FF3A, 1, 0, 28, 12, LOGICAL_BLOCK_SIZE, total_blks, chunks_cnt, 0))
         print(f"Packed sparse {sparse_path} ({sparse_path.stat().st_size:,} B, chunks={chunks_cnt}, blks={total_blks})")
+        verify_sparse_matches_raw(sparse_path, out_path)
+
+
+def verify_sparse_matches_raw(sparse_path: Path, raw_path: Path) -> None:
+    """Verify sparse Android image expands block-for-block to super.raw.img."""
+    with open(sparse_path, "rb") as sf, open(raw_path, "rb") as rf:
+        hdr = sf.read(28)
+        magic, maj, minv, fh_sz, ch_sz, blk_sz, total_blks, total_chunks, _ = struct.unpack("<IHHHHIIII", hdr)
+        if magic != 0xED26FF3A or maj != 1 or fh_sz != 28 or ch_sz != 12 or blk_sz != LOGICAL_BLOCK_SIZE:
+            raise RuntimeError(f"Invalid sparse header in {sparse_path}")
+        if total_blks * blk_sz != raw_path.stat().st_size:
+            raise RuntimeError(f"Sparse expanded size mismatch: {total_blks * blk_sz} != {raw_path.stat().st_size}")
+        cur_blk = 0
+        for ci in range(total_chunks):
+            ctype, _res, cblks, ctot = struct.unpack("<HHII", sf.read(12))
+            data_sz = ctot - 12
+            if ctype == 0xCAC1:
+                if data_sz != cblks * blk_sz:
+                    raise RuntimeError(f"Sparse RAW chunk {ci} size mismatch")
+                rf.seek(cur_blk * blk_sz)
+                rem = data_sz
+                while rem > 0:
+                    take = min(4 * 1024 * 1024, rem)
+                    if sf.read(take) != rf.read(take):
+                        raise RuntimeError(f"Sparse RAW chunk {ci} data mismatch at blk {cur_blk}")
+                    rem -= take
+            elif ctype == 0xCAC2:
+                fill = sf.read(4)
+                rf.seek(cur_blk * blk_sz)
+                expected = fill * (blk_sz // 4)
+                for _ in range(cblks):
+                    if rf.read(blk_sz) != expected:
+                        raise RuntimeError(f"Sparse FILL chunk {ci} mismatch at blk {cur_blk}")
+            elif ctype == 0xCAC3:
+                if data_sz != 0:
+                    raise RuntimeError(f"Sparse DONT_CARE chunk {ci} has payload")
+            else:
+                raise RuntimeError(f"Unsupported sparse chunk type 0x{ctype:x}")
+            cur_blk += cblks
+        if cur_blk != total_blks:
+            raise RuntimeError(f"Sparse chunk block sum mismatch: {cur_blk} != {total_blks}")
+    print(f"Sparse verify OK: {sparse_path.name} matches {raw_path.name} block-for-block ({total_chunks} chunks)")
 
 
 if __name__ == "__main__":

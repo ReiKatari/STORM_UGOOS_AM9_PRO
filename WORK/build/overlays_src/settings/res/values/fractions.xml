@@ -2,4 +2,5 @@
 <resources>
     <fraction name="def_window_animation_scale">50.0%</fraction>
     <fraction name="def_window_transition_scale">50.0%</fraction>
+    <fraction name="def_animator_duration_scale">50.0%</fraction>
 </resources>

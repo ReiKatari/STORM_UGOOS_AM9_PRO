@@ -7,18 +7,18 @@ cryptographic verification.
 
 Subcommands:
   init-cert  Generate WORK/keys/storm_ota.pem + storm_ota.x509.pem (if missing) and build
-             deterministic WORK/build/otacerts.zip containing stock testkey + STORM OTA cert.
+             deterministic WORK/build/otacerts.zip containing strictly storm_ota.x509.pem
+             (AOSP testkey is explicitly excluded for fail-closed OTA trust).
   build      Build signed Virtual A/B payload for all 13 safe A/B partitions (excluding bootloader),
              run full cryptographic + XZ-CRC32 + 13/13 partition SHA-256 self-verification,
              split into <=350 MiB parts under WORK/output/release_<ver>/, write
-             payload_properties.txt and docs/ota_manifest.json.
+             payload_properties.txt and docs/ota_manifest.json, and post-validate the manifest.
 """
 
 from __future__ import annotations
 
 import base64
 import concurrent.futures
-import datetime as dt
 import hashlib
 import io
 import json
@@ -41,8 +41,8 @@ CHUNK_BLOCKS = 512  # 2 MiB per InstallOperation
 CHUNK_BYTES = BLOCK_SIZE * CHUNK_BLOCKS
 PART_SPLIT_BYTES = 350 * 1024 * 1024  # 350 MiB (<= GitHub & SGW limits)
 DYNAMIC_GROUP_NAME = "amlogic_dynamic_partitions"
-SECURITY_PATCH_LEVEL = "2025-06-05"
-STOCK_BUILD_DATE_UTC = 1788437953
+SECURITY_PATCH_LEVEL = cfg.SECURITY_PATCH_LEVEL
+STOCK_BUILD_DATE_UTC = cfg.STOCK_BUILD_DATE_UTC
 
 # InstallOperation::Type enum (AOSP android-14.0.0_r50)
 OP_REPLACE = 0
@@ -68,15 +68,6 @@ DYNAMIC_PARTS = (
     ("vendor_dlkm", "unpacked/super_raw/parts/vendor_dlkm_a.img"),
 )
 DYNAMIC_NAMES = tuple(name for name, _ in DYNAMIC_PARTS)
-
-CHANGELOG_RU_B25 = (
-    "Сборка 25 (2.2.25): плавный динамический экран без миганий по умолчанию "
-    "(HDMI 2.1 QMS/Seamless, исключение SmartTube из AFR, режимы HDR и HDMI Keep-Awake в Быстрых настройках), "
-    "нативное Virtual A/B OTA-обновление прошивки с STORM GAMES WORLD и GitHub "
-    "(тихая фоновая проверка, ключ OTA только STORM RSA-2048 и SHA-256, строгий HTTPS без user CA, "
-    "автооткат при сбое, сохранение данных), полная RU/EN локализация STORM Обновления и "
-    "улучшенная маршрутизация кнопки микрофона пульта."
-)
 
 
 # ---------------------------------------------------------------- protobuf wire helpers
@@ -325,23 +316,26 @@ def _compress_chunk(args: tuple[int, int, bytes]) -> tuple[int, int, int, bytes,
     return (start_block, num_blocks, op_type, blob, hashlib.sha256(blob).digest())
 
 
-def _read_padded_chunks(src_path: Path) -> tuple[int, bytes, list[tuple[int, int, bytes]]]:
-    data = src_path.read_bytes()
-    rem = (-len(data)) % BLOCK_SIZE
-    if rem:
-        data += b"\x00" * rem
-    padded_size = len(data)
-    img_sha = hashlib.sha256(data).digest()
-    chunks = []
-    pos = 0
+def _iter_padded_chunks(src_path: Path, state: dict):
+    """Stream 2 MiB padded blocks without loading the entire partition image into RAM."""
+    hasher = hashlib.sha256()
     blk = 0
-    while pos < padded_size:
-        piece = data[pos : pos + CHUNK_BYTES]
-        nblk = len(piece) // BLOCK_SIZE
-        chunks.append((blk, nblk, piece))
-        pos += len(piece)
-        blk += nblk
-    return padded_size, img_sha, chunks
+    total_bytes = 0
+    with src_path.open("rb") as f:
+        while True:
+            piece = f.read(CHUNK_BYTES)
+            if not piece:
+                break
+            rem = (-len(piece)) % BLOCK_SIZE
+            if rem:
+                piece += b"\x00" * rem
+            hasher.update(piece)
+            nblk = len(piece) // BLOCK_SIZE
+            total_bytes += len(piece)
+            yield (blk, nblk, piece)
+            blk += nblk
+    state["padded_size"] = total_bytes
+    state["img_sha"] = hasher.digest()
 
 
 # ---------------------------------------------------------------- subcommand: init-cert
@@ -596,12 +590,11 @@ def cmd_build() -> None:
             src_p = cfg.WORK / rel_path
             if not src_p.is_file():
                 raise FileNotFoundError(f"Missing source partition for {pname}: {src_p}")
-            padded_size, img_sha, chunks = _read_padded_chunks(src_p)
-            expected_sources[pname] = (padded_size, img_sha)
+            state: dict = {}
             op_bytes_list: list[bytes] = []
             part_comp_total = 0
             part_zero_cnt = 0
-            for sblk, nblk, otype, blob, dsha in pool.map(_compress_chunk, chunks):
+            for sblk, nblk, otype, blob, dsha in pool.map(_compress_chunk, _iter_padded_chunks(src_p, state), chunksize=1):
                 if otype == OP_ZERO:
                     op_bytes_list.append(encode_install_op(OP_ZERO, sblk, nblk))
                     part_zero_cnt += 1
@@ -610,6 +603,9 @@ def cmd_build() -> None:
                     bf.write(blob)
                     blob_offset += len(blob)
                     part_comp_total += len(blob)
+            padded_size = state["padded_size"]
+            img_sha = state["img_sha"]
+            expected_sources[pname] = (padded_size, img_sha)
             part_updates.append(encode_partition_update(pname, padded_size, img_sha, op_bytes_list, is_dyn))
             ratio = 100.0 * part_comp_total / padded_size if padded_size else 0.0
             print(
@@ -620,7 +616,7 @@ def cmd_build() -> None:
 
     total_blob_bytes = blob_offset
     sig_blob_len = len(encode_signatures(b"\x00" * 256))
-    max_ts = max(int(time.time()), STOCK_BUILD_DATE_UTC + cfg.BUILD_NUM * 3600)
+    max_ts = cfg.OTA_MAX_TIMESTAMP
     manifest_bytes = encode_manifest(total_blob_bytes, sig_blob_len, part_updates, max_ts)
     header = b"CrAU" + struct.pack(">QQI", 2, len(manifest_bytes), sig_blob_len)
     metadata_size = 24 + len(manifest_bytes)
@@ -726,9 +722,10 @@ def cmd_build() -> None:
         "device": "AM9PRO",
         "version": fw_ver,
         "build_num": cfg.BUILD_NUM,
-        "min_build_num": 25,
-        "released_at": dt.date.today().isoformat(),
-        "changelog_ru": CHANGELOG_RU_B25,
+        "min_build_num": cfg.MIN_OTA_BUILD_NUM,
+        "released_at": cfg.OTA_RELEASED_AT,
+        "changelog_ru": cfg.OTA_CHANGELOG_RU,
+        "changelog_en": cfg.OTA_CHANGELOG_EN,
         "payload_size": total_size,
         "payload_sha256": full_sha,
         "payload_headers": headers_lines,
@@ -739,7 +736,58 @@ def cmd_build() -> None:
         if bad in manifest_text:
             raise RuntimeError(f"Forbidden dash {bad!r} in ota_manifest.json")
     manifest_out.write_text(manifest_text, encoding="utf-8")
+    verify_manifest_and_parts(manifest_out, rel_dir, otacerts_zip)
     print(f"WROTE {manifest_out} | parts={len(parts_meta)} | payload_size={total_size:,} B | sha256={full_sha}")
+
+
+def verify_manifest_and_parts(manifest_path: Path, rel_dir: Path, otacerts_zip: Path) -> None:
+    """Post-write fail-closed verification of docs/ota_manifest.json, split parts, and otacerts.zip."""
+    m = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if m.get("schema") != 1 or m.get("device") != "AM9PRO":
+        raise RuntimeError(f"Invalid OTA manifest header: {m.get('schema')} / {m.get('device')}")
+    if m.get("version") != cfg.FW_VERSION or m.get("build_num") != cfg.BUILD_NUM:
+        raise RuntimeError(f"OTA manifest version drift: {m.get('version')} / {m.get('build_num')}")
+    if int(m.get("min_build_num", 999)) > 25:
+        raise RuntimeError(f"min_build_num={m.get('min_build_num')} would break 2.2.25 OTA clients!")
+    for key in ("changelog_ru", "changelog_en"):
+        if not str(m.get(key, "")).strip():
+            raise RuntimeError(f"Missing {key} in {manifest_path}")
+    with zipfile.ZipFile(otacerts_zip, "r") as zf:
+        names = sorted(zf.namelist())
+        if names != ["storm_ota.x509.pem"]:
+            raise RuntimeError(f"otacerts.zip must contain strictly storm_ota.x509.pem, got {names}")
+
+    parts = m.get("parts") or []
+    if not parts:
+        raise RuntimeError("OTA manifest has 0 parts")
+    total_sz = 0
+    full_h = hashlib.sha256()
+    for p in parts:
+        name = p["name"]
+        if "/" in name or "\\" in name or ".." in name:
+            raise RuntimeError(f"Unsafe OTA part name: {name!r}")
+        fp = rel_dir / name
+        if not fp.is_file():
+            raise FileNotFoundError(f"Missing split OTA part: {fp}")
+        ph = hashlib.sha256()
+        sz = 0
+        with fp.open("rb") as f:
+            while chunk := f.read(8 * 1024 * 1024):
+                ph.update(chunk)
+                full_h.update(chunk)
+                sz += len(chunk)
+        if sz != p["size"] or ph.hexdigest() != p["sha256"]:
+            raise RuntimeError(f"Split part mismatch for {name}: sz={sz} vs {p['size']}, sha={ph.hexdigest()}")
+        for u in p.get("urls", []):
+            if not u.startswith("https://") or not u.endswith("/" + name):
+                raise RuntimeError(f"Invalid OTA part URL: {u!r}")
+        total_sz += sz
+    if total_sz != m["payload_size"] or full_h.hexdigest() != m["payload_sha256"]:
+        raise RuntimeError(
+            f"Reassembled OTA parts mismatch: size={total_sz} vs {m['payload_size']}, "
+            f"sha={full_h.hexdigest()} vs {m['payload_sha256']}"
+        )
+    print(f"OTA_MANIFEST_VERIFY_OK | version={m['version']} | parts={len(parts)} | sha256={full_h.hexdigest()[:16]}...")
 
 
 def main() -> None:

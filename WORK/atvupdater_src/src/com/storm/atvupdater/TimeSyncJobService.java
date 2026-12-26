@@ -27,8 +27,11 @@ public class TimeSyncJobService extends JobService {
             try {
                 boolean force = jobId == TimeRegionSync.JOB_ID_TIME_PERIODIC;
                 ok = TimeRegionSync.syncNow(getApplicationContext(), force);
-                if (ok) {
+                // Ensure periodic schedule exists without cancelling the currently executing oneshot job.
+                if (ok && jobId != TimeRegionSync.JOB_ID_TIME_ONESHOT) {
                     TimeRegionSync.scheduleJobs(getApplicationContext(), false);
+                } else if (ok) {
+                    TimeRegionSync.ensurePeriodicJob(getApplicationContext());
                 }
             } finally {
                 workers.remove(jobId, state);

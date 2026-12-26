@@ -13,6 +13,7 @@ from pathlib import Path
 WORK = Path("/work") if Path("/work/tools").exists() else Path(__file__).resolve().parent.parent
 SRC_SO = WORK / "unpacked" / "fs" / "vendor_a" / "lib64" / "hw" / "hwcomposer.amlogic.so"
 DST_SO = WORK / "build" / "vendor" / "lib64" / "hw" / "hwcomposer.amlogic.so"
+EXPECTED_SRC_SHA256 = "b4bbd2e07db3ce78778aea3f8c4967975168aabc16ba6eec41e614f10ab5231c"
 
 
 def find_objdump() -> str | None:
@@ -72,6 +73,10 @@ def main():
     orig_len = len(buf)
     orig_sha = hashlib.sha256(buf).hexdigest()
     print(f"Source: {SRC_SO} ({orig_len} B, sha256={orig_sha[:16]}...)")
+    if orig_sha != EXPECTED_SRC_SHA256:
+        raise RuntimeError(
+            f"Stock hwcomposer.amlogic.so SHA-256 mismatch: got {orig_sha}, expected {EXPECTED_SRC_SHA256}"
+        )
 
     for label, vaddr, exp, new in PATCHES:
         if len(exp) != len(new):

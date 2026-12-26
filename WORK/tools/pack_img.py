@@ -82,6 +82,7 @@ def pack_image(
     out_img_path,
     check_only=False,
     allow_stock_odm_ext=False,
+    custom_odm_ext_path=None,
 ):
     hdr_info = json.loads(Path(header_json_path).read_text(encoding="utf-8"))
     cnt = hdr_info["item_count"]
@@ -99,7 +100,10 @@ def pack_image(
     payloads = {}
     new_super_verify = None
     new_odm_ext_verify = None
-    custom_odm_ext = Path(super_part_path).parent / "odm_ext_a.PARTITION" if super_part_path else None
+    if custom_odm_ext_path is not None:
+        custom_odm_ext = Path(custom_odm_ext_path)
+    else:
+        custom_odm_ext = Path(super_part_path).parent / "odm_ext_a.PARTITION" if super_part_path else None
     if not check_only:
         if not Path(super_part_path).is_file():
             raise FileNotFoundError(f"Missing custom super image: {super_part_path}")
@@ -181,42 +185,51 @@ def pack_image(
 
     out_path = Path(out_img_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = out_path.with_name(out_path.name + ".tmp")
     crc = 0
-    with open(out_path, "wb+") as out_f:
-        out_f.write(b"\x00" * 4)
-        out_f.write(new_hdr[4:])
-        crc = zlib.crc32(new_hdr[4:], crc)
-        pos = hdr_total
+    try:
+        with open(tmp_path, "wb+") as out_f:
+            out_f.write(b"\x00" * 4)
+            out_f.write(new_hdr[4:])
+            crc = zlib.crc32(new_hdr[4:], crc)
+            pos = hdr_total
 
-        for idx, off, sz, src_obj in placements:
-            if src_obj is None:
-                continue  # Alias shares primary item bytes
-            if off < pos:
-                raise RuntimeError(f"Item {idx} offset {off} < current pos {pos}")
-            if off > pos:
-                pad = b"\x00" * (off - pos)
-                out_f.write(pad)
-                crc = zlib.crc32(pad, crc)
-                pos = off
-            if isinstance(src_obj, (bytes, bytearray)):
-                out_f.write(src_obj)
-                crc = zlib.crc32(src_obj, crc)
-                pos += len(src_obj)
-            else:
-                with open(src_obj, "rb") as sf:
-                    while True:
-                        chunk = sf.read(8 * 1024 * 1024)
-                        if not chunk:
-                            break
-                        out_f.write(chunk)
-                        crc = zlib.crc32(chunk, crc)
-                        pos += len(chunk)
+            for idx, off, sz, src_obj in placements:
+                if src_obj is None:
+                    continue  # Alias shares primary item bytes
+                if off < pos:
+                    raise RuntimeError(f"Item {idx} offset {off} < current pos {pos}")
+                if off > pos:
+                    pad = b"\x00" * (off - pos)
+                    out_f.write(pad)
+                    crc = zlib.crc32(pad, crc)
+                    pos = off
+                if isinstance(src_obj, (bytes, bytearray)):
+                    out_f.write(src_obj)
+                    crc = zlib.crc32(src_obj, crc)
+                    pos += len(src_obj)
+                else:
+                    with open(src_obj, "rb") as sf:
+                        while True:
+                            chunk = sf.read(8 * 1024 * 1024)
+                            if not chunk:
+                                break
+                            out_f.write(chunk)
+                            crc = zlib.crc32(chunk, crc)
+                            pos += len(chunk)
 
-        if pos != total_size:
-            raise RuntimeError(f"Written size mismatch: {pos} != {total_size}")
-        final_crc = (crc & 0xFFFFFFFF) ^ 0xFFFFFFFF
-        out_f.seek(0)
-        out_f.write(struct.pack("<I", final_crc))
+            if pos != total_size:
+                raise RuntimeError(f"Written size mismatch: {pos} != {total_size}")
+            final_crc = (crc & 0xFFFFFFFF) ^ 0xFFFFFFFF
+            out_f.seek(0)
+            out_f.write(struct.pack("<I", final_crc))
+
+        verify_burn_img(tmp_path)
+        tmp_path.replace(out_path)
+    except Exception:
+        if tmp_path.exists():
+            tmp_path.unlink()
+        raise
 
     print(f"Wrote {out_path} ({total_size:,} B = {total_size/(1024*1024):.2f} MiB), CRC32=0x{final_crc:08x}")
 
