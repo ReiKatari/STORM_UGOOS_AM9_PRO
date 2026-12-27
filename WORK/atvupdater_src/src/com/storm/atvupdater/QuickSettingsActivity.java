@@ -46,13 +46,29 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Network/YouTube DPI bypass, Gaming/Torrents, and System/Remote.
  */
 public class QuickSettingsActivity extends Activity {
-    private static final int BG_DARK = Color.parseColor("#0B1220");
-    private static final int ACCENT = Color.parseColor("#38BDF8");
-    private static final int TEXT_PRIMARY = Color.parseColor("#F1F5F9");
-    private static final int TEXT_SECONDARY = Color.parseColor("#94A3B8");
-    private static final int SUCCESS = Color.parseColor("#22C55E");
-    private static final int WARNING = Color.parseColor("#F59E0B");
-    private static final int DANGER = Color.parseColor("#EF4444");
+    private EcosystemProfileStore.Profile hvProfile;
+    private StormHyperVelvetTheme.ThemePalette hvPalette;
+    private StormHyperVelvetTheme.AccentSpec hvAccent;
+    private int BG_DARK;
+    private int ACCENT;
+    private int TEXT_PRIMARY;
+    private int TEXT_SECONDARY;
+    private int SUCCESS;
+    private int WARNING;
+    private int DANGER;
+
+    private void loadHvTheme() {
+        hvProfile = EcosystemProfileStore.load(this);
+        hvPalette = hvProfile.palette();
+        hvAccent = hvProfile.accentSpec();
+        BG_DARK = hvPalette.bg;
+        ACCENT = hvAccent.readableAccentText(hvPalette);
+        TEXT_PRIMARY = hvPalette.text;
+        TEXT_SECONDARY = hvPalette.muted;
+        SUCCESS = hvPalette.successColor();
+        WARNING = hvPalette.warningColor();
+        DANGER = hvPalette.dangerColor();
+    }
 
     private static final String FILE_ZAPRET_PROFILE = "zapret_profile";
     private static final String FILE_ZAPRET_STATUS = "zapret_status";
@@ -71,7 +87,7 @@ public class QuickSettingsActivity extends Activity {
     private static final String[] HDR_KEYS = { "adaptive", "always_hdr" };
     private static final String[] ZAPRET_KEYS = { "1", "2", "3", "4", "5", "off" };
 
-    private final ExecutorService executor = Executors.newCachedThreadPool(r -> {
+    private final ExecutorService executor = Executors.newFixedThreadPool(3, r -> {
         Thread t = new Thread(r, "StormQuickSettings");
         t.setDaemon(true);
         return t;
@@ -93,6 +109,7 @@ public class QuickSettingsActivity extends Activity {
     private SettingCard cardResolution, cardAfr, cardHdr, cardHdmiAwake, cardCecVol, cardDpi, cardAiColor;
     private SettingCard cardZapret;
     private SettingCard cardGameMode, cardTorrServe;
+    private SettingCard cardTheme, cardAccent, cardAbout;
     private SettingCard cardFirmware, cardSyncTime, cardAdbWifi, cardBtPair, cardBack;
 
     private String[] getDpiLabels() {
@@ -195,6 +212,7 @@ public class QuickSettingsActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        loadHvTheme();
         buildUi();
         refreshStateAsync();
     }
@@ -237,34 +255,60 @@ public class QuickSettingsActivity extends Activity {
 
         String loading = getString(R.string.common_loading);
 
-        // Section 1: Video & Display
+        // Section 1: STORM HYPER VELVET 2.0.0 Appearance
+        addSectionHeader(root, getString(R.string.qs_sec_appearance));
+        cardTheme = addCard(root, StormHyperVelvetTheme.ICO_VIOLET, "TM",
+                getString(R.string.qs_card_theme),
+                getString(R.string.qs_theme_val_fmt, hvPalette.displayName), v -> showThemeDialog());
+        cardAccent = addCard(root, StormHyperVelvetTheme.ICO_PINK, "AC",
+                getString(R.string.qs_card_accent),
+                getString(R.string.qs_accent_val_fmt, hvAccent.name, hvAccent.hex.toUpperCase(Locale.ROOT)), v -> showAccentDialog());
+
+        // Section 2: Video & Display
         addSectionHeader(root, getString(R.string.qs_sec_video));
-        cardResolution = addCard(root, getString(R.string.qs_card_res), loading, v -> openDisplaySoundSettings(null));
-        cardAfr = addCard(root, getString(R.string.qs_card_afr), loading, v -> showAfrDialog());
-        cardHdr = addCard(root, getString(R.string.qs_card_hdr), loading, v -> showHdrDialog());
-        cardHdmiAwake = addCard(root, getString(R.string.qs_card_hdmi_awake), loading, v -> toggleHdmiAwake());
-        cardCecVol = addCard(root, getString(R.string.qs_card_cec_vol), loading, v -> toggleCecVol());
-        cardDpi = addCard(root, getString(R.string.qs_card_dpi), loading, v -> showDpiDialog());
-        cardAiColor = addCard(root, getString(R.string.ai_color_title), getString(R.string.qs_card_ai_color_sub),
+        cardResolution = addCard(root, StormHyperVelvetTheme.ICO_SKY, "4K",
+                getString(R.string.qs_card_res), loading, v -> openDisplaySoundSettings(null));
+        cardAfr = addCard(root, StormHyperVelvetTheme.ICO_CYAN, "Hz",
+                getString(R.string.qs_card_afr), loading, v -> showAfrDialog());
+        cardHdr = addCard(root, StormHyperVelvetTheme.ICO_AMBER, "HDR",
+                getString(R.string.qs_card_hdr), loading, v -> showHdrDialog());
+        cardHdmiAwake = addCard(root, StormHyperVelvetTheme.ICO_EMERALD, "CEC",
+                getString(R.string.qs_card_hdmi_awake), loading, v -> toggleHdmiAwake());
+        cardCecVol = addCard(root, StormHyperVelvetTheme.ICO_ORANGE, "VOL",
+                getString(R.string.qs_card_cec_vol), loading, v -> toggleCecVol());
+        cardDpi = addCard(root, StormHyperVelvetTheme.ICO_INDIGO, "DPI",
+                getString(R.string.qs_card_dpi), loading, v -> showDpiDialog());
+        cardAiColor = addCard(root, StormHyperVelvetTheme.ICO_ROSE, "AI",
+                getString(R.string.ai_color_title), getString(R.string.qs_card_ai_color_sub),
                 v -> startActivity(new Intent(this, AiColorActivity.class)));
 
-        // Section 2: Network & YouTube
+        // Section 3: Network & YouTube
         addSectionHeader(root, getString(R.string.qs_sec_network));
-        cardZapret = addCard(root, getString(R.string.qs_card_zapret), loading, v -> showZapretDialog());
+        cardZapret = addCard(root, StormHyperVelvetTheme.ICO_TEAL, "DPI",
+                getString(R.string.qs_card_zapret), loading, v -> showZapretDialog());
 
-        // Section 3: Games & Torrents
+        // Section 4: Games & Torrents
         addSectionHeader(root, getString(R.string.qs_sec_games));
-        cardGameMode = addCard(root, getString(R.string.qs_card_game_mode), loading, v -> toggleGameMode());
-        cardTorrServe = addCard(root, getString(R.string.qs_card_torrserve), loading, v -> openTorrServeWebUi());
+        cardGameMode = addCard(root, StormHyperVelvetTheme.ICO_LIME, "GM",
+                getString(R.string.qs_card_game_mode), loading, v -> toggleGameMode());
+        cardTorrServe = addCard(root, StormHyperVelvetTheme.ICO_CYAN, "TS",
+                getString(R.string.qs_card_torrserve), loading, v -> openTorrServeWebUi());
 
-        // Section 4: System & Remote
+        // Section 5: System, Remote & About
         addSectionHeader(root, getString(R.string.qs_sec_system));
-        cardFirmware = addCard(root, getString(R.string.qs_card_firmware), loading,
+        cardFirmware = addCard(root, StormHyperVelvetTheme.ICO_EMERALD, "OTA",
+                getString(R.string.qs_card_firmware), loading,
                 v -> startActivity(new Intent(this, FirmwareUpdateActivity.class)));
-        cardSyncTime = addCard(root, getString(R.string.qs_card_sync_time), loading, v -> syncTimeNow());
-        cardAdbWifi = addCard(root, getString(R.string.qs_card_adb_wifi), loading, v -> toggleAdbWifi());
-        cardBtPair = addCard(root, getString(R.string.qs_card_bt_pair), getString(R.string.qs_card_bt_pair_sub), v -> openBtPairing());
-        cardBack = addCard(root, getString(R.string.common_back), getString(R.string.qs_card_back_sub), v -> finish());
+        cardSyncTime = addCard(root, StormHyperVelvetTheme.ICO_SKY, "CLK",
+                getString(R.string.qs_card_sync_time), loading, v -> syncTimeNow());
+        cardAdbWifi = addCard(root, StormHyperVelvetTheme.ICO_AMBER, "ADB",
+                getString(R.string.qs_card_adb_wifi), loading, v -> toggleAdbWifi());
+        cardBtPair = addCard(root, StormHyperVelvetTheme.ICO_INDIGO, "BT",
+                getString(R.string.qs_card_bt_pair), getString(R.string.qs_card_bt_pair_sub), v -> openBtPairing());
+        cardAbout = addCard(root, StormHyperVelvetTheme.ICO_VIOLET, "INF",
+                getString(R.string.qs_card_about), getString(R.string.qs_card_about_sub), v -> showAboutDialog());
+        cardBack = addCard(root, StormHyperVelvetTheme.ICO_ROSE, "ESC",
+                getString(R.string.common_back), getString(R.string.qs_card_back_sub), v -> finish());
 
         scroll.addView(root);
         setContentView(scroll);
@@ -284,39 +328,104 @@ public class QuickSettingsActivity extends Activity {
         parent.addView(tv, lp);
     }
 
-    private SettingCard addCard(LinearLayout parent, String title, String subtitle, View.OnClickListener click) {
+    private SettingCard addCard(
+            LinearLayout parent, int icoToken, String badgeGlyph,
+            String title, String subtitle, View.OnClickListener click) {
         LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
+        card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setBackgroundResource(R.drawable.item_bg);
-        card.setPadding(dp(20), dp(14), dp(20), dp(14));
+        card.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, hvPalette, hvAccent, 8));
+        card.setPadding(dp(16), dp(12), dp(20), dp(12));
         card.setFocusable(true);
         card.setClickable(true);
-        card.setOnClickListener(click);
+        card.setOnClickListener(v -> {
+            StormHyperVelvetTheme.performHaptic(v, false);
+            if (click != null) click.onClick(v);
+        });
+
+        int icoColor = hvPalette.iconColor(icoToken);
+        TextView iconWell = new TextView(this);
+        iconWell.setText(badgeGlyph);
+        iconWell.setGravity(Gravity.CENTER);
+        iconWell.setTextColor(icoColor);
+        iconWell.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        iconWell.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvProfile.font, true));
+        iconWell.setBackground(StormHyperVelvetTheme.makeIconWellDrawable(this, hvPalette, icoColor, 7));
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(40), dp(40));
+        ilp.setMarginEnd(dp(14));
+        card.addView(iconWell, ilp);
+
+        LinearLayout textCol = new LinearLayout(this);
+        textCol.setOrientation(LinearLayout.VERTICAL);
 
         TextView tvTitle = new TextView(this);
         tvTitle.setText(title);
         tvTitle.setTextColor(TEXT_PRIMARY);
         tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        tvTitle.setTypeface(Typeface.DEFAULT_BOLD);
-        tvTitle.setSingleLine(true);
-        tvTitle.setEllipsize(TextUtils.TruncateAt.END);
-        card.addView(tvTitle);
+        tvTitle.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvProfile.font, true));
+        tvTitle.setMaxLines(2);
+        textCol.addView(tvTitle);
 
         TextView tvVal = new TextView(this);
         tvVal.setText(subtitle);
         tvVal.setTextColor(TEXT_SECONDARY);
         tvVal.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        tvVal.setSingleLine(true);
-        tvVal.setEllipsize(TextUtils.TruncateAt.END);
+        tvVal.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvProfile.font, false));
+        tvVal.setMaxLines(3);
         tvVal.setPadding(0, dp(3), 0, 0);
-        card.addView(tvVal);
+        textCol.addView(tvVal);
+
+        card.addView(textCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.bottomMargin = dp(8);
         parent.addView(card, lp);
         return new SettingCard(card, tvTitle, tvVal);
+    }
+
+    private void showThemeDialog() {
+        final String[] names = StormHyperVelvetTheme.getThemeDisplayNames();
+        int checked = StormHyperVelvetTheme.getThemeIndex(hvPalette.key);
+        darkDialog()
+                .setTitle(R.string.qs_dlg_theme_title)
+                .setSingleChoiceItems(names, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    StormHyperVelvetTheme.ThemePalette chosen = StormHyperVelvetTheme.THEMES[which];
+                    EcosystemProfileStore.setTheme(getApplicationContext(), chosen.key);
+                    Toast.makeText(this, getString(R.string.qs_toast_theme_set, chosen.displayName), Toast.LENGTH_SHORT).show();
+                    recreate();
+                })
+                .setNegativeButton(R.string.common_cancel, null)
+                .show();
+    }
+
+    private void showAccentDialog() {
+        final String[] names = StormHyperVelvetTheme.getAccentDisplayNames();
+        int checked = StormHyperVelvetTheme.getAccentIndex(hvAccent.hex);
+        darkDialog()
+                .setTitle(R.string.qs_dlg_accent_title)
+                .setSingleChoiceItems(names, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    StormHyperVelvetTheme.AccentSpec chosen = StormHyperVelvetTheme.ACCENTS[which];
+                    EcosystemProfileStore.setAccent(getApplicationContext(), chosen.hex);
+                    Toast.makeText(this, getString(R.string.qs_toast_accent_set, chosen.name), Toast.LENGTH_SHORT).show();
+                    recreate();
+                })
+                .setNegativeButton(R.string.common_cancel, null)
+                .show();
+    }
+
+    private void showAboutDialog() {
+        String body = getString(R.string.qs_about_body,
+                FirmwareOtaManager.getCurrentVersion(),
+                FirmwareOtaManager.getCurrentBuildNum(),
+                FirmwareOtaManager.getCurrentSlot());
+        darkDialog()
+                .setTitle(R.string.qs_card_about)
+                .setMessage(body)
+                .setPositiveButton(R.string.common_ok, null)
+                .show();
     }
 
     private void refreshStateAsync() {
@@ -453,7 +562,7 @@ public class QuickSettingsActivity extends Activity {
     }
 
     private AlertDialog.Builder darkDialog() {
-        return new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
+        return new AlertDialog.Builder(this, StormHyperVelvetTheme.getDialogThemeRes(hvPalette));
     }
 
     private void showZapretDialog() {

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ime_name">STORM TV Keyboard</string>
+    <string name="subtype_ru">Russe (JCUKEN)</string>
+    <string name="subtype_en">Anglais (QWERTY)</string>
+    <string name="mic_service_label">STORM Routage touche micro</string>
+    <string name="mic_service_description">Dirige le bouton micro de la telecommande UR02 vers STORM TV Keyboard quand le clavier est ouvert, ou vers ATV Search.</string>
+    <string name="kbd_space">Espace</string>
+    <string name="kbd_clear">Effacer</string>
+    <string name="kbd_action_enter">Valider</string>
+    <string name="kbd_action_search">Rechercher</string>
+    <string name="kbd_action_go">Aller</string>
+    <string name="kbd_action_send">Envoyer</string>
+    <string name="kbd_action_next">Suivant</string>
+    <string name="kbd_voice_desc">Saisie vocale</string>
+    <string name="kbd_voice_channel">Saisie vocale</string>
+    <string name="kbd_voice_notif_text">Reconnaissance vocale hors ligne</string>
+    <string name="kbd_voice_loading">Voix (RU) : chargement du modele...</string>
+    <string name="kbd_voice_speak">Voix (RU) : parlez maintenant...</string>
+    <string name="kbd_voice_partial">Voix (RU) : %1$s</string>
+    <string name="kbd_voice_silenced">Microphone coupe par le systeme</string>
+    <string name="kbd_voice_no_audio">Microphone deconnecte ou aucun signal</string>
+    <string name="kbd_voice_unrecognized">Parole non reconnue</string>
+    <string name="kbd_err_no_mic_perm">Autorisation microphone refusee</string>
+    <string name="kbd_err_no_model">Modele vocal hors ligne introuvable</string>
+    <string name="kbd_err_engine_unavail">Moteur vocal indisponible</string>
+    <string name="kbd_err_no_mic">Microphone non connecte</string>
+    <string name="kbd_err_voice_failed">Erreur de saisie vocale</string>
+    <string name="kbd_quick_season">saison</string>
+    <string name="kbd_quick_movie">film</string>
+    <string name="kbd_desc_bksp">Retour arriere</string>
+    <string name="kbd_desc_left">Curseur a gauche</string>
+    <string name="kbd_desc_right">Curseur a droite</string>
+    <string name="kbd_desc_shift">Majuscule</string>
+    <string name="kbd_desc_sym">Symboles</string>
+    <string name="kbd_desc_lang">Changer de langue</string>
+</resources>

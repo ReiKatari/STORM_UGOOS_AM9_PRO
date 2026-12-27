@@ -131,7 +131,7 @@ public class StormOfflineVoice {
     private void startDictationInternal(long openDelayMs) {
         if (appContext.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             Log.w(TAG, "RECORD_AUDIO not granted");
-            postUnavailableDirect("Нет разрешения на микрофон");
+            postUnavailableDirect(appContext.getString(R.string.kbd_err_no_mic_perm));
             return;
         }
         final int runGen;
@@ -268,7 +268,7 @@ public class StormOfflineVoice {
                         dictating = false;
                         failGen = generation.get();
                     }
-                    postUnavailableForGen(failGen, "Офлайн-модель речи не найдена");
+                    postUnavailableForGen(failGen, appContext.getString(R.string.kbd_err_no_model));
                     return;
                 }
                 long t0 = SystemClock.uptimeMillis();
@@ -299,7 +299,7 @@ public class StormOfflineVoice {
                     dictating = false;
                     failGen = generation.get();
                 }
-                postUnavailableForGen(failGen, "Голосовой движок недоступен");
+                postUnavailableForGen(failGen, appContext.getString(R.string.kbd_err_engine_unavail));
             }
         }, "StormVoskLoader");
         loader.setDaemon(true);
@@ -326,7 +326,7 @@ public class StormOfflineVoice {
                 }
             }
             Log.e(TAG, "Failed to enqueue dictation worker", t);
-            postUnavailableDirect("Голосовой движок недоступен");
+            postUnavailableDirect(appContext.getString(R.string.kbd_err_engine_unavail));
         }
     }
 
@@ -393,7 +393,7 @@ public class StormOfflineVoice {
             if (rec == null || !isRunActive(myGen)) {
                 if (isRunActive(myGen)) {
                     terminalPosted = true;
-                    postUnavailableForGen(myGen, "Микрофон не подключен");
+                    postUnavailableForGen(myGen, appContext.getString(R.string.kbd_err_no_mic));
                 }
                 return;
             }
@@ -562,7 +562,7 @@ public class StormOfflineVoice {
             Log.e(TAG, "Dictation failure", t);
             if (isRunActive(myGen)) {
                 terminalPosted = true;
-                postUnavailableForGen(myGen, "Ошибка голосового ввода");
+                postUnavailableForGen(myGen, appContext.getString(R.string.kbd_err_voice_failed));
             }
         } finally {
             boolean restartPending = false;
@@ -743,7 +743,7 @@ public class StormOfflineVoice {
             return rec;
         } catch (SecurityException se) {
             Log.e(TAG, "Missing RECORD_AUDIO", se);
-            postUnavailableDirect("Нет разрешения на микрофон");
+            postUnavailableDirect(appContext.getString(R.string.kbd_err_no_mic_perm));
             return null;
         } catch (Throwable t) {
             Log.e(TAG, "Failed opening AudioRecord", t);

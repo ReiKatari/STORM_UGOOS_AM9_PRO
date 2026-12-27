@@ -371,22 +371,28 @@ if [ -n "$ATV_UID" ]; then
         /system/bin/chmod 771 /data/data/com.tvvoicesearch.app/shared_prefs
         /system/bin/chmod 660 "$ATV_SET"
         fix_app_ctx com.tvvoicesearch.app /data/data/com.tvvoicesearch.app/shared_prefs
-    elif [ -f "$ATV_SET" ]; then
+    elif [ -f "$ATV_SET" ] && [ ! -L "$ATV_SET" ]; then
+        ATV_TMP="${ATV_SET}.tmp.$$"
         ATV_MOD=0
-        if ! grep -q 'realtek_voice_fix' "$ATV_SET" 2>/dev/null; then
+        if ! grep -q 'realtek_voice_fix' "$ATV_SET" 2>/dev/null || ! grep -q 'assistant_prompt_shown' "$ATV_SET" 2>/dev/null; then
             /system/bin/am force-stop com.tvvoicesearch.app 2>/dev/null
-            sed -i 's|</map>|    <boolean name="realtek_voice_fix" value="true" />\n</map>|' "$ATV_SET" 2>/dev/null
-            ATV_MOD=1
-        fi
-        if ! grep -q 'assistant_prompt_shown' "$ATV_SET" 2>/dev/null; then
-            [ "$ATV_MOD" = "0" ] && /system/bin/am force-stop com.tvvoicesearch.app 2>/dev/null
-            sed -i 's|</map>|    <boolean name="assistant_prompt_shown" value="true" />\n</map>|' "$ATV_SET" 2>/dev/null
-            ATV_MOD=1
-        fi
-        if [ "$ATV_MOD" = "1" ]; then
-            /system/bin/chown "${ATV_UID}:${ATV_UID}" "$ATV_SET" 2>/dev/null
-            /system/bin/chmod 660 "$ATV_SET" 2>/dev/null
-            /system/bin/restorecon "$ATV_SET" 2>/dev/null
+            cp -f "$ATV_SET" "$ATV_TMP" 2>/dev/null
+            if ! grep -q 'realtek_voice_fix' "$ATV_TMP" 2>/dev/null; then
+                sed 's|</map>|    <boolean name="realtek_voice_fix" value="true" />\n</map>|' "$ATV_TMP" > "${ATV_TMP}.2" 2>/dev/null && mv -f "${ATV_TMP}.2" "$ATV_TMP"
+                ATV_MOD=1
+            fi
+            if ! grep -q 'assistant_prompt_shown' "$ATV_TMP" 2>/dev/null; then
+                sed 's|</map>|    <boolean name="assistant_prompt_shown" value="true" />\n</map>|' "$ATV_TMP" > "${ATV_TMP}.2" 2>/dev/null && mv -f "${ATV_TMP}.2" "$ATV_TMP"
+                ATV_MOD=1
+            fi
+            if [ "$ATV_MOD" = "1" ] && [ -s "$ATV_TMP" ] && [ ! -L "$ATV_SET" ]; then
+                /system/bin/chown "${ATV_UID}:${ATV_UID}" "$ATV_TMP" 2>/dev/null
+                /system/bin/chmod 660 "$ATV_TMP" 2>/dev/null
+                fix_app_ctx com.tvvoicesearch.app "$ATV_TMP"
+                mv -f "$ATV_TMP" "$ATV_SET" 2>/dev/null
+            else
+                rm -f "$ATV_TMP" "${ATV_TMP}.2" 2>/dev/null
+            fi
         fi
     fi
 fi

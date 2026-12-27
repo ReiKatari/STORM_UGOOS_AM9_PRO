@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ime_name">STORM TV Keyboard</string>
+    <string name="subtype_ru">Tieng Nga (JCUKEN)</string>
+    <string name="subtype_en">Tieng Anh (QWERTY)</string>
+    <string name="mic_service_label">STORM Bo dinh tuyen phim micro</string>
+    <string name="mic_service_description">Chuyen nut micro tren dieu khien UR02 den nhap giong noi STORM TV Keyboard khi ban phim mo, hoac den ATV Search.</string>
+    <string name="kbd_space">Cach</string>
+    <string name="kbd_clear">Xoa het</string>
+    <string name="kbd_action_enter">Nhap</string>
+    <string name="kbd_action_search">Tim kiem</string>
+    <string name="kbd_action_go">Di den</string>
+    <string name="kbd_action_send">Gui</string>
+    <string name="kbd_action_next">Tiep</string>
+    <string name="kbd_voice_desc">Nhap giong noi</string>
+    <string name="kbd_voice_channel">Nhap giong noi</string>
+    <string name="kbd_voice_notif_text">Nhan dang giong noi ngoai tuyen</string>
+    <string name="kbd_voice_loading">Giong noi (RU): dang tai mo hinh...</string>
+    <string name="kbd_voice_speak">Giong noi (RU): hay noi...</string>
+    <string name="kbd_voice_partial">Giong noi (RU): %1$s</string>
+    <string name="kbd_voice_silenced">Micro bi he thong tat tieng</string>
+    <string name="kbd_voice_no_audio">Micro chua ket noi hoac khong co tin hieu</string>
+    <string name="kbd_voice_unrecognized">Khong nhan dang duoc giong noi</string>
+    <string name="kbd_err_no_mic_perm">Chua cap quyen micro</string>
+    <string name="kbd_err_no_model">Khong tim thay mo hinh giong noi ngoai tuyen</string>
+    <string name="kbd_err_engine_unavail">Cong cu giong noi khong kha dung</string>
+    <string name="kbd_err_no_mic">Chua ket noi micro</string>
+    <string name="kbd_err_voice_failed">Loi nhap giong noi</string>
+    <string name="kbd_quick_season">mua</string>
+    <string name="kbd_quick_movie">phim</string>
+    <string name="kbd_desc_bksp">Xoa lui</string>
+    <string name="kbd_desc_left">Con tro sang trai</string>
+    <string name="kbd_desc_right">Con tro sang phai</string>
+    <string name="kbd_desc_shift">Chu hoa</string>
+    <string name="kbd_desc_sym">Ky hieu</string>
+    <string name="kbd_desc_lang">Doi ngon ngu</string>
+</resources>

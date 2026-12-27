@@ -1,0 +1,25 @@
+{
+  "schema": "storm.design.parity/2",
+  "project": "STORM UGOOS AM9 PRO",
+  "design_system_version": "2.0.0",
+  "approved_preset": "STORM HYPER VELVET",
+  "manifest_sha256": "37ff8f05e795571b2c7d3975359a98695a221d6480c5e0d761a01130747026bd",
+  "rust_migration_status": "current_stack_active",
+  "rust_first_note": "Current Android 14 firmware stack (Java/XML/RRO, POSIX sh, Python/Docker) is actively developed until explicit user confirmation for Rust migration.",
+  "native_android_parity": {
+    "storm_updater": "WORK/atvupdater_src/src/com/storm/atvupdater/StormHyperVelvetTheme.java",
+    "storm_tv_keyboard": "WORK/tvkeyboard_src/src/com/storm/tvkeyboard/StormHyperVelvetTheme.java",
+    "ecosystem_profile_store": "WORK/atvupdater_src/src/com/storm/atvupdater/EcosystemProfileStore.java",
+    "cross_uid_provider_uri": "content://com.storm.atvupdater.provider/profile",
+    "themes_count": 9,
+    "accents_count": 13,
+    "fonts_count": 11,
+    "languages_count": 16,
+    "rtl_supported": true
+  },
+  "ssot_files": [
+    "WORK/design/storm_hyper_velvet.css",
+    "WORK/design/storm_uniform_icon_grid.js",
+    "docs/guide.html"
+  ]
+}

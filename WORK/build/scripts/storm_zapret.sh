@@ -104,6 +104,8 @@ sleep_short() {
 
 tune_usb_net_interfaces() {
     [ -w /proc/sys/net/core/rps_sock_flow_entries ] && echo 32768 > /proc/sys/net/core/rps_sock_flow_entries 2>/dev/null
+    [ -w /proc/sys/net/ipv6/conf/all/disable_ipv6 ] && echo 1 > /proc/sys/net/ipv6/conf/all/disable_ipv6 2>/dev/null
+    [ -w /proc/sys/net/ipv6/conf/default/disable_ipv6 ] && echo 1 > /proc/sys/net/ipv6/conf/default/disable_ipv6 2>/dev/null
     for iface_path in /sys/class/net/eth* /sys/class/net/wlan* /sys/class/net/usb* /sys/class/net/enx*; do
         [ -d "$iface_path" ] || continue
         iface="${iface_path##*/}"
@@ -118,8 +120,16 @@ tune_usb_net_interfaces() {
         for xps in "$iface_path"/queues/tx-*/xps_cpus; do
             [ -w "$xps" ] && echo f > "$xps" 2>/dev/null
         done
-        [ -w "$iface_path/device/../power/autosuspend" ] && echo -1 > "$iface_path/device/../power/autosuspend" 2>/dev/null
-        [ -w "$iface_path/device/../power/control" ] && echo on > "$iface_path/device/../power/control" 2>/dev/null
+        # Restrict USB runtime PM override strictly to USB-attached NICs (verify idVendor)
+        if [ -f "$iface_path/device/../idVendor" ]; then
+            [ -w "$iface_path/device/../power/autosuspend" ] && echo -1 > "$iface_path/device/../power/autosuspend" 2>/dev/null
+            [ -w "$iface_path/device/../power/autosuspend_delay_ms" ] && echo -1 > "$iface_path/device/../power/autosuspend_delay_ms" 2>/dev/null
+            [ -w "$iface_path/device/../power/control" ] && echo on > "$iface_path/device/../power/control" 2>/dev/null
+        fi
+    done
+    for wpath in /sys/class/net/wlan*; do
+        [ -d "$wpath" ] || continue
+        /system/bin/iw dev "${wpath##*/}" set power_save off >/dev/null 2>&1
     done
 }
 
@@ -221,8 +231,19 @@ check_iptables_intact() {
         apply_iptables "$prof"
         return 0
     fi
-    if [ "$prof" != "4" ] && [ -n "$APPLIED_NOQUIC_UIDS" ]; then
+    if [ "$prof" = "4" ]; then
+        if ! /system/bin/iptables -t mangle -C PREROUTING -j STORM_ZAPRET_IN 2>/dev/null; then
+            apply_iptables "$prof"
+            return 0
+        fi
+    elif [ -n "$APPLIED_NOQUIC_UIDS" ]; then
         if ! /system/bin/iptables -t filter -C OUTPUT -j STORM_ZAPRET_NOQUIC 2>/dev/null; then
+            apply_iptables "$prof"
+            return 0
+        fi
+    fi
+    if [ -x /system/bin/ip6tables ] && /system/bin/ip6tables -t mangle -L POSTROUTING >/dev/null 2>&1; then
+        if ! /system/bin/ip6tables -t mangle -C POSTROUTING -j STORM_ZAPRET 2>/dev/null; then
             apply_iptables "$prof"
         fi
     fi
@@ -550,17 +571,38 @@ read_soc_temp_mc() {
     echo "$MAX_T"
 }
 
+clamp_gpu_boost_freq() {
+    REQ_MIN=800000000
+    if [ -r "$GPU_DIR/max_freq" ]; then
+        GPU_MAX=$(tr -d '\r\n ' < "$GPU_DIR/max_freq" 2>/dev/null)
+        case "$GPU_MAX" in
+            ""|*[!0-9]*) ;;
+            *) [ "$REQ_MIN" -gt "$GPU_MAX" ] && REQ_MIN="$GPU_MAX" ;;
+        esac
+    fi
+    echo "$REQ_MIN"
+}
+
 check_game_mode_thermal() {
     [ "$GAME_STATE" = "on" ] || return 0
     T_MC=$(read_soc_temp_mc)
     if [ "$GM_THERMAL_THROTTLED" = "0" ] && [ "$T_MC" -ge 85000 ] 2>/dev/null; then
-        # Passive thermal guard: relax GPU boost before hitting hardware 95 C throttle
+        # Passive thermal guard: relax BOTH GPU and CPU boost before hitting 95 C trip
         GM_THERMAL_THROTTLED=1
+        for cpupol in /sys/devices/system/cpu/cpufreq/policy*; do
+            [ -w "$cpupol/scaling_governor" ] && echo schedutil > "$cpupol/scaling_governor" 2>/dev/null
+        done
+        [ -w /dev/cpuctl/top-app/cpu.uclamp.min ] && echo 35 > /dev/cpuctl/top-app/cpu.uclamp.min 2>/dev/null
         [ -w "$GPU_DIR/governor" ] && echo simple_ondemand > "$GPU_DIR/governor" 2>/dev/null
         [ -w "$GPU_DIR/min_freq" ] && echo 400000000 > "$GPU_DIR/min_freq" 2>/dev/null
-        /system/bin/log -p w -t StormGameMode "Thermal guard triggered at ${T_MC} mC: relaxed GPU boost" 2>/dev/null || true
+        write_ctl_file "$GAME_STATUS_FILE" "state=on|thermal=throttled"
+        /system/bin/log -p w -t StormGameMode "Thermal guard triggered at ${T_MC} mC: relaxed CPU+GPU boost" 2>/dev/null || true
     elif [ "$GM_THERMAL_THROTTLED" = "1" ] && [ "$T_MC" -gt 0 ] && [ "$T_MC" -le 75000 ] 2>/dev/null; then
         GM_THERMAL_THROTTLED=0
+        for cpupol in /sys/devices/system/cpu/cpufreq/policy*; do
+            [ -w "$cpupol/scaling_governor" ] && echo performance > "$cpupol/scaling_governor" 2>/dev/null
+        done
+        [ -w /dev/cpuctl/top-app/cpu.uclamp.min ] && echo 65 > /dev/cpuctl/top-app/cpu.uclamp.min 2>/dev/null
         if [ -w "$GPU_DIR/governor" ]; then
             AVAIL_GOV=""
             [ -r "$GPU_DIR/available_governors" ] && AVAIL_GOV=" $(tr '\r\n' '  ' < "$GPU_DIR/available_governors" 2>/dev/null) "
@@ -568,8 +610,12 @@ check_game_mode_thermal() {
                 ""|*" performance "*) echo performance > "$GPU_DIR/governor" 2>/dev/null ;;
             esac
         fi
-        [ -w "$GPU_DIR/min_freq" ] && echo 800000000 > "$GPU_DIR/min_freq" 2>/dev/null
-        /system/bin/log -p i -t StormGameMode "Thermal guard cleared at ${T_MC} mC: restored GPU boost" 2>/dev/null || true
+        if [ -w "$GPU_DIR/min_freq" ]; then
+            CLAMPED_MIN=$(clamp_gpu_boost_freq)
+            echo "$CLAMPED_MIN" > "$GPU_DIR/min_freq" 2>/dev/null
+        fi
+        write_ctl_file "$GAME_STATUS_FILE" "state=on|thermal=ok"
+        /system/bin/log -p i -t StormGameMode "Thermal guard cleared at ${T_MC} mC: restored CPU+GPU boost" 2>/dev/null || true
     fi
 }
 
@@ -715,9 +761,10 @@ check_network_time_sync() {
     if /system/bin/ip route get 1.1.1.1 >/dev/null 2>&1; then
         NOW_S=$(date +%s 2>/dev/null)
         DO_SYNC=0
-        if [ "$NET_UP_PREV" = "0" ]; then
-            DO_SYNC=1
-            /system/bin/iw dev wlan0 set power_save off >/dev/null 2>&1
+        CUR_IFACE_SIG=$(ls /sys/class/net 2>/dev/null | tr '\n' ',')
+        if [ "$NET_UP_PREV" = "0" ] || [ "$CUR_IFACE_SIG" != "$PREV_IFACE_SIG" ]; then
+            [ "$NET_UP_PREV" = "0" ] && DO_SYNC=1
+            PREV_IFACE_SIG="$CUR_IFACE_SIG"
             tune_usb_net_interfaces
             [ -n "$ACTIVE_PROFILE" ] && [ "$ACTIVE_PROFILE" != "off" ] && check_iptables_intact "$ACTIVE_PROFILE"
         elif [ -n "$NOW_S" ] && [ "$NOW_S" -le 1790000000 ] && [ $((LOOP_TICK - LAST_TIME_TRIG)) -ge 30 ]; then
@@ -766,7 +813,7 @@ while true; do
         if [ -d "$APP_DIR" ]; then
             STATUS_SYNCED=1
         fi
-    elif [ "$ACTIVE_PROFILE" != "off" ] && { [ -z "$NFQ_PID" ] || ! kill -0 "$NFQ_PID" 2>/dev/null; }; then
+    elif [ "$ACTIVE_PROFILE" != "off" ] && { [ -z "$NFQ_PID" ] || ! kill -0 "$NFQ_PID" 2>/dev/null || grep -q "^State:.*Z" "/proc/$NFQ_PID/status" 2>/dev/null; }; then
         if [ "$LOOP_TICK" -ge "$NEXT_RETRY_TICK" ]; then
             start_nfqws "$ACTIVE_PROFILE"
             if [ -d "$APP_DIR" ]; then

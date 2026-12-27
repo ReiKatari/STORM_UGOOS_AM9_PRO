@@ -159,6 +159,17 @@ def pack_image(
             src_path = compute_orig_verify(Path(parts_dir), it)
             if not src_path.is_file():
                 raise FileNotFoundError(f"Missing stock Burn 2 item payload: {src_path}")
+            # Cryptographic immutability guard for stock encrypted/bootloader partitions
+            if it["main_type"] == "PARTITION" and it["sub_type"] in (
+                "boot_a", "vendor_boot_a", "bootloader", "bootloader_up", "DDR", "UBOOT", "factory", "param", "tee"
+            ):
+                exp_sha = it.get("sha256")
+                if exp_sha:
+                    act_sha = hashlib.sha256(src_path.read_bytes()).hexdigest()
+                    if act_sha.lower() != exp_sha.lower():
+                        raise RuntimeError(
+                            f"IMMUTABLE PARTITION VIOLATION: {it['sub_type']} sha256 {act_sha} != stock {exp_sha}"
+                        )
             sz = src_path.stat().st_size
             src_obj = src_path
 

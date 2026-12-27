@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ime_name">STORM TV Keyboard</string>
+    <string name="subtype_ru">रूसी (JCUKEN)</string>
+    <string name="subtype_en">अंग्रेजी (QWERTY)</string>
+    <string name="mic_service_label">STORM माइक्रोफोन बटन राउटर</string>
+    <string name="mic_service_description">कीबोर्ड खुले होने पर UR02 रिमोट के माइक बटन को STORM TV Keyboard या ATV Search पर भेजता है।</string>
+    <string name="kbd_space">स्पेस</string>
+    <string name="kbd_clear">साफ करें</string>
+    <string name="kbd_action_enter">एंटर</string>
+    <string name="kbd_action_search">खोजें</string>
+    <string name="kbd_action_go">जाएं</string>
+    <string name="kbd_action_send">भेजें</string>
+    <string name="kbd_action_next">अगला</string>
+    <string name="kbd_voice_desc">वॉयस इनपुट</string>
+    <string name="kbd_voice_channel">वॉयस इनपुट</string>
+    <string name="kbd_voice_notif_text">ऑफलाइन आवाज पहचान</string>
+    <string name="kbd_voice_loading">आवाज (RU): मॉडल लोड हो रहा है...</string>
+    <string name="kbd_voice_speak">आवाज (RU): अब बोलें...</string>
+    <string name="kbd_voice_partial">आवाज (RU): %1$s</string>
+    <string name="kbd_voice_silenced">सिस्टम द्वारा माइक्रोफोन म्यूट है</string>
+    <string name="kbd_voice_no_audio">माइक्रोफोन जुड़ा नहीं है या सिग्नल नहीं</string>
+    <string name="kbd_voice_unrecognized">आवाज पहचानी नहीं गई</string>
+    <string name="kbd_err_no_mic_perm">माइक्रोफोन की अनुमति नहीं है</string>
+    <string name="kbd_err_no_model">ऑफलाइन स्पीच मॉडल नहीं मिला</string>
+    <string name="kbd_err_engine_unavail">वॉयस इंजन उपलब्ध नहीं</string>
+    <string name="kbd_err_no_mic">माइक्रोफोन जुड़ा नहीं है</string>
+    <string name="kbd_err_voice_failed">वॉयस इनपुट त्रुटि</string>
+    <string name="kbd_quick_season">season</string>
+    <string name="kbd_quick_movie">movie</string>
+    <string name="kbd_desc_bksp">बैकस्पेस</string>
+    <string name="kbd_desc_left">कर्सर बाएं</string>
+    <string name="kbd_desc_right">कर्सर दाएं</string>
+    <string name="kbd_desc_shift">शिफ्ट</string>
+    <string name="kbd_desc_sym">प्रतीक</string>
+    <string name="kbd_desc_lang">भाषा बदलें</string>
+</resources>

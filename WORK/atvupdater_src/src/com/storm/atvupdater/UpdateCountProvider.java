@@ -12,13 +12,18 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Exported read-only ContentProvider exposing cached update count for the Projectivy statusbar badge.
- * Never performs heavy catalog parsing on the Binder thread.
+ * Exported read-only ContentProvider exposing:
+ * - /updates: cached update count for the Projectivy statusbar badge
+ * - /profile: STORM HYPER VELVET 2.0.0 ecosystem profile for cross-UID sync with StormTvKeyboard
  */
 public class UpdateCountProvider extends ContentProvider {
     public static final String AUTHORITY = "com.storm.atvupdater.provider";
     public static final Uri CONTENT_URI = Uri.parse("content://" + AUTHORITY + "/updates");
-    private static final String[] COLUMNS = new String[] { "count", "installed", "updated_at" };
+    public static final Uri PROFILE_URI = Uri.parse("content://" + AUTHORITY + "/profile");
+    private static final String[] UPDATE_COLUMNS = new String[] { "count", "installed", "updated_at" };
+    private static final String[] PROFILE_COLUMNS = new String[] {
+            "theme", "accent", "font", "language", "design_system_version"
+    };
     private static final AtomicBoolean COLD_INIT_STARTED = new AtomicBoolean(false);
 
     @Override
@@ -29,6 +34,24 @@ public class UpdateCountProvider extends ContentProvider {
     @Override
     public Cursor query(Uri uri, String[] projection, String selection, String[] selectionArgs, String sortOrder) {
         Context ctx = getContext();
+        if (uri != null && "/profile".equals(uri.getPath())) {
+            EcosystemProfileStore.Profile prof = (ctx != null)
+                    ? EcosystemProfileStore.load(ctx)
+                    : new EcosystemProfileStore.Profile(
+                            StormHyperVelvetTheme.DEFAULT_THEME_KEY,
+                            StormHyperVelvetTheme.DEFAULT_ACCENT_HEX,
+                            StormHyperVelvetTheme.DEFAULT_FONT,
+                            "auto");
+            MatrixCursor pmc = new MatrixCursor(PROFILE_COLUMNS, 1);
+            pmc.addRow(new Object[] {
+                    prof.theme, prof.accent, prof.font, prof.language, StormHyperVelvetTheme.DESIGN_SYSTEM_VERSION
+            });
+            if (ctx != null) {
+                pmc.setNotificationUri(ctx.getContentResolver(), PROFILE_URI);
+            }
+            return pmc;
+        }
+
         int count = 0;
         int installed = 0;
         long updatedAt = 0L;
@@ -59,7 +82,7 @@ public class UpdateCountProvider extends ContentProvider {
         String[] cols;
         Object[] row;
         if (projection == null || projection.length == 0) {
-            cols = COLUMNS;
+            cols = UPDATE_COLUMNS;
             row = new Object[] { count, installed, updatedAt };
         } else {
             List<String> outCols = new ArrayList<>(projection.length);
@@ -90,6 +113,9 @@ public class UpdateCountProvider extends ContentProvider {
 
     @Override
     public String getType(Uri uri) {
+        if (uri != null && "/profile".equals(uri.getPath())) {
+            return "vnd.android.cursor.item/vnd.com.storm.atvupdater.profile";
+        }
         return "vnd.android.cursor.item/vnd.com.storm.atvupdater.updates";
     }
 

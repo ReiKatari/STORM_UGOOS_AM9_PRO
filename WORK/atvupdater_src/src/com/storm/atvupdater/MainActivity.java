@@ -47,14 +47,34 @@ public class MainActivity extends Activity {
 
     private static final long BUSY_WATCHDOG_MS = 210000L; // > 180s batch install latch
 
-    private static final int BG_DARK = Color.parseColor("#0B1220");
-    private static final int SURFACE = Color.parseColor("#131C31");
-    private static final int ACCENT = Color.parseColor("#38BDF8");
-    private static final int TEXT_PRIMARY = Color.parseColor("#F1F5F9");
-    private static final int TEXT_SECONDARY = Color.parseColor("#94A3B8");
-    private static final int SUCCESS = Color.parseColor("#22C55E");
-    private static final int WARNING = Color.parseColor("#F59E0B");
-    private static final int DANGER = Color.parseColor("#EF4444");
+    private EcosystemProfileStore.Profile hvProfile;
+    private StormHyperVelvetTheme.ThemePalette hvPalette;
+    private StormHyperVelvetTheme.AccentSpec hvAccent;
+    private String hvAppliedSig = "";
+    private int BG_DARK;
+    private int SURFACE;
+    private int ACCENT;
+    private int TEXT_PRIMARY;
+    private int TEXT_SECONDARY;
+    private int SUCCESS;
+    private int WARNING;
+    private int DANGER;
+    private TextView emptyView;
+
+    private void loadHvTheme() {
+        hvProfile = EcosystemProfileStore.load(this);
+        hvPalette = hvProfile.palette();
+        hvAccent = hvProfile.accentSpec();
+        hvAppliedSig = hvProfile.signature();
+        BG_DARK = hvPalette.bg;
+        SURFACE = hvPalette.surfaceSolid;
+        ACCENT = hvAccent.readableAccentText(hvPalette);
+        TEXT_PRIMARY = hvPalette.text;
+        TEXT_SECONDARY = hvPalette.muted;
+        SUCCESS = hvPalette.successColor();
+        WARNING = hvPalette.warningColor();
+        DANGER = hvPalette.dangerColor();
+    }
 
     private static final String STATE_TAB = "active_tab";
     private static final String STATE_USER_TAB = "user_selected_tab";
@@ -149,6 +169,7 @@ public class MainActivity extends Activity {
             userSelectedTab = savedInstanceState.getBoolean(STATE_USER_TAB, false);
             searchQuery = savedInstanceState.getString(STATE_QUERY, "");
         }
+        loadHvTheme();
         fallbackIcon = getDrawable(R.drawable.ic_launcher);
         buildUi();
         registerReceiver(uiReceiver, new IntentFilter(InstallResultReceiver.ACTION_UI_EVENT), Context.RECEIVER_NOT_EXPORTED);
@@ -164,6 +185,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (!EcosystemProfileStore.load(this).signature().equals(hvAppliedSig)) {
+            recreate();
+            return;
+        }
         updateFirmwareBannerUi();
     }
 
@@ -240,10 +265,10 @@ public class MainActivity extends Activity {
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        tlp.rightMargin = dp(12);
+        tlp.setMarginEnd(dp(12));
         header.addView(title, tlp);
 
-        btnQuickSettings = makeButton(getString(R.string.main_btn_settings));
+        btnQuickSettings = makeJewelButton(getString(R.string.main_btn_settings), hvAccent.btnTop, hvAccent.btnBot);
         btnQuickSettings.setOnClickListener(v -> startActivity(new Intent(this, QuickSettingsActivity.class)));
         header.addView(btnQuickSettings, marginEnd(dp(8)));
 
@@ -261,8 +286,7 @@ public class MainActivity extends Activity {
 
         root.addView(header);
 
-        btnFirmwareOta = makeButton("");
-        btnFirmwareOta.setTextColor(ACCENT);
+        btnFirmwareOta = makeJewelButton("", StormHyperVelvetTheme.SEM_EMERALD_TOP, StormHyperVelvetTheme.SEM_EMERALD_BOT);
         btnFirmwareOta.setVisibility(View.GONE);
         btnFirmwareOta.setOnClickListener(v -> startActivity(new Intent(this, FirmwareUpdateActivity.class)));
         LinearLayout.LayoutParams fwLp = new LinearLayout.LayoutParams(
@@ -301,7 +325,7 @@ public class MainActivity extends Activity {
         listView = new ListView(this);
         listView.setDivider(new ColorDrawable(Color.TRANSPARENT));
         listView.setDividerHeight(dp(8));
-        listView.setSelector(R.drawable.list_selector);
+        listView.setSelector(StormHyperVelvetTheme.makeListSelectorDrawable(this, hvPalette, hvAccent, 8));
         listView.setDrawSelectorOnTop(true);
         listView.setItemsCanFocus(false);
         adapter = new AppAdapter();
@@ -311,6 +335,18 @@ public class MainActivity extends Activity {
                 onEntrySelected(shownEntries.get(pos));
             }
         });
+        emptyView = new TextView(this);
+        emptyView.setTextColor(TEXT_SECONDARY);
+        emptyView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        emptyView.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvProfile.font, true));
+        emptyView.setGravity(Gravity.CENTER);
+        emptyView.setPadding(dp(28), dp(28), dp(28), dp(28));
+        emptyView.setBackground(StormHyperVelvetTheme.makeFacetCardStatic(this, hvPalette, 9));
+        emptyView.setVisibility(View.GONE);
+        LinearLayout.LayoutParams evLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        evLp.topMargin = dp(8);
+        root.addView(emptyView, evLp);
         root.addView(listView, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
@@ -327,10 +363,28 @@ public class MainActivity extends Activity {
         b.setSingleLine(true);
         b.setEllipsize(TextUtils.TruncateAt.END);
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        b.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvProfile.font, true));
         b.setPadding(dp(16), dp(8), dp(16), dp(8));
         b.setMinimumHeight(dp(40));
         b.setMinHeight(dp(40));
-        b.setBackgroundResource(R.drawable.item_bg);
+        b.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, hvPalette, hvAccent, 8));
+        b.setFocusable(true);
+        return b;
+    }
+
+    private Button makeJewelButton(String text, int topColor, int botColor) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTextColor(StormHyperVelvetTheme.BTN_FG_WHITE);
+        b.setAllCaps(false);
+        b.setSingleLine(true);
+        b.setEllipsize(TextUtils.TruncateAt.END);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        b.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvProfile.font, true));
+        b.setPadding(dp(16), dp(8), dp(16), dp(8));
+        b.setMinimumHeight(dp(40));
+        b.setMinHeight(dp(40));
+        b.setBackground(StormHyperVelvetTheme.makeJewelButtonDrawable(this, hvPalette, topColor, botColor, 8));
         b.setFocusable(true);
         return b;
     }
@@ -364,13 +418,13 @@ public class MainActivity extends Activity {
     }
 
     private AlertDialog.Builder darkDialog() {
-        return new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
+        return new AlertDialog.Builder(this, StormHyperVelvetTheme.getDialogThemeRes(hvPalette));
     }
 
     private LinearLayout.LayoutParams marginEnd(int px) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.rightMargin = px;
+        lp.setMarginEnd(px);
         return lp;
     }
 
@@ -543,10 +597,17 @@ public class MainActivity extends Activity {
 
         if (updatesCount > 0) {
             btnUpdateAll.setText(getString(R.string.main_btn_update_all_count, updatesCount));
-            btnUpdateAll.setTextColor(WARNING);
+            btnUpdateAll.setTextColor(StormHyperVelvetTheme.BTN_FG_WHITE);
+            btnUpdateAll.setBackground(StormHyperVelvetTheme.makeJewelButtonDrawable(
+                    this, hvPalette, StormHyperVelvetTheme.SEM_AMBER_TOP, StormHyperVelvetTheme.SEM_AMBER_BOT, 8));
+            btnUpdateAll.setEnabled(true);
+            btnUpdateAll.setAlpha(1.0f);
         } else {
             btnUpdateAll.setText(R.string.main_btn_update_all);
             btnUpdateAll.setTextColor(TEXT_SECONDARY);
+            btnUpdateAll.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, hvPalette, hvAccent, 8));
+            btnUpdateAll.setEnabled(false);
+            btnUpdateAll.setAlpha(0.75f);
         }
 
         shownEntries.sort((a, b) -> {
@@ -558,6 +619,22 @@ public class MainActivity extends Activity {
         });
 
         adapter.notifyDataSetChanged();
+        if (emptyView != null) {
+            if (shownEntries.isEmpty() && !allEntries.isEmpty()) {
+                if (!searchQuery.isEmpty()) {
+                    emptyView.setText(getString(R.string.main_empty_search, searchQuery));
+                } else if (activeTab == TAB_UPDATES) {
+                    emptyView.setText(R.string.main_empty_updates);
+                } else {
+                    emptyView.setText(R.string.main_empty_generic);
+                }
+                emptyView.setVisibility(View.VISIBLE);
+                listView.setVisibility(View.GONE);
+            } else {
+                emptyView.setVisibility(View.GONE);
+                listView.setVisibility(View.VISIBLE);
+            }
+        }
         if (q.isEmpty()) {
             UpdateStore.publish(this, updatesCount, installedCount);
         }
@@ -805,22 +882,12 @@ public class MainActivity extends Activity {
         });
     }
 
-    private GradientDrawable makeCardBackground() {
-        GradientDrawable gd = new GradientDrawable();
-        gd.setShape(GradientDrawable.RECTANGLE);
-        gd.setColor(SURFACE);
-        gd.setStroke(dp(1), Color.parseColor("#24344D"));
-        gd.setCornerRadius(dp(10));
-        return gd;
+    private Drawable makeCardBackground() {
+        return StormHyperVelvetTheme.makeFacetCardStatic(this, hvPalette, 9);
     }
 
     private GradientDrawable makePillBackground(int strokeColor) {
-        GradientDrawable gd = new GradientDrawable();
-        gd.setShape(GradientDrawable.RECTANGLE);
-        gd.setColor(Color.parseColor("#18253E"));
-        gd.setStroke(dp(1), strokeColor);
-        gd.setCornerRadius(dp(8));
-        return gd;
+        return StormHyperVelvetTheme.makePillDrawable(this, hvPalette, strokeColor, 7);
     }
 
     private class AppAdapter extends BaseAdapter {

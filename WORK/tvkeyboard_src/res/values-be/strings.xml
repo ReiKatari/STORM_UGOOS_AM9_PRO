@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ime_name">STORM TV Keyboard</string>
+    <string name="subtype_ru">Руская (ЙЦУКЕН)</string>
+    <string name="subtype_en">Англійская (QWERTY)</string>
+    <string name="mic_service_label">STORM Перахоп кнопкі мікрафона</string>
+    <string name="mic_service_description">Накіроўвае кнопку мікрафона пульта UR02 у галасавы ўвод STORM TV Keyboard пры адкрытай клавіятуры або ў ATV Пошук.</string>
+    <string name="kbd_space">Прабел</string>
+    <string name="kbd_clear">Ачысціць</string>
+    <string name="kbd_action_enter">Увод</string>
+    <string name="kbd_action_search">Пошук</string>
+    <string name="kbd_action_go">Перайсці</string>
+    <string name="kbd_action_send">Адправіць</string>
+    <string name="kbd_action_next">Далей</string>
+    <string name="kbd_voice_desc">Галасавы ўвод</string>
+    <string name="kbd_voice_channel">Галасавы ўвод</string>
+    <string name="kbd_voice_notif_text">Афлайн-распазнаванне голасу</string>
+    <string name="kbd_voice_loading">Голас (RU): загрузка мадэлі...</string>
+    <string name="kbd_voice_speak">Голас (RU): гаварыце...</string>
+    <string name="kbd_voice_partial">Голас (RU): %1$s</string>
+    <string name="kbd_voice_silenced">Мікрафон заглушаны сістэмай</string>
+    <string name="kbd_voice_no_audio">Мікрафон не падключаны або няма сігналу</string>
+    <string name="kbd_voice_unrecognized">Маўленне не распазнана</string>
+    <string name="kbd_err_no_mic_perm">Няма дазволу на мікрафон</string>
+    <string name="kbd_err_no_model">Афлайн-мадэль маўлення не знойдзена</string>
+    <string name="kbd_err_engine_unavail">Галасавы рухавік недаступны</string>
+    <string name="kbd_err_no_mic">Мікрафон не падключаны</string>
+    <string name="kbd_err_voice_failed">Памылка галасавога ўводу</string>
+    <string name="kbd_quick_season">сезон</string>
+    <string name="kbd_quick_movie">фільм</string>
+    <string name="kbd_desc_bksp">Выдаліць сімвал</string>
+    <string name="kbd_desc_left">Курсор улева</string>
+    <string name="kbd_desc_right">Курсор управа</string>
+    <string name="kbd_desc_shift">Рэгістр</string>
+    <string name="kbd_desc_sym">Сімвалы</string>
+    <string name="kbd_desc_lang">Змяніць мову</string>
+</resources>

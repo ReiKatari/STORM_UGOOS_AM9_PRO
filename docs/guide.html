@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STORM UGOOS AM9 PRO - Интерактивное руководство (STORM HYPER VELVET 2.0.0)</title>
+  <link rel="stylesheet" href="../WORK/design/storm_hyper_velvet.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-family);
+      font-size: 13px;
+      line-height: 1.48;
+      display: flex;
+      flex-direction: column;
+    }
+    .guide-shell {
+      display: flex;
+      flex: 1 1 auto;
+      min-height: calc(100vh - 28px);
+    }
+    .guide-sidebar {
+      width: 204px;
+      flex: 0 0 204px;
+      background: var(--bg-2);
+      border-right: 1px solid var(--s-border);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: width 0.16s ease, flex-basis 0.16s ease;
+    }
+    .guide-sidebar.collapsed {
+      width: 56px;
+      flex-basis: 56px;
+    }
+    .guide-sidebar.collapsed .nav-text,
+    .guide-sidebar.collapsed .sidebar-status-card {
+      display: none;
+    }
+    .guide-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .guide-nav a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 7px;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .sidebar-footer {
+      margin-top: auto;
+    }
+    .sidebar-status-card {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sidebar-status-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+    .guide-main {
+      flex: 1 1 auto;
+      padding: 16px 22px 24px;
+      max-width: 1180px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .guide-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+    }
+    .guide-section {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .guide-section h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .hv-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .hv-theme-chip, .hv-accent-chip {
+      height: 30px;
+      padding: 0 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .hv-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+    .hv-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .hv-field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .hv-select {
+      height: 30px;
+      padding: 0 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+    }
+    .hv-select option {
+      background: var(--surface-solid);
+      color: var(--text);
+    }
+    .hv-ico-well {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-2);
+      border: 1px solid var(--s-border);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .kpi-card {
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .kpi-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .guide-statusbar {
+      height: 28px;
+      padding: 0 14px;
+      background: var(--bg-2);
+      border-top: 1px solid var(--s-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+    }
+    code {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+      font-size: 11.5px;
+    }
+  </style>
+</head>
+<body class="theme-midnight" data-theme="midnight">
+  <div class="guide-shell">
+    <aside class="guide-sidebar" id="guideSidebar">
+      <button type="button" id="btnToggleSidebar" class="hv-btn" aria-label="Переключить боковую панель">
+        <span style="color:var(--ico-violet)">&#9776;</span>
+        <span class="nav-text">Навигация</span>
+      </button>
+      <nav class="guide-nav" aria-label="Разделы руководства">
+        <a href="#sec-appearance" class="hv-facet-field">
+          <span style="color:var(--ico-violet)">&#9670;</span>
+          <span class="nav-text">Оформление</span>
+        </a>
+        <a href="#sec-features" class="hv-facet-field">
+          <span style="color:var(--ico-sky)">&#9670;</span>
+          <span class="nav-text">Возможности</span>
+        </a>
+        <a href="#sec-flash" class="hv-facet-field">
+          <span style="color:var(--ico-emerald)">&#9670;</span>
+          <span class="nav-text">Прошивка и OTA</span>
+        </a>
+        <a href="#sec-rma" class="hv-facet-field">
+          <span style="color:var(--ico-rose)">&#9670;</span>
+          <span class="nav-text">Диагностика RMA</span>
+        </a>
+        <a href="#sec-about" class="hv-facet-field">
+          <span style="color:var(--ico-amber)">&#9670;</span>
+          <span class="nav-text">О системе</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="hv-facet-field sidebar-status-card">
+          <div class="sidebar-status-row">
+            <span class="hv-field-label">Платформа</span>
+            <span class="tabular">S905X5-J</span>
+          </div>
+          <div class="sidebar-status-row">
+            <span class="hv-field-label">Система</span>
+            <span class="tabular">Android 14</span>
+          </div>
+          <div class="sidebar-status-row">
+            <span class="hv-field-label">Дизайн</span>
+            <span class="tabular">HYPER VELVET 2.0.0</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="guide-main">
+      <header class="hv-panel guide-header">
+        <div>
+          <div class="hv-field-label" style="font-size:16px">STORM UGOOS AM9 PRO</div>
+          <div style="color:var(--muted)" id="guideSubtitle">Кастомная прошивка Android 14 с единым дизайном STORM HYPER VELVET 2.0.0</div>
+        </div>
+        <div class="hv-chip-row">
+          <a class="hv-btn hv-btn-primary" href="https://stormgamesworld.ru/programs?repo=STORM_UGOOS_AM9_PRO" target="_blank" rel="noopener">STORM GAMES WORLD</a>
+          <a class="hv-btn hv-btn-emerald" href="https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases" target="_blank" rel="noopener">GitHub Releases</a>
+          <button type="button" class="hv-btn hv-btn-amber" id="btnExportProfile">Экспорт ecosystem_profile.json</button>
+        </div>
+      </header>
+
+      <section class="hv-panel guide-section" id="sec-appearance">
+        <h2>Оформление STORM HYPER VELVET 2.0.0 (живой предпросмотр)</h2>
+        <div class="hv-controls-grid">
+          <div class="hv-field-group">
+            <label class="hv-field-label" for="setLang">Язык интерфейса (16 языков и RTL)</label>
+            <select id="setLang" class="hv-facet-field hv-select">
+          <option value="auto" selected>Auto (OS)</option>
+          <option value="de">Deutsch</option>
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="it">Italiano</option>
+          <option value="pt-BR">Português (Brasil)</option>
+          <option value="vi">Tiếng Việt</option>
+          <option value="be">Беларуская</option>
+          <option value="ru">Русский</option>
+          <option value="uk">Українська</option>
+          <option value="ur">اردو</option>
+          <option value="ar">العربية</option>
+          <option value="hi">हिन्दी</option>
+          <option value="bn">বাংলা</option>
+          <option value="ja">日本語</option>
+          <option value="zh">简体中文</option>
+            </select>
+          </div>
+          <div class="hv-field-group">
+            <label class="hv-field-label" for="setFont">Шрифт экосистемы (11 шрифтов)</label>
+            <select id="setFont" class="hv-facet-field hv-select">
+          <option value="Century Gothic" selected>Century Gothic</option>
+          <option value="Inter Variable">Inter Variable</option>
+          <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+          <option value="Geist Sans">Geist Sans</option>
+          <option value="Manrope">Manrope</option>
+          <option value="Outfit">Outfit</option>
+          <option value="Montserrat">Montserrat</option>
+          <option value="Rubik">Rubik</option>
+          <option value="Orbitron">Orbitron</option>
+          <option value="JetBrains Mono">JetBrains Mono</option>
+          <option value="Fira Code">Fira Code</option>
+            </select>
+          </div>
+        </div>
+        <div class="hv-field-group">
+          <span class="hv-field-label">Тема оформления (9 тем ALL CAPS)</span>
+          <div class="hv-chip-row" id="themeRow">
+          <button type="button" class="hv-facet-field hv-theme-chip selected" data-pick-theme="midnight">MIDNIGHT</button>
+          <button type="button" class="hv-facet-field hv-theme-chip" data-pick-theme="night">NIGHT</button>
+          <button type="button" class="hv-facet-field hv-theme-chip" data-pick-theme="dark">DARK</button>
+          <button type="button" class="hv-facet-field hv-theme-chip" data-pick-theme="day">DAY</button>
+          <button type="button" class="hv-facet-field hv-theme-chip" data-pick-theme="fantasy">FANTASY</button>
+          <button type="button" class="hv-facet-field hv-theme-chip" data-pick-theme="cyberpunk">CYBERPUNK</button>
+          <button type="button" class="hv-facet-field hv-theme-chip" data-pick-theme="warhammer">WARHAMMER 40K</button>
+          <button type="button" class="hv-facet-field hv-theme-chip" data-pick-theme="elemental">ELEMENTAL</button>
+          <button type="button" class="hv-facet-field hv-theme-chip" data-pick-theme="storm">STORM</button>
+          </div>
+        </div>
+        <div class="hv-field-group">
+          <span class="hv-field-label">Акцентный цвет (13 акцентов WCAG AA)</span>
+          <div class="hv-chip-row" id="accentRow">
+          <button type="button" class="hv-facet-field hv-accent-chip selected" data-pick-accent="#8b5cf6" data-top="#7c3aed" data-bot="#6d28d9" title="Violet (#8b5cf6)"><span class="hv-dot" style="background:#8b5cf6"></span>Violet</button>
+          <button type="button" class="hv-facet-field hv-accent-chip" data-pick-accent="#06b6d4" data-top="#0e7490" data-bot="#155e75" title="Cyan (#06b6d4)"><span class="hv-dot" style="background:#06b6d4"></span>Cyan</button>
+          <button type="button" class="hv-facet-field hv-accent-chip" data-pick-accent="#3b82f6" data-top="#2563eb" data-bot="#1d4ed8" title="Blue (#3b82f6)"><span class="hv-dot" style="background:#3b82f6"></span>Blue</button>
+          <button type="button" class="hv-facet-field hv-accent-chip" data-pick-accent="#6366f1" data-top="#4f46e5" data-bot="#4338ca" title="Indigo (#6366f1)"><span class="hv-dot" style="background:#6366f1"></span>Indigo</button>
+          <button type="button" class="hv-facet-field hv-accent-chip" data-pick-accent="#14b8a6" data-top="#0f766e" data-bot="#115e59" title="Teal (#14b8a6)"><span class="hv-dot" style="background:#14b8a6"></span>Teal</button>
+          <button type="button" class="hv-facet-field hv-accent-chip" data-pick-accent="#10b981" data-top="#047857" data-bot="#065f46" title="Emerald (#10b981)"><span class="hv-dot" style="background:#10b981"></span>Emerald</button>
+          <button type="button" class="hv-facet-field hv-accent-chip" data-pick-accent="#84cc16" data-top="#4d7c0f" data-bot="#3f6212" title="Lime (#84cc16)"><span class="hv-dot" style="background:#84cc16"></span>Lime</button>
+          <button type="button" class="hv-facet-field hv-accent-chip" data-pick-accent="#f59e0b" data-top="#b45309" data-bot="#92400e" title="Amber (#f59e0b)"><span class="hv-dot" style="background:#f59e0b"></span>Amber</button>
+          <button type="button" class="hv-facet-field hv-accent-chip" data-pick-accent="#f97316" data-top="#c2410c" data-bot="#9a3412" title="Orange (#f97316)"><span class="hv-dot" style="background:#f97316"></span>Orange</button>
+          <button type="button" class="hv-facet-field hv-accent-chip" data-pick-accent="#ef4444" data-top="#dc2626" data-bot="#b91c1c" title="Crimson (#ef4444)"><span class="hv-dot" style="background:#ef4444"></span>Crimson</button>
+          <button type="button" class="hv-facet-field hv-accent-chip" data-pick-accent="#f43f5e" data-top="#e11d48" data-bot="#be123c" title="Rose (#f43f5e)"><span class="hv-dot" style="background:#f43f5e"></span>Rose</button>
+          <button type="button" class="hv-facet-field hv-accent-chip" data-pick-accent="#ec4899" data-top="#db2777" data-bot="#be185d" title="Pink (#ec4899)"><span class="hv-dot" style="background:#ec4899"></span>Pink</button>
+          <button type="button" class="hv-facet-field hv-accent-chip" data-pick-accent="#e2e8f0" data-top="#475569" data-bot="#334155" title="Platinum (#e2e8f0)"><span class="hv-dot" style="background:#e2e8f0"></span>Platinum</button>
+          </div>
+        </div>
+        <div id="appearancePreview" class="hv-facet-field" style="padding:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+          <div>
+            <div class="hv-field-label">Живой предпросмотр профиля ecosystem_profile.json</div>
+            <div style="color:var(--muted)">Синхронизируется между STORM Обновления и STORM TV Keyboard</div>
+          </div>
+          <div class="hv-chip-row">
+            <button type="button" class="hv-btn hv-btn-primary">Основное действие</button>
+            <button type="button" class="hv-btn hv-btn-emerald">Подтвердить</button>
+            <button type="button" class="hv-btn hv-btn-amber">Проверить</button>
+            <button type="button" class="hv-btn hv-btn-danger">Отменить</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="hv-panel guide-section" id="sec-features">
+        <h2>Ключевые подсистемы прошивки</h2>
+        <div class="hv-icon-grid" id="featureTileGrid">
+          <div class="hv-facet-field hv-icon-tile" tabindex="0">
+            <span class="hv-ico-well" style="color:var(--ico-sky)">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2" fill="currentColor" fill-opacity="0.22"/><path d="M8 20h8M12 16v4"/></svg>
+            </span>
+            <span class="hv-icon-label-slot"><span class="hv-icon-label">Плавный экран HDMI 2.1 QMS и AFR</span></span>
+          </div>
+          <div class="hv-facet-field hv-icon-tile" tabindex="0">
+            <span class="hv-ico-well" style="color:var(--ico-violet)">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.20"/><circle cx="9" cy="10" r="1.4" fill="currentColor"/><circle cx="15" cy="10" r="1.4" fill="currentColor"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/></svg>
+            </span>
+            <span class="hv-icon-label-slot"><span class="hv-icon-label">Оформление STORM HYPER VELVET</span></span>
+          </div>
+          <div class="hv-facet-field hv-icon-tile" tabindex="0">
+            <span class="hv-ico-well" style="color:var(--ico-emerald)">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z" fill="currentColor" fill-opacity="0.22"/><path d="M9 12l2 2 4-4"/></svg>
+            </span>
+            <span class="hv-icon-label-slot"><span class="hv-icon-label">Обновление прошивки Virtual A/B OTA</span></span>
+          </div>
+          <div class="hv-facet-field hv-icon-tile" tabindex="0">
+            <span class="hv-ico-well" style="color:var(--ico-cyan)">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.20"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            </span>
+            <span class="hv-icon-label-slot"><span class="hv-icon-label">YouTube DPI-обход и VPN AmneziaWG</span></span>
+          </div>
+          <div class="hv-facet-field hv-icon-tile" tabindex="0">
+            <span class="hv-ico-well" style="color:var(--ico-amber)">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="10" rx="4" fill="currentColor" fill-opacity="0.22"/><path d="M7 13h4M9 11v4M15.5 12h.01M17.5 14h.01"/></svg>
+            </span>
+            <span class="hv-icon-label-slot"><span class="hv-icon-label">Игровой режим PS1 PS2 Wii</span></span>
+          </div>
+          <div class="hv-facet-field hv-icon-tile" tabindex="0">
+            <span class="hv-ico-well" style="color:var(--ico-orange)">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10v4h4l5 4V6l-5 4H5z" fill="currentColor" fill-opacity="0.24"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+            </span>
+            <span class="hv-icon-label-slot"><span class="hv-icon-label">Аудиостек Dolby MAT и DTS-UHD</span></span>
+          </div>
+          <div class="hv-facet-field hv-icon-tile" tabindex="0">
+            <span class="hv-ico-well" style="color:var(--ico-teal)">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" fill-opacity="0.24"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg>
+            </span>
+            <span class="hv-icon-label-slot"><span class="hv-icon-label">Офлайн-голос Vosk и пульт UR02</span></span>
+          </div>
+          <div class="hv-facet-field hv-icon-tile" tabindex="0">
+            <span class="hv-ico-well" style="color:var(--ico-indigo)">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4-8 4-8-4z" fill="currentColor" fill-opacity="0.24"/><path d="M4 12l8 4 8-4M4 16l8 4 8-4"/></svg>
+            </span>
+            <span class="hv-icon-label-slot"><span class="hv-icon-label">Синхронизация профиля экосистемы</span></span>
+          </div>
+          <div class="hv-facet-field hv-icon-tile" tabindex="0">
+            <span class="hv-ico-well" style="color:var(--ico-rose)">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.2-2.2 1.4-3z" fill="currentColor" fill-opacity="0.22"/></svg>
+            </span>
+            <span class="hv-icon-label-slot"><span class="hv-icon-label">Диагностика и восстановление RMA</span></span>
+          </div>
+          <div class="hv-facet-field hv-icon-tile" tabindex="0">
+            <span class="hv-ico-well" style="color:var(--ico-lime)">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" fill-opacity="0.22"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+            </span>
+            <span class="hv-icon-label-slot"><span class="hv-icon-label">Оптимизация SoC и ZRAM AMFC</span></span>
+          </div>
+          <div class="hv-facet-field hv-icon-tile" tabindex="0">
+            <span class="hv-ico-well" style="color:var(--ico-pink)">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h10M9 3v2M6 5c0 4 2 7 6 9M12 5c-1 4-4 7-8 9" fill="none"/><path d="M13 19l3.5-9 3.5 9M14.2 16h4.6"/></svg>
+            </span>
+            <span class="hv-icon-label-slot"><span class="hv-icon-label">Локализация 16 языков и RTL</span></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="hv-panel guide-section" id="sec-flash">
+        <h2>Прошивка по USB и обновление Virtual A/B OTA</h2>
+        <div class="hv-facet-field" style="padding:10px 12px">
+          <div class="hv-field-label">Первичная прошивка (USB Burning Tool 3.3.4+)</div>
+          <div>Скачивайте только тома <code>AM9PRO_2.2.0_STORM_CUSTOM_&lt;версия&gt;.7z.001..00N</code>, распакуйте через STORM ARCHIVATOR или 7-Zip, проверьте SHA-256 по <code>SHA256SUMS.txt</code> и прошейте с <code>Normal Erase</code> + <code>Reset After Burn</code>.</div>
+        </div>
+        <div class="hv-facet-field" style="padding:10px 12px">
+          <div class="hv-field-label">Обновление по воздуху (Virtual A/B OTA)</div>
+          <div>Файлы <code>STORM_AM9PRO_OTA_*.bin.*</code> качать вручную не нужно: приставка загружает их сама, проверяет SHA-256 и подпись RSA-2048 исключительно ключом STORM в <code>otacerts.zip</code>, устанавливает в неактивный слот без перезаписи <code>bootloader</code> и сохраняет <code>/data</code>.</div>
+        </div>
+      </section>
+
+      <section class="hv-panel guide-section" id="sec-rma">
+        <h2>Аппаратная граница безопасности и диагностика RMA</h2>
+        <div class="hv-facet-field" style="padding:10px 12px">
+          <div class="hv-field-label">Неприкосновенные шифрованные разделы Ugoos</div>
+          <div>Разделы <code>boot_a</code>, <code>vendor_boot_a</code>, все <code>179/179</code> шифрованных модулей ядра <code>.ko</code> (<code>*_dlkm_a</code>), <code>bootloader*</code> и заводские разделы (<code>factory</code>, <code>param</code>, <code>tee</code>, <code>cri_data</code>) остаются побайтово стоковыми. Драйвер <code>r8152.ko</code> (v1.12.13) и ограничение RTL8157 (<code>0bda:8157</code>) заданы производителем SoC/ядра.</div>
+        </div>
+        <div class="hv-facet-field" style="padding:10px 12px">
+          <div class="hv-field-label">Команды диагностики по ADB перед обращением</div>
+          <div><code>adb shell getprop ro.boot.slot_suffix</code> | <code>adb shell snapshotctl dump</code> | <code>adb logcat -d -s StormOta StormGameMode StormTvKeyboard</code></div>
+        </div>
+      </section>
+
+      <section class="hv-panel guide-section" id="sec-about">
+        <h2>О системе (KPI-блок Закона 66)</h2>
+        <div class="kpi-grid">
+          <div class="hv-facet-field kpi-card">
+            <span class="hv-field-label">Дизайн-система</span>
+            <span class="kpi-val">STORM HYPER VELVET 2.0.0</span>
+          </div>
+          <div class="hv-facet-field kpi-card">
+            <span class="hv-field-label">Политика стека</span>
+            <span class="kpi-val">Rust-First (по подтверждению)</span>
+          </div>
+          <div class="hv-facet-field kpi-card">
+            <span class="hv-field-label">Темы и акценты</span>
+            <span class="kpi-val">9 тем / 13 акцентов</span>
+          </div>
+          <div class="hv-facet-field kpi-card">
+            <span class="hv-field-label">Локализация</span>
+            <span class="kpi-val">16 языков + RTL</span>
+          </div>
+          <div class="hv-facet-field kpi-card">
+            <span class="hv-field-label">Безопасность OTA</span>
+            <span class="kpi-val">RSA-2048 STORM Only</span>
+          </div>
+          <div class="hv-facet-field kpi-card">
+            <span class="hv-field-label">Термозащита Игрового режима</span>
+            <span class="kpi-val">Автооткат от 85 C</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="guide-statusbar">
+    <span><strong class="hv-field-label">Статус:</strong> Готово к работе</span>
+    <span><strong class="hv-field-label">Профиль:</strong> <span id="statusProfile">MIDNIGHT / #8b5cf6</span></span>
+    <span><strong class="hv-field-label">Экосистема:</strong> STORM TEAM v7.0</span>
+  </footer>
+
+  <script src="../WORK/design/storm_uniform_icon_grid.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var RTL_LANGS = { ar: true, ur: true };
+      var state = {
+        theme: "midnight",
+        accent: "#8b5cf6",
+        font: "Century Gothic",
+        language: "auto",
+        design_system_version: "2.0.0"
+      };
+      function hexToRgb(hex) {
+        var h = hex.replace("#", "");
+        return parseInt(h.slice(0, 2), 16) + ", " + parseInt(h.slice(2, 4), 16) + ", " + parseInt(h.slice(4, 6), 16);
+      }
+      function updateStatus() {
+        var el = document.getElementById("statusProfile");
+        if (el) el.textContent = state.theme.toUpperCase() + " / " + state.accent;
+      }
+      function applyTheme(tkey) {
+        state.theme = tkey;
+        document.body.className = "theme-" + tkey;
+        document.body.setAttribute("data-theme", tkey);
+        document.querySelectorAll("[data-pick-theme]").forEach(function (b) {
+          b.classList.toggle("selected", b.getAttribute("data-pick-theme") === tkey);
+        });
+        updateStatus();
+      }
+      function applyAccent(hex, top, bot) {
+        state.accent = hex;
+        document.documentElement.style.setProperty("--accent", hex);
+        document.documentElement.style.setProperty("--accent-rgb", hexToRgb(hex));
+        document.documentElement.style.setProperty("--s-btn-top", top);
+        document.documentElement.style.setProperty("--s-btn-bot", bot);
+        document.querySelectorAll("[data-pick-accent]").forEach(function (b) {
+          b.classList.toggle("selected", b.getAttribute("data-pick-accent") === hex);
+        });
+        updateStatus();
+      }
+      document.getElementById("btnToggleSidebar").addEventListener("click", function () {
+        document.getElementById("guideSidebar").classList.toggle("collapsed");
+        if (window.StormUniformIconGrid) {
+          window.StormUniformIconGrid.sync(document.getElementById("featureTileGrid"));
+        }
+      });
+      document.querySelectorAll("[data-pick-theme]").forEach(function (b) {
+        b.addEventListener("click", function () { applyTheme(b.getAttribute("data-pick-theme")); });
+      });
+      document.querySelectorAll("[data-pick-accent]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          applyAccent(b.getAttribute("data-pick-accent"), b.getAttribute("data-top"), b.getAttribute("data-bot"));
+        });
+      });
+      document.getElementById("setFont").addEventListener("change", function (e) {
+        state.font = e.target.value;
+        document.documentElement.style.setProperty("--font-family", '"' + state.font + '", "Segoe UI", system-ui, sans-serif');
+        if (window.StormUniformIconGrid) {
+          window.StormUniformIconGrid.sync(document.getElementById("featureTileGrid"));
+        }
+      });
+      document.getElementById("setLang").addEventListener("change", function (e) {
+        var code = e.target.value;
+        state.language = code;
+        var resolved = code === "auto" ? (navigator.language || "ru").slice(0, 2).toLowerCase() : code;
+        document.documentElement.lang = resolved;
+        document.documentElement.dir = RTL_LANGS[resolved] ? "rtl" : "ltr";
+      });
+      document.getElementById("btnExportProfile").addEventListener("click", function () {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "ecosystem_profile.json";
+        a.click();
+      });
+      if (window.StormUniformIconGrid) {
+        window.StormUniformIconGrid.observe(document.getElementById("featureTileGrid"));
+      }
+    })();
+  </script>
+</body>
+</html>

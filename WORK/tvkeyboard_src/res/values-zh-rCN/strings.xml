@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ime_name">STORM TV Keyboard</string>
+    <string name="subtype_ru">俄语 (JCUKEN)</string>
+    <string name="subtype_en">英语 (QWERTY)</string>
+    <string name="mic_service_label">STORM 麦克风按键路由</string>
+    <string name="mic_service_description">键盘打开时将 UR02 遥控器麦克风键路由至 STORM TV Keyboard 语音输入，否则路由至 ATV Search。</string>
+    <string name="kbd_space">空格</string>
+    <string name="kbd_clear">清空</string>
+    <string name="kbd_action_enter">确认</string>
+    <string name="kbd_action_search">搜索</string>
+    <string name="kbd_action_go">前往</string>
+    <string name="kbd_action_send">发送</string>
+    <string name="kbd_action_next">下一步</string>
+    <string name="kbd_voice_desc">语音输入</string>
+    <string name="kbd_voice_channel">语音输入</string>
+    <string name="kbd_voice_notif_text">离线语音识别</string>
+    <string name="kbd_voice_loading">语音 (RU): 正在加载模型...</string>
+    <string name="kbd_voice_speak">语音 (RU): 请说话...</string>
+    <string name="kbd_voice_partial">语音 (RU): %1$s</string>
+    <string name="kbd_voice_silenced">系统已静音麦克风</string>
+    <string name="kbd_voice_no_audio">麦克风未连接或无信号</string>
+    <string name="kbd_voice_unrecognized">未能识别语音</string>
+    <string name="kbd_err_no_mic_perm">未授予麦克风权限</string>
+    <string name="kbd_err_no_model">未找到离线语音模型</string>
+    <string name="kbd_err_engine_unavail">语音引擎不可用</string>
+    <string name="kbd_err_no_mic">未连接麦克风</string>
+    <string name="kbd_err_voice_failed">语音输入错误</string>
+    <string name="kbd_quick_season">season</string>
+    <string name="kbd_quick_movie">movie</string>
+    <string name="kbd_desc_bksp">退格</string>
+    <string name="kbd_desc_left">光标左移</string>
+    <string name="kbd_desc_right">光标右移</string>
+    <string name="kbd_desc_shift">切换大小写</string>
+    <string name="kbd_desc_sym">符号</string>
+    <string name="kbd_desc_lang">切换语言</string>
+</resources>

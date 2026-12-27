@@ -24,6 +24,7 @@ import java.net.HttpURLConnection;
 import java.net.InetAddress;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -128,6 +129,23 @@ public final class TimeRegionSync {
         }
     }
 
+    public static boolean isVpnActive(Context ctx) {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) ctx.getApplicationContext()
+                    .getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return false;
+            Network net = cm.getActiveNetwork();
+            if (net != null) {
+                NetworkCapabilities caps = cm.getNetworkCapabilities(net);
+                if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+                    return true;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
     public static boolean isNetworkAvailable(Context ctx) {
         try {
             ConnectivityManager cm = (ConnectivityManager) ctx.getApplicationContext()
@@ -167,7 +185,7 @@ public final class TimeRegionSync {
     }
 
     public static String getStatusSummary(Context ctx) {
-        SimpleDateFormat fmt = new SimpleDateFormat("HH:mm (dd.MM.yyyy)", Locale.getDefault());
+        DateFormat fmt = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, Locale.getDefault());
         String nowStr = fmt.format(new Date(System.currentTimeMillis()));
         String tzId = TimeZone.getDefault().getID();
         SharedPreferences prefs = ctx.getApplicationContext()
@@ -350,7 +368,7 @@ public final class TimeRegionSync {
         }
 
         boolean autoTime = isAutoTimeEnabled(appCtx);
-        boolean autoTz = isAutoTimeZoneEnabled(appCtx);
+        boolean autoTz = isAutoTimeZoneEnabled(appCtx) && !isVpnActive(appCtx);
         if (!autoTime && !autoTz) {
             return true;
         }

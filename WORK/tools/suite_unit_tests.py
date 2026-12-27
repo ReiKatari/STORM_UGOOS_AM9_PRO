@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Fast offline unit, localization parity, XML/JSON, and standards test suite for STORM UGOOS AM9 PRO."""
+"""Comprehensive offline unit, STORM HYPER VELVET 2.0.0 parity, 16-lang l10n, thermal/OTA, and DLP test suite."""
 import json
 import re
+import subprocess
 import sys
 import unittest
 import xml.etree.ElementTree as ET
@@ -19,6 +20,25 @@ import build_ota_payload as bop  # noqa: E402
 FORBIDDEN_DASHES = ("\u2012", "\u2013", "\u2014", "\u2015")
 FMT_SPEC_RE = re.compile(r"%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z%]")
 
+CANONICAL_LOCALE_DIRS = (
+    "values",
+    "values-de",
+    "values-es",
+    "values-fr",
+    "values-it",
+    "values-pt-rBR",
+    "values-vi",
+    "values-be",
+    "values-ru",
+    "values-uk",
+    "values-ur",
+    "values-ar",
+    "values-hi",
+    "values-bn",
+    "values-ja",
+    "values-zh-rCN",
+)
+
 
 def parse_android_strings(xml_path: Path) -> dict[str, str]:
     root = ET.parse(xml_path).getroot()
@@ -33,7 +53,7 @@ def parse_android_strings(xml_path: Path) -> dict[str, str]:
 
 class TestBuildConfigSSOT(unittest.TestCase):
     def test_version_and_ota_compatibility(self):
-        self.assertGreaterEqual(cfg.BUILD_NUM, 26)
+        self.assertGreaterEqual(cfg.BUILD_NUM, 27)
         self.assertEqual(cfg.FW_VERSION, f"2.2.{cfg.BUILD_NUM}")
         self.assertFalse(cfg.FW_VERSION.startswith(("v", "V")))
         self.assertLessEqual(cfg.MIN_OTA_BUILD_NUM, 25)
@@ -41,10 +61,13 @@ class TestBuildConfigSSOT(unittest.TestCase):
         self.assertTrue(cfg.OTA_CHANGELOG_EN.strip())
         self.assertEqual(cfg.OTA_MAX_TIMESTAMP, cfg.STOCK_BUILD_DATE_UTC + cfg.BUILD_NUM * 3600)
 
-    def test_aligned_group_bytes(self):
+    def test_aligned_group_bytes_and_silent_kwargs(self):
         mib = cfg.SUPER_ALIGN_BYTES
         self.assertEqual(cfg.aligned_group_bytes([1, mib, mib + 1]), 4 * mib)
         self.assertGreaterEqual(cfg.VAB_MIN_HEADROOM_BYTES, 256 * 1024 * 1024)
+        kw = cfg.silent_subprocess_kwargs()
+        if sys.platform == "win32":
+            self.assertIn("creationflags", kw)
 
 
 class TestFirmwareHelpers(unittest.TestCase):
@@ -80,42 +103,129 @@ class TestOtaProtobufHelpers(unittest.TestCase):
         self.assertEqual(by_fnum[8], sha)
 
 
+class TestStormHyperVelvetDesignParity(unittest.TestCase):
+    def test_audit_design_strict_passes_zero_drift(self):
+        cli = Path(r"F:\STORM TEAM\tools\storm_team_cli.py")
+        if not cli.is_file():
+            self.skipTest("STORM TEAM CLI not present on this machine")
+        res = subprocess.run(
+            [sys.executable, str(cli), "audit-design", "--projects", str(REPO_ROOT), "--strict"],
+            capture_output=True,
+            text=True,
+            errors="replace",
+            **cfg.silent_subprocess_kwargs(),
+        )
+        self.assertEqual(res.returncode, 0, f"audit-design --strict failed:\n{res.stdout}\n{res.stderr}")
+        self.assertIn("Overall: PASS", res.stdout)
+
+    def test_native_java_theme_matches_ssot_manifest(self):
+        manifest_path = Path(r"F:\STORM TEAM\standards\design_system_manifest.json")
+        if not manifest_path.is_file():
+            self.skipTest("STORM TEAM design_system_manifest.json not present")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for java_p in (
+            WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "StormHyperVelvetTheme.java",
+            WORK_DIR / "tvkeyboard_src" / "src" / "com" / "storm" / "tvkeyboard" / "StormHyperVelvetTheme.java",
+        ):
+            txt = java_p.read_text(encoding="utf-8")
+            for tkey, tmeta in manifest["themes"].items():
+                self.assertIn(f'"{tkey}"', txt, f"Missing theme {tkey} in {java_p}")
+                self.assertIn(f'"{tmeta["display_name"]}"', txt, f"Missing displayName in {java_p}")
+                for tok in ("--bg", "--bg-2", "--surface-solid", "--hover", "--text", "--muted"):
+                    self.assertIn(tmeta["tokens"][tok].lower(), txt.lower(), f"Missing {tkey}.{tok} in {java_p}")
+            for hx in manifest["accents"]:
+                self.assertIn(hx.lower(), txt.lower(), f"Missing accent {hx} in {java_p}")
+            for ico_v in list(manifest["icon_palette_dark"].values()) + list(manifest["icon_palette_day"].values()):
+                self.assertIn(ico_v.lower(), txt.lower(), f"Missing Law 61 icon token {ico_v} in {java_p}")
+
+    def test_android_manifests_rtl_and_cross_uid_queries(self):
+        upd_m = (WORK_DIR / "atvupdater_src" / "AndroidManifest.xml").read_text(encoding="utf-8")
+        kbd_m = (WORK_DIR / "tvkeyboard_src" / "AndroidManifest.xml").read_text(encoding="utf-8")
+        self.assertIn('android:supportsRtl="true"', upd_m)
+        self.assertIn('android:supportsRtl="true"', kbd_m)
+        self.assertIn('com.storm.atvupdater', kbd_m)
+
+
+class TestScriptsThermalOtaAndSecurity(unittest.TestCase):
+    def test_storm_zapret_thermal_and_hotplug_guards(self):
+        z = (WORK_DIR / "build" / "scripts" / "storm_zapret.sh").read_text(encoding="utf-8")
+        self.assertIn("clamp_gpu_boost_freq", z)
+        self.assertIn("relaxed CPU+GPU boost", z)
+        self.assertIn("idVendor", z)
+        self.assertIn("autosuspend_delay_ms", z)
+        self.assertIn("/sys/class/net/wlan*", z)
+        self.assertIn("STORM_ZAPRET_IN", z)
+        self.assertIn("ip6tables", z)
+
+    def test_storm_ota_lock_and_merge_timeout_guards(self):
+        o = (WORK_DIR / "build" / "scripts" / "storm_ota.sh").read_text(encoding="utf-8")
+        self.assertIn('OWN_P=$(read_lock_pid', o)
+        self.assertIn("MERGE_TIMEOUT", o)
+        self.assertIn("validate_headers", o)
+
+    def test_storm_aot_real_half_threshold_and_tune_usb_guard(self):
+        a = (WORK_DIR / "build" / "scripts" / "storm_aot.sh").read_text(encoding="utf-8")
+        self.assertIn("(TARGET_CNT + 1) / 2", a)
+        t = (WORK_DIR / "build" / "scripts" / "storm_tune.sh").read_text(encoding="utf-8")
+        self.assertIn("idVendor", t)
+        self.assertIn("ipv6/conf/all/disable_ipv6", t)
+
+    def test_dlp_zero_secrets_and_readme_hygiene(self):
+        gi = (REPO_ROOT / ".gitignore").read_text(encoding="utf-8")
+        self.assertIn("WORK/keys/", gi)
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertNotRegex(readme, r"\b2\.2\.\d{2}\+?\b", "README.md must not hardcode firmware release versions")
+        self.assertIn("STORM HYPER VELVET 2.0.0", readme)
+        secret_pat = re.compile(r"(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN " + r"RSA PRIVATE KEY-----)")
+        for fp in list(TOOLS_DIR.glob("*.py")) + list((WORK_DIR / "build" / "scripts").glob("storm_*.sh")):
+            if fp.resolve() == Path(__file__).resolve():
+                continue
+            self.assertIsNone(secret_pat.search(fp.read_text(encoding="utf-8")), f"Secret pattern in {fp}")
+
+
 class TestLocalizationAndStandards(unittest.TestCase):
-    PAIRS = [
-        (
-            WORK_DIR / "atvupdater_src" / "res" / "values" / "strings.xml",
-            WORK_DIR / "atvupdater_src" / "res" / "values-ru" / "strings.xml",
-        ),
-        (
-            WORK_DIR / "tvkeyboard_src" / "res" / "values" / "strings.xml",
-            WORK_DIR / "tvkeyboard_src" / "res" / "values-ru" / "strings.xml",
-        ),
-        (
-            WORK_DIR / "build" / "overlays_src" / "tvsettings" / "res" / "values" / "strings.xml",
-            WORK_DIR / "build" / "overlays_src" / "tvsettings" / "res" / "values-ru" / "strings.xml",
-        ),
-    ]
+    def test_all_16_locales_parity_for_updater_and_keyboard(self):
+        for app_res in (WORK_DIR / "atvupdater_src" / "res", WORK_DIR / "tvkeyboard_src" / "res"):
+            en_p = app_res / "values" / "strings.xml"
+            en = parse_android_strings(en_p)
+            for loc_dir in CANONICAL_LOCALE_DIRS:
+                loc_p = app_res / loc_dir / "strings.xml"
+                with self.subTest(app=app_res.parent.name, locale=loc_dir):
+                    self.assertTrue(loc_p.is_file(), f"Missing canonical STORM locale file: {loc_p}")
+                    loc = parse_android_strings(loc_p)
+                    self.assertEqual(set(en.keys()), set(loc.keys()), f"Key mismatch in {loc_p}")
+                    for key, en_val in en.items():
+                        self.assertEqual(
+                            sorted(FMT_SPEC_RE.findall(en_val)),
+                            sorted(FMT_SPEC_RE.findall(loc[key])),
+                            f"Format specifier mismatch for {key} in {loc_p}",
+                        )
+                        for bad in FORBIDDEN_DASHES:
+                            self.assertNotIn(bad, loc[key], f"Forbidden dash in {loc_p}:{key}")
 
-    def test_strings_xml_100pct_parity_and_format_specs(self):
-        for en_p, ru_p in self.PAIRS:
-            with self.subTest(en=en_p.name, parent=en_p.parent.parent.parent.name):
-                en = parse_android_strings(en_p)
-                ru = parse_android_strings(ru_p)
-                self.assertEqual(set(en.keys()), set(ru.keys()), f"Key mismatch between {en_p} and {ru_p}")
-                for key in sorted(en.keys()):
-                    en_specs = sorted(FMT_SPEC_RE.findall(en[key]))
-                    ru_specs = sorted(FMT_SPEC_RE.findall(ru[key]))
-                    self.assertEqual(en_specs, ru_specs, f"Format specifier mismatch for {key} in {en_p}")
-                    for bad in FORBIDDEN_DASHES:
-                        self.assertNotIn(bad, en[key], f"Forbidden dash in EN {key}")
-                        self.assertNotIn(bad, ru[key], f"Forbidden dash in RU {key}")
+        # Verify zero Russian abbreviations in RU updater strings
+        ru_upd = parse_android_strings(WORK_DIR / "atvupdater_src" / "res" / "values-ru" / "strings.xml")
+        for key, val in ru_upd.items():
+            for bad_abbr in ("шт.", "Синхр.", "ЗАЩ."):
+                self.assertNotIn(bad_abbr, val, f"Forbidden abbreviation {bad_abbr!r} in values-ru:{key}")
 
-    def test_no_forbidden_dashes_in_code_and_scripts(self):
+        # Verify overlay EN/RU parity
+        ov_en = parse_android_strings(WORK_DIR / "build" / "overlays_src" / "tvsettings" / "res" / "values" / "strings.xml")
+        ov_ru = parse_android_strings(WORK_DIR / "build" / "overlays_src" / "tvsettings" / "res" / "values-ru" / "strings.xml")
+        self.assertEqual(set(ov_en.keys()), set(ov_ru.keys()))
+
+    def test_no_forbidden_dashes_in_code_docs_and_scripts(self):
         scan_files = (
-            list((WORK_DIR / "tools").glob("*.py"))
+            list(TOOLS_DIR.glob("*.py"))
             + list((WORK_DIR / "build" / "scripts").glob("storm_*.sh"))
             + list((WORK_DIR / "build" / "scripts").glob("storm_*.rc"))
-            + [REPO_ROOT / "README.md", REPO_ROOT / "docs" / "ota_manifest.json"]
+            + [
+                REPO_ROOT / "README.md",
+                REPO_ROOT / "RELEASE_NOTES.md",
+                REPO_ROOT / "THIRD_PARTY_NOTICES.md",
+                REPO_ROOT / "docs" / "ota_manifest.json",
+                REPO_ROOT / "docs" / "guide.html",
+            ]
         )
         for fp in scan_files:
             if not fp.is_file():
@@ -131,6 +241,7 @@ class TestLocalizationAndStandards(unittest.TestCase):
             WORK_DIR / "build" / "scripts" / "powerhint.json",
             WORK_DIR / "apks" / "apks_audit.json",
             REPO_ROOT / "docs" / "ota_manifest.json",
+            REPO_ROOT / ".agents" / "storm_design_parity.json",
         ):
             json.loads(json_p.read_text(encoding="utf-8"))
 

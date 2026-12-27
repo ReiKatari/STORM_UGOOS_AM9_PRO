@@ -74,7 +74,7 @@ ZIPALIGN = str(SDK / "build-tools" / BT_VER / f"zipalign{EXE}")
 DEXDUMP = str(SDK / "build-tools" / BT_VER / f"dexdump{EXE}")
 DOCKER_IMAGE = os.environ.get("STORM_DOCKER_IMAGE", "am9pro-tools:v2")
 DOCKER_LIMITS = cfg.docker_limits()
-KS_PASS = cfg.keystore_password()
+KS_PASS = None  # resolved lazily at sign time
 
 SRC_APK = WORK / "apks" / "ProjectivyLauncher.apk"
 PATCH_DIR = WORK / "build" / "tmp" / "proj_patch"
@@ -257,7 +257,7 @@ public final class StormStatusBarHelper {
         btn.setText("");
         btn.setIconPadding(0);
         applyIcon(btn, ICON_ANDROID_SETTINGS);
-        btn.setContentDescription("Настройки Android");
+        btn.setContentDescription((java.util.Locale.getDefault().getLanguage().equals("ru") ? "Настройки Android" : "Android Settings"));
         btn.setVisibility(View.VISIBLE);
     }
 
@@ -293,7 +293,7 @@ public final class StormStatusBarHelper {
         applyIcon(btn, ICON_AP_UPDATE);
         btn.setIconGravity(2);
         btn.setIconPadding(dpToPx(btn, 4));
-        btn.setContentDescription("Обновления приложений");
+        btn.setContentDescription((java.util.Locale.getDefault().getLanguage().equals("ru") ? "Обновления приложений" : "STORM Updates"));
         applyCount(btn, sLastCount);
     }
 
@@ -838,6 +838,7 @@ def patch_pt_application(smali_path: Path):
 
 
 def main():
+    cfg.set_low_priority()
     if not SRC_APK.is_file():
         raise FileNotFoundError(SRC_APK)
     print(f"WORK={WORK} SDK={SDK} build-tools={BT_VER} platform={PLAT_VER}")
@@ -913,7 +914,7 @@ def main():
         "--out /work/build/apks/ProjectivyLauncher_storm.apk /work/build/tmp/proj_patch/aligned.apk\n"
         f"java -jar {apksigner} verify --verbose --print-certs /work/build/apks/ProjectivyLauncher_storm.apk\n",
         mount_sdk=True,
-        env_vars={"STORM_KS_PASS": KS_PASS},
+        env_vars={"STORM_KS_PASS": cfg.keystore_password()},
     )
     run([AAPT2, "dump", "badging", str(OUT_APK)])
     print(f"DONE: {OUT_APK} ({OUT_APK.stat().st_size} B)")

@@ -23,7 +23,7 @@ else
 fi
 
 # Compile core STORM shell/input apps with speed, then preinstalled media apps with speed-profile
-/system/bin/sleep 10
+/system/bin/sleep 25
 
 TARGET_CNT=0
 COMPILED_OK=0
@@ -62,9 +62,9 @@ for pkg in \
 done
 
 # Mark AOT complete when launcher succeeded and at least half of present target apps (or >=2) compiled cleanly
-REQ_OK=2
-if [ "$TARGET_CNT" -lt 2 ]; then
-    REQ_OK="$TARGET_CNT"
+REQ_OK=$(( (TARGET_CNT + 1) / 2 ))
+if [ "$REQ_OK" -lt 1 ] && [ "$TARGET_CNT" -gt 0 ]; then
+    REQ_OK=1
 fi
 if [ "$PROJ_OK" = "1" ] && [ "$COMPILED_OK" -ge "$REQ_OK" ]; then
     /system/bin/setprop persist.storm.aot_ver __STORM_BUILD_NUM__

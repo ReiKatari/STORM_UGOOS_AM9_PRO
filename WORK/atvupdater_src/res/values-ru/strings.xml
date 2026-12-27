@@ -15,8 +15,8 @@
     <string name="common_error">Ошибка</string>
     <string name="common_loading">Загрузка...</string>
     <string name="common_unknown">неизвестно</string>
-    <string name="common_on">ВКЛ</string>
-    <string name="common_off">ВЫКЛ</string>
+    <string name="common_on">Включено</string>
+    <string name="common_off">Выключено</string>
 
     <!-- CatalogParser -->
     <string name="cat_site_unavailable">Сайт недоступен</string>
@@ -83,7 +83,7 @@
     <string name="ota_op_writing">Запись в неактивный слот %1$s (%2$d%%)...</string>
 
     <!-- AiColorActivity -->
-    <string name="ai_color_mode_0">Выкл (0)</string>
+    <string name="ai_color_mode_0">Выключено (0)</string>
     <string name="ai_color_mode_1">Низкий (1) - мягкая коррекция</string>
     <string name="ai_color_mode_2">Средний (2) - рекомендуется</string>
     <string name="ai_color_mode_3">Высокий (3) - насыщенный</string>
@@ -147,7 +147,7 @@
     <string name="main_toast_wait_op">Дождитесь завершения текущей операции</string>
     <string name="main_status_syncing_count">Синхронизация с androidtvbox.ru (в списке %1$d приложений)...</string>
     <string name="main_status_offline_empty">Нет связи с androidtvbox.ru: %1$s</string>
-    <string name="main_status_offline_cached">Показан локальный каталог (%1$d шт.). Нет сети: %2$s</string>
+    <string name="main_status_offline_cached">Показан локальный каталог (%1$d приложений). Нет сети: %2$s</string>
     <string name="main_status_parse_error">Ошибка разбора каталога: %1$s</string>
     <string name="main_status_search_suffix"> | Поиск: \'%1$s\' (Назад - сброс)</string>
     <string name="main_status_summary">Приложений: %1$d | Установлено: %2$d | Обновлений: %3$d%4$s</string>
@@ -177,7 +177,7 @@
     <string name="main_status_preparing_install">Подготовка установки %1$s...</string>
     <string name="main_status_error_prefix">Ошибка: %1$s</string>
     <string name="main_toast_all_current">Все отслеживаемые приложения уже актуальны</string>
-    <string name="main_status_batch_start">Пакетное обновление: %1$d шт...</string>
+    <string name="main_status_batch_start">Пакетное обновление: %1$d приложений...</string>
     <string name="main_status_batch_skip">Пропуск %1$s: %2$s</string>
     <string name="main_status_batch_done">Пакетное обновление завершено: %1$d / %2$d</string>
     <string name="main_toast_batch_done">Обновлено: %1$d из %2$d</string>
@@ -239,28 +239,28 @@
     <string name="qs_hdr_always">Всегда HDR10 (убирает мигания SDR &lt;-&gt; HDR)</string>
     <string name="qs_hdr_state_always">Всегда HDR10 (без миганий SDR &lt;-&gt; HDR)</string>
     <string name="qs_hdr_state_adaptive">Адаптивный HDR (точный цвет)</string>
-    <string name="qs_hdmi_awake_on">ВКЛ - быстрый выход из сна без сброса HDMI</string>
-    <string name="qs_hdmi_awake_off">ВЫКЛ - гасить HDMI в простое</string>
+    <string name="qs_hdmi_awake_on">Включено - быстрый выход из сна без сброса HDMI</string>
+    <string name="qs_hdmi_awake_off">Выключено - гасить HDMI в простое</string>
     <string name="qs_zapret_short_1">Профиль 1 (Авто - Fake+Multisplit)</string>
     <string name="qs_zapret_short_2">Профиль 2 (Multisplit SNI - МТС / Билайн)</string>
     <string name="qs_zapret_short_3">Профиль 3 (Badsum - Ростелеком / Дом.ру)</string>
     <string name="qs_zapret_short_4">Профиль 4 (Fakedsplit + QUIC UDP 443)</string>
     <string name="qs_zapret_short_5">Профиль 5 (Hostfakesplit TCP)</string>
-    <string name="qs_zapret_short_off">Выкл</string>
+    <string name="qs_zapret_short_off">Выключено</string>
     <string name="qs_zapret_lbl_1">Профиль 1 (Авто - Fake+Multisplit TCP, без QUIC)</string>
     <string name="qs_zapret_lbl_2">Профиль 2 (Чистый Multisplit SNI - МТС / Билайн)</string>
     <string name="qs_zapret_lbl_3">Профиль 3 (Fake+Multidisorder badsum - Ростелеком / Дом.ру)</string>
     <string name="qs_zapret_lbl_4">Профиль 4 (Fakedsplit + AutoTTL + QUIC UDP 443)</string>
     <string name="qs_zapret_lbl_5">Профиль 5 (Hostfakesplit TCP - резерв при жёстком ТСПУ)</string>
-    <string name="qs_zapret_lbl_off">Выкл (отключить DPI-обход)</string>
-    <string name="qs_zapret_state_off">выкл</string>
+    <string name="qs_zapret_lbl_off">Выключено (отключить DPI-обход)</string>
+    <string name="qs_zapret_state_off">выключено</string>
     <string name="qs_zapret_state_switching">переключение...</string>
     <string name="qs_zapret_state_active">активен</string>
     <string name="qs_zapret_state_active_pid">активен (PID %1$s)</string>
     <string name="qs_zapret_state_failed">ошибка запуска</string>
     <string name="qs_zapret_state_starting">запускается...</string>
-    <string name="qs_gm_state_on">ВКЛ - CPU/GPU max, TorrServe на паузе</string>
-    <string name="qs_gm_state_off">ВЫКЛ - обычный режим</string>
+    <string name="qs_gm_state_on">Включено - максимум CPU/GPU, TorrServe на паузе</string>
+    <string name="qs_gm_state_off">Выключено - обычный режим</string>
     <string name="qs_gm_enabling">Включение (CPU/GPU max)...</string>
     <string name="qs_gm_disabling">Выключение...</string>
     <string name="qs_torr_active">активен</string>
@@ -289,8 +289,8 @@
     <string name="qs_toast_hdmi_awake">HDMI Keep-Awake: %1$s</string>
     <string name="qs_toast_gm_busy">Переключение Игрового режима...</string>
     <string name="qs_toast_gm_err">Не удалось переключить Игровой режим</string>
-    <string name="qs_toast_gm_on">Игровой режим ВКЛ (CPU/GPU max)</string>
-    <string name="qs_toast_gm_off">Игровой режим ВЫКЛ</string>
+    <string name="qs_toast_gm_on">Игровой режим включен (максимум CPU/GPU)</string>
+    <string name="qs_toast_gm_off">Игровой режим выключен</string>
     <string name="qs_toast_gm_timeout">Служба управления не ответила на переключение Игрового режима</string>
     <string name="qs_toast_dpi_busy">Применяется масштаб интерфейса...</string>
     <string name="qs_toast_dpi_save_err">Не удалось сохранить настройку DPI</string>
@@ -310,16 +310,32 @@
     <string name="qs_toast_bt_unavailable">Мастер BT-пульта недоступен</string>
     <string name="qs_res_fmt">%1$dx%2$d @ %3$.2f Гц</string>
     <string name="qs_card_cec_vol">Громкость HDMI-CEC (ТВ/Ресивер)</string>
-    <string name="qs_cec_vol_on">ВКЛ - пульт управляет громкостью ТВ/ресивера по CEC</string>
-    <string name="qs_cec_vol_off">ВЫКЛ - системная громкость приставки</string>
+    <string name="qs_cec_vol_on">Включено - пульт управляет громкостью ТВ/ресивера по CEC</string>
+    <string name="qs_cec_vol_off">Выключено - системная громкость приставки</string>
     <string name="qs_applying_cec_vol">Применение громкости HDMI-CEC...</string>
     <string name="qs_toast_cec_vol">Громкость HDMI-CEC: %1$s</string>
     <string name="qs_card_adb_wifi">Сетевой ADB (порт 5555)</string>
-    <string name="qs_adb_wifi_on_ip">ВКЛ - %1$s:5555 (отключайте после отладки)</string>
-    <string name="qs_adb_wifi_on">ВКЛ - порт 5555</string>
-    <string name="qs_adb_wifi_off">ВЫКЛ - безопасный режим для домашней сети</string>
-    <string name="qs_lan_adb_off">LAN: %1$s (ADB по сети выкл)</string>
+    <string name="qs_adb_wifi_on_ip">Включено - %1$s:5555 (отключайте после отладки)</string>
+    <string name="qs_adb_wifi_on">Включено - порт 5555</string>
+    <string name="qs_adb_wifi_off">Выключено - безопасный режим для домашней сети</string>
+    <string name="qs_lan_adb_off">Сеть: %1$s (Сетевой ADB выключен)</string>
     <string name="qs_applying_adb_wifi">Переключение сетевого ADB...</string>
     <string name="qs_toast_adb_wifi">Сетевой ADB (5555): %1$s</string>
     <string name="qs_toast_apply_err">Служба управления не применила настройку</string>
+    <!-- STORM HYPER VELVET 2.0.0 Appearance, About & Empty States -->
+    <string name="main_empty_updates">Все установленные приложения уже обновлены до актуальных версий.</string>
+    <string name="main_empty_search">По запросу «%1$s» ничего не найдено. Нажмите «Назад» для сброса поиска.</string>
+    <string name="main_empty_generic">Список каталога пуст. Нажмите «Обновить» для синхронизации.</string>
+    <string name="qs_sec_appearance">Оформление STORM</string>
+    <string name="qs_card_theme">Тема оформления (STORM HYPER VELVET)</string>
+    <string name="qs_card_accent">Акцентный цвет</string>
+    <string name="qs_card_about">О прошивке и лицензиях ПО</string>
+    <string name="qs_card_about_sub">STORM HYPER VELVET 2.0.0, профиль экосистемы и атрибуция</string>
+    <string name="qs_dlg_theme_title">Тема оформления STORM (9 тем)</string>
+    <string name="qs_dlg_accent_title">Акцентный цвет STORM (13 цветов)</string>
+    <string name="qs_toast_theme_set">Применена тема: %1$s</string>
+    <string name="qs_toast_accent_set">Применен акцент: %1$s</string>
+    <string name="qs_theme_val_fmt">%1$s (синхронизировано с STORM TV Keyboard)</string>
+    <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
+    <string name="qs_about_body">Прошивка: STORM UGOOS AM9 PRO %1$s (сборка %2$d, слот %3$s)\nДизайн-система: STORM HYPER VELVET 2.0.0 (9 тем, 13 акцентов, 16 языков и RTL)\nПрофиль экосистемы: ecosystem_profile.json синхронизируется с STORM TV Keyboard\n\nОткрытые лицензии и компоненты:\n- zapret nfqws (MIT) - github.com/bol-van/zapret\n- Vosk Offline ASR (Apache-2.0) - alphacephei.com/vosk\n- SmartTube, TorrServer, AmneziaWG (GPL-3.0) - исходный код доступен в официальных репозиториях\n- JNA (LGPL-2.1 / Apache-2.0), erofs-utils (GPL-2.0)\n- Каталог приложений: androidtvbox.ru\n- Портал: stormgamesworld.ru/programs?repo=STORM_UGOOS_AM9_PRO</string>
 </resources>

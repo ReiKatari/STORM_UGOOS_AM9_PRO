@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 # ---------------------------------------------------------------- build identity
-BUILD_NUM = 26
+BUILD_NUM = 27
 FW_BASE = "AM9PRO_2.2.0"
 FW_VERSION = f"2.2.{BUILD_NUM}"
 ORIG_IMG_NAME = f"{FW_BASE}.img"
@@ -27,27 +27,25 @@ OTA_MAX_TIMESTAMP = STOCK_BUILD_DATE_UTC + BUILD_NUM * 3600
 VAB_MIN_HEADROOM_BYTES = 256 * 1024 * 1024
 
 OTA_CHANGELOG_RU = (
-    "Сборка 26 (2.2.26):\n"
-    "- Исправлена коллизия package-id 0x7f в StormTvSettingsOverlay (AI-Color в настройках экрана)\n"
-    "- Zapret NOQUIC теперь исключает VPN-интерфейсы (tun+, wg+, awg+, ppp+) без блокировки QUIC в AmneziaWG/AdGuardTV\n"
-    "- Тюнинг сети и USB-Ethernet: включен глобальный RFS (rps_sock_flow_entries=32768), RPS/XPS для eth1/usb0/enx*, буферы BBR и autosuspend=-1\n"
-    "- Исправлен парсер QMS/VRR в storm_tune.sh, путь GPU DVFS Mali Valhall (fd000000.valhall) и термозащита Game Mode (>=85 C)\n"
-    "- Оптимизация eMMC и памяти: speed-profile AOT вместо массового speed -f, vm.swappiness=90, zram0 read_ahead_kb=0\n"
-    "- Обновлен StormUpdater: исправлен D-pad поиск, ANR в TimeSyncReceiver, сохранение чанков OTA для докачки, поддержка changelog_en, тумблеры ADB по Wi-Fi и CEC-громкости\n"
-    "- Обновлен StormTvKeyboard 1.0.13: EN/RU строки, фикс гонки commDeviceSet и приоритет BT-микрофона пульта UR02\n"
-    "- Усилена безопасность root-IPC (chcon --reference, chmod 700/600, stale-lock PID, symlink-проверки) и добавлены фирменные 1080p обои STORM"
+    "Сборка 27 (2.2.27):\n"
+    "- Внедрен единый дизайн STORM HYPER VELVET 2.0.0 в STORM Обновления, Быстрые настройки, AI-Color, экран OTA и STORM TV Keyboard (9 тем ALL CAPS, 13 акцентов WCAG AA, 1px огранка, цветные иконки Закона 61, 0 сокращений)\n"
+    "- Живая синхронизация темы и акцента (ecosystem_profile.json) между STORM Обновления и STORM TV Keyboard в реальном времени\n"
+    "- Полная локализация 16 канонических языков STORM и поддержка RTL (ar/ur) в обоих приложениях, вынесены все строки клавиатуры и голосового ввода\n"
+    "- Усилена термозащита Игрового режима (>=85 C снижает частоты CPU и GPU, возврат GPU ограничен max_freq)\n"
+    "- Исправлены горячее подключение USB-Ethernet, динамическое отключение энергосбережения wlan*, проверка ip6tables/PREROUTING и защита часового пояса при активном VPN\n"
+    "- Исправлены повторное открытие экрана установки OTA, зависший статус после сбоя питания, PID-защита блокировки storm_ota.sh и строгий отказ при таймауте merge\n"
+    "- Добавлены экран 'О прошивке и лицензиях', пустые состояния каталога, поддержка prefers-reduced-motion и тактильный отклик HapticFeedback"
 )
 
 OTA_CHANGELOG_EN = (
-    "Build 26 (2.2.26):\n"
-    "- Fixed 0x7f package-id collision in StormTvSettingsOverlay (AI-Color in display settings)\n"
-    "- Excluded VPN interfaces (tun+, wg+, awg+, ppp+) from Zapret NOQUIC so QUIC works inside AmneziaWG/AdGuardTV\n"
-    "- Added global RFS (rps_sock_flow_entries=32768), USB-Ethernet RPS/XPS (eth1/usb0/enx*), BBR buffers, and USB autosuspend=-1\n"
-    "- Fixed QMS/VRR parser in storm_tune.sh, Mali Valhall GPU DVFS path (fd000000.valhall), and Game Mode thermal rollback (>=85 C)\n"
-    "- Reduced eMMC wear via speed-profile AOT, tuned vm.swappiness=90 and zram0 read_ahead_kb=0\n"
-    "- Updated StormUpdater: fixed search D-pad submit, TimeSyncReceiver ANR, resumable OTA chunks, EN/RU changelog, ADB Wi-Fi and CEC volume toggles\n"
-    "- Updated StormTvKeyboard 1.0.13: EN/RU strings, commDeviceSet race fix, and UR02 BT mic priority\n"
-    "- Hardened root-IPC (chcon --reference, chmod 700/600, stale-lock PID, symlink checks) and added 1080p STORM wallpaper"
+    "Build 27 (2.2.27):\n"
+    "- Adopted unified STORM HYPER VELVET 2.0.0 design across STORM Updates, Quick Settings, AI-Color, OTA screen, and STORM TV Keyboard (9 ALL CAPS themes, 13 WCAG AA accents, 1px bevels, Law 61 color icons, zero abbreviations)\n"
+    "- Live ecosystem_profile.json theme and accent synchronization between STORM Updates and STORM TV Keyboard\n"
+    "- Full 16 canonical STORM languages + RTL (ar/ur) support across both apps with all keyboard and voice strings localized\n"
+    "- Hardened Game Mode thermal guard (>=85 C relaxes both CPU and GPU; recovery clamps GPU min_freq to max_freq)\n"
+    "- Fixed hotplugged USB-Ethernet tuning, dynamic wlan* power_save disable, ip6tables/PREROUTING checks, and VPN timezone protection\n"
+    "- Fixed OTA progress re-attachment on activity reopen, stale pre-boot status cleanup, PID-gated storm_ota.sh lock trap, and strict merge-timeout abort\n"
+    "- Added in-app About & Open-Source Licenses dialog, empty-state cards, prefers-reduced-motion respect, and haptic feedback"
 )
 _WORK_FALLBACK = Path(__file__).resolve().parent.parent
 _mirror_env = os.environ.get("STORM_MIRROR_DIR", "").strip()
@@ -143,14 +141,27 @@ def docker_limits():
     return [f"--cpus={MAX_CPUS}", f"--memory={DOCKER_MEMORY}"]
 
 
+def silent_subprocess_kwargs() -> dict:
+    """Windows creationflags preventing foreground console popups or focus steal (#3052)."""
+    if os.name == "nt":
+        import subprocess
+        return {"creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)}
+    return {}
+
+
 def set_low_priority():
-    """Lower the current process priority (inherited by child processes)."""
+    """Lower process priority and reserve >=1 full CPU core on Windows (Rule 4)."""
     try:
         if os.name == "nt":
             import ctypes
             BELOW_NORMAL_PRIORITY_CLASS = 0x00004000
             handle = ctypes.windll.kernel32.GetCurrentProcess()
             ctypes.windll.kernel32.SetPriorityClass(handle, BELOW_NORMAL_PRIORITY_CLASS)
+            cpus = os.cpu_count() or 2
+            if cpus >= 2:
+                usable = max(1, cpus - 1)
+                mask = (1 << min(usable, 63)) - 1
+                ctypes.windll.kernel32.SetProcessAffinityMask(handle, ctypes.c_size_t(mask))
         else:
             os.nice(10)
     except Exception as exc:  # priority is best effort, never fatal

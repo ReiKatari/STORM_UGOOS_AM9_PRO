@@ -44,7 +44,7 @@ def check_toolchain():
 
 def run(cmd, env=None):
     print("+", " ".join(str(c) for c in cmd), flush=True)
-    p = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, errors="replace", env=env)
+    p = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, errors="replace", env=env, **cfg.silent_subprocess_kwargs())
     if p.stdout.strip():
         print(p.stdout.strip(), flush=True)
     if p.stderr.strip():

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ime_name">STORM TV Keyboard</string>
+    <string name="subtype_ru">Ruso (JCUKEN)</string>
+    <string name="subtype_en">Ingles (QWERTY)</string>
+    <string name="mic_service_label">STORM Enrutador de microfono</string>
+    <string name="mic_service_description">Dirige el boton de microfono del mando UR02 a STORM TV Keyboard cuando el teclado esta abierto, o a ATV Search.</string>
+    <string name="kbd_space">Espacio</string>
+    <string name="kbd_clear">Limpiar</string>
+    <string name="kbd_action_enter">Entrar</string>
+    <string name="kbd_action_search">Buscar</string>
+    <string name="kbd_action_go">Ir</string>
+    <string name="kbd_action_send">Enviar</string>
+    <string name="kbd_action_next">Siguiente</string>
+    <string name="kbd_voice_desc">Entrada de voz</string>
+    <string name="kbd_voice_channel">Entrada de voz</string>
+    <string name="kbd_voice_notif_text">Reconocimiento de voz sin conexion</string>
+    <string name="kbd_voice_loading">Voz (RU): cargando modelo...</string>
+    <string name="kbd_voice_speak">Voz (RU): hable ahora...</string>
+    <string name="kbd_voice_partial">Voz (RU): %1$s</string>
+    <string name="kbd_voice_silenced">Microfono silenciado por el sistema</string>
+    <string name="kbd_voice_no_audio">Microfono desconectado o sin senal</string>
+    <string name="kbd_voice_unrecognized">Voz no reconocida</string>
+    <string name="kbd_err_no_mic_perm">Sin permiso de microfono</string>
+    <string name="kbd_err_no_model">Modelo de voz sin conexion no encontrado</string>
+    <string name="kbd_err_engine_unavail">Motor de voz no disponible</string>
+    <string name="kbd_err_no_mic">Microfono no conectado</string>
+    <string name="kbd_err_voice_failed">Error de entrada de voz</string>
+    <string name="kbd_quick_season">temporada</string>
+    <string name="kbd_quick_movie">pelicula</string>
+    <string name="kbd_desc_bksp">Retroceso</string>
+    <string name="kbd_desc_left">Cursor a la izquierda</string>
+    <string name="kbd_desc_right">Cursor a la derecha</string>
+    <string name="kbd_desc_shift">Mayusculas</string>
+    <string name="kbd_desc_sym">Simbolos</string>
+    <string name="kbd_desc_lang">Cambiar idioma</string>
+</resources>

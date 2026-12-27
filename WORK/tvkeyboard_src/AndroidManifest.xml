@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.storm.tvkeyboard"
-    android:versionCode="14"
-    android:versionName="1.0.13">
+    android:versionCode="15"
+    android:versionName="1.0.14">
 
     <uses-sdk
         android:minSdkVersion="30"
@@ -20,6 +20,7 @@
     <queries>
         <package android:name="com.google.android.tv.remote.service" />
         <package android:name="com.tvvoicesearch.app" />
+        <package android:name="com.storm.atvupdater" />
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
@@ -34,6 +35,7 @@
 
     <application
         android:allowBackup="false"
+        android:supportsRtl="true"
         android:extractNativeLibs="false"
         android:icon="@drawable/ic_keyboard_app"
         android:label="@string/ime_name">

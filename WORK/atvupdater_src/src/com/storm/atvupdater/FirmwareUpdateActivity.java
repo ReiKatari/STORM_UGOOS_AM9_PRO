@@ -1,9 +1,6 @@
 package com.storm.atvupdater;
 
 import android.app.Activity;
-import android.graphics.Color;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -18,17 +15,13 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 /**
- * 10-foot Slate/Sky TV UI for checking, downloading, verifying, and installing STORM Virtual A/B OTA updates.
+ * 10-foot STORM HYPER VELVET 2.0.0 TV UI for checking, downloading, verifying, and installing
+ * STORM Virtual A/B OTA updates.
  */
 public class FirmwareUpdateActivity extends Activity {
-    private static final int BG_DARK = Color.parseColor("#0B1220");
-    private static final int SURFACE = Color.parseColor("#131C31");
-    private static final int ACCENT = Color.parseColor("#38BDF8");
-    private static final int TEXT_PRIMARY = Color.parseColor("#F1F5F9");
-    private static final int TEXT_SECONDARY = Color.parseColor("#94A3B8");
-    private static final int SUCCESS = Color.parseColor("#22C55E");
-    private static final int WARNING = Color.parseColor("#F59E0B");
-    private static final int DANGER = Color.parseColor("#EF4444");
+    private EcosystemProfileStore.Profile profile;
+    private StormHyperVelvetTheme.ThemePalette palette;
+    private StormHyperVelvetTheme.AccentSpec accent;
 
     private TextView txtHeadline;
     private TextView txtMeta;
@@ -45,8 +38,23 @@ public class FirmwareUpdateActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        profile = EcosystemProfileStore.load(this);
+        palette = profile.palette();
+        accent = profile.accentSpec();
         buildUi();
-        loadState(true);
+        if (FirmwareOtaManager.isInstallRunning()) {
+            attachRunningInstallUi();
+        } else {
+            loadState(true);
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (FirmwareOtaManager.isInstallRunning()) {
+            FirmwareOtaManager.attachActiveListener(null);
+        }
+        super.onDestroy();
     }
 
     @Override
@@ -60,7 +68,7 @@ public class FirmwareUpdateActivity extends Activity {
 
     private void buildUi() {
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(BG_DARK);
+        scroll.setBackgroundColor(palette.bg);
         scroll.setFillViewport(true);
 
         LinearLayout root = new LinearLayout(this);
@@ -69,43 +77,42 @@ public class FirmwareUpdateActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText(R.string.fw_update_title);
-        title.setTextColor(TEXT_PRIMARY);
+        title.setTextColor(palette.text);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTypeface(StormHyperVelvetTheme.resolveTypeface(profile.font, true));
         root.addView(title);
 
         txtMeta = new TextView(this);
-        txtMeta.setTextColor(ACCENT);
+        txtMeta.setTextColor(accent.readableAccentText(palette));
         txtMeta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        txtMeta.setTypeface(StormHyperVelvetTheme.resolveTypeface(profile.font, true));
         txtMeta.setPadding(0, dp(8), 0, dp(18));
         root.addView(txtMeta);
 
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable cardBg = new GradientDrawable();
-        cardBg.setColor(SURFACE);
-        cardBg.setCornerRadius(dp(12));
-        cardBg.setStroke(dp(1), Color.parseColor("#1E293B"));
-        card.setBackground(cardBg);
+        card.setBackground(StormHyperVelvetTheme.makeFacetCardStatic(this, palette, 9));
         card.setPadding(dp(24), dp(20), dp(24), dp(20));
 
         txtHeadline = new TextView(this);
-        txtHeadline.setTextColor(TEXT_PRIMARY);
+        txtHeadline.setTextColor(palette.text);
         txtHeadline.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
-        txtHeadline.setTypeface(Typeface.DEFAULT_BOLD);
+        txtHeadline.setTypeface(StormHyperVelvetTheme.resolveTypeface(profile.font, true));
         card.addView(txtHeadline);
 
         txtChangelog = new TextView(this);
-        txtChangelog.setTextColor(TEXT_SECONDARY);
+        txtChangelog.setTextColor(palette.muted);
         txtChangelog.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        txtChangelog.setTypeface(StormHyperVelvetTheme.resolveTypeface(profile.font, false));
         txtChangelog.setLineSpacing(dp(3), 1.0f);
         txtChangelog.setPadding(0, dp(12), 0, dp(12));
         card.addView(txtChangelog);
 
         TextView safety = new TextView(this);
         safety.setText(getString(R.string.fw_safety_note, FirmwareOtaManager.getTargetSlot()));
-        safety.setTextColor(SUCCESS);
+        safety.setTextColor(palette.successColor());
         safety.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        safety.setTypeface(StormHyperVelvetTheme.resolveTypeface(profile.font, true));
         card.addView(safety);
 
         root.addView(card, new LinearLayout.LayoutParams(
@@ -121,8 +128,9 @@ public class FirmwareUpdateActivity extends Activity {
         root.addView(progressBar, pbLp);
 
         txtStatus = new TextView(this);
-        txtStatus.setTextColor(TEXT_SECONDARY);
+        txtStatus.setTextColor(palette.muted);
         txtStatus.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        txtStatus.setTypeface(StormHyperVelvetTheme.resolveTypeface(profile.font, true));
         txtStatus.setPadding(0, dp(12), 0, dp(20));
         root.addView(txtStatus);
 
@@ -130,9 +138,9 @@ public class FirmwareUpdateActivity extends Activity {
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
         btnRow.setGravity(Gravity.START);
 
-        btnPrimary = makeBtn(getString(R.string.fw_btn_check_now), ACCENT);
-        btnSecondary = makeBtn(getString(R.string.fw_btn_later), TEXT_PRIMARY);
-        btnSkip = makeBtn(getString(R.string.fw_btn_skip), TEXT_SECONDARY);
+        btnPrimary = makeJewelBtn(getString(R.string.fw_btn_check_now), accent.btnTop, accent.btnBot);
+        btnSecondary = makeNeutralBtn(getString(R.string.fw_btn_later));
+        btnSkip = makeNeutralBtn(getString(R.string.fw_btn_skip));
 
         btnRow.addView(btnPrimary, marginEnd(dp(12)));
         btnRow.addView(btnSecondary, marginEnd(dp(12)));
@@ -141,6 +149,38 @@ public class FirmwareUpdateActivity extends Activity {
 
         scroll.addView(root);
         setContentView(scroll);
+    }
+
+    private void attachRunningInstallUi() {
+        String curVer = FirmwareOtaManager.getCurrentVersion();
+        String curSlot = FirmwareOtaManager.getCurrentSlot();
+        int curBuild = FirmwareOtaManager.getCurrentBuildNum();
+        txtMeta.setText(getString(R.string.fw_meta_installed, curVer, curBuild, curSlot));
+        FirmwareOtaManager.FirmwareManifest cached = FirmwareOtaManager.getCachedManifest(this);
+        activeManifest = cached;
+        if (cached != null) {
+            double sizeMb = cached.payloadSize / 1_048_576.0;
+            txtHeadline.setText(getString(R.string.fw_headline_available, cached.version, sizeMb));
+            txtChangelog.setText(cached.getLocalizedChangelog());
+        } else {
+            txtHeadline.setText(R.string.fw_update_title);
+            txtChangelog.setText(R.string.fw_default_changelog);
+        }
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        progressBar.setVisibility(View.VISIBLE);
+        btnPrimary.setVisibility(View.GONE);
+        btnSkip.setVisibility(View.GONE);
+        btnSecondary.setVisibility(View.VISIBLE);
+        styleDangerBtn(btnSecondary);
+        btnSecondary.setText(R.string.common_cancel);
+        btnSecondary.setEnabled(true);
+        btnSecondary.setOnClickListener(v -> {
+            StormHyperVelvetTheme.performHaptic(v, false);
+            btnSecondary.setEnabled(false);
+            FirmwareOtaManager.requestCancel(getApplicationContext());
+        });
+        btnSecondary.requestFocus();
+        FirmwareOtaManager.attachActiveListener(makeProgressListener(cached));
     }
 
     private void loadState(boolean checkOnline) {
@@ -186,13 +226,18 @@ public class FirmwareUpdateActivity extends Activity {
         txtHeadline.setText(R.string.fw_headline_none);
         txtChangelog.setText(getString(R.string.fw_desc_none, FirmwareOtaManager.getCurrentVersion()));
         txtStatus.setText(status != null ? status : getString(R.string.fw_status_up_to_date));
-        txtStatus.setTextColor(SUCCESS);
+        txtStatus.setTextColor(palette.successColor());
 
+        stylePrimaryBtn(btnPrimary);
         btnPrimary.setVisibility(View.VISIBLE);
         btnPrimary.setText(R.string.fw_btn_check_again);
         btnPrimary.setEnabled(true);
-        btnPrimary.setOnClickListener(v -> loadState(true));
+        btnPrimary.setOnClickListener(v -> {
+            StormHyperVelvetTheme.performHaptic(v, false);
+            loadState(true);
+        });
 
+        styleNeutralBtn(btnSecondary);
         btnSecondary.setVisibility(View.VISIBLE);
         btnSecondary.setText(R.string.common_close);
         btnSecondary.setOnClickListener(v -> finish());
@@ -214,17 +259,23 @@ public class FirmwareUpdateActivity extends Activity {
                 ? getString(R.string.fw_default_changelog)
                 : localizedChangelog));
         txtStatus.setText(getString(R.string.fw_status_ready_dl, FirmwareOtaManager.getTargetSlot()));
-        txtStatus.setTextColor(ACCENT);
+        txtStatus.setTextColor(accent.readableAccentText(palette));
 
+        styleEmeraldBtn(btnPrimary);
         btnPrimary.setVisibility(View.VISIBLE);
         btnPrimary.setText(R.string.fw_btn_update_now);
         btnPrimary.setEnabled(true);
-        btnPrimary.setOnClickListener(v -> beginInstall(m));
+        btnPrimary.setOnClickListener(v -> {
+            StormHyperVelvetTheme.performHaptic(v, true);
+            beginInstall(m);
+        });
 
+        styleNeutralBtn(btnSecondary);
         btnSecondary.setVisibility(View.VISIBLE);
         btnSecondary.setText(R.string.fw_btn_later);
         btnSecondary.setOnClickListener(v -> finish());
 
+        styleNeutralBtn(btnSkip);
         btnSkip.setVisibility(View.VISIBLE);
         btnSkip.setText(R.string.fw_btn_skip);
         btnSkip.setOnClickListener(v -> {
@@ -235,30 +286,14 @@ public class FirmwareUpdateActivity extends Activity {
         btnPrimary.requestFocus();
     }
 
-    private void beginInstall(final FirmwareOtaManager.FirmwareManifest m) {
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        progressBar.setVisibility(View.VISIBLE);
-        progressBar.setProgress(1);
-        txtStatus.setTextColor(WARNING);
-        txtStatus.setText(R.string.fw_status_preparing);
-
-        btnPrimary.setVisibility(View.GONE);
-        btnSkip.setVisibility(View.GONE);
-        btnSecondary.setVisibility(View.VISIBLE);
-        btnSecondary.setText(R.string.common_cancel);
-        btnSecondary.setOnClickListener(v -> {
-            btnSecondary.setEnabled(false);
-            FirmwareOtaManager.requestCancel(getApplicationContext());
-        });
-        btnSecondary.requestFocus();
-
-        FirmwareOtaManager.startDownloadAndApply(getApplicationContext(), m, (pct, msg, done, ok, isReadyReboot) ->
+    private FirmwareOtaManager.ProgressListener makeProgressListener(final FirmwareOtaManager.FirmwareManifest m) {
+        return (pct, msg, done, ok, isReadyReboot) ->
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     progressBar.setProgress(Math.max(0, Math.min(100, pct)));
                     txtStatus.setText(msg);
                     if (!done) {
-                        txtStatus.setTextColor(WARNING);
+                        txtStatus.setTextColor(palette.warningColor());
                         return;
                     }
                     getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -267,16 +302,44 @@ public class FirmwareUpdateActivity extends Activity {
                         readyReboot = true;
                         showReadyReboot(msg);
                     } else {
-                        txtStatus.setTextColor(DANGER);
+                        txtStatus.setTextColor(palette.dangerColor());
+                        stylePrimaryBtn(btnPrimary);
                         btnPrimary.setVisibility(View.VISIBLE);
                         btnPrimary.setText(R.string.common_retry);
                         btnPrimary.setEnabled(true);
-                        btnPrimary.setOnClickListener(v -> beginInstall(m));
+                        btnPrimary.setOnClickListener(v -> {
+                            if (m != null) beginInstall(m);
+                            else loadState(true);
+                        });
+                        styleNeutralBtn(btnSecondary);
                         btnSecondary.setText(R.string.common_close);
                         btnSecondary.setOnClickListener(v -> finish());
                         btnPrimary.requestFocus();
                     }
-                }));
+                });
+    }
+
+    private void beginInstall(final FirmwareOtaManager.FirmwareManifest m) {
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        progressBar.setVisibility(View.VISIBLE);
+        progressBar.setProgress(1);
+        txtStatus.setTextColor(palette.warningColor());
+        txtStatus.setText(R.string.fw_status_preparing);
+
+        btnPrimary.setVisibility(View.GONE);
+        btnSkip.setVisibility(View.GONE);
+        styleDangerBtn(btnSecondary);
+        btnSecondary.setVisibility(View.VISIBLE);
+        btnSecondary.setText(R.string.common_cancel);
+        btnSecondary.setEnabled(true);
+        btnSecondary.setOnClickListener(v -> {
+            StormHyperVelvetTheme.performHaptic(v, false);
+            btnSecondary.setEnabled(false);
+            FirmwareOtaManager.requestCancel(getApplicationContext());
+        });
+        btnSecondary.requestFocus();
+
+        FirmwareOtaManager.startDownloadAndApply(getApplicationContext(), m, makeProgressListener(m));
     }
 
     private void showReadyReboot(String msg) {
@@ -284,17 +347,20 @@ public class FirmwareUpdateActivity extends Activity {
         progressBar.setProgress(100);
         txtHeadline.setText(R.string.fw_headline_installed);
         txtStatus.setText(msg);
-        txtStatus.setTextColor(SUCCESS);
+        txtStatus.setTextColor(palette.successColor());
 
+        styleEmeraldBtn(btnPrimary);
         btnPrimary.setVisibility(View.VISIBLE);
         btnPrimary.setText(R.string.fw_btn_reboot_now);
         btnPrimary.setEnabled(true);
         btnPrimary.setOnClickListener(v -> {
+            StormHyperVelvetTheme.performHaptic(v, true);
             btnPrimary.setEnabled(false);
             txtStatus.setText(getString(R.string.fw_status_rebooting, FirmwareOtaManager.getTargetSlot()));
             FirmwareOtaManager.requestReboot(getApplicationContext());
         });
 
+        styleNeutralBtn(btnSecondary);
         btnSecondary.setVisibility(View.VISIBLE);
         btnSecondary.setText(R.string.fw_btn_reboot_later);
         btnSecondary.setOnClickListener(v -> finish());
@@ -303,23 +369,58 @@ public class FirmwareUpdateActivity extends Activity {
         btnPrimary.requestFocus();
     }
 
-    private Button makeBtn(String text, int textColor) {
+    private Button makeJewelBtn(String text, int topColor, int botColor) {
         Button b = new Button(this);
         b.setText(text);
-        b.setTextColor(textColor);
+        b.setTextColor(StormHyperVelvetTheme.BTN_FG_WHITE);
         b.setAllCaps(false);
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setTypeface(StormHyperVelvetTheme.resolveTypeface(profile.font, true));
         b.setPadding(dp(22), dp(12), dp(22), dp(12));
-        b.setBackgroundResource(R.drawable.item_bg);
+        b.setBackground(StormHyperVelvetTheme.makeJewelButtonDrawable(this, palette, topColor, botColor, 8));
         b.setFocusable(true);
         return b;
+    }
+
+    private Button makeNeutralBtn(String text) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTextColor(palette.text);
+        b.setAllCaps(false);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        b.setTypeface(StormHyperVelvetTheme.resolveTypeface(profile.font, true));
+        b.setPadding(dp(22), dp(12), dp(22), dp(12));
+        b.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, palette, accent, 8));
+        b.setFocusable(true);
+        return b;
+    }
+
+    private void stylePrimaryBtn(Button b) {
+        b.setTextColor(StormHyperVelvetTheme.BTN_FG_WHITE);
+        b.setBackground(StormHyperVelvetTheme.makeJewelButtonDrawable(this, palette, accent.btnTop, accent.btnBot, 8));
+    }
+
+    private void styleEmeraldBtn(Button b) {
+        b.setTextColor(StormHyperVelvetTheme.BTN_FG_WHITE);
+        b.setBackground(StormHyperVelvetTheme.makeJewelButtonDrawable(
+                this, palette, StormHyperVelvetTheme.SEM_EMERALD_TOP, StormHyperVelvetTheme.SEM_EMERALD_BOT, 8));
+    }
+
+    private void styleDangerBtn(Button b) {
+        b.setTextColor(StormHyperVelvetTheme.BTN_FG_WHITE);
+        b.setBackground(StormHyperVelvetTheme.makeJewelButtonDrawable(
+                this, palette, StormHyperVelvetTheme.SEM_DANGER_TOP, StormHyperVelvetTheme.SEM_DANGER_BOT, 8));
+    }
+
+    private void styleNeutralBtn(Button b) {
+        b.setTextColor(palette.text);
+        b.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, palette, accent, 8));
     }
 
     private LinearLayout.LayoutParams marginEnd(int px) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.rightMargin = px;
+        lp.setMarginEnd(px);
         return lp;
     }
 

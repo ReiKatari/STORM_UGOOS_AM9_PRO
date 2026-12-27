@@ -79,6 +79,8 @@ fi
 # Global RFS table MUST be non-zero for per-queue rps_flow_cnt to activate Receive Flow Steering
 [ -w /proc/sys/net/core/rps_sock_flow_entries ] && echo 32768 > /proc/sys/net/core/rps_sock_flow_entries 2>/dev/null
 
+[ -w /proc/sys/net/ipv6/conf/all/disable_ipv6 ] && echo 1 > /proc/sys/net/ipv6/conf/all/disable_ipv6 2>/dev/null
+[ -w /proc/sys/net/ipv6/conf/default/disable_ipv6 ] && echo 1 > /proc/sys/net/ipv6/conf/default/disable_ipv6 2>/dev/null
 for iface_path in /sys/class/net/eth* /sys/class/net/wlan* /sys/class/net/usb* /sys/class/net/enx*; do
     [ -d "$iface_path" ] || continue
     iface="${iface_path##*/}"
@@ -94,11 +96,10 @@ for iface_path in /sys/class/net/eth* /sys/class/net/wlan* /sys/class/net/usb* /
         [ -w "$xps" ] && echo f > "$xps" 2>/dev/null
     done
     # Disable USB autosuspend on USB-Ethernet dongles (r8152/cdc_ncm/cdc_ether) to prevent stalls under heavy load
-    if [ -w "$iface_path/device/../power/autosuspend" ]; then
-        echo -1 > "$iface_path/device/../power/autosuspend" 2>/dev/null
-    fi
-    if [ -w "$iface_path/device/../power/control" ]; then
-        echo on > "$iface_path/device/../power/control" 2>/dev/null
+    if [ -f "$iface_path/device/../idVendor" ]; then
+        [ -w "$iface_path/device/../power/autosuspend" ] && echo -1 > "$iface_path/device/../power/autosuspend" 2>/dev/null
+        [ -w "$iface_path/device/../power/autosuspend_delay_ms" ] && echo -1 > "$iface_path/device/../power/autosuspend_delay_ms" 2>/dev/null
+        [ -w "$iface_path/device/../power/control" ] && echo on > "$iface_path/device/../power/control" 2>/dev/null
     fi
 done
 
@@ -122,7 +123,7 @@ if [ "$(/system/bin/getprop persist.storm.afr_user_override 2>/dev/null)" != "1"
         fi
     fi
     if [ "$QMS_OK" = "1" ]; then
-        /system/bin/setprop persist.sys.afr_enable 1
+        /system/bin/setprop persist.sys.afr_enable 0
         /system/bin/setprop persist.storm.qms_detected 1
     else
         /system/bin/setprop persist.sys.afr_enable 0
@@ -167,6 +168,9 @@ if [ -r /sys/class/amhdmitx/amhdmitx0/disp_cap ]; then
                 if [ "$CUR_EDID_APPLIED" != "$EDID_PREF" ]; then
                     DISP_DUMP=$(/system/bin/dumpsys display 2>/dev/null)
                     SF_FPS=$(printf '%s\n' "$DISP_DUMP" | sed -n "s/.*width=${PREF_W}, height=${PREF_H}, fps=\(${PREF_HZ}[0-9.]*\).*/\1/p" | head -n 1)
+                    if [ -z "$SF_FPS" ]; then
+                        SF_FPS=$(printf '%s\n' "$DISP_DUMP" | sed -n "s/.*width=${PREF_W}, height=${PREF_H}, fps=\(59\.[0-9]*\|60\.[0-9]*\|120\.[0-9]*\).*/\1/p" | head -n 1)
+                    fi
                     if [ -z "$SF_FPS" ]; then
                         SF_FPS=$(printf '%s\n' "$DISP_DUMP" | sed -n "s/.*width=${PREF_W}, height=${PREF_H}, fps=\([0-9.][0-9.]*\).*/\1/p" | head -n 1)
                     fi

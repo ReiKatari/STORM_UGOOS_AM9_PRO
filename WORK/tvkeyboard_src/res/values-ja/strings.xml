@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ime_name">STORM TV Keyboard</string>
+    <string name="subtype_ru">ロシア語 (JCUKEN)</string>
+    <string name="subtype_en">英語 (QWERTY)</string>
+    <string name="mic_service_label">STORM マイクキー・ルーター</string>
+    <string name="mic_service_description">キーボード表示中は UR02 リモコンのマイクボタンを STORM TV Keyboard に、それ以外は ATV Search に割り当てます。</string>
+    <string name="kbd_space">スペース</string>
+    <string name="kbd_clear">クリア</string>
+    <string name="kbd_action_enter">決定</string>
+    <string name="kbd_action_search">検索</string>
+    <string name="kbd_action_go">移動</string>
+    <string name="kbd_action_send">送信</string>
+    <string name="kbd_action_next">次へ</string>
+    <string name="kbd_voice_desc">音声入力</string>
+    <string name="kbd_voice_channel">音声入力</string>
+    <string name="kbd_voice_notif_text">オフライン音声認識</string>
+    <string name="kbd_voice_loading">音声 (RU): モデルを読み込み中...</string>
+    <string name="kbd_voice_speak">音声 (RU): 話してください...</string>
+    <string name="kbd_voice_partial">音声 (RU): %1$s</string>
+    <string name="kbd_voice_silenced">マイクがシステムでミュートされています</string>
+    <string name="kbd_voice_no_audio">マイク未接続または信号がありません</string>
+    <string name="kbd_voice_unrecognized">音声を認識できませんでした</string>
+    <string name="kbd_err_no_mic_perm">マイクの権限がありません</string>
+    <string name="kbd_err_no_model">オフライン音声モデルが見つかりません</string>
+    <string name="kbd_err_engine_unavail">音声エンジンを利用できません</string>
+    <string name="kbd_err_no_mic">マイクが接続されていません</string>
+    <string name="kbd_err_voice_failed">音声入力エラー</string>
+    <string name="kbd_quick_season">season</string>
+    <string name="kbd_quick_movie">movie</string>
+    <string name="kbd_desc_bksp">削除</string>
+    <string name="kbd_desc_left">カーソルを左へ</string>
+    <string name="kbd_desc_right">カーソルを右へ</string>
+    <string name="kbd_desc_shift">シフト</string>
+    <string name="kbd_desc_sym">記号</string>
+    <string name="kbd_desc_lang">言語切替</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ime_name">STORM TV Keyboard</string>
+    <string name="subtype_ru">الروسية (JCUKEN)</string>
+    <string name="subtype_en">الإنجليزية (QWERTY)</string>
+    <string name="mic_service_label">STORM موجه زر الميكروفون</string>
+    <string name="mic_service_description">يوجه زر الميكروفون في جهاز التحكم UR02 إلى الإدخال الصوتي في STORM TV Keyboard عند فتح لوحة المفاتيح أو إلى ATV Search.</string>
+    <string name="kbd_space">مسافة</string>
+    <string name="kbd_clear">مسح</string>
+    <string name="kbd_action_enter">إدخال</string>
+    <string name="kbd_action_search">بحث</string>
+    <string name="kbd_action_go">انتقال</string>
+    <string name="kbd_action_send">إرسال</string>
+    <string name="kbd_action_next">التالي</string>
+    <string name="kbd_voice_desc">إدخال صوتي</string>
+    <string name="kbd_voice_channel">إدخال صوتي</string>
+    <string name="kbd_voice_notif_text">التعرف الصوتي دون اتصال</string>
+    <string name="kbd_voice_loading">الصوت (RU): جاري تحميل النموذج...</string>
+    <string name="kbd_voice_speak">الصوت (RU): تحدث الآن...</string>
+    <string name="kbd_voice_partial">الصوت (RU): %1$s</string>
+    <string name="kbd_voice_silenced">الميكروفون مكتوم من النظام</string>
+    <string name="kbd_voice_no_audio">الميكروفون غير متصل أو لا توجد إشارة</string>
+    <string name="kbd_voice_unrecognized">تعذر التعرف على الكلام</string>
+    <string name="kbd_err_no_mic_perm">لا يوجد إذن للميكروفون</string>
+    <string name="kbd_err_no_model">نموذج الصوت دون اتصال غير موجود</string>
+    <string name="kbd_err_engine_unavail">محرك الصوت غير متاح</string>
+    <string name="kbd_err_no_mic">الميكروفون غير متصل</string>
+    <string name="kbd_err_voice_failed">خطأ في الإدخال الصوتي</string>
+    <string name="kbd_quick_season">season</string>
+    <string name="kbd_quick_movie">movie</string>
+    <string name="kbd_desc_bksp">حذف</string>
+    <string name="kbd_desc_left">المؤشر لليسار</string>
+    <string name="kbd_desc_right">المؤشر لليمين</string>
+    <string name="kbd_desc_shift">تبديل الحالة</string>
+    <string name="kbd_desc_sym">الرموز</string>
+    <string name="kbd_desc_lang">تبديل اللغة</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ime_name">STORM TV Keyboard</string>
+    <string name="subtype_ru">روسی (JCUKEN)</string>
+    <string name="subtype_en">انگریزی (QWERTY)</string>
+    <string name="mic_service_label">STORM مائیکروفون بٹن راؤٹر</string>
+    <string name="mic_service_description">کی بورڈ کھلا ہونے پر UR02 ریموٹ کے مائیک بٹن کو STORM TV Keyboard یا ATV Search کی طرف بھیجتا ہے۔</string>
+    <string name="kbd_space">اسپیس</string>
+    <string name="kbd_clear">صاف کریں</string>
+    <string name="kbd_action_enter">داخل کریں</string>
+    <string name="kbd_action_search">تلاش</string>
+    <string name="kbd_action_go">جائیں</string>
+    <string name="kbd_action_send">بھیجیں</string>
+    <string name="kbd_action_next">اگلا</string>
+    <string name="kbd_voice_desc">صوتی ان پٹ</string>
+    <string name="kbd_voice_channel">صوتی ان پٹ</string>
+    <string name="kbd_voice_notif_text">آف لائن آواز کی شناخت</string>
+    <string name="kbd_voice_loading">آواز (RU): ماڈل لوڈ ہو رہا ہے...</string>
+    <string name="kbd_voice_speak">آواز (RU): اب بولیں...</string>
+    <string name="kbd_voice_partial">آواز (RU): %1$s</string>
+    <string name="kbd_voice_silenced">سسٹم نے مائیکروفون خاموش کر دیا ہے</string>
+    <string name="kbd_voice_no_audio">مائیکروفون منسلک نہیں یا سگنل نہیں</string>
+    <string name="kbd_voice_unrecognized">آواز کی شناخت نہیں ہو سکی</string>
+    <string name="kbd_err_no_mic_perm">مائیکروفون کی اجازت نہیں دی گئی</string>
+    <string name="kbd_err_no_model">آف لائن صوتی ماڈل نہیں ملا</string>
+    <string name="kbd_err_engine_unavail">صوتی انجن دستیاب نہیں</string>
+    <string name="kbd_err_no_mic">مائیکروفون منسلک نہیں</string>
+    <string name="kbd_err_voice_failed">صوتی ان پٹ میں خرابی</string>
+    <string name="kbd_quick_season">season</string>
+    <string name="kbd_quick_movie">movie</string>
+    <string name="kbd_desc_bksp">حذف کریں</string>
+    <string name="kbd_desc_left">کرسر بائیں</string>
+    <string name="kbd_desc_right">کرسر دائیں</string>
+    <string name="kbd_desc_shift">شفٹ</string>
+    <string name="kbd_desc_sym">علامات</string>
+    <string name="kbd_desc_lang">زبان تبدیل کریں</string>
+</resources>

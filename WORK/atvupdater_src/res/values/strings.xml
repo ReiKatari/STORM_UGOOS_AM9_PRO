@@ -322,4 +322,20 @@
     <string name="qs_applying_adb_wifi">Switching Network ADB...</string>
     <string name="qs_toast_adb_wifi">Network ADB (5555): %1$s</string>
     <string name="qs_toast_apply_err">Control daemon did not apply setting</string>
+    <!-- STORM HYPER VELVET 2.0.0 Appearance, About & Empty States -->
+    <string name="main_empty_updates">All installed applications are up to date.</string>
+    <string name="main_empty_search">No applications matched "%1$s". Press Back to reset search.</string>
+    <string name="main_empty_generic">Catalog list is empty. Press Refresh to sync.</string>
+    <string name="qs_sec_appearance">STORM Appearance</string>
+    <string name="qs_card_theme">Theme (STORM HYPER VELVET)</string>
+    <string name="qs_card_accent">Accent Color</string>
+    <string name="qs_card_about">About Firmware &amp; Open-Source Licenses</string>
+    <string name="qs_card_about_sub">STORM HYPER VELVET 2.0.0, ecosystem profile and attributions</string>
+    <string name="qs_dlg_theme_title">STORM Theme (9 themes)</string>
+    <string name="qs_dlg_accent_title">STORM Accent Color (13 colors)</string>
+    <string name="qs_toast_theme_set">Theme applied: %1$s</string>
+    <string name="qs_toast_accent_set">Accent applied: %1$s</string>
+    <string name="qs_theme_val_fmt">%1$s (synced with STORM TV Keyboard)</string>
+    <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
+    <string name="qs_about_body">Firmware: STORM UGOOS AM9 PRO %1$s (build %2$d, slot %3$s)\nDesign System: STORM HYPER VELVET 2.0.0 (9 themes, 13 accents, 16 languages + RTL)\nEcosystem Profile: ecosystem_profile.json synced with STORM TV Keyboard\n\nOpen-Source &amp; Third-Party Notices:\n- zapret nfqws (MIT) - github.com/bol-van/zapret\n- Vosk Offline ASR (Apache-2.0) - alphacephei.com/vosk\n- SmartTube, TorrServer, AmneziaWG (GPL-3.0) - corresponding source available at upstream repositories\n- JNA (LGPL-2.1 / Apache-2.0), erofs-utils (GPL-2.0)\n- App catalog metadata: androidtvbox.ru\n- Portal: stormgamesworld.ru/programs?repo=STORM_UGOOS_AM9_PRO</string>
 </resources>

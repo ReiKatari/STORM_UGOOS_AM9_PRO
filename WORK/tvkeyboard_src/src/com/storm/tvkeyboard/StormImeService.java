@@ -5,6 +5,8 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.ComponentCallbacks2;
+import android.database.Cursor;
+import android.net.Uri;
 import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
 import android.content.res.ColorStateList;
@@ -49,17 +51,70 @@ public class StormImeService extends InputMethodService {
     private static final Locale LOCALE_RU = new Locale("ru");
     private static final Locale LOCALE_EN = Locale.US;
 
-    private static final int COLOR_BG = Color.parseColor("#F00B1220");
-    private static final int COLOR_TEXT_PRIMARY = Color.parseColor("#F1F5F9");
-    private static final int COLOR_TEXT_SECONDARY = Color.parseColor("#94A3B8");
-    private static final int COLOR_TEXT_QUICK = Color.parseColor("#CBD5E1");
-    private static final int COLOR_ACCENT = Color.parseColor("#38BDF8");
-    private static final int COLOR_SUCCESS = Color.parseColor("#22C55E");
-    private static final int COLOR_WARNING = Color.parseColor("#F59E0B");
+    private static final Uri PROFILE_PROVIDER_URI = Uri.parse("content://com.storm.atvupdater.provider/profile");
+    private StormHyperVelvetTheme.ThemePalette hvPalette = StormHyperVelvetTheme.getTheme(StormHyperVelvetTheme.DEFAULT_THEME_KEY);
+    private StormHyperVelvetTheme.AccentSpec hvAccent = StormHyperVelvetTheme.getAccent(StormHyperVelvetTheme.DEFAULT_ACCENT_HEX);
+    private String hvFont = StormHyperVelvetTheme.DEFAULT_FONT;
+    private String hvAppliedSig = "";
 
-    private static final String[] QUICK_ROW = {
-            ".ru", ".com", "4K", "HDR", "сезон", "фильм", "https://", "192.168."
-    };
+    private int COLOR_BG = Color.parseColor("#F20D0B18");
+    private int COLOR_TEXT_PRIMARY = Color.parseColor("#F8FAFC");
+    private int COLOR_TEXT_SECONDARY = Color.parseColor("#B5A9D8");
+    private int COLOR_TEXT_QUICK = Color.parseColor("#E9E4FA");
+    private int COLOR_ACCENT = Color.parseColor("#8B5CF6");
+    private int COLOR_SUCCESS = Color.parseColor("#34D399");
+    private int COLOR_WARNING = Color.parseColor("#FBBF24");
+
+    private boolean syncEcosystemTheme() {
+        String themeKey = StormHyperVelvetTheme.DEFAULT_THEME_KEY;
+        String accentHex = StormHyperVelvetTheme.DEFAULT_ACCENT_HEX;
+        String fontName = StormHyperVelvetTheme.DEFAULT_FONT;
+        Cursor c = null;
+        try {
+            c = getContentResolver().query(PROFILE_PROVIDER_URI, null, null, null, null);
+            if (c != null && c.moveToFirst()) {
+                int iT = c.getColumnIndex("theme");
+                int iA = c.getColumnIndex("accent");
+                int iF = c.getColumnIndex("font");
+                if (iT >= 0 && c.getString(iT) != null) themeKey = c.getString(iT);
+                if (iA >= 0 && c.getString(iA) != null) accentHex = c.getString(iA);
+                if (iF >= 0 && c.getString(iF) != null) fontName = c.getString(iF);
+            }
+        } catch (Throwable ignored) {
+        } finally {
+            if (c != null) {
+                try { c.close(); } catch (Throwable ignored) {}
+            }
+        }
+        String sig = themeKey + "|" + accentHex + "|" + fontName;
+        boolean changed = !sig.equals(hvAppliedSig);
+        hvAppliedSig = sig;
+        hvPalette = StormHyperVelvetTheme.getTheme(themeKey);
+        hvAccent = StormHyperVelvetTheme.getAccent(accentHex);
+        hvFont = fontName;
+        COLOR_BG = StormHyperVelvetTheme.withAlpha(hvPalette.bg, hvPalette.isDay ? 248 : 242);
+        COLOR_TEXT_PRIMARY = hvPalette.text;
+        COLOR_TEXT_SECONDARY = hvPalette.muted;
+        COLOR_TEXT_QUICK = hvPalette.text;
+        COLOR_ACCENT = hvAccent.readableAccentText(hvPalette);
+        COLOR_SUCCESS = hvPalette.successColor();
+        COLOR_WARNING = hvPalette.warningColor();
+        if (rootView != null) {
+            rootView.setBackgroundColor(COLOR_BG);
+        }
+        return changed;
+    }
+
+    private String[] getQuickRowTokens() {
+        return new String[] {
+                currentLang == MODE_EN ? ".com" : ".ru",
+                currentLang == MODE_EN ? ".org" : ".com",
+                "4K", "HDR",
+                getString(R.string.kbd_quick_season),
+                getString(R.string.kbd_quick_movie),
+                "https://", "192.168."
+        };
+    }
 
     private static final String[] DIGITS_ROW = {
             "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "⌫"
@@ -158,6 +213,7 @@ public class StormImeService extends InputMethodService {
     @Override
     public View onCreateInputView() {
         sActiveInstance = new WeakReference<>(this);
+        syncEcosystemTheme();
         rootView = new LinearLayout(this);
         rootView.setOrientation(LinearLayout.VERTICAL);
         rootView.setBackgroundColor(COLOR_BG);
@@ -215,8 +271,9 @@ public class StormImeService extends InputMethodService {
                 shiftState = SHIFT_LOWER;
             }
         }
+        boolean themeChanged = syncEcosystemTheme();
         if (keysContainer != null) {
-            if (builtMode != currentMode || keyRows.isEmpty()) {
+            if (themeChanged || builtMode != currentMode || keyRows.isEmpty()) {
                 rebuildKeyboard(false);
             } else {
                 refreshLetterLabels();
@@ -347,9 +404,14 @@ public class StormImeService extends InputMethodService {
 
     private void animateKeyScale(Button b, boolean active) {
         if (b == null) return;
-        float target = active ? 1.035f : 1.0f;
         b.setTranslationZ(active ? dp(4) : 0f);
         b.animate().cancel();
+        if (StormHyperVelvetTheme.isReducedMotion(this)) {
+            b.setScaleX(1.0f);
+            b.setScaleY(1.0f);
+            return;
+        }
+        float target = active ? 1.035f : 1.0f;
         b.animate().scaleX(target).scaleY(target).setDuration(60L).start();
     }
 
@@ -494,8 +556,9 @@ public class StormImeService extends InputMethodService {
     private List<Button> addQuickRow() {
         LinearLayout row = makeRowLayout(dp(4), 0);
         List<Button> btns = new ArrayList<>();
-        for (int i = 0; i < QUICK_ROW.length; i++) {
-            final String token = QUICK_ROW[i];
+        String[] quickRow = getQuickRowTokens();
+        for (int i = 0; i < quickRow.length; i++) {
+            final String token = quickRow[i];
             Button b = makeKeyButton(token, R.drawable.key_action_bg, 1.0f, "Q_" + i, dp(32), 14, true);
             b.setTextColor(COLOR_TEXT_QUICK);
             b.setOnClickListener(v -> {
@@ -524,11 +587,13 @@ public class StormImeService extends InputMethodService {
                 letterButtons.add(b);
                 final String rawCh = raw;
                 b.setOnClickListener(v -> {
+                    StormHyperVelvetTheme.performHaptic(v, false);
                     syncCursorToView(v);
                     commitLetter(rawCh);
                 });
             } else if (isBksp) {
                 b.setTag("ACTION_BKSP");
+                b.setContentDescription(getString(R.string.kbd_desc_bksp));
                 b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
                 b.setOnClickListener(v -> {
                     syncCursorToView(v);
@@ -569,7 +634,8 @@ public class StormImeService extends InputMethodService {
         LinearLayout row = makeRowLayout(0, dp(2));
         List<Button> btns = new ArrayList<>();
 
-        btnShift = makeKeyButton("⇧ абв", R.drawable.key_action_bg, 1.3f, "ACTION_SHIFT", dp(42), 15, true);
+        btnShift = makeKeyButton("⇧ abc", R.drawable.key_action_bg, 1.3f, "ACTION_SHIFT", dp(42), 15, true);
+        btnShift.setContentDescription(getString(R.string.kbd_desc_shift));
         btnShift.setOnClickListener(v -> {
             syncCursorToView(v);
             cycleShift();
@@ -578,6 +644,7 @@ public class StormImeService extends InputMethodService {
         btns.add(btnShift);
 
         btnSym = makeKeyButton("123", R.drawable.key_action_bg, 1.1f, "ACTION_SYM", dp(42), 15, true);
+        btnSym.setContentDescription(getString(R.string.kbd_desc_sym));
         btnSym.setOnClickListener(v -> {
             syncCursorToView(v);
             toggleSymbolsMode();
@@ -586,6 +653,7 @@ public class StormImeService extends InputMethodService {
         btns.add(btnSym);
 
         btnLang = makeKeyButton("RU", R.drawable.key_action_bg, 1.0f, "ACTION_LANG", dp(42), 15, true);
+        btnLang.setContentDescription(getString(R.string.kbd_desc_lang));
         btnLang.setOnClickListener(v -> {
             syncCursorToView(v);
             toggleLanguage();
@@ -594,7 +662,7 @@ public class StormImeService extends InputMethodService {
         btns.add(btnLang);
 
         btnVoice = makeKeyButton("", R.drawable.key_action_bg, 0.95f, "ACTION_VOICE", dp(42), 15, false);
-        btnVoice.setContentDescription("Голосовой ввод");
+        btnVoice.setContentDescription(getString(R.string.kbd_voice_desc));
         configureVoiceButtonIcon();
         btnVoice.setOnClickListener(v -> {
             syncCursorToView(v);
@@ -603,7 +671,7 @@ public class StormImeService extends InputMethodService {
         row.addView(btnVoice);
         btns.add(btnVoice);
 
-        Button btnSpace = makeKeyButton("Пробел", R.drawable.key_bg, 2.5f, "ACTION_SPACE", dp(42), 15, true);
+        Button btnSpace = makeKeyButton(getString(R.string.kbd_space), R.drawable.key_bg, 2.5f, "ACTION_SPACE", dp(42), 15, true);
         btnSpace.setOnClickListener(v -> {
             syncCursorToView(v);
             commitToken(" ");
@@ -616,6 +684,7 @@ public class StormImeService extends InputMethodService {
         btns.add(btnSpace);
 
         Button btnLeft = makeKeyButton("←", R.drawable.key_action_bg, 0.85f, "ACTION_LEFT", dp(42), 17, false);
+        btnLeft.setContentDescription(getString(R.string.kbd_desc_left));
         btnLeft.setOnClickListener(v -> {
             syncCursorToView(v);
             moveCursor(-1);
@@ -624,6 +693,7 @@ public class StormImeService extends InputMethodService {
         btns.add(btnLeft);
 
         Button btnRight = makeKeyButton("→", R.drawable.key_action_bg, 0.85f, "ACTION_RIGHT", dp(42), 17, false);
+        btnRight.setContentDescription(getString(R.string.kbd_desc_right));
         btnRight.setOnClickListener(v -> {
             syncCursorToView(v);
             moveCursor(1);
@@ -631,7 +701,7 @@ public class StormImeService extends InputMethodService {
         row.addView(btnRight);
         btns.add(btnRight);
 
-        Button btnClear = makeKeyButton("Очистить", R.drawable.key_action_bg, 1.4f, "ACTION_CLEAR", dp(42), 15, true);
+        Button btnClear = makeKeyButton(getString(R.string.kbd_clear), R.drawable.key_action_bg, 1.4f, "ACTION_CLEAR", dp(42), 15, true);
         btnClear.setOnClickListener(v -> {
             syncCursorToView(v);
             clearAllText();
@@ -639,7 +709,7 @@ public class StormImeService extends InputMethodService {
         row.addView(btnClear);
         btns.add(btnClear);
 
-        btnSubmit = makeKeyButton("✓ Ввод", R.drawable.key_accent_bg, 1.75f, "ACTION_SUBMIT", dp(42), 15, true);
+        btnSubmit = makeKeyButton("✓ " + getString(R.string.kbd_action_enter), R.drawable.key_accent_bg, 1.75f, "ACTION_SUBMIT", dp(42), 15, true);
         btnSubmit.setOnClickListener(v -> {
             syncCursorToView(v);
             performSubmit();
@@ -688,10 +758,19 @@ public class StormImeService extends InputMethodService {
         b.setAllCaps(false);
         b.setGravity(Gravity.CENTER);
         b.setIncludeFontPadding(false);
-        b.setTextColor(COLOR_TEXT_PRIMARY);
-        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvFont, true));
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSp);
-        b.setBackgroundResource(bgRes);
+        if (bgRes == R.drawable.key_accent_bg) {
+            b.setTextColor(StormHyperVelvetTheme.BTN_FG_WHITE);
+            b.setBackground(StormHyperVelvetTheme.makeJewelButtonDrawable(
+                    this, hvPalette, hvAccent.btnTop, hvAccent.btnBot, 7));
+        } else {
+            b.setTextColor(COLOR_TEXT_PRIMARY);
+            b.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, hvPalette, hvAccent, 7));
+        }
+        if (text != null && !text.isEmpty()) {
+            b.setContentDescription(text);
+        }
         b.setSingleLine(true);
         b.setEllipsize(TextUtils.TruncateAt.END);
         b.setPadding(dp(4), 0, dp(4), 0);
@@ -786,15 +865,15 @@ public class StormImeService extends InputMethodService {
         if (btnSubmit == null) return;
         int action = (info != null) ? (info.imeOptions & EditorInfo.IME_MASK_ACTION) : EditorInfo.IME_ACTION_NONE;
         if (action == EditorInfo.IME_ACTION_SEARCH) {
-            btnSubmit.setText("✓ Поиск");
+            btnSubmit.setText("✓ " + getString(R.string.kbd_action_search));
         } else if (action == EditorInfo.IME_ACTION_GO) {
-            btnSubmit.setText("✓ Перейти");
+            btnSubmit.setText("✓ " + getString(R.string.kbd_action_go));
         } else if (action == EditorInfo.IME_ACTION_SEND) {
-            btnSubmit.setText("✓ Отправить");
+            btnSubmit.setText("✓ " + getString(R.string.kbd_action_send));
         } else if (action == EditorInfo.IME_ACTION_NEXT) {
-            btnSubmit.setText("✓ Далее");
+            btnSubmit.setText("✓ " + getString(R.string.kbd_action_next));
         } else {
-            btnSubmit.setText("✓ Ввод");
+            btnSubmit.setText("✓ " + getString(R.string.kbd_action_enter));
         }
     }
 
@@ -949,14 +1028,14 @@ public class StormImeService extends InputMethodService {
             public void onDictationStarting(boolean loadingModel) {
                 voiceSpeechActive = false;
                 updateVoiceButtonVisuals();
-                String msg = loadingModel ? "Голос (RU): загрузка модели..." : "Голос (RU): говорите...";
+                String msg = getString(loadingModel ? R.string.kbd_voice_loading : R.string.kbd_voice_speak);
                 showStatus(msg, COLOR_WARNING, 0L);
             }
 
             @Override
             public void onDictationListening() {
                 updateVoiceButtonVisuals();
-                showStatus("Голос (RU): говорите...", COLOR_WARNING, 0L);
+                showStatus(getString(R.string.kbd_voice_speak), COLOR_WARNING, 0L);
             }
 
             @Override
@@ -967,7 +1046,7 @@ public class StormImeService extends InputMethodService {
 
             @Override
             public void onDictationPartial(String partial) {
-                showStatus("Голос (RU): " + partial, COLOR_WARNING, 0L);
+                showStatus(getString(R.string.kbd_voice_partial, partial), COLOR_WARNING, 0L);
             }
 
             @Override
@@ -980,11 +1059,11 @@ public class StormImeService extends InputMethodService {
                 String trimmed = (text == null) ? "" : text.trim();
                 if (trimmed.isEmpty()) {
                     if (silenced) {
-                        showStatus("Микрофон заглушен системой", COLOR_WARNING, 2400L);
+                        showStatus(getString(R.string.kbd_voice_silenced), COLOR_WARNING, 2400L);
                     } else if (!hadAudio) {
-                        showStatus("Микрофон не подключен или нет сигнала", COLOR_WARNING, 2600L);
+                        showStatus(getString(R.string.kbd_voice_no_audio), COLOR_WARNING, 2600L);
                     } else {
-                        showStatus("Речь не распознана", COLOR_TEXT_SECONDARY, 1800L);
+                        showStatus(getString(R.string.kbd_voice_unrecognized), COLOR_TEXT_SECONDARY, 1800L);
                     }
                     return;
                 }
@@ -1067,7 +1146,7 @@ public class StormImeService extends InputMethodService {
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (nm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 NotificationChannel ch = new NotificationChannel(
-                        VOICE_CHANNEL_ID, "Голосовой ввод", NotificationManager.IMPORTANCE_MIN);
+                        VOICE_CHANNEL_ID, getString(R.string.kbd_voice_channel), NotificationManager.IMPORTANCE_MIN);
                 ch.setSound(null, null);
                 ch.enableVibration(false);
                 ch.setShowBadge(false);
@@ -1078,7 +1157,7 @@ public class StormImeService extends InputMethodService {
                     : new Notification.Builder(this);
             Notification notif = nb
                     .setContentTitle("STORM TV Keyboard")
-                    .setContentText("Офлайн-распознавание голоса")
+                    .setContentText(getString(R.string.kbd_voice_notif_text))
                     .setSmallIcon(R.drawable.ic_mic)
                     .setOngoing(true)
                     .build();
@@ -1107,8 +1186,12 @@ public class StormImeService extends InputMethodService {
         if (btnVoice == null) return;
         boolean dict = (offlineVoice != null && offlineVoice.isDictating());
         btnVoice.setSelected(dict);
-        int tint = dict ? (voiceSpeechActive ? COLOR_ACCENT : COLOR_WARNING) : COLOR_TEXT_PRIMARY;
-        btnVoice.setCompoundDrawableTintList(ColorStateList.valueOf(tint));
+        if (dict) {
+            int tint = voiceSpeechActive ? hvPalette.iconColor(StormHyperVelvetTheme.ICO_EMERALD) : COLOR_WARNING;
+            btnVoice.setCompoundDrawableTintList(ColorStateList.valueOf(tint));
+        } else {
+            btnVoice.setCompoundDrawableTintList(null);
+        }
     }
 
     private void hideStatusBar() {

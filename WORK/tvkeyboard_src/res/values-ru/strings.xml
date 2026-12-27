@@ -2,7 +2,36 @@
 <resources>
     <string name="ime_name">STORM TV Keyboard</string>
     <string name="subtype_ru">Русская (ЙЦУКЕН)</string>
-    <string name="subtype_en">English (QWERTY)</string>
+    <string name="subtype_en">Английская (QWERTY)</string>
     <string name="mic_service_label">STORM Перехват кнопки микрофона</string>
     <string name="mic_service_description">Направляет кнопку микрофона пульта UR02 в голосовой ввод STORM TV Keyboard при открытой клавиатуре или в ATV Поиск.</string>
+    <string name="kbd_space">Пробел</string>
+    <string name="kbd_clear">Очистить</string>
+    <string name="kbd_action_enter">Ввод</string>
+    <string name="kbd_action_search">Поиск</string>
+    <string name="kbd_action_go">Перейти</string>
+    <string name="kbd_action_send">Отправить</string>
+    <string name="kbd_action_next">Далее</string>
+    <string name="kbd_voice_desc">Голосовой ввод</string>
+    <string name="kbd_voice_channel">Голосовой ввод</string>
+    <string name="kbd_voice_notif_text">Офлайн-распознавание голоса</string>
+    <string name="kbd_voice_loading">Голос (RU): загрузка модели...</string>
+    <string name="kbd_voice_speak">Голос (RU): говорите...</string>
+    <string name="kbd_voice_partial">Голос (RU): %1$s</string>
+    <string name="kbd_voice_silenced">Микрофон заглушен системой</string>
+    <string name="kbd_voice_no_audio">Микрофон не подключен или нет сигнала</string>
+    <string name="kbd_voice_unrecognized">Речь не распознана</string>
+    <string name="kbd_err_no_mic_perm">Нет разрешения на микрофон</string>
+    <string name="kbd_err_no_model">Офлайн-модель речи не найдена</string>
+    <string name="kbd_err_engine_unavail">Голосовой движок недоступен</string>
+    <string name="kbd_err_no_mic">Микрофон не подключен</string>
+    <string name="kbd_err_voice_failed">Ошибка голосового ввода</string>
+    <string name="kbd_quick_season">сезон</string>
+    <string name="kbd_quick_movie">фильм</string>
+    <string name="kbd_desc_bksp">Удалить символ</string>
+    <string name="kbd_desc_left">Курсор влево</string>
+    <string name="kbd_desc_right">Курсор вправо</string>
+    <string name="kbd_desc_shift">Регистр</string>
+    <string name="kbd_desc_sym">Символы</string>
+    <string name="kbd_desc_lang">Сменить язык</string>
 </resources>

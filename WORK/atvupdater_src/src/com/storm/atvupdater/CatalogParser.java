@@ -360,11 +360,18 @@ public class CatalogParser {
         }
     }
 
+    private static final int MAX_HTTP_TEXT_BYTES = 8 * 1024 * 1024;
+
     private static String readAllTextIo(InputStream in) throws IOException {
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         byte[] buf = new byte[16384];
+        int total = 0;
         int r;
         while ((r = in.read(buf)) != -1) {
+            total += r;
+            if (total > MAX_HTTP_TEXT_BYTES) {
+                throw new IOException("HTTP response exceeds 8 MiB safety limit");
+            }
             bos.write(buf, 0, r);
         }
         return new String(bos.toByteArray(), StandardCharsets.UTF_8);

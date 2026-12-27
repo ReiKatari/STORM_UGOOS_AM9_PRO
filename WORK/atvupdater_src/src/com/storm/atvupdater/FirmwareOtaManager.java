@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.StatFs;
+import android.os.SystemClock;
 import android.provider.Settings;
 
 import org.json.JSONArray;
@@ -55,6 +56,9 @@ public final class FirmwareOtaManager {
     private static final AtomicBoolean CHECK_IN_FLIGHT = new AtomicBoolean(false);
     private static final AtomicBoolean INSTALL_RUNNING = new AtomicBoolean(false);
     private static final AtomicBoolean CANCEL_REQUESTED = new AtomicBoolean(false);
+    private static volatile ProgressListener ACTIVE_LISTENER = null;
+    private static volatile int LAST_PCT = 0;
+    private static volatile String LAST_MSG = "";
 
     public static final class OtaPart {
         public final String name;
@@ -169,6 +173,25 @@ public final class FirmwareOtaManager {
         return INSTALL_RUNNING.get();
     }
 
+    public static void attachActiveListener(ProgressListener listener) {
+        ACTIVE_LISTENER = listener;
+        if (listener != null && INSTALL_RUNNING.get()) {
+            listener.onProgress(LAST_PCT, LAST_MSG != null ? LAST_MSG : "", false, false, false);
+        }
+    }
+
+    private static void emitProgress(int pct, String msg, boolean done, boolean ok, boolean readyReboot) {
+        LAST_PCT = pct;
+        LAST_MSG = msg != null ? msg : "";
+        ProgressListener l = ACTIVE_LISTENER;
+        if (l != null) {
+            try {
+                l.onProgress(pct, LAST_MSG, done, ok, readyReboot);
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
     public static FirmwareManifest getCachedManifest(Context ctx) {
         SharedPreferences sp = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         String raw = sp.getString(KEY_CACHED_MANIFEST, null);
@@ -255,8 +278,16 @@ public final class FirmwareOtaManager {
         try {
             String raw = readTextFile(f);
             JSONObject obj = new JSONObject(raw);
+            String phase = obj.optString("phase", "idle");
+            long tsSec = obj.optLong("ts", 0L);
+            long bootEpochSec = (System.currentTimeMillis() - SystemClock.elapsedRealtime()) / 1000L;
+            if (("preparing".equals(phase) || "applying".equals(phase))
+                    && tsSec > 0L && bootEpochSec > 1_700_000_000L
+                    && tsSec < (bootEpochSec - 120L) && !INSTALL_RUNNING.get()) {
+                phase = "idle";
+            }
             return new OtaStatus(
-                    obj.optString("phase", "idle"),
+                    phase,
                     obj.optString("op", "UPDATE_STATUS_IDLE"),
                     obj.optInt("progress", 0),
                     obj.optString("error", ""),
@@ -276,11 +307,16 @@ public final class FirmwareOtaManager {
         writeControlFile(ctx, FILE_OTA_REQ, "reboot");
     }
 
-    public static void startDownloadAndApply(final Context ctx, final FirmwareManifest manifest, final ProgressListener cb) {
+    public static void startDownloadAndApply(final Context ctx, final FirmwareManifest manifest, final ProgressListener listener) {
+        ACTIVE_LISTENER = listener;
         if (!INSTALL_RUNNING.compareAndSet(false, true)) {
+            attachActiveListener(listener);
             return;
         }
         CANCEL_REQUESTED.set(false);
+        LAST_PCT = 1;
+        LAST_MSG = "";
+        final ProgressListener cb = FirmwareOtaManager::emitProgress;
         final Context appCtx = ctx.getApplicationContext();
 
         Thread t = new Thread(() -> {
@@ -537,10 +573,15 @@ public final class FirmwareOtaManager {
             }
             for (int attempt = 1; attempt <= 3; attempt++) {
                 if (CANCEL_REQUESTED.get()) return false;
-                if (downloadFileResumable(urlStr, dest, part.size, cb)) {
+                int rc = downloadFileResumable(urlStr, dest, part.size, cb);
+                if (rc == 0) {
                     if (dest.length() == part.size) {
                         return true;
                     }
+                    dest.delete();
+                } else if (rc == 403 || rc == 404 || rc == 410) {
+                    break;
+                } else if (rc == 416 && dest.exists()) {
                     dest.delete();
                 }
                 try {
@@ -556,7 +597,7 @@ public final class FirmwareOtaManager {
         return false;
     }
 
-    private static boolean downloadFileResumable(String urlStr, File dest, long expectedSize, BytesCallback cb) {
+    private static int downloadFileResumable(String urlStr, File dest, long expectedSize, BytesCallback cb) {
         HttpURLConnection conn = null;
         try {
             long existing = dest.exists() ? dest.length() : 0L;
@@ -566,7 +607,7 @@ public final class FirmwareOtaManager {
             }
             if (existing == expectedSize && expectedSize > 0L) {
                 cb.onBytes(existing);
-                return true;
+                return 0;
             }
 
             conn = openRedirectingConnection(urlStr, existing);
@@ -576,7 +617,7 @@ public final class FirmwareOtaManager {
                 existing = 0L;
                 append = false;
             } else if (code != HttpURLConnection.HTTP_OK && code != HttpURLConnection.HTTP_PARTIAL) {
-                return false;
+                return code;
             }
 
             long total = existing;
@@ -586,7 +627,7 @@ public final class FirmwareOtaManager {
                 byte[] buf = new byte[65536];
                 int n;
                 while ((n = in.read(buf)) >= 0) {
-                    if (CANCEL_REQUESTED.get()) return false;
+                    if (CANCEL_REQUESTED.get()) return -1;
                     out.write(buf, 0, n);
                     total += n;
                     long now = System.currentTimeMillis();
@@ -598,9 +639,9 @@ public final class FirmwareOtaManager {
                 out.flush();
             }
             cb.onBytes(total);
-            return total == expectedSize;
+            return total == expectedSize ? 0 : -1;
         } catch (Throwable ignored) {
-            return false;
+            return -1;
         } finally {
             if (conn != null) conn.disconnect();
         }

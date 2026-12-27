@@ -235,10 +235,18 @@ case "$CMD" in
         ;;
 esac
 
-# Acquire lock atomically with stale-lock PID recovery
+# Acquire lock atomically with PID-gated cleanup and TOCTOU age guard
 if ! /system/bin/mkdir "$LOCK_DIR" 2>/dev/null; then
     STALE_PID=$(read_lock_pid 2>/dev/null || true)
-    if [ -n "$STALE_PID" ] && kill -0 "$STALE_PID" 2>/dev/null; then
+    if [ -z "$STALE_PID" ]; then
+        LOCK_MTIME=$(stat -c %Y "$LOCK_DIR" 2>/dev/null || echo 0)
+        NOW_S=$(date +%s 2>/dev/null || echo 0)
+        if [ "$LOCK_MTIME" -gt 0 ] && [ "$NOW_S" -ge "$LOCK_MTIME" ] && [ $((NOW_S - LOCK_MTIME)) -lt 3 ]; then
+            log_ota "apply rejected: fresh lock initializing"
+            write_status "error" "LOCKED" "0" "Another OTA operation is starting"
+            exit 1
+        fi
+    elif kill -0 "$STALE_PID" 2>/dev/null; then
         log_ota "apply rejected: lock held by live pid=$STALE_PID"
         write_status "error" "LOCKED" "0" "Another OTA operation is already running"
         exit 1
@@ -252,7 +260,7 @@ if ! /system/bin/mkdir "$LOCK_DIR" 2>/dev/null; then
 fi
 [ ! -L "$LOCK_DIR/pid" ] || rm -f "$LOCK_DIR/pid" 2>/dev/null
 echo "$$" > "$LOCK_DIR/pid" 2>/dev/null
-trap 'rm -rf "$LOCK_DIR" "$RC_FILE" 2>/dev/null' EXIT INT TERM
+trap 'OWN_P=$(read_lock_pid 2>/dev/null || true); [ "$OWN_P" = "$$" ] && rm -rf "$LOCK_DIR" 2>/dev/null; rm -f "$RC_FILE" 2>/dev/null' EXIT INT TERM
 
 # Honor cancel flag if raised concurrently before apply began (never blindly rm -f CANCEL_FLAG here)
 if [ -f "$CANCEL_FLAG" ]; then
@@ -335,8 +343,11 @@ while kill -0 "$MERGE_PID" 2>/dev/null; do
     fi
     if [ "$MERGE_ELAPSED" -ge "$MERGE_TIMEOUT_S" ]; then
         kill "$MERGE_PID" 2>/dev/null || true
-        log_ota "update_engine_client --merge timed out after ${MERGE_TIMEOUT_S}s"
-        break
+        wait "$MERGE_PID" 2>/dev/null || true
+        cleanup_payload
+        log_ota "update_engine_client --merge timed out after ${MERGE_TIMEOUT_S}s; aborting apply"
+        write_status "error" "MERGE_TIMEOUT" "0" "Previous Virtual A/B snapshot merge timed out. Reboot and retry."
+        exit 1
     fi
     sleep 1
     MERGE_ELAPSED=$((MERGE_ELAPSED + 1))

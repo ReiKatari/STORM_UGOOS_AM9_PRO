@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ime_name">STORM TV Keyboard</string>
+    <string name="subtype_ru">রুশ (JCUKEN)</string>
+    <string name="subtype_en">ইংরেজি (QWERTY)</string>
+    <string name="mic_service_label">STORM মাইক্রোফোন বাটন রাউটার</string>
+    <string name="mic_service_description">কিবোর্ড খোলা থাকলে UR02 রিমোটের মাইক বাটন STORM TV Keyboard বা ATV Search এ পাঠায়।</string>
+    <string name="kbd_space">স্পেস</string>
+    <string name="kbd_clear">মুছুন</string>
+    <string name="kbd_action_enter">এন্টার</string>
+    <string name="kbd_action_search">খুঁজুন</string>
+    <string name="kbd_action_go">যান</string>
+    <string name="kbd_action_send">পাঠান</string>
+    <string name="kbd_action_next">পরবর্তী</string>
+    <string name="kbd_voice_desc">ভয়েস ইনপুট</string>
+    <string name="kbd_voice_channel">ভয়েস ইনপুট</string>
+    <string name="kbd_voice_notif_text">অফলাইন ভয়েস শনাক্তকরণ</string>
+    <string name="kbd_voice_loading">ভয়েস (RU): মডেল লোড হচ্ছে...</string>
+    <string name="kbd_voice_speak">ভয়েস (RU): এখন বলুন...</string>
+    <string name="kbd_voice_partial">ভয়েস (RU): %1$s</string>
+    <string name="kbd_voice_silenced">সিস্টেম মাইক্রোফোন নিঃশব্দ করেছে</string>
+    <string name="kbd_voice_no_audio">মাইক্রোফোন সংযুক্ত নয় বা সিগন্যাল নেই</string>
+    <string name="kbd_voice_unrecognized">কথা শনাক্ত করা যায়নি</string>
+    <string name="kbd_err_no_mic_perm">মাইক্রোফোন অনুমতি নেই</string>
+    <string name="kbd_err_no_model">অফলাইন ভয়েস মডেল পাওয়া যায়নি</string>
+    <string name="kbd_err_engine_unavail">ভয়েস ইঞ্জিন উপলব্ধ নয়</string>
+    <string name="kbd_err_no_mic">মাইক্রোফোন সংযুক্ত নয়</string>
+    <string name="kbd_err_voice_failed">ভয়েস ইনপুট ত্রুটি</string>
+    <string name="kbd_quick_season">season</string>
+    <string name="kbd_quick_movie">movie</string>
+    <string name="kbd_desc_bksp">ব্যাকস্পেস</string>
+    <string name="kbd_desc_left">কার্সার বামে</string>
+    <string name="kbd_desc_right">কার্সার ডানে</string>
+    <string name="kbd_desc_shift">শিফট</string>
+    <string name="kbd_desc_sym">প্রতীক</string>
+    <string name="kbd_desc_lang">ভাষা পরিবর্তন</string>
+</resources>

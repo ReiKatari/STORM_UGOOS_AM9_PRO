@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end roundtrip verification of the final Amlogic Burn 2 .img (Build 25).
+"""End-to-end roundtrip verification of the final Amlogic Burn 2 .img (current build (SSOT build_config.BUILD_NUM)).
 
 Runs inside Docker (with /work and /sdk mounted) or auto-reinvokes itself inside Docker.
 Verifies:
@@ -11,7 +11,7 @@ Verifies:
    absent, ALL ADD_DIRS/ADD_FILES modes/uid/gid/SELinux xattrs, ALL surviving stock inodes parity,
    byte-for-byte content match of every injected & replaced file (including all 14 Vosk files and
    bootanimation.zip), XML/JSON validity, shell syntax (`sh -n`) on all 6 `storm_*.sh`,
-   Build 25 script/config/vendor invariants (no false-green stock assertions),
+   current build (SSOT build_config.BUILD_NUM) script/config/vendor invariants (no false-green stock assertions),
    and `apksigner verify` + cert SHA-256 pinning & explicit exception policy (`WORK/apks/apks_audit.json`).
 """
 import hashlib
