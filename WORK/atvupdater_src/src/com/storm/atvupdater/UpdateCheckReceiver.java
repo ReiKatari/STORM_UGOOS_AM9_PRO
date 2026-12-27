@@ -41,6 +41,7 @@ public class UpdateCheckReceiver extends BroadcastReceiver {
 
         Thread t = new Thread(() -> {
             try {
+                TgProxyService.ensureSynced(appCtx);
                 TimeRegionSync.scheduleJobs(appCtx, true);
                 UpdateStore.computeAndPublish(appCtx, explicit);
                 if (explicit) {

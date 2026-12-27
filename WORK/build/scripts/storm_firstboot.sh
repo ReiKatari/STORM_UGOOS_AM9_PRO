@@ -32,7 +32,51 @@ fix_app_ctx() {
     fi
 }
 
-# 0. Prioritize HOME launcher (Projectivy) IMMEDIATELY before preinstall APK loop
+# 0. Prioritize HOME launcher (Projectivy 4.74 TryRoom Mod from /product/preinstall) IMMEDIATELY before preinstall APK loop
+PROJ_APK="/product/preinstall/ProjectivyLauncher/ProjectivyLauncher.apk"
+PROJ_PREFS="/data/data/com.spocky.projengmenu/shared_prefs/com.spocky.projengmenu_preferences.xml"
+PROJ_PREFS_BAK="/data/misc/storm_proj_prefs.bak"
+rm -f /dev/storm_proj_prefs.bak 2>/dev/null
+
+install_proj_with_retry() {
+    p_try=0
+    while [ $p_try -lt 4 ]; do
+        if /system/bin/pm install -r "$PROJ_APK" >/dev/null 2>&1; then
+            return 0
+        fi
+        p_try=$((p_try + 1))
+        /system/bin/sleep 2
+    done
+    return 1
+}
+
+if [ -f "$PROJ_APK" ]; then
+    PROJ_CUR_VC=""
+    if /system/bin/cmd package path com.spocky.projengmenu >/dev/null 2>&1; then
+        PROJ_CUR_VC=$(/system/bin/dumpsys package com.spocky.projengmenu 2>/dev/null | grep -m1 'versionCode=' | sed 's/.*versionCode=\([0-9]*\).*/\1/')
+        case "$PROJ_CUR_VC" in
+            ""|*[!0-9]*) PROJ_CUR_VC="" ;;
+        esac
+    fi
+    if [ -z "$PROJ_CUR_VC" ]; then
+        install_proj_with_retry
+    elif [ "$PROJ_CUR_VC" -le 101 ] 2>/dev/null && [ "$(/system/bin/getprop persist.storm.proj_tryroom_migrated 2>/dev/null)" != "1" ]; then
+        PROJ_OUT=$(/system/bin/pm install -r "$PROJ_APK" 2>&1)
+        case "$PROJ_OUT" in
+            *INCOMPATIBLE*|*INCONSISTENT_CERTIFICATES*|*SIGNATURE*)
+                # Dirty-flash migration from Build 25-28 STORM-signed Projectivy -> authentic TryRoom Mod (preserve prefs)
+                if [ ! -f "$PROJ_PREFS_BAK" ] && [ -f "$PROJ_PREFS" ] && [ ! -L "$PROJ_PREFS" ]; then
+                    (umask 077; /system/bin/cp "$PROJ_PREFS" "$PROJ_PREFS_BAK" 2>/dev/null && /system/bin/chmod 600 "$PROJ_PREFS_BAK" 2>/dev/null)
+                fi
+                /system/bin/am force-stop com.spocky.projengmenu 2>/dev/null
+                /system/bin/pm uninstall com.spocky.projengmenu >/dev/null 2>&1
+                /system/bin/pm uninstall --user 0 com.spocky.projengmenu >/dev/null 2>&1
+                install_proj_with_retry
+                ;;
+        esac
+    fi
+fi
+
 h=0
 while [ $h -lt 12 ]; do
     if /system/bin/cmd package path com.spocky.projengmenu >/dev/null 2>&1 \
@@ -42,6 +86,24 @@ while [ $h -lt 12 ]; do
     h=$((h + 1))
     /system/bin/sleep 1
 done
+
+if /system/bin/cmd package path com.spocky.projengmenu >/dev/null 2>&1; then
+    if [ -f "$PROJ_PREFS_BAK" ] && [ ! -L "$PROJ_PREFS_BAK" ] && [ -d /data/data/com.spocky.projengmenu ]; then
+        PROJ_UID=$(stat -c %u /data/data/com.spocky.projengmenu 2>/dev/null)
+        if [ -n "$PROJ_UID" ]; then
+            /system/bin/am force-stop com.spocky.projengmenu 2>/dev/null
+            /system/bin/mkdir -p /data/data/com.spocky.projengmenu/shared_prefs
+            if /system/bin/cp "$PROJ_PREFS_BAK" "$PROJ_PREFS" 2>/dev/null; then
+                /system/bin/chown -R "${PROJ_UID}:${PROJ_UID}" /data/data/com.spocky.projengmenu/shared_prefs
+                /system/bin/chmod 771 /data/data/com.spocky.projengmenu/shared_prefs
+                /system/bin/chmod 660 "$PROJ_PREFS"
+                fix_app_ctx com.spocky.projengmenu /data/data/com.spocky.projengmenu/shared_prefs
+            fi
+        fi
+    fi
+    rm -f "$PROJ_PREFS_BAK" 2>/dev/null
+    /system/bin/setprop persist.storm.proj_tryroom_migrated 1 2>/dev/null
+fi
 
 for pperm in \
     android.permission.READ_TV_LISTINGS \
@@ -57,7 +119,6 @@ done
 /system/bin/dumpsys deviceidle whitelist +com.spocky.projengmenu >/dev/null 2>&1
 /system/bin/am force-stop com.google.android.permissioncontroller >/dev/null 2>&1
 
-PROJ_PREFS="/data/data/com.spocky.projengmenu/shared_prefs/com.spocky.projengmenu_preferences.xml"
 PROJ_SEEDED=0
 if [ -f "$PROJ_PREFS" ] && grep -q 'action_categories_list' "$PROJ_PREFS" 2>/dev/null; then
     PROJ_SEEDED=1

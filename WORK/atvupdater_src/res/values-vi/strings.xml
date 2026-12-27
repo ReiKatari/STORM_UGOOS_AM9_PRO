@@ -350,4 +350,18 @@
     <string name="fw_notif_title">Cap nhat firmware STORM %1$s</string>
     <string name="fw_notif_text">Mo de cai dat an toan vao khe %1$s</string>
     <string name="ota_msg_ready_reboot_local">Hoan tat! Da cai dat anh OTA cuc bo vao khe %1$s.</string>
+
+    <string name="upd_notif_count">Co ban cap nhat: %1$d (mo STORM Updates)</string>
+    <string name="qs_zapret_state_paused_vpn">tam dung (VPN ngoai dang bat)</string>
+    <string name="qs_card_tg_proxy">Proxy Telegram (MTProto WebSocket)</string>
+    <string name="qs_tg_state_off">TAT - nhan de bat proxy cuc bo 127.0.0.1:1443</string>
+    <string name="qs_tg_state_on">BAT - %1$s:%2$d (ket noi: %3$d)</string>
+    <string name="qs_tg_state_starting">Dang khoi dong proxy 127.0.0.1:1443...</string>
+    <string name="qs_tg_dlg_body">Trang thai: %1$s\nMay chu: %2$s\nCong: %3$d\nBi mat: %4$s\nTuyen: %5$s\n\nNhan Ket noi de tu dong ap dung trong Telegram.</string>
+    <string name="qs_tg_btn_connect">Ket noi trong Telegram</string>
+    <string name="qs_tg_btn_enable">Bat proxy</string>
+    <string name="qs_tg_btn_disable">Tat proxy</string>
+    <string name="qs_tg_no_app">Chua cai Telegram. Hay nhap thu cong 127.0.0.1:1443 va khoa bi mat.</string>
+    <string name="qs_tg_toast_on">Da bat proxy WS Telegram (127.0.0.1:1443)</string>
+    <string name="qs_tg_toast_off">Da tat proxy WS Telegram</string>
 </resources>

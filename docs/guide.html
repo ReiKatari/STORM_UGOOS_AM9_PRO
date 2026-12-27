@@ -398,7 +398,7 @@
             <span class="hv-ico-well">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico-cyan)" fill-opacity="0.20" stroke="var(--ico-cyan)"/><path d="M3 12h18" stroke="var(--ico-sky)"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" stroke="var(--ico-indigo)"/></svg>
             </span>
-            <span class="hv-icon-label-slot"><span class="hv-icon-label">YouTube DPI-обход и VPN AmneziaWG</span></span>
+            <span class="hv-icon-label-slot"><span class="hv-icon-label">Zapret 2 DPI, Telegram WS и VPN</span></span>
           </div>
           <div class="hv-facet-field hv-icon-tile" tabindex="0">
             <span class="hv-ico-well">
@@ -462,6 +462,10 @@
         <div class="hv-facet-field" style="padding:10px 12px">
           <div class="hv-field-label">4. Прошивка образа .img через USB Burning Tool 3.3.4+ или Burn Card Maker</div>
           <div>Распакуйте тома <code>AM9PRO_2.2.0_STORM_CUSTOM_&lt;версия&gt;.7z.001..00N</code> и проверьте SHA-256 по <code>SHA256SUMS.txt</code>. Для обновления поверх STORM с сохранением данных снимите галочки <code>Erase flash</code> и <code>Erase bootloader</code> (оставьте <code>Reset After Burn</code>). Для чистой установки со стока выберите <code>Normal Erase</code> + <code>Reset After Burn</code>, либо запишите <code>.img</code> на microSD через Amlogic Burn Card Maker.</div>
+        </div>
+        <div class="hv-facet-field" style="padding:10px 12px">
+          <div class="hv-field-label">5. Сеть: Zapret 2 (nfqws2), автопауза при VPN и прокси Telegram (127.0.0.1:1443)</div>
+          <div>Встроенный Zapret 2 (<code>nfqws2</code> + Lua) работает из коробки с 5 профилями, исключает российские сайты и UID VPN-приложений, а при запуске внешнего VPN (<code>AmneziaWG</code>, <code>WireGuard</code>, <code>V2Ray</code>, <code>Hiddify</code>, <code>AdGuard VPN</code>) автоматически переходит в паузу (<code>paused_vpn</code>). Для Telegram в Быстрых настройках встроен локальный MTProto-over-WebSocket прокси <code>127.0.0.1:1443</code> с подключением в один клик.</div>
         </div>
       </section>
 

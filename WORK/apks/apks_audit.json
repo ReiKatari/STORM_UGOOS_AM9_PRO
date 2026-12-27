@@ -171,8 +171,8 @@
     "allow_debug_signer": false
   },
   "ProjectivyLauncher.apk": {
-    "size": 11488308,
-    "sha256": "754b13d8ed9cf12d1b42c99c0e79c41a61e4516ec36d0710ce3d8f6283e509fc",
+    "size": 13029884,
+    "sha256": "211446d62896fd86913895c17c30289220adcc5b5cc1f40d86320020554c0746",
     "package": "com.spocky.projengmenu",
     "versionCode": 101,
     "versionName": "4.74",
@@ -183,10 +183,11 @@
     ],
     "zipalign_p4_rc": 0,
     "apksigner_verified": true,
-    "cert_sha256": "f6697bf4082ee97511e4de07863193884a015b7ab5860430321bda1042b0aadd",
-    "cert_dn": "CN=Despesse Mickael, OU=Unknown, O=Unknown, L=Villeurbanne, ST=Unknown, C=FR",
-    "signing_status": "official base (Spocky / Despesse Mickael; firmware installs re-signed ProjectivyLauncher_storm.apk)",
-    "signature_trust": "official",
+    "cert_sha256": "00dab5f09ba1aa2eff972d1c1f5ad14a9172ce09c51c588d10f63bb7fa9f9eb2",
+    "cert_dn": "C=TryRoom",
+    "signing_status": "androidtvbox.ru Premium Mod (TryRoom, unmodified signature, updater-consistent)",
+    "signature_trust": "approved_exception",
+    "exception_reason": "User-approved androidtvbox.ru TryRoom Projectivy Launcher 4.74 Premium Mod; installed unmodified via /product/preinstall so Premium works and STORM Updater updates cleanly from androidtvbox.ru; pinned by cert_sha256.",
     "allow_debug_signer": false
   },
   "SmartTube.apk": {

@@ -350,4 +350,18 @@
     <string name="fw_notif_title">STORM固件更新 %1$s</string>
     <string name="fw_notif_text">打开以安全安装到非活动槽位 %1$s</string>
     <string name="ota_msg_ready_reboot_local">完成! 本地OTA镜像已安装到槽位 %1$s。</string>
+
+    <string name="upd_notif_count">可用更新: %1$d (打开 STORM Updates)</string>
+    <string name="qs_zapret_state_paused_vpn">已暂停 (外部 VPN 运行中)</string>
+    <string name="qs_card_tg_proxy">Telegram 代理 (MTProto WebSocket)</string>
+    <string name="qs_tg_state_off">已关闭 - 点击启用本地代理 127.0.0.1:1443</string>
+    <string name="qs_tg_state_on">已开启 - %1$s:%2$d (连接数: %3$d)</string>
+    <string name="qs_tg_state_starting">正在启动本地代理 127.0.0.1:1443...</string>
+    <string name="qs_tg_dlg_body">状态: %1$s\n服务器: %2$s\n端口: %3$d\n密钥: %4$s\n路由: %5$s\n\n点击连接即可在 Telegram 中自动配置代理。</string>
+    <string name="qs_tg_btn_connect">在 Telegram 中连接</string>
+    <string name="qs_tg_btn_enable">启用代理</string>
+    <string name="qs_tg_btn_disable">禁用代理</string>
+    <string name="qs_tg_no_app">未安装 Telegram 应用。请在客户端手动填写 127.0.0.1:1443 与密钥。</string>
+    <string name="qs_tg_toast_on">已启用 Telegram WS 代理 (127.0.0.1:1443)</string>
+    <string name="qs_tg_toast_off">已禁用 Telegram WS 代理</string>
 </resources>

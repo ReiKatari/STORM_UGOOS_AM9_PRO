@@ -1,10 +1,21 @@
 #!/system/bin/sh
-# Persistent YouTube/SmartTube kernel DPI bypass daemon (bol-van/zapret 72.13 nfqws) + IPC, display, Game Mode, TorrServer & OTA helper (Build __STORM_BUILD_NUM__).
+# Persistent YouTube/SmartTube/General kernel DPI bypass daemon (bol-van/zapret2 v1.0.9 nfqws2 + Lua)
+# + VPN coexistence (UID bypass + auto-pause), IPC, display, Game Mode, TorrServer & OTA helper (Build __STORM_BUILD_NUM__).
 
-NFQWS=/product/bin/nfqws
-HOSTS=/product/etc/zapret/youtube_hosts.txt
-FAKE_TLS=/product/etc/zapret/tls_clienthello_www_google_com.bin
-FAKE_QUIC=/product/etc/zapret/quic_initial_www_google_com.bin
+NFQWS=/product/bin/nfqws2
+ZAPRET_DIR=/product/etc/zapret
+LUA_DIR=$ZAPRET_DIR/lua
+BLOB_DIR=$ZAPRET_DIR/blobs
+LIST_DIR=$ZAPRET_DIR/lists
+LIST_GOOGLE=$LIST_DIR/list-google.txt
+LIST_GENERAL=$LIST_DIR/list-general.txt
+LIST_EXCLUDE=$LIST_DIR/list-exclude.txt
+LIST_QUIC_EXCL=$LIST_DIR/list-quic-exclude.txt
+IPSET_EXCLUDE=$LIST_DIR/ipset-exclude.txt
+BLOB_TLS=$BLOB_DIR/tls_clienthello_www_google_com.bin
+BLOB_TLS3=$BLOB_DIR/tls_clienthello_www_google_com_3.bin
+BLOB_QUIC=$BLOB_DIR/quic_initial_www_google_com.bin
+
 APP_DIR=/data/user/0/com.storm.atvupdater
 [ -d "$APP_DIR" ] || APP_DIR=/data/data/com.storm.atvupdater
 CTL_DIR=$APP_DIR/files
@@ -35,6 +46,8 @@ ACTIVE_PROFILE=""
 NFQ_PID=""
 STATUS_SYNCED=0
 APPLIED_NOQUIC_UIDS=""
+APPLIED_VPN_UIDS=""
+VPN_PAUSED=0
 GAME_STATE="off"
 if [ -f "$GM_STATE_FILE" ] && [ ! -L "$GM_STATE_FILE" ]; then
     SAVED_GM=$(head -c 8 "$GM_STATE_FILE" 2>/dev/null | tr -d '\r\n ')
@@ -43,6 +56,7 @@ fi
 GAME_SYNCED=0
 TORR_STATUS_LAST=""
 NET_UP_PREV=0
+PREV_IFACE_SIG=""
 LOOP_TICK=0
 LAST_NET_CHECK=-60
 LAST_TIME_TRIG=-60
@@ -142,15 +156,101 @@ collect_noquic_uids() {
     for qpkg in org.smarttube.stable org.smarttube.beta com.google.android.youtube.tv; do
         if [ -d "/data/data/$qpkg" ]; then
             quid=$(stat -c %u "/data/data/$qpkg" 2>/dev/null)
-            if [ -n "$quid" ]; then
-                case " $uids " in
-                    *" $quid "*) ;;
-                    *) uids="${uids:+${uids} }${quid}" ;;
-                esac
-            fi
+            case "$quid" in
+                ""|*[!0-9]*) continue ;;
+            esac
+            case " $uids " in
+                *" $quid "*) ;;
+                *) uids="${uids:+${uids} }${quid}" ;;
+            esac
         fi
     done
     echo "$uids"
+}
+
+# Collect UIDs of VPN client apps so their outbound tunnel handshakes NEVER hit NFQUEUE
+collect_vpn_bypass_uids() {
+    vuids=""
+    for vpkg in \
+        org.amnezia.awg \
+        org.amnezia.vpn \
+        com.adguard.vpn \
+        com.v2ray.ang \
+        com.v2raytun.android \
+        app.hiddify.com \
+        org.outline.android.client \
+        de.blinkt.openvpn \
+        com.wireguard.android \
+        moe.nb4a \
+        com.nekobox \
+        io.nekohasekai.sfa \
+        com.happproxy \
+        me.karing.app \
+        com.cloudflare.onedotonedotonedotone \
+        com.protonvpn.android \
+        com.surfshark.vpnclient.android \
+        com.nordvpn.android \
+        com.expressvpn.vpn \
+        org.torproject.android; do
+        if [ -d "/data/data/$vpkg" ]; then
+            vuid=$(stat -c %u "/data/data/$vpkg" 2>/dev/null)
+            case "$vuid" in
+                ""|*[!0-9]*) continue ;;
+            esac
+            case " $vuids " in
+                *" $vuid "*) ;;
+                *) vuids="${vuids:+${vuids} }${vuid}" ;;
+            esac
+        fi
+    done
+    echo "$vuids"
+}
+
+# Returns 0 (true) if an external full-tunnel VPN is UP (wg/awg/ppp, or tun* NOT owned solely by local AdGuard TV)
+is_external_vpn_up() {
+    # Fast-path kernel interface scan (0 forks when no tunnel exists)
+    for vp in /sys/class/net/wg* /sys/class/net/awg* /sys/class/net/ppp*; do
+        [ -d "$vp" ] || continue
+        vstate=$(cat "$vp/operstate" 2>/dev/null | tr -d '\r\n ')
+        [ "$vstate" != "down" ] && return 0
+    done
+
+    HAS_TUN=0
+    for tp in /sys/class/net/tun*; do
+        [ -d "$tp" ] || continue
+        tstate=$(cat "$tp/operstate" 2>/dev/null | tr -d '\r\n ')
+        if [ "$tstate" != "down" ]; then
+            HAS_TUN=1
+            break
+        fi
+    done
+    [ "$HAS_TUN" = "1" ] || return 1
+
+    # tun* is UP: distinguish local AdGuard TV ad-blocker (keep Zapret active) from real VPN clients (auto-pause)
+    ADG_UID=""
+    if [ -d /data/data/com.adguard.android ]; then
+        ADG_UID=$(stat -c %u /data/data/com.adguard.android 2>/dev/null)
+        case "$ADG_UID" in
+            ""|*[!0-9]*) ADG_UID="" ;;
+        esac
+    fi
+    VPN_DUMP=$(/system/bin/dumpsys connectivity 2>/dev/null | grep -B 2 -A 12 'Transports: VPN')
+    if [ -n "$VPN_DUMP" ]; then
+        case "$VPN_DUMP" in
+            *"com.adguard.android"*)
+                return 1
+                ;;
+        esac
+        if [ -n "$ADG_UID" ]; then
+            case "$VPN_DUMP" in
+                *"OwnerUid: ${ADG_UID}"*|*"ownerUid: ${ADG_UID}"*|*"Uid: ${ADG_UID}"*|*"uid=${ADG_UID}"*|*"AdministratorUids: [${ADG_UID}]"*|*"AdministratorUids: [${ADG_UID},"*)
+                    return 1
+                    ;;
+            esac
+        fi
+    fi
+    # Any other tun* VPN (AmneziaWG, WireGuard, V2Ray, Hiddify, AdGuard VPN, OpenVPN, Outline, etc.)
+    return 0
 }
 
 clear_iptables() {
@@ -162,6 +262,13 @@ clear_iptables() {
         done
         "$IPT" -t mangle -F STORM_ZAPRET 2>/dev/null
         "$IPT" -t mangle -X STORM_ZAPRET 2>/dev/null
+
+        n=0
+        while [ $n -lt 16 ] && "$IPT" -t mangle -D OUTPUT -j STORM_ZAPRET_OUT 2>/dev/null; do
+            n=$((n + 1))
+        done
+        "$IPT" -t mangle -F STORM_ZAPRET_OUT 2>/dev/null
+        "$IPT" -t mangle -X STORM_ZAPRET_OUT 2>/dev/null
 
         n=0
         while [ $n -lt 16 ] && "$IPT" -t mangle -D PREROUTING -j STORM_ZAPRET_IN 2>/dev/null; do
@@ -178,17 +285,29 @@ clear_iptables() {
         "$IPT" -t filter -X STORM_ZAPRET_NOQUIC 2>/dev/null
     done
     APPLIED_NOQUIC_UIDS=""
+    APPLIED_VPN_UIDS=""
 }
 
 apply_iptables() {
     prof="$1"
     clear_iptables
     NOQUIC_UIDS=""
-    if [ "$prof" != "4" ]; then
+    if [ "$prof" != "1" ] && [ "$prof" != "4" ]; then
         NOQUIC_UIDS=$(collect_noquic_uids)
     fi
+    VPN_UIDS=$(collect_vpn_bypass_uids)
     for IPT in /system/bin/iptables /system/bin/ip6tables; do
         [ -x "$IPT" ] || continue
+
+        # Mark VPN client apps in mangle OUTPUT so their outbound tunnel handshakes NEVER hit NFQUEUE
+        if [ -n "$VPN_UIDS" ]; then
+            "$IPT" -t mangle -N STORM_ZAPRET_OUT 2>/dev/null || true
+            for VUID in $VPN_UIDS; do
+                "$IPT" -t mangle -A STORM_ZAPRET_OUT -m owner --uid-owner "$VUID" -j MARK --set-xmark "${FWMARK}/${FWMARK}" 2>/dev/null || true
+            done
+            "$IPT" -t mangle -I OUTPUT 1 -j STORM_ZAPRET_OUT 2>/dev/null || true
+        fi
+
         "$IPT" -t mangle -N STORM_ZAPRET 2>/dev/null || true
         "$IPT" -t mangle -A STORM_ZAPRET -o lo -j RETURN
         "$IPT" -t mangle -A STORM_ZAPRET -o tun+ -j RETURN
@@ -196,8 +315,9 @@ apply_iptables() {
         "$IPT" -t mangle -A STORM_ZAPRET -o awg+ -j RETURN
         "$IPT" -t mangle -A STORM_ZAPRET -o ppp+ -j RETURN
         "$IPT" -t mangle -A STORM_ZAPRET -m mark --mark ${FWMARK}/${FWMARK} -j RETURN
+        "$IPT" -t mangle -A STORM_ZAPRET -p tcp --dport 80 -m connbytes --connbytes-dir=original --connbytes-mode=packets --connbytes 1:9 -j NFQUEUE --queue-num ${QNUM} --queue-bypass
         "$IPT" -t mangle -A STORM_ZAPRET -p tcp --dport 443 -m connbytes --connbytes-dir=original --connbytes-mode=packets --connbytes 1:9 -j NFQUEUE --queue-num ${QNUM} --queue-bypass
-        if [ "$prof" = "4" ]; then
+        if [ "$prof" = "1" ] || [ "$prof" = "4" ]; then
             "$IPT" -t mangle -A STORM_ZAPRET -p udp --dport 443 -m connbytes --connbytes-dir=original --connbytes-mode=packets --connbytes 1:4 -j NFQUEUE --queue-num ${QNUM} --queue-bypass
             "$IPT" -t mangle -N STORM_ZAPRET_IN 2>/dev/null || true
             "$IPT" -t mangle -A STORM_ZAPRET_IN -i lo -j RETURN
@@ -205,19 +325,26 @@ apply_iptables() {
             "$IPT" -t mangle -A STORM_ZAPRET_IN -i wg+ -j RETURN
             "$IPT" -t mangle -A STORM_ZAPRET_IN -i awg+ -j RETURN
             "$IPT" -t mangle -A STORM_ZAPRET_IN -i ppp+ -j RETURN
-            "$IPT" -t mangle -A STORM_ZAPRET_IN -p tcp --sport 443 --tcp-flags SYN,ACK SYN,ACK -j NFQUEUE --queue-num ${QNUM} --queue-bypass
+            if [ "$prof" = "1" ]; then
+                "$IPT" -t mangle -A STORM_ZAPRET_IN -p tcp --sport 443 -m connbytes --connbytes-dir=reply --connbytes-mode=packets --connbytes 1:4 -j NFQUEUE --queue-num ${QNUM} --queue-bypass
+            else
+                "$IPT" -t mangle -A STORM_ZAPRET_IN -p tcp --sport 443 --tcp-flags SYN,ACK SYN,ACK -j NFQUEUE --queue-num ${QNUM} --queue-bypass
+            fi
             "$IPT" -t mangle -I PREROUTING 1 -j STORM_ZAPRET_IN
         fi
         "$IPT" -t mangle -I POSTROUTING 1 -j STORM_ZAPRET
 
-        if [ "$prof" != "4" ] && [ -n "$NOQUIC_UIDS" ]; then
+        if [ "$prof" != "1" ] && [ "$prof" != "4" ] && [ -n "$NOQUIC_UIDS" ]; then
             "$IPT" -t filter -N STORM_ZAPRET_NOQUIC 2>/dev/null || true
-            # Never block QUIC inside VPN tunnels (AmneziaWG, WireGuard, AdGuardTV VpnService)
+            # Never block QUIC inside VPN tunnels or for VPN apps
             "$IPT" -t filter -A STORM_ZAPRET_NOQUIC -o lo -j RETURN
             "$IPT" -t filter -A STORM_ZAPRET_NOQUIC -o tun+ -j RETURN
             "$IPT" -t filter -A STORM_ZAPRET_NOQUIC -o wg+ -j RETURN
             "$IPT" -t filter -A STORM_ZAPRET_NOQUIC -o awg+ -j RETURN
             "$IPT" -t filter -A STORM_ZAPRET_NOQUIC -o ppp+ -j RETURN
+            for VUID in $VPN_UIDS; do
+                "$IPT" -t filter -A STORM_ZAPRET_NOQUIC -m owner --uid-owner "$VUID" -j RETURN 2>/dev/null || true
+            done
             for QUID in $NOQUIC_UIDS; do
                 "$IPT" -t filter -A STORM_ZAPRET_NOQUIC -p udp --dport 443 -m owner --uid-owner "$QUID" -j REJECT 2>/dev/null \
                     || "$IPT" -t filter -A STORM_ZAPRET_NOQUIC -p udp --dport 443 -m owner --uid-owner "$QUID" -j DROP 2>/dev/null
@@ -226,16 +353,24 @@ apply_iptables() {
         fi
     done
     APPLIED_NOQUIC_UIDS="$NOQUIC_UIDS"
+    APPLIED_VPN_UIDS="$VPN_UIDS"
 }
 
 check_iptables_intact() {
     prof="$1"
     [ "$prof" != "off" ] || return 0
+    [ "$VPN_PAUSED" = "0" ] || return 0
     if ! /system/bin/iptables -t mangle -C POSTROUTING -j STORM_ZAPRET 2>/dev/null; then
         apply_iptables "$prof"
         return 0
     fi
-    if [ "$prof" = "4" ]; then
+    if [ -n "$APPLIED_VPN_UIDS" ]; then
+        if ! /system/bin/iptables -t mangle -C OUTPUT -j STORM_ZAPRET_OUT 2>/dev/null; then
+            apply_iptables "$prof"
+            return 0
+        fi
+    fi
+    if [ "$prof" = "1" ] || [ "$prof" = "4" ]; then
         if ! /system/bin/iptables -t mangle -C PREROUTING -j STORM_ZAPRET_IN 2>/dev/null; then
             apply_iptables "$prof"
             return 0
@@ -265,13 +400,15 @@ stop_all_nfqws() {
         wait "$NFQ_PID" 2>/dev/null
         NFQ_PID=""
     fi
-    /system/bin/pkill -x nfqws 2>/dev/null
-    w=0
-    while [ $w -lt 8 ] && /system/bin/pgrep -x nfqws >/dev/null 2>&1; do
-        sleep_short
-        w=$((w + 1))
+    for binname in nfqws2 nfqws; do
+        /system/bin/pkill -x "$binname" 2>/dev/null
+        w=0
+        while [ $w -lt 8 ] && /system/bin/pgrep -x "$binname" >/dev/null 2>&1; do
+            sleep_short
+            w=$((w + 1))
+        done
+        /system/bin/pgrep -x "$binname" >/dev/null 2>&1 && /system/bin/pkill -9 -x "$binname" 2>/dev/null
     done
-    /system/bin/pgrep -x nfqws >/dev/null 2>&1 && /system/bin/pkill -9 -x nfqws 2>/dev/null
 }
 
 cleanup_and_exit() {
@@ -295,11 +432,22 @@ start_nfqws() {
 
     if [ "$prof" = "off" ]; then
         clear_iptables
+        VPN_PAUSED=0
         CRASH_COUNT=0
         NEXT_RETRY_TICK=0
         write_status "off" "stopped" "0"
         return 0
     fi
+
+    if is_external_vpn_up; then
+        clear_iptables
+        VPN_PAUSED=1
+        CRASH_COUNT=0
+        NEXT_RETRY_TICK=0
+        write_status "$prof" "paused_vpn" "0"
+        return 0
+    fi
+    VPN_PAUSED=0
 
     if [ ! -x "$NFQWS" ]; then
         clear_iptables
@@ -323,34 +471,70 @@ start_nfqws() {
 
     case "$prof" in
         2)
-            "$NFQWS" --uid=$NFQ_UID --qnum=$QNUM --dpi-desync-fwmark=$FWMARK \
-                --filter-tcp=443 --hostlist="$HOSTS" --ip-id=zero \
-                --dpi-desync=multisplit --dpi-desync-split-pos=1,sniext+1 --dpi-desync-split-seqovl=681 --dpi-desync-split-seqovl-pattern="$FAKE_TLS" \
+            "$NFQWS" --uid=$NFQ_UID --qnum=$QNUM --fwmark=$FWMARK \
+                --blob=tls_google:@"$BLOB_TLS" \
+                --lua-init=@"$LUA_DIR/zapret-lib.lua" --lua-init=@"$LUA_DIR/zapret-antidpi.lua" \
+                --ipset-exclude="$IPSET_EXCLUDE" --hostlist-exclude="$LIST_EXCLUDE" \
+                --filter-tcp=80,443 --hostlist="$LIST_GOOGLE" --hostlist="$LIST_GENERAL" \
+                --payload=tls_client_hello,http_req \
+                --lua-desync=multisplit:pos=1,sniext+1:seqovl=681:seqovl_pattern=tls_google:ip_id=zero \
                 >/dev/null 2>"$ERR_OUT" &
             ;;
         3)
-            "$NFQWS" --uid=$NFQ_UID --qnum=$QNUM --dpi-desync-fwmark=$FWMARK \
-                --filter-tcp=443 --hostlist="$HOSTS" --ip-id=zero \
-                --dpi-desync=fake,multidisorder --dpi-desync-split-pos=1,midsld --dpi-desync-fooling=badseq,badsum --dpi-desync-badseq-increment=0 --dpi-desync-repeats=6 --dpi-desync-fake-tls="$FAKE_TLS" --dpi-desync-fake-tls-mod=rnd,dupsid,sni=www.google.com \
+            "$NFQWS" --uid=$NFQ_UID --qnum=$QNUM --fwmark=$FWMARK \
+                --blob=tls_google:@"$BLOB_TLS" \
+                --lua-init=@"$LUA_DIR/zapret-lib.lua" --lua-init=@"$LUA_DIR/zapret-antidpi.lua" \
+                --ipset-exclude="$IPSET_EXCLUDE" --hostlist-exclude="$LIST_EXCLUDE" \
+                --filter-tcp=80,443 --hostlist="$LIST_GOOGLE" --hostlist="$LIST_GENERAL" \
+                --payload=tls_client_hello,http_req \
+                --lua-desync=fake:blob=tls_google:repeats=6:tcp_seq=-10000:badsum:tls_mod=rnd,dupsid,sni=www.google.com \
+                --lua-desync=multidisorder:pos=1,midsld:ip_id=zero \
                 >/dev/null 2>"$ERR_OUT" &
             ;;
         4)
-            "$NFQWS" --uid=$NFQ_UID --qnum=$QNUM --dpi-desync-fwmark=$FWMARK \
-                --filter-tcp=443 --hostlist="$HOSTS" --ip-id=zero \
-                --dpi-desync=fake,fakedsplit --dpi-desync-split-pos=1,midsld --dpi-desync-autottl=2 --dpi-desync-fooling=md5sig,badseq --dpi-desync-badseq-increment=10000000 --dpi-desync-repeats=6 --dpi-desync-fake-tls="$FAKE_TLS" --dpi-desync-fake-tls-mod=rnd,dupsid,sni=www.google.com \
-                --new --filter-udp=443 --hostlist="$HOSTS" --dpi-desync=fake --dpi-desync-cutoff=n2 --dpi-desync-repeats=6 --dpi-desync-fake-quic="$FAKE_QUIC" \
+            "$NFQWS" --uid=$NFQ_UID --qnum=$QNUM --fwmark=$FWMARK \
+                --blob=tls_google:@"$BLOB_TLS" --blob=quic_google:@"$BLOB_QUIC" \
+                --lua-init=@"$LUA_DIR/zapret-lib.lua" --lua-init=@"$LUA_DIR/zapret-antidpi.lua" \
+                --lua-init=@"$LUA_DIR/quic-upgrade.lua" \
+                --template=h --ipset-exclude="$IPSET_EXCLUDE" --hostlist-exclude="$LIST_EXCLUDE" \
+                --new --filter-tcp=80,443 --hostlist="$LIST_GOOGLE" --hostlist="$LIST_GENERAL" \
+                --import=h --payload=tls_client_hello,http_req \
+                --lua-desync=fake:blob=tls_google:repeats=6:ip_autottl=-2,3-20:tcp_md5:tcp_seq=-10000:tls_mod=rnd,dupsid,sni=www.google.com \
+                --lua-desync=fakedsplit:pos=1,midsld:ip_id=zero \
+                --new --filter-udp=443 --hostlist="$LIST_GOOGLE" --hostlist="$LIST_GENERAL" \
+                --import=h --hostlist-exclude="$LIST_QUIC_EXCL" --payload=quic_initial \
+                --lua-desync=fake:blob=quic_google:repeats=6 --lua-desync=quic_upgrade \
                 >/dev/null 2>"$ERR_OUT" &
             ;;
         5)
-            "$NFQWS" --uid=$NFQ_UID --qnum=$QNUM --dpi-desync-fwmark=$FWMARK \
-                --filter-tcp=443 --hostlist="$HOSTS" --ip-id=zero \
-                --dpi-desync=hostfakesplit --dpi-desync-hostfakesplit-midhost=midsld --dpi-desync-hostfakesplit-mod=host=www.google.com --dpi-desync-fooling=badseq --dpi-desync-badseq-increment=10000000 --dpi-desync-repeats=2 \
+            "$NFQWS" --uid=$NFQ_UID --qnum=$QNUM --fwmark=$FWMARK \
+                --lua-init=@"$LUA_DIR/zapret-lib.lua" --lua-init=@"$LUA_DIR/zapret-antidpi.lua" \
+                --ipset-exclude="$IPSET_EXCLUDE" --hostlist-exclude="$LIST_EXCLUDE" \
+                --filter-tcp=80,443 --hostlist="$LIST_GOOGLE" --hostlist="$LIST_GENERAL" \
+                --payload=tls_client_hello,http_req \
+                --lua-desync=hostfakesplit:midhost=midsld:host=www.google.com:tcp_seq=-10000:repeats=2:ip_id=zero \
                 >/dev/null 2>"$ERR_OUT" &
             ;;
         *)
-            "$NFQWS" --uid=$NFQ_UID --qnum=$QNUM --dpi-desync-fwmark=$FWMARK \
-                --filter-tcp=443 --hostlist="$HOSTS" --ip-id=zero \
-                --dpi-desync=fake,multisplit --dpi-desync-split-pos=1,sniext+1 --dpi-desync-split-seqovl=681 --dpi-desync-split-seqovl-pattern="$FAKE_TLS" --dpi-desync-fooling=badseq --dpi-desync-badseq-increment=10000000 --dpi-desync-repeats=6 --dpi-desync-fake-tls="$FAKE_TLS" --dpi-desync-fake-tls-mod=rnd,dupsid,sni=www.google.com \
+            # Profile 1 (Auto): zapret2 v1.0.9 Lua strategy (GooglevideoWS wssize 1:6 + DomainQuic + YoutubeTLS + DomainTLS)
+            "$NFQWS" --uid=$NFQ_UID --qnum=$QNUM --fwmark=$FWMARK --ipcache-hostname=1 \
+                --blob=tls_google:@"$BLOB_TLS" --blob=tls_google3:@"$BLOB_TLS3" --blob=quic_google:@"$BLOB_QUIC" \
+                --lua-init=@"$LUA_DIR/zapret-lib.lua" --lua-init=@"$LUA_DIR/zapret-antidpi.lua" \
+                --lua-init=@"$LUA_DIR/quic-upgrade.lua" \
+                --template=h --ipset-exclude="$IPSET_EXCLUDE" --hostlist-exclude="$LIST_EXCLUDE" \
+                --new --name=GooglevideoWS --filter-tcp=443 --hostlist-domains=googlevideo.com \
+                --payload=all --in-range=-s1 \
+                --lua-desync=wssize:wsize=1:scale=6 \
+                --payload=tls_client_hello --lua-desync=multidisorder:pos=1,midsld-1:ip_id=zero \
+                --new --name=DomainQuic --filter-udp=443 --hostlist="$LIST_GENERAL" --hostlist="$LIST_GOOGLE" \
+                --import=h --hostlist-exclude="$LIST_QUIC_EXCL" --payload=quic_initial \
+                --lua-desync=fake:blob=quic_google:repeats=6 --lua-desync=quic_upgrade \
+                --new --name=YoutubeTLS --filter-tcp=443 --hostlist="$LIST_GOOGLE" \
+                --import=h --payload=tls_client_hello \
+                --lua-desync=multisplit:pos=2,sld+2,midsld+2,endhost-3:seqovl=600:seqovl_pattern=tls_google3:ip_id=zero \
+                --new --name=DomainTLS --filter-tcp=80,443 --hostlist="$LIST_GENERAL" \
+                --import=h --payload=tls_client_hello,http_req \
+                --lua-desync=multisplit:pos=2,sld+2,midsld+2,endhost-3:seqovl=600:seqovl_pattern=tls_google3:ip_id=zero \
                 >/dev/null 2>"$ERR_OUT" &
             ;;
     esac
@@ -662,14 +846,7 @@ handle_game_mode_request() {
                 esac
             fi
             if [ -w "$GPU_DIR/min_freq" ]; then
-                REQ_MIN=800000000
-                if [ -r "$GPU_DIR/max_freq" ]; then
-                    GPU_MAX=$(tr -d '\r\n ' < "$GPU_DIR/max_freq" 2>/dev/null)
-                    case "$GPU_MAX" in
-                        ""|*[!0-9]*) ;;
-                        *) [ "$REQ_MIN" -gt "$GPU_MAX" ] && REQ_MIN="$GPU_MAX" ;;
-                    esac
-                fi
+                REQ_MIN=$(clamp_gpu_boost_freq)
                 echo "$REQ_MIN" > "$GPU_DIR/min_freq" 2>/dev/null
             fi
             [ -w /dev/cpuctl/top-app/cpu.uclamp.min ] && echo 65 > /dev/cpuctl/top-app/cpu.uclamp.min 2>/dev/null
@@ -770,7 +947,7 @@ check_network_time_sync() {
             [ "$NET_UP_PREV" = "0" ] && DO_SYNC=1
             PREV_IFACE_SIG="$CUR_IFACE_SIG"
             tune_usb_net_interfaces
-            [ -n "$ACTIVE_PROFILE" ] && [ "$ACTIVE_PROFILE" != "off" ] && check_iptables_intact "$ACTIVE_PROFILE"
+            [ -n "$ACTIVE_PROFILE" ] && [ "$ACTIVE_PROFILE" != "off" ] && [ "$VPN_PAUSED" = "0" ] && check_iptables_intact "$ACTIVE_PROFILE"
         elif [ -n "$NOW_S" ] && [ "$NOW_S" -le 1790000000 ] && [ $((LOOP_TICK - LAST_TIME_TRIG)) -ge 30 ]; then
             DO_SYNC=1
         fi
@@ -817,26 +994,52 @@ while true; do
         if [ -d "$APP_DIR" ]; then
             STATUS_SYNCED=1
         fi
-    elif [ "$ACTIVE_PROFILE" != "off" ] && { [ -z "$NFQ_PID" ] || ! kill -0 "$NFQ_PID" 2>/dev/null || grep -q "^State:.*Z" "/proc/$NFQ_PID/status" 2>/dev/null; }; then
-        if [ "$LOOP_TICK" -ge "$NEXT_RETRY_TICK" ]; then
-            start_nfqws "$ACTIVE_PROFILE"
-            if [ -d "$APP_DIR" ]; then
-                STATUS_SYNCED=1
+    elif [ "$ACTIVE_PROFILE" != "off" ]; then
+        if is_external_vpn_up; then
+            if [ "$VPN_PAUSED" = "0" ]; then
+                stop_all_nfqws
+                clear_iptables
+                VPN_PAUSED=1
+                write_status "$ACTIVE_PROFILE" "paused_vpn" "0"
+                [ -d "$APP_DIR" ] && STATUS_SYNCED=1
+            fi
+        else
+            if [ "$VPN_PAUSED" = "1" ]; then
+                VPN_PAUSED=0
+                CRASH_COUNT=0
+                NEXT_RETRY_TICK=0
+                start_nfqws "$ACTIVE_PROFILE"
+                [ -d "$APP_DIR" ] && STATUS_SYNCED=1
+            elif [ -z "$NFQ_PID" ] || ! kill -0 "$NFQ_PID" 2>/dev/null || grep -q "^State:.*Z" "/proc/$NFQ_PID/status" 2>/dev/null; then
+                if [ "$LOOP_TICK" -ge "$NEXT_RETRY_TICK" ]; then
+                    start_nfqws "$ACTIVE_PROFILE"
+                    if [ -d "$APP_DIR" ]; then
+                        STATUS_SYNCED=1
+                    fi
+                fi
+            elif [ $((LOOP_TICK - LAST_IPT_CHECK)) -ge 20 ]; then
+                LAST_IPT_CHECK=$LOOP_TICK
+                check_iptables_intact "$ACTIVE_PROFILE"
+                if [ $((LOOP_TICK - LAST_UID_CHECK)) -ge 10 ]; then
+                    LAST_UID_CHECK=$LOOP_TICK
+                    NEED_REAPPLY=0
+                    CUR_VPN_UIDS=$(collect_vpn_bypass_uids)
+                    [ "$CUR_VPN_UIDS" != "$APPLIED_VPN_UIDS" ] && NEED_REAPPLY=1
+                    if [ "$ACTIVE_PROFILE" != "1" ] && [ "$ACTIVE_PROFILE" != "4" ]; then
+                        CUR_NOQUIC_UIDS=$(collect_noquic_uids)
+                        [ "$CUR_NOQUIC_UIDS" != "$APPLIED_NOQUIC_UIDS" ] && NEED_REAPPLY=1
+                    fi
+                    [ "$NEED_REAPPLY" = "1" ] && apply_iptables "$ACTIVE_PROFILE"
+                fi
             fi
         fi
-    elif [ "$ACTIVE_PROFILE" != "off" ] && [ $((LOOP_TICK - LAST_IPT_CHECK)) -ge 20 ]; then
-        LAST_IPT_CHECK=$LOOP_TICK
-        check_iptables_intact "$ACTIVE_PROFILE"
-        if [ "$ACTIVE_PROFILE" != "4" ] && [ $((LOOP_TICK - LAST_UID_CHECK)) -ge 10 ]; then
-            LAST_UID_CHECK=$LOOP_TICK
-            CUR_NOQUIC_UIDS=$(collect_noquic_uids)
-            if [ "$CUR_NOQUIC_UIDS" != "$APPLIED_NOQUIC_UIDS" ]; then
-                apply_iptables "$ACTIVE_PROFILE"
-            fi
-        fi
-    elif [ "$STATUS_SYNCED" = "0" ] && [ -d "$APP_DIR" ]; then
+    fi
+
+    if [ "$STATUS_SYNCED" = "0" ] && [ -d "$APP_DIR" ]; then
         if [ "$ACTIVE_PROFILE" = "off" ]; then
             write_status "off" "stopped" "0"
+        elif [ "$VPN_PAUSED" = "1" ]; then
+            write_status "$ACTIVE_PROFILE" "paused_vpn" "0"
         elif [ -n "$NFQ_PID" ] && kill -0 "$NFQ_PID" 2>/dev/null; then
             write_status "$ACTIVE_PROFILE" "running" "$NFQ_PID"
         else

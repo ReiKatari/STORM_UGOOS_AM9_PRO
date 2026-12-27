@@ -1,5 +1,9 @@
 package com.storm.atvupdater;
 
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
 import android.content.ComponentName;
@@ -24,6 +28,8 @@ public final class UpdateStore {
     private static final String KEY_BADGE_INSTALLED = "badge_installed_count";
     private static final String KEY_BADGE_TS = "badge_updated_at";
     private static final String PROJECTIVY_PKG = "com.spocky.projengmenu";
+    private static final String NOTIF_CHANNEL_UPDATES = "storm_app_updates";
+    private static final int NOTIF_ID_UPDATES = 9103;
 
     public static final int JOB_ID_PERIODIC = 9001;
     public static final int JOB_ID_ONESHOT = 9002;
@@ -83,6 +89,39 @@ public final class UpdateStore {
             intent.putExtra(EXTRA_INSTALLED, safeInstalled);
             intent.putExtra(EXTRA_UPDATED_AT, now);
             ctx.sendBroadcast(intent);
+        } catch (Throwable ignored) {
+        }
+
+        syncUpdateNotification(ctx, safeCount);
+    }
+
+    private static void syncUpdateNotification(Context ctx, int count) {
+        try {
+            NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            if (count <= 0) {
+                nm.cancel(NOTIF_ID_UPDATES);
+                return;
+            }
+            NotificationChannel ch = new NotificationChannel(
+                    NOTIF_CHANNEL_UPDATES,
+                    ctx.getString(R.string.app_name),
+                    NotificationManager.IMPORTANCE_LOW);
+            ch.setShowBadge(true);
+            nm.createNotificationChannel(ch);
+            Intent it = new Intent(ctx, MainActivity.class);
+            it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent pi = PendingIntent.getActivity(
+                    ctx, NOTIF_ID_UPDATES, it,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            Notification n = new Notification.Builder(ctx, NOTIF_CHANNEL_UPDATES)
+                    .setSmallIcon(R.drawable.ic_launcher)
+                    .setContentTitle(ctx.getString(R.string.app_name))
+                    .setContentText(ctx.getString(R.string.upd_notif_count, count))
+                    .setContentIntent(pi)
+                    .setAutoCancel(true)
+                    .build();
+            nm.notify(NOTIF_ID_UPDATES, n);
         } catch (Throwable ignored) {
         }
     }

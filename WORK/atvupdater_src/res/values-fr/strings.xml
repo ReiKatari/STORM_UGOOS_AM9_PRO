@@ -350,4 +350,18 @@
     <string name="fw_notif_title">Mise a jour firmware STORM %1$s</string>
     <string name="fw_notif_text">Ouvrir pour installer dans le slot inactif %1$s</string>
     <string name="ota_msg_ready_reboot_local">Termine! Image OTA locale installee dans le slot %1$s.</string>
+
+    <string name="upd_notif_count">Mises a jour disponibles : %1$d (ouvrir STORM Updates)</string>
+    <string name="qs_zapret_state_paused_vpn">en pause (VPN externe actif)</string>
+    <string name="qs_card_tg_proxy">Proxy Telegram (MTProto WebSocket)</string>
+    <string name="qs_tg_state_off">DESACTIVE - appuyer pour lancer 127.0.0.1:1443</string>
+    <string name="qs_tg_state_on">ACTIVE - %1$s:%2$d (connexions : %3$d)</string>
+    <string name="qs_tg_state_starting">Demarrage du proxy local 127.0.0.1:1443...</string>
+    <string name="qs_tg_dlg_body">Statut : %1$s\nServeur : %2$s\nPort : %3$d\nSecret : %4$s\nRoute : %5$s\n\nAppuyez sur Connecter pour configurer Telegram automatiquement.</string>
+    <string name="qs_tg_btn_connect">Connecter dans Telegram</string>
+    <string name="qs_tg_btn_enable">Activer le proxy</string>
+    <string name="qs_tg_btn_disable">Desactiver le proxy</string>
+    <string name="qs_tg_no_app">Telegram non installe. Saisissez 127.0.0.1:1443 et le secret manuellement.</string>
+    <string name="qs_tg_toast_on">Proxy WS Telegram active (127.0.0.1:1443)</string>
+    <string name="qs_tg_toast_off">Proxy WS Telegram desactive</string>
 </resources>

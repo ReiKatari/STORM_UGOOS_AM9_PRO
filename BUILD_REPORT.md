@@ -1,50 +1,49 @@
-# STORM UGOOS AM9 PRO - Build 28 (2.2.28) Report
+# STORM UGOOS AM9 PRO - Build 29 (2.2.29) Report
 
 - **Device**: Ugoos AM9 Pro (Amlogic S905X5-J, Android 14 / API 34)
-- **Version**: `2.2.28` (Build `28`, PQ Epoch `28`)
+- **Version**: `2.2.29` (Build `29`, PQ Epoch `29`)
 - **Design System**: `STORM HYPER VELVET 2.0.0` (16 canonical STORM languages + RTL)
 - **OTA Compatibility**: Virtual A/B CrAU v2, RSA-2048 STORM-only `otacerts.zip` (`min_build_num = 25`)
-- **Raw Burn Image**: `AM9PRO_2.2.0_STORM_CUSTOM.img` (1,937,552,624 B, SHA-256 `695ae53e223a80709be2a4095bac51d670a18ee375f6305a14e5df499433c03e`)
+- **Raw Burn Image**: `AM9PRO_2.2.0_STORM_CUSTOM.img` (1,939,621,104 B, SHA-256 `2e4c0241aa3782e586124e971c6e8d19617089ce0d34dd1187ff5a4aa453c3c8`)
 
-## Highlights (2.2.28)
-Сборка 28 (2.2.28):
-- Исправлен критический баг Toybox SELinux (chcon --reference заменен на stat -L -c '%C' + chcon) в storm_ota.sh, storm_zapret.sh, storm_firstboot.sh и storm_delayed.sh, из-за которого StormUpdater не мог прочитать ota_status.json и прерывал OTA по таймауту
-- Добавлена автономная установка OTA с USB-флешки или внутренней памяти (Download / Documents / STORM_OTA, включая файлы из LocalSend) без интернета: поддержка как целого .bin, так и частей .bin.001..004 с автопроверкой CrAU v2 и RSA-2048
-- Добавлен выбор зеркала OTA (Авто: STORM GAMES WORLD -> GitHub -> jsDelivr CDN, сначала GitHub, только SGW, только GitHub/CDN) и поддержка своего HTTPS URL манифеста
-- Добавлена встроенная диагностика OTA (версия, слот, otacerts.zip, место на /data, ошибки сети и хвост ota_debug.log) и подробный вывод причин сетевых ошибок
-- Автоматическая синхронизация часов при TLS-ошибке, добавлен release-assets.githubusercontent.com в Zapret, исправлена проверка старых сборок (<2.2.25) с инструкцией обновления через USB
-- Усилен storm_ota.sh: проверка boot_id вместо wall-clock, per-PID rc/FIFO и остановка update_engine_client при отмене, --reset_status перед --update, MERGE_TIMEOUT=180с, исправлен парсер экспоненциального прогресса (1e-05)
-- Добавлен ПК-инструмент push_ota_adb.py для установки Virtual A/B OTA по ADB/Wi-Fi без потери пользовательских данных
+## Highlights (2.2.29)
+Сборка 29 (2.2.29):
+- Восстановлен Projectivy Launcher 4.74 Premium Mod (TryRoom с androidtvbox.ru) без переподписи и системной блокировки: Premium активен из коробки, обновления через STORM Обновления и с androidtvbox.ru работают штатно, при грязном обновлении настройки лаунчера сохраняются
+- Полное обновление DPI-обхода на Zapret 2 (bol-van/zapret2 v1.0.9 nfqws2 + Lua): проверенный профиль GooglevideoWS (wssize 1:6) + DomainQuic (quic_upgrade) + YoutubeTLS/DomainTLS (multisplit seqovl=600) + списки 209/37 доменов и 151 российских исключений (банки, Госуслуги, VK, Ozon, WB, Яндекс, Кинопоиск, Rutube, STORM)
+- Исправлена совместимость со встроенными и внешними VPN (AmneziaWG, AdGuard VPN, WireGuard, V2Ray/Hiddify/Outline/OpenVPN): исключение UID VPN-приложений в mangle OUTPUT + автоматическая пауза Zapret (paused_vpn) при активном внешнем VPN-туннеле и автовозобновление после отключения
+- Встроен нативный прокси Telegram MTProto-over-WebSocket (Flowseal/tg-ws-proxy 1.12.0, 127.0.0.1:1443, шлюз 149.154.167.220:443 /apiws + 20 резервных узлов Cloudflare WS + прямое TCP) прямо в STORM Обновления с подключением в один клик из Быстрых настроек
+- Обновлен StormUpdater до 1.0.19: карточка прокси Telegram, статус паузы Zapret при VPN, системные уведомления о доступных обновлениях для строки состояния Projectivy без модификации APK лаунчера
 
 ## PC Flash Archive Volumes (USB Burning Tool / Burn Card Maker)
 | File | Size | SHA-256 |
 | :--- | ---: | :--- |
-| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.28.7z.001` | 398,458,880 B | `c90e345b4c80aea34eac732bcc7734011b9fc5e25b12a586c802b4b6230a3026` |
-| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.28.7z.002` | 398,458,880 B | `5586658fc91f7fa07947c473bba323076d55a5dd54d08c98ab89f74fb2f1017c` |
-| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.28.7z.003` | 398,458,880 B | `560104973794a14255e101da4d53bf37d617d48034057472a79f18e9f9948ad1` |
-| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.28.7z.004` | 155,919,147 B | `e97be7e0c55a9ebb59cd92bcc4c46d3ed2491abb9bf5864a0d1019e80a2feb4c` |
+| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.29.7z.001` | 398,458,880 B | `567d552aeaa1202074612534e266fe352417dba4d2ce03d7976a9c54f0ef9ef0` |
+| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.29.7z.002` | 398,458,880 B | `550fef3396cc9bb5beb349d4e9469289ae2791fce643cd7bdedf878689aa8847` |
+| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.29.7z.003` | 398,458,880 B | `74f6dba2b9ef5ea65fa8adca765913402d3a6ac546fb014693c9edaa64921733` |
+| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.29.7z.004` | 157,702,319 B | `45eca6a783c6f5e49d616d2bd0b9121c65a3573fde4306e979bf675de0b62932` |
 
 ## Virtual A/B OTA Payload Parts (Auto-OTA / USB Local OTA / ADB Pusher)
 | File | Size | SHA-256 |
 | :--- | ---: | :--- |
-| `STORM_AM9PRO_OTA_2.2.28.bin.001` | 367,001,600 B | `d4e0b1773c56e02d67cedd2a5c7c90e20a0c4e10c100674fcb016f5a210347d4` |
-| `STORM_AM9PRO_OTA_2.2.28.bin.002` | 367,001,600 B | `9341c41777a6a5081dba4c98c5c8c53b01507ee0324c3e24a0d470512c8e8250` |
-| `STORM_AM9PRO_OTA_2.2.28.bin.003` | 367,001,600 B | `e852d30af61abcf173d9eaed909d407d31fabe705c6711a230cb92eec33d4f51` |
-| `STORM_AM9PRO_OTA_2.2.28.bin.004` | 302,870,611 B | `1663bbe92b1182e263252cd928e173d0830a4c8a776d5ac04c6a2f30073049a8` |
+| `STORM_AM9PRO_OTA_2.2.29.bin.001` | 367,001,600 B | `3bcf5caafc5341beb41d60ffd10662ca0ac697918242c4a16f419b5a8fe5211a` |
+| `STORM_AM9PRO_OTA_2.2.29.bin.002` | 367,001,600 B | `786709643d1549bc2674ea5d9b9747162acab0375335511c2473ece2eb44d4ed` |
+| `STORM_AM9PRO_OTA_2.2.29.bin.003` | 367,001,600 B | `5ba1a1afc259b3f6ad87a63ce643d44667405f2a5461c5645aaaded65df13b4a` |
+| `STORM_AM9PRO_OTA_2.2.29.bin.004` | 304,722,856 B | `f604cc9c1f8c2c798411eabe349bd8d40dff9cf5c2390583e6736ad80c3bc731` |
 
 ## CrAU v2 Payload Properties
 ```text
-FILE_HASH=PP/mrrIJG/NqI3OyFjAmrJ5tNefacibrhCV54FfQ3m0=
-FILE_SIZE=1403875411
-METADATA_HASH=zOIJhpsfYM5O4CrAi3g0wdCVAp8qNYdpinbHPf9sAOY=
-METADATA_SIZE=52213
+FILE_HASH=f7RhKzQWhllMngbhaCNb/ylUszfWkcppYYBvulnjmps=
+FILE_SIZE=1405727656
+METADATA_HASH=RLEXGcdxIlZD0v0qeQuJPLkoSw6JqzPho7liOzO83Ps=
+METADATA_SIZE=52270
 ```
 
 ## Verification Gates
-- Independent STORM TEAM AppSec & SRE Verifiers: `PASS` (0 P0, 0 P1, 0 dropped P2)
-- `storm_ota.sh` Linux `sh -n` + CrAU/scientific-progress/spaced-USB runtime tests: `PASS`
-- `suite_unit_tests.py`: `PASS`
-- `fetch_and_audit_apks.py --verify`: `PASS`
+- Independent STORM TEAM AppSec & SRE Verifiers: `PASS` (0 P0, 0 P1, 0 P2 remaining after remediation)
+- `nfqws2 v1.0.9 --dry-run` (all 5 Lua profiles) + `sh -n` (all 6 `storm_*.sh`): `PASS`
+- Live Telegram WS probe (`149.154.167.220:443 /apiws` `*.web.telegram.org`): `HTTP 101 Switching Protocols`
+- `suite_unit_tests.py` + `audit-design --strict` (STORM HYPER VELVET 2.0.0): `PASS` (0 DRIFT)
+- `fetch_and_audit_apks.py --verify`: `PASS` (15/15 APKs incl. TryRoom 4.74 Projectivy Mod pinned)
 - `roundtrip_verify.py`: `PASS` (8/8 dynamic + `odm_ext_a` + Burn 2)
 - `build_ota_payload.py build`: `OTA_PAYLOAD_VERIFY_OK` (13/13 partitions, RSA metadata + payload verified)
 - `7zr t`: `Everything is Ok`

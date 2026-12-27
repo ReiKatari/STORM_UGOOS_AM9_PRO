@@ -350,4 +350,18 @@
     <string name="fw_notif_title">تحديث نظام STORM %1$s</string>
     <string name="fw_notif_text">افتح للتثبيت الآمن في الفتحة %1$s</string>
     <string name="ota_msg_ready_reboot_local">تم! تم تثبيت صورة OTA المحلية في الفتحة %1$s.</string>
+
+    <string name="upd_notif_count">التحديثات المتاحة: %1$d (افتح STORM Updates)</string>
+    <string name="qs_zapret_state_paused_vpn">متوقف مؤقتا (VPN خارجي نشط)</string>
+    <string name="qs_card_tg_proxy">وكيل تيليجرام (MTProto WebSocket)</string>
+    <string name="qs_tg_state_off">متوقف - اضغط لتشغيل الوكيل 127.0.0.1:1443</string>
+    <string name="qs_tg_state_on">نشط - %1$s:%2$d (الاتصالات: %3$d)</string>
+    <string name="qs_tg_state_starting">جار تشغيل الوكيل المحلي 127.0.0.1:1443...</string>
+    <string name="qs_tg_dlg_body">الحالة: %1$s\nالخادم: %2$s\nالمنفذ: %3$d\nالسر: %4$s\nالمسار: %5$s\n\nاضغط على اتصال لتطبيق الإعداد تلقائيا في تيليجرام.</string>
+    <string name="qs_tg_btn_connect">اتصال في تيليجرام</string>
+    <string name="qs_tg_btn_enable">تفعيل الوكيل</string>
+    <string name="qs_tg_btn_disable">تعطيل الوكيل</string>
+    <string name="qs_tg_no_app">تطبيق تيليجرام غير مثبت. أدخل 127.0.0.1:1443 والسر يدويا.</string>
+    <string name="qs_tg_toast_on">تم تفعيل وكيل تيليجرام (127.0.0.1:1443)</string>
+    <string name="qs_tg_toast_off">تم تعطيل وكيل تيليجرام</string>
 </resources>

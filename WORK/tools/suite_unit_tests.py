@@ -155,7 +155,66 @@ class TestScriptsThermalOtaAndSecurity(unittest.TestCase):
         self.assertIn("autosuspend_delay_ms", z)
         self.assertIn("/sys/class/net/wlan*", z)
         self.assertIn("STORM_ZAPRET_IN", z)
+        self.assertIn("STORM_ZAPRET_OUT", z)
         self.assertIn("ip6tables", z)
+        # Build 29: Zapret 2 (nfqws2) + VPN coexistence (UID bypass + paused_vpn)
+        self.assertIn("/product/bin/nfqws2", z)
+        self.assertIn("--fwmark=$FWMARK", z)
+        self.assertNotIn("--dpi-desync-fwmark", z)
+        self.assertIn("collect_vpn_bypass_uids", z)
+        self.assertIn("is_external_vpn_up", z)
+        self.assertIn("paused_vpn", z)
+        self.assertIn("wssize:wsize=1:scale=6", z)
+        self.assertIn("quic_upgrade", z)
+
+        z2_lists = WORK_DIR / "build" / "zapret2" / "lists"
+        self.assertIn("release-assets.githubusercontent.com", (z2_lists / "list-general.txt").read_text(encoding="utf-8"))
+        self.assertIn("googlevideo.com", (z2_lists / "list-google.txt").read_text(encoding="utf-8"))
+        excl = (z2_lists / "list-exclude.txt").read_text(encoding="utf-8")
+        self.assertIn("stormgamesworld.ru", excl)
+        self.assertIn("androidtvbox.ru", excl)
+        self.assertIn("kws2.web.telegram.org", excl)
+        ipex = (z2_lists / "ipset-exclude.txt").read_text(encoding="utf-8")
+        self.assertIn("149.154.167.220/32", ipex)
+
+    def test_projectivy_tryroom_unblocked_and_tg_ws_proxy(self):
+        # Build 29: Projectivy Launcher must be authentic TryRoom 4.74 Mod in /preinstall & updatable via StormUpdater
+        audit = json.loads((WORK_DIR / "apks" / "apks_audit.json").read_text(encoding="utf-8"))
+        pj = audit["ProjectivyLauncher.apk"]
+        self.assertEqual(pj["package"], "com.spocky.projengmenu")
+        self.assertEqual(pj["cert_dn"], "C=TryRoom")
+        self.assertEqual(pj["cert_sha256"], "00dab5f09ba1aa2eff972d1c1f5ad14a9172ce09c51c588d10f63bb7fa9f9eb2")
+        self.assertEqual(pj["signature_trust"], "approved_exception")
+        self.assertIn("/preinstall/ProjectivyLauncher", bcf.BASE_ADD_DIRS["product_a"])
+        self.assertNotIn("/app/ProjectivyLauncher", bcf.BASE_ADD_DIRS["product_a"])
+
+        cp = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "CatalogParser.java").read_text(encoding="utf-8")
+        self.assertNotIn('"com.spocky.projengmenu".equals', cp)
+
+        fb = (WORK_DIR / "build" / "scripts" / "storm_firstboot.sh").read_text(encoding="utf-8")
+        self.assertIn("proj_tryroom_migrated", fb)
+        self.assertIn("/product/preinstall/ProjectivyLauncher/ProjectivyLauncher.apk", fb)
+        self.assertIn("install_proj_with_retry", fb)
+        self.assertIn("/data/misc/storm_proj_prefs.bak", fb)
+        rc = (WORK_DIR / "build" / "scripts" / "storm_defaults.rc").read_text(encoding="utf-8")
+        self.assertIn("exec_start storm_proj_backup", rc)
+        self.assertIn("umask 077", rc)
+
+        # Build 29: Native Telegram MTProto-over-WebSocket proxy (Flowseal/tg-ws-proxy 1.12.0 protocol)
+        tg = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "StormTgWsProxy.java").read_text(encoding="utf-8")
+        self.assertIn("149.154.167.220", tg)
+        self.assertIn("7a17f11b912edf7d603c2d9fa53c92f6", tg)
+        self.assertIn("LISTEN_PORT = 1443", tg)
+        self.assertIn("decodeCfDomain", tg)
+        self.assertIn("Sec-WebSocket-Accept", tg)
+        self.assertIn("ThreadPoolExecutor", tg)
+        self.assertIn("IDLE_TIMEOUT_MS", tg)
+        self.assertNotIn("new boolean[] { true, false }", tg)
+        svc = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "TgProxyService.java").read_text(encoding="utf-8")
+        self.assertIn("onTimeout(int startId", svc)
+        man = (WORK_DIR / "atvupdater_src" / "AndroidManifest.xml").read_text(encoding="utf-8")
+        self.assertIn("TgProxyService", man)
+        self.assertIn("FOREGROUND_SERVICE_DATA_SYNC", man)
 
     def test_storm_ota_lock_and_merge_timeout_guards(self):
         o = (WORK_DIR / "build" / "scripts" / "storm_ota.sh").read_text(encoding="utf-8")
@@ -187,7 +246,7 @@ class TestScriptsThermalOtaAndSecurity(unittest.TestCase):
         self.assertIn("TimeRegionSync.syncNow", mgr)
         self.assertNotIn('getSysProp("ro.storm.build_num", "25")', mgr)
 
-        hosts = (WORK_DIR / "build" / "scripts" / "storm_zapret_hosts.txt").read_text(encoding="utf-8")
+        hosts = (WORK_DIR / "build" / "zapret2" / "lists" / "list-general.txt").read_text(encoding="utf-8")
         self.assertIn("release-assets.githubusercontent.com", hosts)
 
         res = subprocess.run(

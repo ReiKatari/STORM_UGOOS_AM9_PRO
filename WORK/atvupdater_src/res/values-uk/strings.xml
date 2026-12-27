@@ -350,4 +350,18 @@
     <string name="fw_notif_title">Оновлення прошивки STORM %1$s</string>
     <string name="fw_notif_text">Відкрийте для безпечного встановлення у слот %1$s</string>
     <string name="ota_msg_ready_reboot_local">Готово! Локальний образ OTA встановлено у слот %1$s.</string>
+
+    <string name="upd_notif_count">Доступно оновлень: %1$d (відкрийте STORM Updates)</string>
+    <string name="qs_zapret_state_paused_vpn">пауза (активний зовнішній VPN)</string>
+    <string name="qs_card_tg_proxy">Проксі Telegram (MTProto WebSocket)</string>
+    <string name="qs_tg_state_off">Вимкнено - натисніть для запуску 127.0.0.1:1443</string>
+    <string name="qs_tg_state_on">Увімкнено - %1$s:%2$d (з\'єднань: %3$d)</string>
+    <string name="qs_tg_state_starting">Запуск локального проксі 127.0.0.1:1443...</string>
+    <string name="qs_tg_dlg_body">Статус: %1$s\nСервер: %2$s\nПорт: %3$d\nСекрет: %4$s\nМаршрут: %5$s\n\nНатисніть «Підключити в Telegram» для автоналаштування.</string>
+    <string name="qs_tg_btn_connect">Підключити в Telegram</string>
+    <string name="qs_tg_btn_enable">Увімкнути проксі</string>
+    <string name="qs_tg_btn_disable">Вимкнути проксі</string>
+    <string name="qs_tg_no_app">Додаток Telegram не встановлено. Введіть 127.0.0.1:1443 та секрет вручну.</string>
+    <string name="qs_tg_toast_on">Проксі Telegram увімкнено (127.0.0.1:1443)</string>
+    <string name="qs_tg_toast_off">Проксі Telegram вимкнено</string>
 </resources>

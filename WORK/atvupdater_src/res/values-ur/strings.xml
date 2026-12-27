@@ -350,4 +350,18 @@
     <string name="fw_notif_title">STORM فرم ویئر اپ ڈیٹ %1$s</string>
     <string name="fw_notif_text">سلاٹ %1$s میں محفوظ انسٹالیشن کے لیے کھولیں</string>
     <string name="ota_msg_ready_reboot_local">مکمل! مقامی OTA امیج سلاٹ %1$s میں انسٹال ہو گیا۔</string>
+
+    <string name="upd_notif_count">دستیاب اپ ڈیٹس: %1$d (STORM Updates کھولیں)</string>
+    <string name="qs_zapret_state_paused_vpn">موقوف (بیرونی VPN فعال ہے)</string>
+    <string name="qs_card_tg_proxy">Telegram پراکسی (MTProto WebSocket)</string>
+    <string name="qs_tg_state_off">بند - 127.0.0.1:1443 چلانے کے لیے دبائیں</string>
+    <string name="qs_tg_state_on">فعال - %1$s:%2$d (کنکشنز: %3$d)</string>
+    <string name="qs_tg_state_starting">مقامی پراکسی 127.0.0.1:1443 شروع ہو رہا ہے...</string>
+    <string name="qs_tg_dlg_body">حالت: %1$s\nسرور: %2$s\nپورٹ: %3$d\nخفیہ کلید: %4$s\nراستہ: %5$s\n\nTelegram میں خودکار سیٹ اپ کے لیے منسلک کریں دبائیں۔</string>
+    <string name="qs_tg_btn_connect">Telegram میں منسلک کریں</string>
+    <string name="qs_tg_btn_enable">پراکسی فعال کریں</string>
+    <string name="qs_tg_btn_disable">پراکسی بند کریں</string>
+    <string name="qs_tg_no_app">Telegram انسٹال نہیں ہے۔ 127.0.0.1:1443 اور خفیہ کلید دستی طور پر درج کریں۔</string>
+    <string name="qs_tg_toast_on">Telegram WS پراکسی فعال ہو گیا (127.0.0.1:1443)</string>
+    <string name="qs_tg_toast_off">Telegram WS پراکسی بند کر دیا گیا</string>
 </resources>

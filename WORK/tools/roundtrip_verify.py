@@ -309,6 +309,14 @@ def main():
             if name == "product_a":
                 if (ext / "etc/storm_atvsearch_prefs.xml").exists():
                     raise RuntimeError("Obsolete storm_atvsearch_prefs.xml still present in product_a")
+                if (ext / "app/ProjectivyLauncher").exists():
+                    raise RuntimeError("ProjectivyLauncher must live in /product/preinstall (TryRoom Mod), not /product/app")
+                if not (ext / "preinstall/ProjectivyLauncher/ProjectivyLauncher.apk").is_file():
+                    raise RuntimeError("Missing /product/preinstall/ProjectivyLauncher/ProjectivyLauncher.apk")
+                if (ext / "bin/nfqws").exists():
+                    raise RuntimeError("Legacy nfqws v1 still present in product_a; expected /product/bin/nfqws2")
+                if not (ext / "bin/nfqws2").is_file():
+                    raise RuntimeError("Missing /product/bin/nfqws2")
                 pbp = (ext / "etc/build.prop").read_text(encoding="utf-8").splitlines()
                 for p_req in (
                     "ro.dalvik.vm.enable_uffd_gc=true",
@@ -328,6 +336,8 @@ def main():
                 fb = (ext / "bin/storm_firstboot.sh").read_text(encoding="utf-8")
                 for req in (
                     f"persist.storm.setup_ver {cfg.BUILD_NUM}",
+                    "proj_tryroom_migrated",
+                    "/product/preinstall/ProjectivyLauncher/ProjectivyLauncher.apk",
                     "storm_atvsearch_settings.xml",
                     "storm_smarttube_tweaks.txt",
                     "io.lift.torrent.plugin",
@@ -417,6 +427,16 @@ def main():
 
                 zp = (ext / "bin/storm_zapret.sh").read_text(encoding="utf-8")
                 for req in (
+                    "/product/bin/nfqws2",
+                    "--fwmark=$FWMARK",
+                    "collect_vpn_bypass_uids",
+                    "is_external_vpn_up",
+                    "STORM_ZAPRET_OUT",
+                    "paused_vpn",
+                    "GooglevideoWS",
+                    "DomainQuic",
+                    "quic_upgrade",
+                    "wssize:wsize=1:scale=6",
                     "-o tun+ -j RETURN",
                     "-o wg+ -j RETURN",
                     "-o awg+ -j RETURN",
@@ -424,7 +444,6 @@ def main():
                     "STORM_ZAPRET_NOQUIC -o tun+ -j RETURN",
                     "torrserve_req",
                     "torrserve_status",
-                    "--ip-id=zero",
                     "handle_game_mode_request",
                     "check_game_mode_thermal",
                     "/dev/storm_gm_orig_gpu_gov",
@@ -442,10 +461,24 @@ def main():
                 if 'name="prefere_spdif" value="true"' not in vp:
                     raise RuntimeError("storm_vimu_prefs.xml must have prefere_spdif=true")
 
-                zh = (ext / "etc/zapret/youtube_hosts.txt").read_text(encoding="utf-8")
-                for host in ("sponsor.ajay.app", "www.googleapis.com", "releases.yourok.ru", "youtubei.googleapis.com", "release-assets.githubusercontent.com"):
-                    if host not in zh:
-                        raise RuntimeError(f"Missing host in youtube_hosts.txt: {host}")
+                zg = (ext / "etc/zapret/lists/list-google.txt").read_text(encoding="utf-8")
+                for host in ("googlevideo.com", "youtubei.googleapis.com", "www.googleapis.com"):
+                    if host not in zg:
+                        raise RuntimeError(f"Missing host in list-google.txt: {host}")
+                zgen = (ext / "etc/zapret/lists/list-general.txt").read_text(encoding="utf-8")
+                for host in ("sponsor.ajay.app", "releases.yourok.ru", "release-assets.githubusercontent.com"):
+                    if host not in zgen:
+                        raise RuntimeError(f"Missing host in list-general.txt: {host}")
+                zex = (ext / "etc/zapret/lists/list-exclude.txt").read_text(encoding="utf-8")
+                for host in ("stormgamesworld.ru", "androidtvbox.ru", "kws2.web.telegram.org"):
+                    if host not in zex:
+                        raise RuntimeError(f"Missing host in list-exclude.txt: {host}")
+                zipex = (ext / "etc/zapret/lists/ipset-exclude.txt").read_text(encoding="utf-8")
+                if "149.154.167.220/32" not in zipex or "192.168.0.0/16" not in zipex:
+                    raise RuntimeError("ipset-exclude.txt missing Telegram WS IP 149.154.167.220/32 or RFC1918")
+                for lua_req in ("zapret-lib.lua", "zapret-antidpi.lua", "quic-upgrade.lua"):
+                    if not (ext / f"etc/zapret/lua/{lua_req}").is_file():
+                        raise RuntimeError(f"Missing Zapret 2 Lua script: {lua_req}")
 
                 pj = (ext / "etc/storm_projectivy_prefs.xml").read_text(encoding="utf-8")
                 for req in ("1079417633", "-251142712", "-629022960", "-136033184", "general_check_updates"):

@@ -195,7 +195,7 @@
     <string name="qs_title">STORM - Quick Settings</string>
     <string name="qs_loading_state">Loading system state...</string>
     <string name="qs_sec_video">Video &amp; Display</string>
-    <string name="qs_sec_network">Network &amp; YouTube</string>
+    <string name="qs_sec_network">Network, YouTube &amp; Telegram</string>
     <string name="qs_sec_games">Games &amp; Torrents</string>
     <string name="qs_sec_system">System &amp; Remote</string>
     <string name="qs_card_res">Resolution &amp; Refresh Rate (Hz)</string>
@@ -204,7 +204,7 @@
     <string name="qs_card_hdmi_awake">HDMI Keep-Awake (fast wake)</string>
     <string name="qs_card_dpi">Interface Scale (DPI)</string>
     <string name="qs_card_ai_color_sub">Hardware NPU color correction</string>
-    <string name="qs_card_zapret">YouTube DPI Bypass (SmartTube)</string>
+    <string name="qs_card_zapret">Zapret 2 DPI Bypass (YouTube / General)</string>
     <string name="qs_card_game_mode">Game Mode (PS1 / PS2 / Wii)</string>
     <string name="qs_card_torrserve">TorrServe Web UI (:8090)</string>
     <string name="qs_card_firmware">STORM Firmware (OTA)</string>
@@ -241,13 +241,13 @@
     <string name="qs_hdr_state_adaptive">Adaptive HDR (accurate color)</string>
     <string name="qs_hdmi_awake_on">ON - fast wake without HDMI reset</string>
     <string name="qs_hdmi_awake_off">OFF - power down HDMI when idle</string>
-    <string name="qs_zapret_short_1">Profile 1 (Auto - Fake+Multisplit)</string>
+    <string name="qs_zapret_short_1">Profile 1 (Auto - Zapret 2 Lua + QUIC)</string>
     <string name="qs_zapret_short_2">Profile 2 (Multisplit SNI - MTS / Beeline)</string>
     <string name="qs_zapret_short_3">Profile 3 (Badsum - Rostelecom / Dom.ru)</string>
     <string name="qs_zapret_short_4">Profile 4 (Fakedsplit + QUIC UDP 443)</string>
     <string name="qs_zapret_short_5">Profile 5 (Hostfakesplit TCP)</string>
     <string name="qs_zapret_short_off">Off</string>
-    <string name="qs_zapret_lbl_1">Profile 1 (Auto - Fake+Multisplit TCP, no QUIC)</string>
+    <string name="qs_zapret_lbl_1">Profile 1 (Auto - Zapret 2 GooglevideoWS + QUIC + Multisplit)</string>
     <string name="qs_zapret_lbl_2">Profile 2 (Pure Multisplit SNI - MTS / Beeline)</string>
     <string name="qs_zapret_lbl_3">Profile 3 (Fake+Multidisorder badsum - Rostelecom / Dom.ru)</string>
     <string name="qs_zapret_lbl_4">Profile 4 (Fakedsplit + AutoTTL + QUIC UDP 443)</string>
@@ -272,14 +272,14 @@
     <string name="qs_applying_fmt">Applying: %1$s...</string>
     <string name="qs_applying_hdr">Applying HDR...</string>
     <string name="qs_applying_hdmi_awake">Applying HDMI Keep-Awake...</string>
-    <string name="qs_dlg_zapret_title">YouTube DPI Bypass (zapret / SmartTube)</string>
+    <string name="qs_dlg_zapret_title">Zapret 2 DPI Bypass (auto-pauses on VPN)</string>
     <string name="qs_dlg_hdr_title">HDR Mode</string>
     <string name="qs_dlg_dpi_title">Interface Scale (current: %1$d dpi)</string>
     <string name="qs_btn_tv_settings">TV Settings</string>
     <string name="qs_toast_zapret_busy">Applying DPI bypass profile...</string>
     <string name="qs_toast_zapret_save_err">Failed to save DPI bypass profile</string>
     <string name="qs_toast_zapret_pending">Profile saved, daemon is applying changes...</string>
-    <string name="qs_toast_zapret_err">Failed to start nfqws for %1$s</string>
+    <string name="qs_toast_zapret_err">Failed to start nfqws2 for %1$s</string>
     <string name="qs_toast_applied_fmt">Applied: %1$s</string>
     <string name="qs_toast_afr_busy">Applying display profile...</string>
     <string name="qs_toast_open_afr_hint">Open \"Match content frame rate\"</string>
@@ -337,7 +337,7 @@
     <string name="qs_toast_accent_set">Accent applied: %1$s</string>
     <string name="qs_theme_val_fmt">%1$s (synced with STORM TV Keyboard)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
-    <string name="qs_about_body">Firmware: STORM UGOOS AM9 PRO %1$s (build %2$d, slot %3$s)\nDesign System: STORM HYPER VELVET 2.0.0 (9 themes, 13 accents, 16 languages + RTL)\nEcosystem Profile: ecosystem_profile.json synced with STORM TV Keyboard\n\nOpen-Source &amp; Third-Party Notices:\n- zapret nfqws (MIT) - github.com/bol-van/zapret\n- Vosk Offline ASR (Apache-2.0) - alphacephei.com/vosk\n- SmartTube, TorrServer, AmneziaWG (GPL-3.0) - corresponding source available at upstream repositories\n- JNA (LGPL-2.1 / Apache-2.0), erofs-utils (GPL-2.0)\n- App catalog metadata: androidtvbox.ru\n- Portal: stormgamesworld.ru/programs?repo=STORM_UGOOS_AM9_PRO</string>
+    <string name="qs_about_body">Firmware: STORM UGOOS AM9 PRO %1$s (build %2$d, slot %3$s)\nDesign System: STORM HYPER VELVET 2.0.0 (9 themes, 13 accents, 16 languages + RTL)\nEcosystem Profile: ecosystem_profile.json synced with STORM TV Keyboard\n\nOpen-Source &amp; Third-Party Notices:\n- zapret2 nfqws2 (MIT) - github.com/bol-van/zapret2\n- Telegram WS Proxy (MIT) - github.com/Flowseal/tg-ws-proxy\n- Vosk Offline ASR (Apache-2.0) - alphacephei.com/vosk\n- SmartTube, TorrServer, AmneziaWG (GPL-3.0) - corresponding source available at upstream repositories\n- JNA (LGPL-2.1 / Apache-2.0), erofs-utils (GPL-2.0)\n- App catalog metadata: androidtvbox.ru\n- Portal: stormgamesworld.ru/programs?repo=STORM_UGOOS_AM9_PRO</string>
 
     <string name="fw_btn_local_ota">Install from USB or Storage</string>
     <string name="fw_btn_mirror">Mirror and Custom URL</string>
@@ -369,4 +369,18 @@
     <string name="fw_notif_title">STORM Firmware Update %1$s</string>
     <string name="fw_notif_text">Open to install safely into inactive slot %1$s</string>
     <string name="ota_msg_ready_reboot_local">Done! Local OTA image is installed in slot %1$s.</string>
+
+    <string name="upd_notif_count">Updates available: %1$d (open STORM Updates)</string>
+    <string name="qs_zapret_state_paused_vpn">paused (external VPN active)</string>
+    <string name="qs_card_tg_proxy">Telegram Proxy (MTProto WebSocket)</string>
+    <string name="qs_tg_state_off">OFF - tap to enable local proxy 127.0.0.1:1443</string>
+    <string name="qs_tg_state_on">ON - %1$s:%2$d (connections: %3$d)</string>
+    <string name="qs_tg_state_starting">Starting local proxy 127.0.0.1:1443...</string>
+    <string name="qs_tg_dlg_body">Status: %1$s\nServer: %2$s\nPort: %3$d\nSecret: %4$s\nLast route: %5$s\n\nPress Connect to apply automatically in Telegram (or enter these credentials in Telegram Settings -&gt; Data and Storage -&gt; Proxy).</string>
+    <string name="qs_tg_btn_connect">Connect in Telegram</string>
+    <string name="qs_tg_btn_enable">Enable Proxy</string>
+    <string name="qs_tg_btn_disable">Disable Proxy</string>
+    <string name="qs_tg_no_app">Telegram app not installed. Enter 127.0.0.1:1443 and secret manually in your Telegram client.</string>
+    <string name="qs_tg_toast_on">Telegram WS proxy enabled (127.0.0.1:1443)</string>
+    <string name="qs_tg_toast_off">Telegram WS proxy disabled</string>
 </resources>

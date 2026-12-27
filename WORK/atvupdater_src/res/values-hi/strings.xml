@@ -350,4 +350,18 @@
     <string name="fw_notif_title">STORM फर्मवेयर अपडेट %1$s</string>
     <string name="fw_notif_text">स्लॉट %1$s में सुरक्षित इंस्टॉल के लिए खोलें</string>
     <string name="ota_msg_ready_reboot_local">पूर्ण! लोकल OTA इमेज स्लॉट %1$s में इंस्टॉल हो गई।</string>
+
+    <string name="upd_notif_count">उपलब्ध अपडेट: %1$d (STORM Updates खोलें)</string>
+    <string name="qs_zapret_state_paused_vpn">रुका हुआ (बाहरी VPN सक्रिय)</string>
+    <string name="qs_card_tg_proxy">Telegram प्रॉक्सी (MTProto WebSocket)</string>
+    <string name="qs_tg_state_off">बंद - 127.0.0.1:1443 चालू करने के लिए दबाएं</string>
+    <string name="qs_tg_state_on">चालू - %1$s:%2$d (कनेक्शन: %3$d)</string>
+    <string name="qs_tg_state_starting">लोकल प्रॉक्सी 127.0.0.1:1443 शुरू हो रहा है...</string>
+    <string name="qs_tg_dlg_body">स्थिति: %1$s\nसर्वर: %2$s\nपोर्ट: %3$d\nसीक्रेट: %4$s\nरूट: %5$s\n\nTelegram में स्वतः सेटअप के लिए कनेक्ट दबाएं।</string>
+    <string name="qs_tg_btn_connect">Telegram में कनेक्ट करें</string>
+    <string name="qs_tg_btn_enable">प्रॉक्सी चालू करें</string>
+    <string name="qs_tg_btn_disable">प्रॉक्सी बंद करें</string>
+    <string name="qs_tg_no_app">Telegram ऐप इंस्टॉल नहीं है। 127.0.0.1:1443 और सीक्रेट मैन्युअल रूप से दर्ज करें।</string>
+    <string name="qs_tg_toast_on">Telegram WS प्रॉक्सी चालू (127.0.0.1:1443)</string>
+    <string name="qs_tg_toast_off">Telegram WS प्रॉक्सी बंद</string>
 </resources>

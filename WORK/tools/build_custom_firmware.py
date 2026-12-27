@@ -418,7 +418,7 @@ SELINUX_VENDOR_CFG = {"security.selinux": b"u:object_r:vendor_configs_file:s0"}
 
 BASE_ADD_DIRS = {
     "product_a": {
-        "/app/ProjectivyLauncher": (0o755, 0, 0, SELINUX_SYS),
+        "/preinstall/ProjectivyLauncher": (0o755, 0, 0, SELINUX_SYS),
         "/preinstall/AdGuardTV": (0o755, 0, 0, SELINUX_SYS),
         "/preinstall/Lift": (0o755, 0, 0, SELINUX_SYS),
         "/preinstall/LiftTorrent": (0o755, 0, 0, SELINUX_SYS),
@@ -436,6 +436,9 @@ BASE_ADD_DIRS = {
         "/etc/default-permissions": (0o755, 0, 0, SELINUX_SYS),
         "/etc/init": (0o755, 0, 0, SELINUX_SYS),
         "/etc/zapret": (0o755, 0, 0, SELINUX_SYS),
+        "/etc/zapret/lua": (0o755, 0, 0, SELINUX_SYS),
+        "/etc/zapret/blobs": (0o755, 0, 0, SELINUX_SYS),
+        "/etc/zapret/lists": (0o755, 0, 0, SELINUX_SYS),
         "/bin": (0o751, 0, 2000, SELINUX_SYS),
     },
     "system_ext_a": {
@@ -450,7 +453,7 @@ BASE_ADD_DIRS = {
 # (rel_path, src_rel_to_work, mode, uid, gid, xattrs, force_lf)
 BASE_ADD_FILES = {
     "product_a": [
-        ("/app/ProjectivyLauncher/ProjectivyLauncher.apk", "build/apks/ProjectivyLauncher_storm.apk", 0o644, 0, 0, SELINUX_SYS, False),
+        ("/preinstall/ProjectivyLauncher/ProjectivyLauncher.apk", "apks/ProjectivyLauncher.apk", 0o644, 0, 0, SELINUX_SYS, False),
         ("/preinstall/AdGuardTV/AdGuardTV.apk", "apks/AdGuardTV.apk", 0o644, 0, 0, SELINUX_SYS, False),
         ("/preinstall/Lift/Lift.apk", "apks/Lift.apk", 0o644, 0, 0, SELINUX_SYS, False),
         ("/preinstall/LiftTorrent/LiftTorrent.apk", "apks/LiftTorrent.apk", 0o644, 0, 0, SELINUX_SYS, False),
@@ -485,10 +488,18 @@ BASE_ADD_FILES = {
         ("/bin/storm_aot.sh", "build/scripts/storm_aot.sh", 0o755, 0, 2000, SELINUX_SYS, True),
         ("/bin/storm_zapret.sh", "build/scripts/storm_zapret.sh", 0o755, 0, 2000, SELINUX_SYS, True),
         ("/bin/storm_ota.sh", "build/scripts/storm_ota.sh", 0o755, 0, 2000, SELINUX_SYS, True),
-        ("/bin/nfqws", "build/zapret/nfqws", 0o755, 0, 2000, SELINUX_SYS, False),
-        ("/etc/zapret/youtube_hosts.txt", "build/scripts/storm_zapret_hosts.txt", 0o644, 0, 0, SELINUX_SYS, True),
-        ("/etc/zapret/tls_clienthello_www_google_com.bin", "build/zapret/tls_clienthello_www_google_com.bin", 0o644, 0, 0, SELINUX_SYS, False),
-        ("/etc/zapret/quic_initial_www_google_com.bin", "build/zapret/quic_initial_www_google_com.bin", 0o644, 0, 0, SELINUX_SYS, False),
+        ("/bin/nfqws2", "build/zapret2/nfqws2", 0o755, 0, 2000, SELINUX_SYS, False),
+        ("/etc/zapret/lua/zapret-lib.lua", "build/zapret2/lua/zapret-lib.lua", 0o644, 0, 0, SELINUX_SYS, True),
+        ("/etc/zapret/lua/zapret-antidpi.lua", "build/zapret2/lua/zapret-antidpi.lua", 0o644, 0, 0, SELINUX_SYS, True),
+        ("/etc/zapret/lua/quic-upgrade.lua", "build/zapret2/lua/quic-upgrade.lua", 0o644, 0, 0, SELINUX_SYS, True),
+        ("/etc/zapret/blobs/tls_clienthello_www_google_com.bin", "build/zapret2/blobs/tls_clienthello_www_google_com.bin", 0o644, 0, 0, SELINUX_SYS, False),
+        ("/etc/zapret/blobs/tls_clienthello_www_google_com_3.bin", "build/zapret2/blobs/tls_clienthello_www_google_com_3.bin", 0o644, 0, 0, SELINUX_SYS, False),
+        ("/etc/zapret/blobs/quic_initial_www_google_com.bin", "build/zapret2/blobs/quic_initial_www_google_com.bin", 0o644, 0, 0, SELINUX_SYS, False),
+        ("/etc/zapret/lists/list-google.txt", "build/zapret2/lists/list-google.txt", 0o644, 0, 0, SELINUX_SYS, True),
+        ("/etc/zapret/lists/list-general.txt", "build/zapret2/lists/list-general.txt", 0o644, 0, 0, SELINUX_SYS, True),
+        ("/etc/zapret/lists/list-exclude.txt", "build/zapret2/lists/list-exclude.txt", 0o644, 0, 0, SELINUX_SYS, True),
+        ("/etc/zapret/lists/list-quic-exclude.txt", "build/zapret2/lists/list-quic-exclude.txt", 0o644, 0, 0, SELINUX_SYS, True),
+        ("/etc/zapret/lists/ipset-exclude.txt", "build/zapret2/lists/ipset-exclude.txt", 0o644, 0, 0, SELINUX_SYS, True),
     ],
     "system_ext_a": [
         ("/priv-app/AndroidTvBoxUpdater/AndroidTvBoxUpdater.apk", "build/apks/AndroidTvBoxUpdater.apk", 0o644, 0, 0, SELINUX_SYS, False),

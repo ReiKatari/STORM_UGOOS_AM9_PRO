@@ -30,6 +30,19 @@ if [ "$(/system/bin/getprop persist.storm.perms_ver 2>/dev/null)" != "__STORM_BU
     /system/bin/pm grant --user 0 com.storm.tvkeyboard android.permission.POST_NOTIFICATIONS 2>/dev/null
     /system/bin/pm grant --user 0 com.storm.tvkeyboard android.permission.BLUETOOTH_CONNECT 2>/dev/null
 
+    for pperm in \
+        android.permission.READ_TV_LISTINGS \
+        android.permission.READ_EXTERNAL_STORAGE \
+        android.permission.READ_MEDIA_IMAGES \
+        android.permission.READ_MEDIA_VIDEO \
+        android.permission.READ_MEDIA_VISUAL_USER_SELECTED \
+        com.android.providers.tv.permission.READ_EPG_DATA \
+        com.android.providers.tv.permission.WRITE_EPG_DATA; do
+        /system/bin/pm grant --user 0 com.spocky.projengmenu "$pperm" 2>/dev/null
+    done
+    /system/bin/appops set com.spocky.projengmenu REQUEST_INSTALL_PACKAGES allow 2>/dev/null
+    /system/bin/dumpsys deviceidle whitelist +com.spocky.projengmenu >/dev/null 2>&1
+
     for perm in \
         android.permission.RECORD_AUDIO \
         android.permission.BLUETOOTH_CONNECT \

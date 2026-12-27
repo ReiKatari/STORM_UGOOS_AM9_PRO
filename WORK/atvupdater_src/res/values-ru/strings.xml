@@ -195,7 +195,7 @@
     <string name="qs_title">STORM - Быстрые настройки</string>
     <string name="qs_loading_state">Загрузка состояния системы...</string>
     <string name="qs_sec_video">Видео и экран</string>
-    <string name="qs_sec_network">Сеть и YouTube</string>
+    <string name="qs_sec_network">Сеть, YouTube и Telegram</string>
     <string name="qs_sec_games">Игры и торренты</string>
     <string name="qs_sec_system">Система и пульт</string>
     <string name="qs_card_res">Разрешение и частота (Гц)</string>
@@ -204,7 +204,7 @@
     <string name="qs_card_hdmi_awake">HDMI Keep-Awake (выход из сна)</string>
     <string name="qs_card_dpi">Масштаб интерфейса (DPI)</string>
     <string name="qs_card_ai_color_sub">Настройка аппаратной цветокоррекции NPU</string>
-    <string name="qs_card_zapret">YouTube DPI-обход (SmartTube)</string>
+    <string name="qs_card_zapret">Zapret 2 DPI-обход (YouTube и сайты)</string>
     <string name="qs_card_game_mode">Игровой режим (PS1 / PS2 / Wii)</string>
     <string name="qs_card_torrserve">Веб-интерфейс TorrServe (:8090)</string>
     <string name="qs_card_firmware">Прошивка STORM (OTA)</string>
@@ -241,13 +241,13 @@
     <string name="qs_hdr_state_adaptive">Адаптивный HDR (точный цвет)</string>
     <string name="qs_hdmi_awake_on">Включено - быстрый выход из сна без сброса HDMI</string>
     <string name="qs_hdmi_awake_off">Выключено - гасить HDMI в простое</string>
-    <string name="qs_zapret_short_1">Профиль 1 (Авто - Fake+Multisplit)</string>
+    <string name="qs_zapret_short_1">Профиль 1 (Авто - Zapret 2 Lua + QUIC)</string>
     <string name="qs_zapret_short_2">Профиль 2 (Multisplit SNI - МТС / Билайн)</string>
     <string name="qs_zapret_short_3">Профиль 3 (Badsum - Ростелеком / Дом.ру)</string>
     <string name="qs_zapret_short_4">Профиль 4 (Fakedsplit + QUIC UDP 443)</string>
     <string name="qs_zapret_short_5">Профиль 5 (Hostfakesplit TCP)</string>
     <string name="qs_zapret_short_off">Выключено</string>
-    <string name="qs_zapret_lbl_1">Профиль 1 (Авто - Fake+Multisplit TCP, без QUIC)</string>
+    <string name="qs_zapret_lbl_1">Профиль 1 (Авто - Zapret 2 GooglevideoWS + QUIC + Multisplit)</string>
     <string name="qs_zapret_lbl_2">Профиль 2 (Чистый Multisplit SNI - МТС / Билайн)</string>
     <string name="qs_zapret_lbl_3">Профиль 3 (Fake+Multidisorder badsum - Ростелеком / Дом.ру)</string>
     <string name="qs_zapret_lbl_4">Профиль 4 (Fakedsplit + AutoTTL + QUIC UDP 443)</string>
@@ -272,14 +272,14 @@
     <string name="qs_applying_fmt">Применение: %1$s...</string>
     <string name="qs_applying_hdr">Применение HDR...</string>
     <string name="qs_applying_hdmi_awake">Применение HDMI Keep-Awake...</string>
-    <string name="qs_dlg_zapret_title">YouTube DPI-обход (zapret / SmartTube)</string>
+    <string name="qs_dlg_zapret_title">Zapret 2 DPI-обход (автопауза при VPN)</string>
     <string name="qs_dlg_hdr_title">Режим HDR</string>
     <string name="qs_dlg_dpi_title">Масштаб интерфейса (текущий: %1$d dpi)</string>
     <string name="qs_btn_tv_settings">Настройки ТВ</string>
     <string name="qs_toast_zapret_busy">Применяется профиль DPI-обхода...</string>
     <string name="qs_toast_zapret_save_err">Не удалось сохранить профиль DPI-обхода</string>
     <string name="qs_toast_zapret_pending">Профиль сохранён, демон применяет изменения...</string>
-    <string name="qs_toast_zapret_err">Ошибка запуска nfqws для %1$s</string>
+    <string name="qs_toast_zapret_err">Ошибка запуска nfqws2 для %1$s</string>
     <string name="qs_toast_applied_fmt">Применено: %1$s</string>
     <string name="qs_toast_afr_busy">Применяется профиль экрана...</string>
     <string name="qs_toast_open_afr_hint">Откройте «Автоматическая подстройка частоты»</string>
@@ -337,7 +337,7 @@
     <string name="qs_toast_accent_set">Применен акцент: %1$s</string>
     <string name="qs_theme_val_fmt">%1$s (синхронизировано с STORM TV Keyboard)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
-    <string name="qs_about_body">Прошивка: STORM UGOOS AM9 PRO %1$s (сборка %2$d, слот %3$s)\nДизайн-система: STORM HYPER VELVET 2.0.0 (9 тем, 13 акцентов, 16 языков и RTL)\nПрофиль экосистемы: ecosystem_profile.json синхронизируется с STORM TV Keyboard\n\nОткрытые лицензии и компоненты:\n- zapret nfqws (MIT) - github.com/bol-van/zapret\n- Vosk Offline ASR (Apache-2.0) - alphacephei.com/vosk\n- SmartTube, TorrServer, AmneziaWG (GPL-3.0) - исходный код доступен в официальных репозиториях\n- JNA (LGPL-2.1 / Apache-2.0), erofs-utils (GPL-2.0)\n- Каталог приложений: androidtvbox.ru\n- Портал: stormgamesworld.ru/programs?repo=STORM_UGOOS_AM9_PRO</string>
+    <string name="qs_about_body">Прошивка: STORM UGOOS AM9 PRO %1$s (сборка %2$d, слот %3$s)\nДизайн-система: STORM HYPER VELVET 2.0.0 (9 тем, 13 акцентов, 16 языков и RTL)\nПрофиль экосистемы: ecosystem_profile.json синхронизируется с STORM TV Keyboard\n\nОткрытые лицензии и компоненты:\n- zapret2 nfqws2 (MIT) - github.com/bol-van/zapret2\n- Прокси Telegram WS (MIT) - github.com/Flowseal/tg-ws-proxy\n- Vosk Offline ASR (Apache-2.0) - alphacephei.com/vosk\n- SmartTube, TorrServer, AmneziaWG (GPL-3.0) - исходный код доступен в официальных репозиториях\n- JNA (LGPL-2.1 / Apache-2.0), erofs-utils (GPL-2.0)\n- Каталог приложений: androidtvbox.ru\n- Портал: stormgamesworld.ru/programs?repo=STORM_UGOOS_AM9_PRO</string>
 
     <string name="fw_btn_local_ota">Установить с USB или памяти</string>
     <string name="fw_btn_mirror">Зеркало и свой URL</string>
@@ -369,4 +369,18 @@
     <string name="fw_notif_title">Обновление прошивки STORM %1$s</string>
     <string name="fw_notif_text">Откройте для безопасной установки в неактивный слот %1$s</string>
     <string name="ota_msg_ready_reboot_local">Готово! Локальный образ OTA установлен в слот %1$s.</string>
+
+    <string name="upd_notif_count">Доступно обновлений: %1$d (откройте STORM Обновления)</string>
+    <string name="qs_zapret_state_paused_vpn">пауза (активен внешний VPN)</string>
+    <string name="qs_card_tg_proxy">Прокси Telegram (MTProto WebSocket)</string>
+    <string name="qs_tg_state_off">Выключено - нажмите для запуска 127.0.0.1:1443</string>
+    <string name="qs_tg_state_on">Включено - %1$s:%2$d (подключений: %3$d)</string>
+    <string name="qs_tg_state_starting">Запуск локального прокси 127.0.0.1:1443...</string>
+    <string name="qs_tg_dlg_body">Статус: %1$s\nСервер: %2$s\nПорт: %3$d\nСекрет: %4$s\nМаршрут: %5$s\n\nНажмите «Подключить в Telegram» для автонастройки (или введите данные вручную в Telegram -&gt; Данные и память -&gt; Прокси).</string>
+    <string name="qs_tg_btn_connect">Подключить в Telegram</string>
+    <string name="qs_tg_btn_enable">Включить прокси</string>
+    <string name="qs_tg_btn_disable">Выключить прокси</string>
+    <string name="qs_tg_no_app">Приложение Telegram не найдено. Введите 127.0.0.1:1443 и секрет вручную в вашем клиенте Telegram.</string>
+    <string name="qs_tg_toast_on">Прокси Telegram включен (127.0.0.1:1443)</string>
+    <string name="qs_tg_toast_off">Прокси Telegram выключен</string>
 </resources>

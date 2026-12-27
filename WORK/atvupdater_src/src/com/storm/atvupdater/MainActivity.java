@@ -179,6 +179,7 @@ public class MainActivity extends Activity {
         refreshCatalogOnline();
         checkFirmwareBannerSilently();
         UpdateStore.scheduleJobs(this);
+        TgProxyService.ensureSynced(this);
         actionExecutor.execute(() -> ApkInstaller.cleanupStaleDownloads(getApplicationContext()));
     }
 

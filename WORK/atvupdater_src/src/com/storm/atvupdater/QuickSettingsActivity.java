@@ -107,7 +107,7 @@ public class QuickSettingsActivity extends Activity {
 
     private TextView diagText;
     private SettingCard cardResolution, cardAfr, cardHdr, cardHdmiAwake, cardCecVol, cardDpi, cardAiColor;
-    private SettingCard cardZapret;
+    private SettingCard cardZapret, cardTgProxy;
     private SettingCard cardGameMode, cardTorrServe;
     private SettingCard cardTheme, cardAccent, cardAbout;
     private SettingCard cardFirmware, cardSyncTime, cardAdbWifi, cardBtPair, cardBack;
@@ -207,6 +207,10 @@ public class QuickSettingsActivity extends Activity {
         String fwSlot;
         int curDpi;
         boolean torrRunning;
+        boolean tgProxyEnabled;
+        boolean tgProxyRunning;
+        int tgProxyConns;
+        String tgProxyRoute;
     }
 
     @Override
@@ -282,10 +286,12 @@ public class QuickSettingsActivity extends Activity {
                 getString(R.string.ai_color_title), getString(R.string.qs_card_ai_color_sub),
                 v -> startActivity(new Intent(this, AiColorActivity.class)));
 
-        // Section 3: Network & YouTube
+        // Section 3: Network, YouTube & Telegram
         addSectionHeader(root, getString(R.string.qs_sec_network));
         cardZapret = addCard(root, StormHyperVelvetTheme.ICO_TEAL, "DPI",
                 getString(R.string.qs_card_zapret), loading, v -> showZapretDialog());
+        cardTgProxy = addCard(root, StormHyperVelvetTheme.ICO_SKY, "TG",
+                getString(R.string.qs_card_tg_proxy), loading, v -> showTgProxyDialog());
 
         // Section 4: Games & Torrents
         addSectionHeader(root, getString(R.string.qs_sec_games));
@@ -459,6 +465,10 @@ public class QuickSettingsActivity extends Activity {
         s.fwSlot = FirmwareOtaManager.getCurrentSlot();
         s.curDpi = getResources().getDisplayMetrics().densityDpi;
         s.torrRunning = isLocalPortOpen(8090, 250);
+        s.tgProxyEnabled = StormTgWsProxy.isEnabled(appCtx);
+        s.tgProxyRunning = StormTgWsProxy.isRunning() || isLocalPortOpen(StormTgWsProxy.LISTEN_PORT, 150);
+        s.tgProxyConns = StormTgWsProxy.getActiveConnections();
+        s.tgProxyRoute = StormTgWsProxy.getLastRoute();
         return s;
     }
 
@@ -517,12 +527,26 @@ public class QuickSettingsActivity extends Activity {
             int zColor = TEXT_SECONDARY;
             if ("running".equals(s.zapretStatus.state) && s.desiredProf.equals(s.zapretStatus.profile)) {
                 zColor = SUCCESS;
+            } else if ("paused_vpn".equals(s.zapretStatus.state)) {
+                zColor = ACCENT;
             } else if ("failed".equals(s.zapretStatus.state)) {
                 zColor = DANGER;
             } else if (!"off".equals(s.desiredProf)) {
                 zColor = WARNING;
             }
             cardZapret.setValue(zapretShortLabel(s.desiredProf) + " - " + zState, zColor);
+        }
+
+        if (cardTgProxy != null) {
+            if (!s.tgProxyEnabled) {
+                cardTgProxy.setValue(getString(R.string.qs_tg_state_off), TEXT_SECONDARY);
+            } else if (s.tgProxyRunning) {
+                cardTgProxy.setValue(
+                        getString(R.string.qs_tg_state_on, StormTgWsProxy.LISTEN_HOST, StormTgWsProxy.LISTEN_PORT, s.tgProxyConns),
+                        SUCCESS);
+            } else {
+                cardTgProxy.setValue(getString(R.string.qs_tg_state_starting), WARNING);
+            }
         }
 
         if (!gameBusy.get()) {
@@ -613,7 +637,7 @@ public class QuickSettingsActivity extends Activity {
                         matched = st;
                         break;
                     }
-                } else if (key.equals(st.profile) && ("running".equals(st.state) || "failed".equals(st.state))) {
+                } else if (key.equals(st.profile) && ("running".equals(st.state) || "paused_vpn".equals(st.state) || "failed".equals(st.state))) {
                     matched = st;
                     break;
                 }
@@ -632,6 +656,51 @@ public class QuickSettingsActivity extends Activity {
                 }
             });
         });
+    }
+
+    private void showTgProxyDialog() {
+        final Context appCtx = getApplicationContext();
+        final boolean enabled = StormTgWsProxy.isEnabled(appCtx);
+        final boolean running = StormTgWsProxy.isRunning();
+        final String secret = "dd" + StormTgWsProxy.getSecretHex(appCtx);
+        String stateStr = !enabled
+                ? getString(R.string.qs_tg_state_off)
+                : (running
+                    ? getString(R.string.qs_tg_state_on, StormTgWsProxy.LISTEN_HOST, StormTgWsProxy.LISTEN_PORT, StormTgWsProxy.getActiveConnections())
+                    : getString(R.string.qs_tg_state_starting));
+        String msg = getString(
+                R.string.qs_tg_dlg_body,
+                stateStr,
+                StormTgWsProxy.LISTEN_HOST,
+                StormTgWsProxy.LISTEN_PORT,
+                secret,
+                StormTgWsProxy.getLastRoute());
+        darkDialog()
+                .setTitle(R.string.qs_card_tg_proxy)
+                .setMessage(msg)
+                .setPositiveButton(R.string.qs_tg_btn_connect, (d, w) -> {
+                    if (!StormTgWsProxy.isEnabled(appCtx)) {
+                        StormTgWsProxy.setEnabled(appCtx, true);
+                    }
+                    TgProxyService.startServiceSafe(appCtx);
+                    try {
+                        Intent it = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(StormTgWsProxy.getTgProxyUri(appCtx)));
+                        it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(it);
+                    } catch (Throwable err) {
+                        Toast.makeText(this, R.string.qs_tg_no_app, Toast.LENGTH_LONG).show();
+                    }
+                    refreshStateAsync();
+                })
+                .setNeutralButton(enabled ? R.string.qs_tg_btn_disable : R.string.qs_tg_btn_enable, (d, w) -> {
+                    boolean next = !enabled;
+                    StormTgWsProxy.setEnabled(appCtx, next);
+                    TgProxyService.ensureSynced(appCtx);
+                    Toast.makeText(this, next ? R.string.qs_tg_toast_on : R.string.qs_tg_toast_off, Toast.LENGTH_SHORT).show();
+                    uiHandler.postDelayed(this::refreshStateAsync, 400L);
+                })
+                .setNegativeButton(R.string.common_close, null)
+                .show();
     }
 
     private void showAfrDialog() {
@@ -1116,6 +1185,9 @@ public class QuickSettingsActivity extends Activity {
             return (!st.pid.isEmpty() && !"0".equals(st.pid))
                     ? getString(R.string.qs_zapret_state_active_pid, st.pid)
                     : getString(R.string.qs_zapret_state_active);
+        }
+        if ("paused_vpn".equals(st.state)) {
+            return getString(R.string.qs_zapret_state_paused_vpn);
         }
         if ("stopped".equals(st.state)) {
             return getString(R.string.qs_zapret_state_off);

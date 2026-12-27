@@ -350,4 +350,18 @@
     <string name="fw_notif_title">STORMファームウェア更新 %1$s</string>
     <string name="fw_notif_text">開いてスロット %1$s に安全にインストール</string>
     <string name="ota_msg_ready_reboot_local">完了! ローカルOTAイメージをスロット %1$s にインストールしました。</string>
+
+    <string name="upd_notif_count">利用可能な更新: %1$d (STORM Updates を開く)</string>
+    <string name="qs_zapret_state_paused_vpn">一時停止中 (外部 VPN 有効)</string>
+    <string name="qs_card_tg_proxy">Telegram プロキシ (MTProto WebSocket)</string>
+    <string name="qs_tg_state_off">オフ - 127.0.0.1:1443 を有効にする</string>
+    <string name="qs_tg_state_on">オン - %1$s:%2$d (接続数: %3$d)</string>
+    <string name="qs_tg_state_starting">ローカルプロキシ 127.0.0.1:1443 を起動中...</string>
+    <string name="qs_tg_dlg_body">状態: %1$s\nサーバー: %2$s\nポート: %3$d\nシークレット: %4$s\nルート: %5$s\n\n接続を押すと Telegram に自動設定されます。</string>
+    <string name="qs_tg_btn_connect">Telegram で接続</string>
+    <string name="qs_tg_btn_enable">プロキシを有効化</string>
+    <string name="qs_tg_btn_disable">プロキシを無効化</string>
+    <string name="qs_tg_no_app">Telegram が未インストールです。127.0.0.1:1443 とシークレットを手動入力してください。</string>
+    <string name="qs_tg_toast_on">Telegram WS プロキシを有効化 (127.0.0.1:1443)</string>
+    <string name="qs_tg_toast_off">Telegram WS プロキシを無効化</string>
 </resources>

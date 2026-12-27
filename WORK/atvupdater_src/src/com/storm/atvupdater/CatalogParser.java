@@ -179,8 +179,7 @@ public class CatalogParser {
     }
 
     private static boolean isStormManagedPackage(String pkg) {
-        return "com.spocky.projengmenu".equals(pkg)
-                || "com.storm.atvupdater".equals(pkg)
+        return "com.storm.atvupdater".equals(pkg)
                 || "com.storm.tvkeyboard".equals(pkg);
     }
 

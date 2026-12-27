@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 # ---------------------------------------------------------------- build identity
-BUILD_NUM = 28
+BUILD_NUM = 29
 FW_BASE = "AM9PRO_2.2.0"
 FW_VERSION = f"2.2.{BUILD_NUM}"
 ORIG_IMG_NAME = f"{FW_BASE}.img"
@@ -27,25 +27,21 @@ OTA_MAX_TIMESTAMP = STOCK_BUILD_DATE_UTC + BUILD_NUM * 3600
 VAB_MIN_HEADROOM_BYTES = 256 * 1024 * 1024
 
 OTA_CHANGELOG_RU = (
-    "Сборка 28 (2.2.28):\n"
-    "- Исправлен критический баг Toybox SELinux (chcon --reference заменен на stat -L -c '%C' + chcon) в storm_ota.sh, storm_zapret.sh, storm_firstboot.sh и storm_delayed.sh, из-за которого StormUpdater не мог прочитать ota_status.json и прерывал OTA по таймауту\n"
-    "- Добавлена автономная установка OTA с USB-флешки или внутренней памяти (Download / Documents / STORM_OTA, включая файлы из LocalSend) без интернета: поддержка как целого .bin, так и частей .bin.001..004 с автопроверкой CrAU v2 и RSA-2048\n"
-    "- Добавлен выбор зеркала OTA (Авто: STORM GAMES WORLD -> GitHub -> jsDelivr CDN, сначала GitHub, только SGW, только GitHub/CDN) и поддержка своего HTTPS URL манифеста\n"
-    "- Добавлена встроенная диагностика OTA (версия, слот, otacerts.zip, место на /data, ошибки сети и хвост ota_debug.log) и подробный вывод причин сетевых ошибок\n"
-    "- Автоматическая синхронизация часов при TLS-ошибке, добавлен release-assets.githubusercontent.com в Zapret, исправлена проверка старых сборок (<2.2.25) с инструкцией обновления через USB\n"
-    "- Усилен storm_ota.sh: проверка boot_id вместо wall-clock, per-PID rc/FIFO и остановка update_engine_client при отмене, --reset_status перед --update, MERGE_TIMEOUT=180с, исправлен парсер экспоненциального прогресса (1e-05)\n"
-    "- Добавлен ПК-инструмент push_ota_adb.py для установки Virtual A/B OTA по ADB/Wi-Fi без потери пользовательских данных"
+    "Сборка 29 (2.2.29):\n"
+    "- Восстановлен Projectivy Launcher 4.74 Premium Mod (TryRoom с androidtvbox.ru) без переподписи и системной блокировки: Premium активен из коробки, обновления через STORM Обновления и с androidtvbox.ru работают штатно, при грязном обновлении настройки лаунчера сохраняются\n"
+    "- Полное обновление DPI-обхода на Zapret 2 (bol-van/zapret2 v1.0.9 nfqws2 + Lua): проверенный профиль GooglevideoWS (wssize 1:6) + DomainQuic (quic_upgrade) + YoutubeTLS/DomainTLS (multisplit seqovl=600) + списки 209/37 доменов и 151 российских исключений (банки, Госуслуги, VK, Ozon, WB, Яндекс, Кинопоиск, Rutube, STORM)\n"
+    "- Исправлена совместимость со встроенными и внешними VPN (AmneziaWG, AdGuard VPN, WireGuard, V2Ray/Hiddify/Outline/OpenVPN): исключение UID VPN-приложений в mangle OUTPUT + автоматическая пауза Zapret (paused_vpn) при активном внешнем VPN-туннеле и автовозобновление после отключения\n"
+    "- Встроен нативный прокси Telegram MTProto-over-WebSocket (Flowseal/tg-ws-proxy 1.12.0, 127.0.0.1:1443, шлюз 149.154.167.220:443 /apiws + 20 резервных узлов Cloudflare WS + прямое TCP) прямо в STORM Обновления с подключением в один клик из Быстрых настроек\n"
+    "- Обновлен StormUpdater до 1.0.19: карточка прокси Telegram, статус паузы Zapret при VPN, системные уведомления о доступных обновлениях для строки состояния Projectivy без модификации APK лаунчера"
 )
 
 OTA_CHANGELOG_EN = (
-    "Build 28 (2.2.28):\n"
-    "- Fixed critical Android 14 Toybox SELinux bug (replaced GNU chcon --reference with stat -L -c '%C' + chcon) across storm_ota.sh, storm_zapret.sh, storm_firstboot.sh, and storm_delayed.sh that prevented StormUpdater from reading ota_status.json\n"
-    "- Added offline USB and internal storage OTA installation directly inside StormUpdater (supports single .bin and split .bin.001..004 via USB or LocalSend with automatic CrAU v2 header computation and RSA-2048 verification)\n"
-    "- Added 3rd CDN manifest mirror (jsDelivr), mirror priority selector, and custom HTTPS manifest URL bypass\n"
-    "- Added in-app OTA Diagnostics dialog (build, slot, otacerts.zip, /data free space, network error trace, and ota_debug.log tail) and transparent error reporting\n"
-    "- Added automatic NTP clock-sync recovery on TLS failure, added release-assets.githubusercontent.com to Zapret hostlist, and added clear USB upgrade guidance for pre-2.2.25 builds\n"
-    "- Hardened storm_ota.sh: kernel boot_id freshness, per-PID rc/FIFO and UE_PID cancel cleanup, --reset_status before --update, 180s merge timeout, and scientific-notation progress parser fix\n"
-    "- Added standalone push_ota_adb.py PC helper to push and apply Virtual A/B OTA over ADB/Wi-Fi without wiping user data"
+    "Build 29 (2.2.29):\n"
+    "- Restored authentic Projectivy Launcher 4.74 Premium Mod (TryRoom from androidtvbox.ru) unmodified in /product/preinstall with updates unblocked in StormUpdater: Premium works out of the box, androidtvbox.ru updates apply cleanly, and dirty-flash migration preserves launcher preferences\n"
+    "- Upgraded kernel DPI bypass to Zapret 2 (bol-van/zapret2 v1.0.9 nfqws2 + Lua): proven GooglevideoWS (wssize 1:6) + DomainQuic (quic_upgrade) + YoutubeTLS/DomainTLS (multisplit seqovl=600) with curated hostlists (209/37 domains) and 151 Russian/local exclusions + 15 IP exclusions\n"
+    "- Fixed VPN coexistence (AmneziaWG, AdGuard VPN, WireGuard, V2Ray/Hiddify/Outline/OpenVPN): VPN client UID bypass marking in mangle OUTPUT plus automatic Zapret pause (paused_vpn) whenever an external VPN tunnel is active, resuming automatically when disconnected\n"
+    "- Embedded native Android Telegram MTProto-over-WebSocket proxy (Flowseal/tg-ws-proxy 1.12.0 protocol, 127.0.0.1:1443, 149.154.167.220:443 /apiws + 20 Cloudflare WS fallbacks + direct TCP fallback) in StormUpdater with 1-click Telegram connect in Quick Settings\n"
+    "- Updated StormUpdater to 1.0.19 with Telegram WS proxy controls, VPN-paused Zapret status, and native update count notification for Projectivy statusbar"
 )
 _WORK_FALLBACK = Path(__file__).resolve().parent.parent
 _mirror_env = os.environ.get("STORM_MIRROR_DIR", "").strip()

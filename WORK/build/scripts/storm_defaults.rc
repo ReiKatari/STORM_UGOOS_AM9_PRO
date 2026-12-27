@@ -1,6 +1,8 @@
 on post-fs-data
     # Synchronously clear cached PQ state once per PQ epoch before early-boot systemcontrol loads it (Build __STORM_BUILD_NUM__)
     exec_start storm_pq_reset
+    # Synchronously back up Projectivy preferences BEFORE PackageManagerService starts (dirty-flash /product/app -> /product/preinstall)
+    exec_start storm_proj_backup
 
 on property:sys.boot_completed=1
     start storm_tune
@@ -13,6 +15,14 @@ on property:sys.boot_completed=1 && property:sys.storm.run_delayed=1
     start storm_delayed
 
 service storm_pq_reset /system/bin/sh -c "if [ -d /mnt/vendor/param/pq ] && [ ! -f /mnt/vendor/param/pq/.storm_pq___STORM_PQ_EPOCH__ ]; then /system/bin/rm -f /mnt/vendor/param/pq/ssm_data && /system/bin/touch /mnt/vendor/param/pq/.storm_pq___STORM_PQ_EPOCH__; fi"
+    class main
+    user root
+    group root
+    disabled
+    oneshot
+    seclabel u:r:su:s0
+
+service storm_proj_backup /system/bin/sh -c "if [ x$(/system/bin/getprop persist.storm.proj_tryroom_migrated) != x1 ] && [ ! -f /data/misc/storm_proj_prefs.bak ]; then for pp in /data/user/0/com.spocky.projengmenu/shared_prefs/com.spocky.projengmenu_preferences.xml /data/data/com.spocky.projengmenu/shared_prefs/com.spocky.projengmenu_preferences.xml; do if [ -f $pp ] && [ ! -L $pp ]; then (umask 077; /system/bin/cp $pp /data/misc/storm_proj_prefs.bak && /system/bin/chmod 600 /data/misc/storm_proj_prefs.bak); break; fi; done; fi"
     class main
     user root
     group root
