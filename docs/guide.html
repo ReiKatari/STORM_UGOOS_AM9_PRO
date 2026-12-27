@@ -7,6 +7,11 @@
   <link rel="stylesheet" href="../WORK/design/storm_hyper_velvet.css" />
   <style>
     * { box-sizing: border-box; }
+    ::-webkit-scrollbar { width: 9px; height: 9px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--hover); border-radius: 6px; border: 1px solid var(--s-border); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+    ::-webkit-scrollbar-corner { background: var(--bg-2); }
     body {
       margin: 0;
       min-height: 100vh;
@@ -138,14 +143,34 @@
       flex-direction: column;
       gap: 5px;
     }
+    .hv-select-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .hv-select-wrap::after {
+      content: "";
+      position: absolute;
+      right: 11px;
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid var(--ico-violet);
+      border-bottom: 2px solid var(--ico-cyan);
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
     .hv-select {
+      width: 100%;
       height: 30px;
-      padding: 0 10px;
+      padding: 0 28px 0 10px;
+      appearance: none;
+      -webkit-appearance: none;
       color: var(--text);
       font-family: inherit;
       font-size: 12px;
       font-weight: 600;
       outline: none;
+      cursor: pointer;
     }
     .hv-select option {
       background: var(--surface-solid);
@@ -261,7 +286,8 @@
         <div class="hv-controls-grid">
           <div class="hv-field-group">
             <label class="hv-field-label" for="setLang">Язык интерфейса (16 языков и RTL)</label>
-            <select id="setLang" class="hv-facet-field hv-select">
+            <div class="hv-select-wrap">
+              <select id="setLang" class="hv-facet-field hv-select">
           <option value="auto" selected>Auto (OS)</option>
           <option value="de">Deutsch</option>
           <option value="en">English</option>
@@ -279,11 +305,13 @@
           <option value="bn">বাংলা</option>
           <option value="ja">日本語</option>
           <option value="zh">简体中文</option>
-            </select>
+              </select>
+            </div>
           </div>
           <div class="hv-field-group">
             <label class="hv-field-label" for="setFont">Шрифт экосистемы (11 шрифтов)</label>
-            <select id="setFont" class="hv-facet-field hv-select">
+            <div class="hv-select-wrap">
+              <select id="setFont" class="hv-facet-field hv-select">
           <option value="Century Gothic" selected>Century Gothic</option>
           <option value="Inter Variable">Inter Variable</option>
           <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
@@ -295,7 +323,8 @@
           <option value="Orbitron">Orbitron</option>
           <option value="JetBrains Mono">JetBrains Mono</option>
           <option value="Fira Code">Fira Code</option>
-            </select>
+              </select>
+            </div>
           </div>
         </div>
         <div class="hv-field-group">
@@ -348,68 +377,68 @@
         <h2>Ключевые подсистемы прошивки</h2>
         <div class="hv-icon-grid" id="featureTileGrid">
           <div class="hv-facet-field hv-icon-tile" tabindex="0">
-            <span class="hv-ico-well" style="color:var(--ico-sky)">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2" fill="currentColor" fill-opacity="0.22"/><path d="M8 20h8M12 16v4"/></svg>
+            <span class="hv-ico-well">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2" fill="var(--ico-sky)" fill-opacity="0.22" stroke="var(--ico-sky)"/><path d="M8 20h8M12 16v4" stroke="var(--ico-cyan)"/></svg>
             </span>
             <span class="hv-icon-label-slot"><span class="hv-icon-label">Плавный экран HDMI 2.1 QMS и AFR</span></span>
           </div>
           <div class="hv-facet-field hv-icon-tile" tabindex="0">
-            <span class="hv-ico-well" style="color:var(--ico-violet)">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.20"/><circle cx="9" cy="10" r="1.4" fill="currentColor"/><circle cx="15" cy="10" r="1.4" fill="currentColor"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/></svg>
+            <span class="hv-ico-well">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico-violet)" fill-opacity="0.20" stroke="var(--ico-violet)"/><circle cx="9" cy="10" r="1.5" fill="var(--ico-pink)" stroke="none"/><circle cx="15" cy="10" r="1.5" fill="var(--ico-cyan)" stroke="none"/><circle cx="12" cy="15" r="1.5" fill="var(--ico-amber)" stroke="none"/></svg>
             </span>
             <span class="hv-icon-label-slot"><span class="hv-icon-label">Оформление STORM HYPER VELVET</span></span>
           </div>
           <div class="hv-facet-field hv-icon-tile" tabindex="0">
-            <span class="hv-ico-well" style="color:var(--ico-emerald)">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z" fill="currentColor" fill-opacity="0.22"/><path d="M9 12l2 2 4-4"/></svg>
+            <span class="hv-ico-well">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z" fill="var(--ico-emerald)" fill-opacity="0.22" stroke="var(--ico-emerald)"/><path d="M9 12l2 2 4-4" stroke="var(--ico-teal)"/></svg>
             </span>
             <span class="hv-icon-label-slot"><span class="hv-icon-label">Обновление прошивки Virtual A/B OTA</span></span>
           </div>
           <div class="hv-facet-field hv-icon-tile" tabindex="0">
-            <span class="hv-ico-well" style="color:var(--ico-cyan)">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.20"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            <span class="hv-ico-well">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico-cyan)" fill-opacity="0.20" stroke="var(--ico-cyan)"/><path d="M3 12h18" stroke="var(--ico-sky)"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" stroke="var(--ico-indigo)"/></svg>
             </span>
             <span class="hv-icon-label-slot"><span class="hv-icon-label">YouTube DPI-обход и VPN AmneziaWG</span></span>
           </div>
           <div class="hv-facet-field hv-icon-tile" tabindex="0">
-            <span class="hv-ico-well" style="color:var(--ico-amber)">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="10" rx="4" fill="currentColor" fill-opacity="0.22"/><path d="M7 13h4M9 11v4M15.5 12h.01M17.5 14h.01"/></svg>
+            <span class="hv-ico-well">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="10" rx="4" fill="var(--ico-amber)" fill-opacity="0.22" stroke="var(--ico-amber)"/><path d="M7 13h4M9 11v4" stroke="var(--ico-orange)"/><circle cx="15.5" cy="12" r="1" fill="var(--ico-rose)" stroke="none"/><circle cx="17.5" cy="14" r="1" fill="var(--ico-emerald)" stroke="none"/></svg>
             </span>
             <span class="hv-icon-label-slot"><span class="hv-icon-label">Игровой режим PS1 PS2 Wii</span></span>
           </div>
           <div class="hv-facet-field hv-icon-tile" tabindex="0">
-            <span class="hv-ico-well" style="color:var(--ico-orange)">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10v4h4l5 4V6l-5 4H5z" fill="currentColor" fill-opacity="0.24"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+            <span class="hv-ico-well">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10v4h4l5 4V6l-5 4H5z" fill="var(--ico-orange)" fill-opacity="0.24" stroke="var(--ico-orange)"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a7.5 7.5 0 0 1 0 11" stroke="var(--ico-amber)"/></svg>
             </span>
             <span class="hv-icon-label-slot"><span class="hv-icon-label">Аудиостек Dolby MAT и DTS-UHD</span></span>
           </div>
           <div class="hv-facet-field hv-icon-tile" tabindex="0">
-            <span class="hv-ico-well" style="color:var(--ico-teal)">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" fill-opacity="0.24"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg>
+            <span class="hv-ico-well">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="var(--ico-teal)" fill-opacity="0.24" stroke="var(--ico-teal)"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" stroke="var(--ico-violet)"/></svg>
             </span>
             <span class="hv-icon-label-slot"><span class="hv-icon-label">Офлайн-голос Vosk и пульт UR02</span></span>
           </div>
           <div class="hv-facet-field hv-icon-tile" tabindex="0">
-            <span class="hv-ico-well" style="color:var(--ico-indigo)">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4-8 4-8-4z" fill="currentColor" fill-opacity="0.24"/><path d="M4 12l8 4 8-4M4 16l8 4 8-4"/></svg>
+            <span class="hv-ico-well">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4-8 4-8-4z" fill="var(--ico-indigo)" fill-opacity="0.24" stroke="var(--ico-indigo)"/><path d="M4 12l8 4 8-4" stroke="var(--ico-violet)"/><path d="M4 16l8 4 8-4" stroke="var(--ico-sky)"/></svg>
             </span>
             <span class="hv-icon-label-slot"><span class="hv-icon-label">Синхронизация профиля экосистемы</span></span>
           </div>
           <div class="hv-facet-field hv-icon-tile" tabindex="0">
-            <span class="hv-ico-well" style="color:var(--ico-rose)">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.2-2.2 1.4-3z" fill="currentColor" fill-opacity="0.22"/></svg>
+            <span class="hv-ico-well">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.2-2.2 1.4-3z" fill="var(--ico-rose)" fill-opacity="0.22" stroke="var(--ico-rose)"/><circle cx="6.5" cy="17.5" r="1.1" fill="var(--ico-amber)" stroke="none"/></svg>
             </span>
             <span class="hv-icon-label-slot"><span class="hv-icon-label">Диагностика и восстановление RMA</span></span>
           </div>
           <div class="hv-facet-field hv-icon-tile" tabindex="0">
-            <span class="hv-ico-well" style="color:var(--ico-lime)">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" fill-opacity="0.22"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+            <span class="hv-ico-well">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2" fill="var(--ico-lime)" fill-opacity="0.22" stroke="var(--ico-lime)"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="var(--ico-emerald)"/></svg>
             </span>
             <span class="hv-icon-label-slot"><span class="hv-icon-label">Оптимизация SoC и ZRAM AMFC</span></span>
           </div>
           <div class="hv-facet-field hv-icon-tile" tabindex="0">
-            <span class="hv-ico-well" style="color:var(--ico-pink)">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h10M9 3v2M6 5c0 4 2 7 6 9M12 5c-1 4-4 7-8 9" fill="none"/><path d="M13 19l3.5-9 3.5 9M14.2 16h4.6"/></svg>
+            <span class="hv-ico-well">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h10M9 3v2M6 5c0 4 2 7 6 9M12 5c-1 4-4 7-8 9" stroke="var(--ico-pink)"/><path d="M13 19l3.5-9 3.5 9M14.2 16h4.6" stroke="var(--ico-violet)"/></svg>
             </span>
             <span class="hv-icon-label-slot"><span class="hv-icon-label">Локализация 16 языков и RTL</span></span>
           </div>

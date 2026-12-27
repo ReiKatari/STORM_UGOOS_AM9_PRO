@@ -1,11 +1,15 @@
 /* ============================================================================
    STORM HYPER VELVET (Design System 2.0.0 - Approved Canonical SSOT)
+   Law 72 (G-UNIFIED-CONTROLS-1TO1): STRICT 1-TO-1 UNIFIED CONTROLS ACROSS ALL APPS
    Hybrid: HYPER COMPACT PRO density + VELVET NEUMORPH highlights
            + Thin 1px Visible Faceted Bevels (Тонкая огранка полей)
            + Mandatory Bold Field/Column Labels (.hv-field-label)
            + Harmonized Jewel Semantic Buttons (WCAG AA >= 4.5:1, #ffffff text)
-           + Uniform Auto-Sizing 3-Line Icon Tile Grid (Zero Ellipsis/Splits)
-   Owner: STORM TEAM Department 67 | SSOT: standards/design_system_manifest.json
+           + Strict 1-to-1 Checkboxes, Switches, Radios, Inputs, Dropdowns,
+             Sliders, Progress Scales, Indicators, Charts, Vertical & Horizontal
+             Scrollbars, Tables (Visible V+H Dividers + Centered Headers),
+             and Uniform Auto-Sizing 3-Line Icon Tile Grid
+   Owner: STORM TEAM Team 48 | SSOT: standards/design_system_manifest.json
    ============================================================================ */
 
 :root {
@@ -37,6 +41,20 @@
   --f-in-top: rgba(255, 255, 255, 0.11);
   --f-in-bot: rgba(0, 0, 0, 0.34);
   --f-outer: rgba(180, 166, 245, 0.12);
+
+  /* Table Gridlines, Chart Grid, Layout Spacing & Scrollbar Tokens (Laws 72-73) */
+  --hv-section-gap: 10px;
+  --hv-card-gap: 8px;
+  --hv-workspace-bottom-pad: 16px;
+  --table-border: rgba(218, 206, 255, 0.18);
+  --table-border-strong: rgba(218, 206, 255, 0.34);
+  --table-head-bg: rgba(38, 30, 70, 0.88);
+  --table-stripe: rgba(255, 255, 255, 0.025);
+  --hv-grid-line: rgba(255, 255, 255, 0.07);
+  --scroll-track: #0d0b18;
+  --scroll-thumb: #3b3166;
+  --scroll-thumb-border: rgba(218, 206, 255, 0.22);
+  --scroll-thumb-hover: #8b5cf6;
 
   /* Default Violet Accent + Harmonized WCAG-AA Primary Button Gradient */
   --accent: #8b5cf6;
@@ -79,6 +97,11 @@ body.theme-midnight, [data-theme="midnight"] {
   --f-top: rgba(218, 206, 255, 0.30);
   --f-left: rgba(218, 206, 255, 0.22);
   --f-outer: rgba(180, 166, 245, 0.12);
+  --table-border: rgba(218, 206, 255, 0.18);
+  --table-border-strong: rgba(218, 206, 255, 0.34);
+  --table-head-bg: rgba(38, 30, 70, 0.88);
+  --scroll-track: #0d0b18;
+  --scroll-thumb: #3b3166;
 }
 
 body.theme-night, [data-theme="night"] {
@@ -89,11 +112,17 @@ body.theme-night, [data-theme="night"] {
   --surface-solid: #101520;
   --hover: #1e283e;
   --text: #eef2fa;
+  --label: #dce5f5;
   --muted: #9aa7c2;
   --f-width: 1px;
   --f-top: rgba(176, 198, 240, 0.28);
   --f-left: rgba(176, 198, 240, 0.20);
   --f-outer: rgba(154, 178, 224, 0.12);
+  --table-border: rgba(176, 198, 240, 0.17);
+  --table-border-strong: rgba(176, 198, 240, 0.32);
+  --table-head-bg: rgba(26, 33, 50, 0.90);
+  --scroll-track: #040508;
+  --scroll-thumb: #273552;
 }
 
 body.theme-dark, [data-theme="dark"] {
@@ -104,11 +133,17 @@ body.theme-dark, [data-theme="dark"] {
   --surface-solid: #1d2028;
   --hover: #2b303c;
   --text: #f4f4f6;
+  --label: #e4e7ee;
   --muted: #a1a7b3;
   --f-width: 1px;
   --f-top: rgba(218, 224, 236, 0.26);
   --f-left: rgba(218, 224, 236, 0.19);
   --f-outer: rgba(200, 208, 224, 0.11);
+  --table-border: rgba(218, 224, 236, 0.16);
+  --table-border-strong: rgba(218, 224, 236, 0.30);
+  --table-head-bg: rgba(38, 42, 52, 0.90);
+  --scroll-track: #111318;
+  --scroll-thumb: #3b4152;
 }
 
 body.theme-day, [data-theme="day"] {
@@ -135,6 +170,14 @@ body.theme-day, [data-theme="day"] {
   --f-in-top: rgba(255, 255, 255, 0.75);
   --f-in-bot: rgba(15, 23, 42, 0.08);
   --f-outer: rgba(15, 23, 42, 0.14);
+  --table-border: rgba(15, 23, 42, 0.16);
+  --table-border-strong: rgba(15, 23, 42, 0.30);
+  --table-head-bg: #e8eef8;
+  --table-stripe: rgba(15, 23, 42, 0.028);
+  --hv-grid-line: rgba(15, 23, 42, 0.09);
+  --scroll-track: #e6ecf6;
+  --scroll-thumb: #94a3b8;
+  --scroll-thumb-border: rgba(15, 23, 42, 0.18);
   --ico-violet: #6d28d9;
   --ico-indigo: #4338ca;
   --ico-sky: #0369a1;
@@ -156,11 +199,17 @@ body.theme-fantasy, [data-theme="fantasy"] {
   --surface-solid: #1c1836;
   --hover: #35295c;
   --text: #fef9c3;
+  --label: #f5e9b5;
   --muted: #cbb8de;
   --f-width: 1px;
   --f-top: rgba(235, 198, 92, 0.34);
   --f-left: rgba(235, 198, 92, 0.24);
   --f-outer: rgba(212, 175, 55, 0.14);
+  --table-border: rgba(235, 198, 92, 0.20);
+  --table-border-strong: rgba(235, 198, 92, 0.36);
+  --table-head-bg: rgba(45, 36, 78, 0.90);
+  --scroll-track: #0e1324;
+  --scroll-thumb: #4a3b78;
 }
 
 body.theme-cyberpunk, [data-theme="cyberpunk"] {
@@ -171,11 +220,17 @@ body.theme-cyberpunk, [data-theme="cyberpunk"] {
   --surface-solid: #180f2c;
   --hover: #2a1847;
   --text: #f8fafc;
+  --label: #e0f2fe;
   --muted: #7dd3fc;
   --f-width: 1px;
   --f-top: rgba(0, 240, 255, 0.36);
   --f-left: rgba(0, 240, 255, 0.24);
   --f-outer: rgba(252, 238, 9, 0.14);
+  --table-border: rgba(0, 240, 255, 0.20);
+  --table-border-strong: rgba(0, 240, 255, 0.38);
+  --table-head-bg: rgba(36, 20, 62, 0.92);
+  --scroll-track: #0b0a10;
+  --scroll-thumb: #3c2269;
 }
 
 body.theme-warhammer, [data-theme="warhammer"] {
@@ -186,11 +241,17 @@ body.theme-warhammer, [data-theme="warhammer"] {
   --surface-solid: #211a16;
   --hover: #382c24;
   --text: #fef3c7;
+  --label: #f3e2b0;
   --muted: #bda98c;
   --f-width: 1px;
   --f-top: rgba(218, 165, 58, 0.34);
   --f-left: rgba(218, 165, 58, 0.22);
   --f-outer: rgba(202, 138, 4, 0.14);
+  --table-border: rgba(218, 165, 58, 0.22);
+  --table-border-strong: rgba(218, 165, 58, 0.38);
+  --table-head-bg: rgba(48, 39, 32, 0.92);
+  --scroll-track: #0c0a08;
+  --scroll-thumb: #4f3d2e;
 }
 
 body.theme-elemental, [data-theme="elemental"] {
@@ -201,11 +262,17 @@ body.theme-elemental, [data-theme="elemental"] {
   --surface-solid: #11242d;
   --hover: #1b3846;
   --text: #effafd;
+  --label: #d4f0f7;
   --muted: #8fc1cf;
   --f-width: 1px;
   --f-top: rgba(56, 189, 248, 0.34);
   --f-left: rgba(45, 212, 191, 0.24);
   --f-outer: rgba(14, 165, 233, 0.14);
+  --table-border: rgba(56, 189, 248, 0.20);
+  --table-border-strong: rgba(56, 189, 248, 0.36);
+  --table-head-bg: rgba(25, 49, 60, 0.90);
+  --scroll-track: #091318;
+  --scroll-thumb: #244b5e;
 }
 
 body.theme-storm, [data-theme="storm"] {
@@ -216,19 +283,29 @@ body.theme-storm, [data-theme="storm"] {
   --surface-solid: #111e40;
   --hover: #1d3162;
   --text: #f1f5ff;
+  --label: #dce6ff;
   --muted: #9eb4e4;
   --f-width: 1px;
   --f-top: rgba(94, 234, 255, 0.34);
   --f-left: rgba(167, 139, 250, 0.28);
   --f-outer: rgba(34, 211, 238, 0.15);
+  --table-border: rgba(94, 234, 255, 0.20);
+  --table-border-strong: rgba(167, 139, 250, 0.38);
+  --table-head-bg: rgba(26, 42, 82, 0.90);
+  --scroll-track: #070b1a;
+  --scroll-thumb: #284180;
 }
 
 /* ============================================================================
-   Core STORM HYPER VELVET Primitives
+   Core STORM HYPER VELVET Typography, Panels & Faceted Fields
    ============================================================================ */
 .hv-field-label {
   font-weight: 700;
   color: var(--label, var(--text));
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 .hv-panel {
@@ -239,6 +316,49 @@ body.theme-storm, [data-theme="storm"] {
     -3px -3px 8px var(--s-hi),
     4px 4px 12px var(--s-shadow-soft),
     inset 0 1px 0 var(--s-hi);
+}
+
+/* Law 73 (G-ZERO-OVERLAP-CLIP): Mandatory Breathing Room Between Stacked Blocks & Above Statusbar */
+.hv-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hv-section-gap, 10px);
+}
+
+.hv-grid {
+  display: grid;
+  gap: var(--hv-card-gap, 8px);
+}
+
+.hv-workspace-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hv-section-gap, 10px);
+  padding-bottom: var(--hv-workspace-bottom-pad, 16px);
+  min-width: 0;
+}
+
+.hv-ico-well {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--s-border);
+  box-shadow:
+    inset 2px 2px 4px var(--s-shadow-soft),
+    inset -1.5px -1.5px 3px var(--s-hi);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 0.14s ease, transform 0.14s ease;
+}
+
+body.theme-day .hv-ico-well,
+[data-theme="day"] .hv-ico-well {
+  background: #eef2f8;
+  border-color: rgba(15, 23, 42, 0.15);
+  box-shadow: inset 1.5px 1.5px 3px rgba(15, 23, 42, 0.10), inset -1px -1px 2px #ffffff;
 }
 
 .hv-facet-field {
@@ -292,7 +412,9 @@ body.theme-day .hv-facet-field,
     0 5px 14px -3px rgba(var(--accent-rgb), 0.36);
 }
 
-/* Compact 30px Velvet Buttons - Harmonized Jewel Palette with Unified #ffffff Text */
+/* ============================================================================
+   1. Buttons, Navigation & Segmented Tabs (30px Compact Velvet)
+   ============================================================================ */
 .hv-btn {
   position: relative;
   display: inline-flex;
@@ -386,7 +508,849 @@ body.theme-day .hv-facet-field,
   transform: none;
 }
 
-/* Uniform Auto-Sizing 3-Line Icon Tile Grid (Zero Ellipsis, Full Words Only) */
+.hv-nav-item {
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.13s ease;
+  position: relative;
+}
+
+.hv-nav-item:hover {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--s-border-hi);
+  box-shadow: -2px -2px 5px var(--s-hi), 2px 2px 6px var(--s-shadow-soft);
+}
+
+.hv-nav-item.active {
+  color: var(--text);
+  font-weight: 600;
+  background: linear-gradient(145deg, rgba(var(--accent-rgb), 0.22), rgba(var(--accent-rgb), 0.09));
+  border-color: rgba(var(--accent-rgb), 0.58);
+  box-shadow:
+    inset 2px 2px 5px var(--s-shadow-soft),
+    inset -1.5px -1.5px 4px var(--s-hi),
+    0 0 0 1px rgba(var(--accent-rgb), 0.22),
+    0 3px 10px -3px rgba(var(--accent-rgb), 0.35);
+}
+
+.hv-nav-item.active::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 99px;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.85);
+}
+
+.hv-seg-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--s-border);
+  box-shadow: inset 2px 2px 5px var(--s-shadow-soft), inset -1.5px -1.5px 4px var(--s-hi);
+}
+
+.hv-seg-btn {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+
+.hv-seg-btn:hover { color: var(--text); }
+
+.hv-seg-btn.active {
+  color: var(--text);
+  background: linear-gradient(155deg, var(--surface-2), var(--bg-2));
+  border-color: rgba(var(--accent-rgb), 0.62);
+  box-shadow:
+    -1.5px -1.5px 4px var(--s-hi),
+    2px 2px 6px var(--s-shadow-soft),
+    0 0 0 1px rgba(var(--accent-rgb), 0.22);
+}
+
+/* ============================================================================
+   2. Strict 1-to-1 Checkboxes (16x16px Rounded Square, 4px Radius - Law 72)
+      Covers BOTH .hv-check AND every native <input type="checkbox">!
+   ============================================================================ */
+.hv-check,
+input[type="checkbox"]:not(.hv-switch-input) {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+  margin: 0;
+  border-radius: 4px;
+  border: 1.5px solid var(--s-border-hi);
+  background: var(--bg);
+  box-shadow: inset 1.5px 1.5px 3px var(--s-shadow-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: transparent;
+  cursor: pointer;
+  vertical-align: middle;
+  flex-shrink: 0;
+  transition: background-color 0.13s ease, border-color 0.13s ease, box-shadow 0.13s ease, transform 0.11s ease;
+}
+
+.hv-check:hover,
+input[type="checkbox"]:not(.hv-switch-input):hover {
+  border-color: rgba(var(--accent-rgb), 0.78);
+  box-shadow: inset 1.5px 1.5px 3px var(--s-shadow-soft), 0 0 0 2px rgba(var(--accent-rgb), 0.22);
+}
+
+.hv-check.on,
+input[type="checkbox"]:not(.hv-switch-input):checked {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg, #ffffff);
+  box-shadow: 0 0 8px -2px rgba(var(--accent-rgb), 0.65);
+}
+
+input[type="checkbox"]:not(.hv-switch-input):checked,
+.hv-check.on:empty {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.4 8.3L6.6 11.4L12.7 4.7' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 12px 12px;
+}
+
+input[type="checkbox"]:not(.hv-switch-input):indeterminate {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 8H12' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 12px 12px;
+}
+
+body.theme-day .hv-check:not(.on),
+[data-theme="day"] .hv-check:not(.on),
+body.theme-day input[type="checkbox"]:not(.hv-switch-input):not(:checked),
+[data-theme="day"] input[type="checkbox"]:not(.hv-switch-input):not(:checked) {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.34);
+}
+
+/* ============================================================================
+   3. Strict 1-to-1 Toggle Switches (34x19px Velvet Capsule - Law 72)
+   ============================================================================ */
+.hv-switch,
+input[type="checkbox"].hv-switch-input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 34px;
+  height: 19px;
+  min-width: 34px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--s-border-hi);
+  box-shadow: inset 2px 2px 4px var(--s-shadow-soft), inset -1px -1px 3px var(--s-hi);
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  flex-shrink: 0;
+}
+
+.hv-switch::after,
+input[type="checkbox"].hv-switch-input::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.45);
+  transition: transform 0.17s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hv-switch.on,
+input[type="checkbox"].hv-switch-input:checked {
+  background: var(--accent);
+  border-color: rgba(255, 255, 255, 0.30);
+  box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.25), 0 0 10px -2px rgba(var(--accent-rgb), 0.55);
+}
+
+.hv-switch.on::after,
+input[type="checkbox"].hv-switch-input:checked::after {
+  transform: translateX(15px);
+}
+
+body.theme-day .hv-switch:not(.on),
+[data-theme="day"] .hv-switch:not(.on),
+body.theme-day input[type="checkbox"].hv-switch-input:not(:checked),
+[data-theme="day"] input[type="checkbox"].hv-switch-input:not(:checked) {
+  background: #cbd5e1;
+  border-color: rgba(15, 23, 42, 0.22);
+}
+
+/* ============================================================================
+   4. Strict 1-to-1 Radio Buttons (16x16px Recessed Circle - Law 72)
+   ============================================================================ */
+.hv-radio,
+input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+  margin: 0;
+  border-radius: 999px;
+  border: 1.5px solid var(--s-border-hi);
+  background: var(--bg);
+  box-shadow: inset 1.5px 1.5px 3px var(--s-shadow-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  vertical-align: middle;
+  flex-shrink: 0;
+  transition: all 0.13s ease;
+}
+
+.hv-radio::after,
+input[type="radio"]::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #ffffff;
+  transform: scale(0);
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hv-radio.on,
+input[type="radio"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 8px -2px rgba(var(--accent-rgb), 0.65);
+}
+
+.hv-radio.on::after,
+input[type="radio"]:checked::after {
+  transform: scale(1);
+}
+
+body.theme-day .hv-radio:not(.on),
+[data-theme="day"] .hv-radio:not(.on),
+body.theme-day input[type="radio"]:not(:checked),
+[data-theme="day"] input[type="radio"]:not(:checked) {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.34);
+}
+
+/* ============================================================================
+   5. Strict 1-to-1 Faceted Input Fields & Textareas (30px Height - Law 72)
+   ============================================================================ */
+.hv-input,
+input.hv-input,
+input[type="text"]:not(.hv-raw),
+input[type="search"]:not(.hv-raw),
+input[type="number"]:not(.hv-raw),
+input[type="password"]:not(.hv-raw),
+input[type="url"]:not(.hv-raw),
+input[type="email"]:not(.hv-raw),
+textarea.hv-textarea,
+textarea:not(.hv-raw) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 9px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  border-style: solid;
+  border-width: var(--f-width);
+  border-top-color: var(--f-bot);
+  border-left-color: var(--f-right);
+  border-right-color: var(--f-left);
+  border-bottom-color: var(--f-top);
+  border-radius: 7px;
+  box-shadow:
+    inset 2.5px 2.5px 6px var(--s-shadow-soft),
+    inset -1.5px -1.5px 4px var(--s-hi),
+    0 0 0 1px var(--f-outer);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+textarea.hv-textarea,
+textarea:not(.hv-raw) {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 76px;
+  padding: 7px 9px;
+  resize: vertical;
+  outline: none;
+}
+
+.hv-input:focus-within,
+input.hv-input:focus,
+input[type="text"]:not(.hv-raw):focus,
+input[type="search"]:not(.hv-raw):focus,
+input[type="number"]:not(.hv-raw):focus,
+input[type="password"]:not(.hv-raw):focus,
+input[type="url"]:not(.hv-raw):focus,
+input[type="email"]:not(.hv-raw):focus,
+textarea.hv-textarea:focus,
+textarea:not(.hv-raw):focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow:
+    inset 2px 2px 5px var(--s-shadow-soft),
+    inset -1px -1px 3px var(--s-hi),
+    0 0 0 2.5px rgba(var(--accent-rgb), 0.28);
+}
+
+.hv-input input {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  height: 100%;
+  padding: 0;
+  outline: 0;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.hv-input input::placeholder,
+input.hv-input::placeholder,
+textarea.hv-textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.72;
+}
+
+body.theme-day .hv-input,
+[data-theme="day"] .hv-input,
+body.theme-day textarea.hv-textarea,
+[data-theme="day"] textarea.hv-textarea {
+  background: #ffffff;
+}
+
+/* ============================================================================
+   6. Strict 1-to-1 Faceted Dropdown Selects (Custom + Styled <select> - Law 72)
+   ============================================================================ */
+.hv-select-wrap {
+  position: relative;
+}
+
+.hv-select-btn,
+select.hv-select,
+select:not(.hv-raw) {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 30px;
+  padding: 0 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--text);
+  background: linear-gradient(160deg, var(--surface), var(--bg-2));
+  border-style: solid;
+  border-width: var(--f-width);
+  border-top-color: var(--f-top);
+  border-left-color: var(--f-left);
+  border-right-color: var(--f-right);
+  border-bottom-color: var(--f-bot);
+  border-radius: 7px;
+  box-shadow:
+    inset 0 1px 0 var(--f-in-top),
+    inset 0 -1px 0 var(--f-in-bot),
+    0 0 0 1px var(--f-outer),
+    2px 3px 8px -2px var(--s-shadow-soft);
+  cursor: pointer;
+  transition: border-color 0.14s ease, box-shadow 0.15s ease;
+}
+
+select.hv-select,
+select:not(.hv-raw) {
+  display: block;
+  padding-right: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.2L6 7.8L9.5 4.2Z' fill='%238b5cf6'/%3E%3C/svg%3E"),
+                    linear-gradient(160deg, var(--surface), var(--bg-2));
+  background-repeat: no-repeat, no-repeat;
+  background-position: right 9px center, 0 0;
+  background-size: 10px 10px, 100% 100%;
+}
+
+select.hv-select option,
+select:not(.hv-raw) option {
+  background: var(--surface-solid);
+  color: var(--text);
+}
+
+.hv-select-btn:hover,
+select.hv-select:hover,
+select.hv-select:focus,
+select:not(.hv-raw):hover,
+select:not(.hv-raw):focus {
+  outline: none;
+  border-color: rgba(var(--accent-rgb), 0.78);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.24);
+}
+
+.hv-select-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  background: var(--surface-solid);
+  border-style: solid;
+  border-width: var(--f-width);
+  border-top-color: var(--f-top);
+  border-left-color: var(--f-left);
+  border-right-color: var(--f-right);
+  border-bottom-color: var(--f-bot);
+  border-radius: 8px;
+  padding: 4px;
+  box-shadow: 0 14px 34px var(--s-shadow), 0 0 0 1px var(--f-outer);
+  z-index: 40;
+  display: none;
+}
+
+.hv-select-wrap.open .hv-select-menu { display: block; }
+.hv-select-wrap.open .hv-chev { transform: rotate(180deg); }
+.hv-chev { transition: transform 0.15s ease; }
+
+.hv-select-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--text);
+  border: 1px solid transparent;
+  transition: all 0.11s ease;
+}
+
+.hv-select-opt:hover {
+  background: var(--surface-2);
+  border-color: var(--s-border-hi);
+}
+
+.hv-select-opt.active {
+  background: rgba(var(--accent-rgb), 0.20);
+  border-color: rgba(var(--accent-rgb), 0.55);
+  box-shadow: inset 1.5px 1.5px 4px var(--s-shadow-soft);
+  font-weight: 600;
+}
+
+/* ============================================================================
+   7. Strict 1-to-1 Range Sliders (6px Faceted Track + 16px Accent Thumb - Law 72)
+   ============================================================================ */
+.hv-slider,
+input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  margin: 6px 0;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, var(--s-btn-top), var(--accent)) 0 0 / var(--slider-pct, 50%) 100% no-repeat,
+    var(--bg);
+  border: 1px solid var(--s-border-hi);
+  box-shadow: inset 1.5px 1.5px 3px var(--s-shadow-soft);
+  outline: none;
+  cursor: pointer;
+}
+
+.hv-slider::-webkit-slider-thumb,
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid var(--accent);
+  box-shadow: 0 1.5px 5px var(--s-shadow), 0 0 8px -1px rgba(var(--accent-rgb), 0.65);
+  cursor: pointer;
+  transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+}
+
+.hv-slider::-webkit-slider-thumb:hover,
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  box-shadow: 0 2px 7px var(--s-shadow), 0 0 0 3px rgba(var(--accent-rgb), 0.28);
+}
+
+.hv-slider::-moz-range-thumb,
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid var(--accent);
+  box-shadow: 0 1.5px 5px var(--s-shadow), 0 0 8px -1px rgba(var(--accent-rgb), 0.65);
+  cursor: pointer;
+}
+
+body.theme-day .hv-slider,
+[data-theme="day"] .hv-slider,
+body.theme-day input[type="range"],
+[data-theme="day"] input[type="range"] {
+  background:
+    linear-gradient(90deg, var(--s-btn-top), var(--accent)) 0 0 / var(--slider-pct, 50%) 100% no-repeat,
+    #dce4f2;
+}
+
+/* ============================================================================
+   8. Strict 1-to-1 Progress Bars, Meters & Scales (Law 72)
+   ============================================================================ */
+.hv-progress,
+.hv-scale,
+.hv-meter {
+  position: relative;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--s-border-hi);
+  box-shadow: inset 1.5px 1.5px 4px var(--s-shadow-soft), 0 0 0 1px var(--f-outer);
+  overflow: hidden;
+}
+
+.hv-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--s-btn-top), var(--accent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 0 10px -2px rgba(var(--accent-rgb), 0.55);
+  transition: width 0.22s ease;
+}
+
+.hv-progress-fill.emerald { background: linear-gradient(90deg, #047857, #10b981); }
+.hv-progress-fill.amber   { background: linear-gradient(90deg, #b45309, #f59e0b); }
+.hv-progress-fill.danger  { background: linear-gradient(90deg, #b91c1c, #ef4444); }
+
+progress.hv-progress,
+progress:not(.hv-raw),
+meter.hv-meter,
+meter:not(.hv-raw) {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--s-border-hi);
+  box-shadow: inset 1.5px 1.5px 4px var(--s-shadow-soft);
+  overflow: hidden;
+}
+
+progress.hv-progress::-webkit-progress-bar,
+progress:not(.hv-raw)::-webkit-progress-bar,
+meter:not(.hv-raw)::-webkit-meter-bar {
+  background: var(--bg);
+  border-radius: 999px;
+  border: 0;
+}
+
+progress.hv-progress::-webkit-progress-value,
+progress:not(.hv-raw)::-webkit-progress-value,
+meter:not(.hv-raw)::-webkit-meter-optimum-value {
+  background: linear-gradient(90deg, var(--s-btn-top), var(--accent));
+  border-radius: 999px;
+}
+
+meter:not(.hv-raw)::-webkit-meter-suboptimum-value {
+  background: linear-gradient(90deg, #b45309, #f59e0b);
+  border-radius: 999px;
+}
+
+meter:not(.hv-raw)::-webkit-meter-even-less-good-value {
+  background: linear-gradient(90deg, #b91c1c, #ef4444);
+  border-radius: 999px;
+}
+
+body.theme-day .hv-progress,
+[data-theme="day"] .hv-progress,
+body.theme-day .hv-scale,
+[data-theme="day"] .hv-scale,
+body.theme-day .hv-meter,
+[data-theme="day"] .hv-meter {
+  background: #dce4f2;
+}
+
+/* ============================================================================
+   9. Strict 1-to-1 Indicators, Status LED Dots & Badges (Law 72)
+   ============================================================================ */
+.hv-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+  flex-shrink: 0;
+  background: var(--ico-emerald);
+  box-shadow: 0 0 8px currentColor;
+}
+
+.hv-status-dot.emerald { background: var(--ico-emerald); color: var(--ico-emerald); }
+.hv-status-dot.sky     { background: var(--ico-sky);     color: var(--ico-sky); }
+.hv-status-dot.amber   { background: var(--ico-amber);   color: var(--ico-amber); }
+.hv-status-dot.rose    { background: var(--ico-rose);    color: var(--ico-rose); }
+.hv-status-dot.accent  { background: var(--accent);      color: var(--accent); }
+
+.hv-indicator,
+.hv-status-pill,
+.hv-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--text);
+  background: linear-gradient(160deg, var(--surface), var(--bg-2));
+  border-style: solid;
+  border-width: var(--f-width);
+  border-top-color: var(--f-top);
+  border-left-color: var(--f-left);
+  border-right-color: var(--f-right);
+  border-bottom-color: var(--f-bot);
+  box-shadow: 0 0 0 1px var(--f-outer);
+}
+
+/* ============================================================================
+   10. Strict 1-to-1 Live Dynamic Charts (Spline + Area Fade + Dot - Law 72)
+   ============================================================================ */
+.hv-chart-card {
+  padding: 10px 12px;
+}
+
+.hv-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.hv-chart-svg {
+  display: block;
+  width: 100%;
+  height: 72px;
+  overflow: visible;
+}
+
+.hv-chart-grid {
+  stroke: var(--hv-grid-line);
+  stroke-width: 1;
+}
+
+.hv-chart-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hv-chart-dot {
+  fill: var(--accent);
+  filter: drop-shadow(0 0 5px rgba(var(--accent-rgb), 0.80));
+}
+
+/* ============================================================================
+   11. Strict 1-to-1 Vertical & Horizontal Scrollbars (Law 72)
+       NOTE: Keep scrollbar-width/scrollbar-color inside @supports not
+       selector(::-webkit-scrollbar) so Chromium/Edge/WebView2 121+ ALWAYS
+       renders our rich faceted ::-webkit-scrollbar track, thumb & corner!
+   ============================================================================ */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar:vertical {
+  width: 9px;
+}
+
+::-webkit-scrollbar:horizontal {
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+  border-radius: 999px;
+  border: 1px solid var(--s-border);
+  box-shadow: inset 1px 1px 3px var(--s-shadow-soft);
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--scroll-thumb), var(--surface-solid));
+  border: 1.5px solid var(--scroll-thumb-border);
+  box-shadow: inset 0 1px 0 var(--s-hi);
+}
+
+::-webkit-scrollbar-thumb:horizontal {
+  background: linear-gradient(90deg, var(--scroll-thumb), var(--surface-solid));
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: var(--s-btn-bot);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--scroll-track);
+}
+
+/* ============================================================================
+   12. Strict 1-to-1 Data Tables: Always-Visible Vertical & Horizontal Dividers
+       + Strictly Centered Header Column Titles (Law 72)
+   ============================================================================ */
+.hv-table-wrap {
+  width: 100%;
+  overflow: auto;
+  border-radius: 7px;
+  background: linear-gradient(160deg, var(--surface), var(--bg-2));
+  border-style: solid;
+  border-width: var(--f-width);
+  border-top-color: var(--f-top);
+  border-left-color: var(--f-left);
+  border-right-color: var(--f-right);
+  border-bottom-color: var(--f-bot);
+  box-shadow: 0 0 0 1px var(--f-outer), 2px 3px 8px -2px var(--s-shadow-soft);
+}
+
+.hv-table,
+table.hv-table,
+table:not(.hv-plain) {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.hv-table thead th,
+table.hv-table thead th,
+table:not(.hv-plain) thead th,
+table:not(.hv-plain) th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 7px 10px;
+  text-align: center;
+  vertical-align: middle;
+  font-weight: 700;
+  color: var(--label, var(--text));
+  background: var(--table-head-bg);
+  border-bottom: 1.5px solid var(--table-border-strong);
+  border-right: 1px solid var(--table-border);
+  white-space: nowrap;
+}
+
+.hv-table thead th:last-child,
+table.hv-table thead th:last-child,
+table:not(.hv-plain) th:last-child {
+  border-right: none;
+}
+
+.hv-table tbody td,
+table.hv-table tbody td,
+table:not(.hv-plain) td {
+  padding: 6px 10px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--table-border);
+  border-right: 1px solid var(--table-border);
+}
+
+.hv-table tbody td:last-child,
+table.hv-table tbody td:last-child,
+table:not(.hv-plain) td:last-child {
+  border-right: none;
+}
+
+.hv-table tbody tr:last-child td,
+table.hv-table tbody tr:last-child td,
+table:not(.hv-plain) tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.hv-table tbody tr:nth-child(even) td,
+table.hv-table tbody tr:nth-child(even) td,
+table:not(.hv-plain) tbody tr:nth-child(even) td {
+  background: var(--table-stripe);
+}
+
+.hv-table tbody tr:hover td,
+table.hv-table tbody tr:hover td,
+table:not(.hv-plain) tbody tr:hover td {
+  background: rgba(var(--accent-rgb), 0.13);
+}
+
+/* ============================================================================
+   13. Uniform Auto-Sizing 3-Line Icon Tile Grid (Zero Ellipsis, Full Words)
+   ============================================================================ */
 .hv-icon-grid {
   display: grid;
   gap: 6px;
