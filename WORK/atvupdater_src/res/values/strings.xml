@@ -338,4 +338,35 @@
     <string name="qs_theme_val_fmt">%1$s (synced with STORM TV Keyboard)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
     <string name="qs_about_body">Firmware: STORM UGOOS AM9 PRO %1$s (build %2$d, slot %3$s)\nDesign System: STORM HYPER VELVET 2.0.0 (9 themes, 13 accents, 16 languages + RTL)\nEcosystem Profile: ecosystem_profile.json synced with STORM TV Keyboard\n\nOpen-Source &amp; Third-Party Notices:\n- zapret nfqws (MIT) - github.com/bol-van/zapret\n- Vosk Offline ASR (Apache-2.0) - alphacephei.com/vosk\n- SmartTube, TorrServer, AmneziaWG (GPL-3.0) - corresponding source available at upstream repositories\n- JNA (LGPL-2.1 / Apache-2.0), erofs-utils (GPL-2.0)\n- App catalog metadata: androidtvbox.ru\n- Portal: stormgamesworld.ru/programs?repo=STORM_UGOOS_AM9_PRO</string>
+
+    <string name="fw_btn_local_ota">Install from USB or Storage</string>
+    <string name="fw_btn_mirror">Mirror and Custom URL</string>
+    <string name="fw_btn_diag">OTA Diagnostics</string>
+    <string name="fw_headline_usb_required">Initial USB upgrade required</string>
+    <string name="fw_desc_usb_required">Installed firmware %1$s (build %2$d) cannot verify OTA updates directly (minimum build %3$d and STORM OTA key required). Flash the latest .img once via USB Burning Tool (uncheck Erase flash to keep user data) or Amlogic Burn Card Maker. After that, all future updates work over the air and from USB.</string>
+    <string name="fw_status_usb_required">Direct OTA is unavailable for this build. Use USB Burning Tool or Burn Card Maker once.</string>
+    <string name="fw_status_unreachable_detail">Could not reach update servers: %1$s</string>
+    <string name="ota_err_dl_part_detail">Failed to download part %1$d/%2$d (%3$s). Try switching mirror or installing from USB.</string>
+    <string name="ota_op_staging_local">Copying local OTA image from USB or storage (%1$d%%)...</string>
+    <string name="ota_op_computing_headers">Verifying CrAU v2 structure and checksums...</string>
+    <string name="fw_local_title">Install OTA from USB or Storage</string>
+    <string name="fw_local_scanning">Scanning USB drives and internal storage for OTA files...</string>
+    <string name="fw_local_none">No STORM OTA files were found.\n\nCopy STORM_AM9PRO_OTA_*.bin (or all parts .bin.001..004) onto a USB flash drive or into Download / Documents / STORM_OTA (for example via LocalSend), then press Scan Again.</string>
+    <string name="fw_local_item">%1$s (%2$.0f MB, %3$d file(s))</string>
+    <string name="fw_local_confirm">Install %1$s into inactive slot %2$s?\n\nUser data and settings are preserved; RSA-2048 signature will be verified by update_engine.</string>
+    <string name="fw_local_btn_install">Install Now</string>
+    <string name="fw_local_btn_rescan">Scan Again</string>
+    <string name="fw_mirror_title">OTA Mirror and Custom URL</string>
+    <string name="fw_mirror_auto">Automatic (STORM GAMES WORLD -&gt; GitHub -&gt; CDN)</string>
+    <string name="fw_mirror_github">GitHub First (GitHub -&gt; CDN -&gt; STORM GAMES WORLD)</string>
+    <string name="fw_mirror_sgw_only">STORM GAMES WORLD Only</string>
+    <string name="fw_mirror_gh_only">GitHub and CDN Only</string>
+    <string name="fw_mirror_custom_btn">Set Custom HTTPS Manifest URL</string>
+    <string name="fw_mirror_custom_hint">https://example.com/ota_manifest.json (empty to clear)</string>
+    <string name="fw_mirror_saved">OTA mirror settings saved</string>
+    <string name="fw_mirror_bad_url">Custom URL must start with https://</string>
+    <string name="fw_diag_title">OTA Diagnostics</string>
+    <string name="fw_notif_title">STORM Firmware Update %1$s</string>
+    <string name="fw_notif_text">Open to install safely into inactive slot %1$s</string>
+    <string name="ota_msg_ready_reboot_local">Done! Local OTA image is installed in slot %1$s.</string>
 </resources>

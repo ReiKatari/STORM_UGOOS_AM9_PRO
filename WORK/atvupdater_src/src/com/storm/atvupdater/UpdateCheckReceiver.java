@@ -43,6 +43,9 @@ public class UpdateCheckReceiver extends BroadcastReceiver {
             try {
                 TimeRegionSync.scheduleJobs(appCtx, true);
                 UpdateStore.computeAndPublish(appCtx, explicit);
+                if (explicit) {
+                    FirmwareOtaManager.checkSilently(appCtx, false);
+                }
                 UpdateStore.scheduleJobs(appCtx);
             } finally {
                 pr.finish();

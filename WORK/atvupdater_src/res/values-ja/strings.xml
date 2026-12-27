@@ -319,4 +319,35 @@
     <string name="qs_theme_val_fmt">%1$s (STORM TV Keyboard と同期済み)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
     <string name="qs_about_body">ファームウェア: STORM UGOOS AM9 PRO %1$s (ビルド %2$d、スロット %3$s)\nデザインシステム: STORM HYPER VELVET 2.0.0 (9 テーマ、13 アクセント、16 言語 + RTL)\nエコシステムプロファイル: ecosystem_profile.json (STORM TV Keyboard と同期済み)\n\nオープンソースおよびサードパーティに関する通知:\n- zapret nfqws (MIT) - github.com/bol-van/zapret\n- Vosk Offline ASR (Apache-2.0) - alphacephei.com/vosk\n- SmartTube、TorrServer、AmneziaWG (GPL-3.0) - 対応するソースコードはアップストリームリポジトリで公開されています\n- JNA (LGPL-2.1 / Apache-2.0)、erofs-utils (GPL-2.0)\n- アプリカタログメタデータ: androidtvbox.ru\n- ポータル: stormgamesworld.ru/programs?repo=STORM_UGOOS_AM9_PRO</string>
+
+    <string name="fw_btn_local_ota">USBまたはストレージからインストール</string>
+    <string name="fw_btn_mirror">ミラーとカスタムURL</string>
+    <string name="fw_btn_diag">OTA診断</string>
+    <string name="fw_headline_usb_required">初回USBアップグレードが必要です</string>
+    <string name="fw_desc_usb_required">現在のファームウェア %1$s (ビルド %2$d) は直接OTA検証に対応していません (ビルド %3$d 以上とSTORM OTA鍵が必要)。USB Burning Tool (データ保持時はErase flashのチェックを外す) またはBurn Card Makerで一度.imgを書き込んでください。</string>
+    <string name="fw_status_usb_required">このビルドでは直接OTAを利用できません。USB Burning Toolで一度更新してください。</string>
+    <string name="fw_status_unreachable_detail">更新サーバーに接続できません: %1$s</string>
+    <string name="ota_err_dl_part_detail">パート %1$d/%2$d のダウンロードに失敗 (%3$s)。ミラー切替またはUSBからインストールしてください。</string>
+    <string name="ota_op_staging_local">ローカルOTAイメージをコピー中 (%1$d%%)...</string>
+    <string name="ota_op_computing_headers">CrAU v2構造とチェックサムを確認中...</string>
+    <string name="fw_local_title">USBまたはストレージからOTAをインストール</string>
+    <string name="fw_local_scanning">USBドライブと内部ストレージのOTAファイルを検索中...</string>
+    <string name="fw_local_none">STORM OTAファイルが見つかりません。\n\nSTORM_AM9PRO_OTA_*.bin (または .bin.001..004) をUSBまたは Download / Documents / STORM_OTA にコピーして再検索してください。</string>
+    <string name="fw_local_item">%1$s (%2$.0f MB、%3$dファイル)</string>
+    <string name="fw_local_confirm">%1$s を非アクティブスロット %2$s にインストールしますか?\n\nデータと設定は保持され、RSA-2048署名はupdate_engineで検証されます。</string>
+    <string name="fw_local_btn_install">今すぐインストール</string>
+    <string name="fw_local_btn_rescan">再検索</string>
+    <string name="fw_mirror_title">OTAミラーとカスタムURL</string>
+    <string name="fw_mirror_auto">自動 (STORM GAMES WORLD -&gt; GitHub -&gt; CDN)</string>
+    <string name="fw_mirror_github">GitHub優先 (GitHub -&gt; CDN -&gt; STORM GAMES WORLD)</string>
+    <string name="fw_mirror_sgw_only">STORM GAMES WORLDのみ</string>
+    <string name="fw_mirror_gh_only">GitHubとCDNのみ</string>
+    <string name="fw_mirror_custom_btn">カスタムHTTPSマニフェストURLを設定</string>
+    <string name="fw_mirror_custom_hint">https://example.com/ota_manifest.json (空で解除)</string>
+    <string name="fw_mirror_saved">OTAミラー設定を保存しました</string>
+    <string name="fw_mirror_bad_url">カスタムURLは https:// で始まる必要があります</string>
+    <string name="fw_diag_title">OTA診断</string>
+    <string name="fw_notif_title">STORMファームウェア更新 %1$s</string>
+    <string name="fw_notif_text">開いてスロット %1$s に安全にインストール</string>
+    <string name="ota_msg_ready_reboot_local">完了! ローカルOTAイメージをスロット %1$s にインストールしました。</string>
 </resources>

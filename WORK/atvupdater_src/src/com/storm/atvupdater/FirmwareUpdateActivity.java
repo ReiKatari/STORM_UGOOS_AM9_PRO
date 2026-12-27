@@ -1,22 +1,27 @@
 package com.storm.atvupdater;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.os.Bundle;
+import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.List;
+
 /**
  * 10-foot STORM HYPER VELVET 2.0.0 TV UI for checking, downloading, verifying, and installing
- * STORM Virtual A/B OTA updates.
+ * STORM Virtual A/B OTA updates over the air, via custom HTTPS mirror, or offline from USB/storage.
  */
 public class FirmwareUpdateActivity extends Activity {
     private EcosystemProfileStore.Profile profile;
@@ -31,6 +36,10 @@ public class FirmwareUpdateActivity extends Activity {
     private Button btnPrimary;
     private Button btnSecondary;
     private Button btnSkip;
+    private LinearLayout bypassRow;
+    private Button btnLocalOta;
+    private Button btnMirror;
+    private Button btnDiag;
 
     private FirmwareOtaManager.FirmwareManifest activeManifest;
     private boolean readyReboot = false;
@@ -73,7 +82,7 @@ public class FirmwareUpdateActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(56), dp(36), dp(56), dp(36));
+        root.setPadding(dp(56), dp(32), dp(56), dp(32));
 
         TextView title = new TextView(this);
         title.setText(R.string.fw_update_title);
@@ -86,13 +95,13 @@ public class FirmwareUpdateActivity extends Activity {
         txtMeta.setTextColor(accent.readableAccentText(palette));
         txtMeta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         txtMeta.setTypeface(StormHyperVelvetTheme.resolveTypeface(profile.font, true));
-        txtMeta.setPadding(0, dp(8), 0, dp(18));
+        txtMeta.setPadding(0, dp(8), 0, dp(16));
         root.addView(txtMeta);
 
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setBackground(StormHyperVelvetTheme.makeFacetCardStatic(this, palette, 9));
-        card.setPadding(dp(24), dp(20), dp(24), dp(20));
+        card.setPadding(dp(24), dp(18), dp(24), dp(18));
 
         txtHeadline = new TextView(this);
         txtHeadline.setTextColor(palette.text);
@@ -105,7 +114,7 @@ public class FirmwareUpdateActivity extends Activity {
         txtChangelog.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         txtChangelog.setTypeface(StormHyperVelvetTheme.resolveTypeface(profile.font, false));
         txtChangelog.setLineSpacing(dp(3), 1.0f);
-        txtChangelog.setPadding(0, dp(12), 0, dp(12));
+        txtChangelog.setPadding(0, dp(10), 0, dp(10));
         card.addView(txtChangelog);
 
         TextView safety = new TextView(this);
@@ -124,14 +133,14 @@ public class FirmwareUpdateActivity extends Activity {
         progressBar.setVisibility(View.GONE);
         LinearLayout.LayoutParams pbLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(12));
-        pbLp.topMargin = dp(20);
+        pbLp.topMargin = dp(18);
         root.addView(progressBar, pbLp);
 
         txtStatus = new TextView(this);
         txtStatus.setTextColor(palette.muted);
         txtStatus.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         txtStatus.setTypeface(StormHyperVelvetTheme.resolveTypeface(profile.font, true));
-        txtStatus.setPadding(0, dp(12), 0, dp(20));
+        txtStatus.setPadding(0, dp(12), 0, dp(16));
         root.addView(txtStatus);
 
         LinearLayout btnRow = new LinearLayout(this);
@@ -147,8 +156,42 @@ public class FirmwareUpdateActivity extends Activity {
         btnRow.addView(btnSkip);
         root.addView(btnRow);
 
+        bypassRow = new LinearLayout(this);
+        bypassRow.setOrientation(LinearLayout.HORIZONTAL);
+        bypassRow.setGravity(Gravity.START);
+        LinearLayout.LayoutParams brLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        brLp.topMargin = dp(14);
+
+        btnLocalOta = makeNeutralBtn(getString(R.string.fw_btn_local_ota));
+        btnLocalOta.setOnClickListener(v -> {
+            StormHyperVelvetTheme.performHaptic(v, false);
+            openLocalOtaDialog();
+        });
+        btnMirror = makeNeutralBtn(getString(R.string.fw_btn_mirror));
+        btnMirror.setOnClickListener(v -> {
+            StormHyperVelvetTheme.performHaptic(v, false);
+            openMirrorDialog();
+        });
+        btnDiag = makeNeutralBtn(getString(R.string.fw_btn_diag));
+        btnDiag.setOnClickListener(v -> {
+            StormHyperVelvetTheme.performHaptic(v, false);
+            openDiagnosticsDialog();
+        });
+
+        bypassRow.addView(btnLocalOta, marginEnd(dp(12)));
+        bypassRow.addView(btnMirror, marginEnd(dp(12)));
+        bypassRow.addView(btnDiag);
+        root.addView(bypassRow, brLp);
+
         scroll.addView(root);
         setContentView(scroll);
+    }
+
+    private void setBypassControlsEnabled(boolean enabled) {
+        if (bypassRow != null) {
+            bypassRow.setVisibility(enabled ? View.VISIBLE : View.GONE);
+        }
     }
 
     private void attachRunningInstallUi() {
@@ -168,6 +211,7 @@ public class FirmwareUpdateActivity extends Activity {
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         progressBar.setVisibility(View.VISIBLE);
+        setBypassControlsEnabled(false);
         btnPrimary.setVisibility(View.GONE);
         btnSkip.setVisibility(View.GONE);
         btnSecondary.setVisibility(View.VISIBLE);
@@ -180,14 +224,16 @@ public class FirmwareUpdateActivity extends Activity {
             FirmwareOtaManager.requestCancel(getApplicationContext());
         });
         btnSecondary.requestFocus();
-        FirmwareOtaManager.attachActiveListener(makeProgressListener(cached));
+        FirmwareOtaManager.attachActiveListener(makeProgressListener(cached, null));
     }
 
     private void loadState(boolean checkOnline) {
         String curVer = FirmwareOtaManager.getCurrentVersion();
         String curSlot = FirmwareOtaManager.getCurrentSlot();
         int curBuild = FirmwareOtaManager.getCurrentBuildNum();
+        boolean hasCert = FirmwareOtaManager.hasStormOtaCert();
         txtMeta.setText(getString(R.string.fw_meta_installed, curVer, curBuild, curSlot));
+        setBypassControlsEnabled(true);
 
         FirmwareOtaManager.OtaStatus existing = FirmwareOtaManager.readStatus(this);
         if (existing != null && "ready_reboot".equals(existing.phase)) {
@@ -196,37 +242,84 @@ public class FirmwareUpdateActivity extends Activity {
             return;
         }
 
+        if (!hasCert) {
+            showUsbRequired(curVer, curBuild, 25);
+            return;
+        }
+
         FirmwareOtaManager.FirmwareManifest cached = FirmwareOtaManager.getCachedManifest(this);
-        if (cached != null && cached.buildNum > curBuild && curBuild >= cached.minBuildNum) {
+        if (cached != null && curBuild < cached.minBuildNum) {
+            showUsbRequired(curVer, curBuild, cached.minBuildNum);
+        } else if (cached != null && cached.buildNum > curBuild) {
             showUpdateAvailable(cached);
+            if (existing != null && "error".equals(existing.phase)
+                    && existing.error != null && !existing.error.isEmpty()) {
+                txtStatus.setText(existing.error);
+                txtStatus.setTextColor(palette.dangerColor());
+            }
+        } else if (existing != null && "error".equals(existing.phase)
+                && existing.error != null && !existing.error.isEmpty()) {
+            showUpToDate(existing.error, true);
         } else {
-            showUpToDate(checkOnline ? getString(R.string.fw_status_checking) : null);
+            showUpToDate(checkOnline ? getString(R.string.fw_status_checking) : null, false);
         }
 
         if (checkOnline && !FirmwareOtaManager.isInstallRunning()) {
             new Thread(() -> {
-                final FirmwareOtaManager.FirmwareManifest latest = FirmwareOtaManager.checkSilently(getApplicationContext(), false);
+                final FirmwareOtaManager.FirmwareManifest latest =
+                        FirmwareOtaManager.checkSilently(getApplicationContext(), false);
+                final String netErr = FirmwareOtaManager.getLastNetworkError();
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed() || FirmwareOtaManager.isInstallRunning() || readyReboot) return;
-                    if (latest != null && latest.buildNum > curBuild && curBuild >= latest.minBuildNum) {
+                    if (latest != null && curBuild < latest.minBuildNum) {
+                        showUsbRequired(curVer, curBuild, latest.minBuildNum);
+                    } else if (latest != null && latest.buildNum > curBuild) {
                         showUpdateAvailable(latest);
                     } else if (latest != null) {
-                        showUpToDate(getString(R.string.fw_status_latest, curVer, curSlot));
+                        showUpToDate(getString(R.string.fw_status_latest, curVer, curSlot), false);
                     } else {
-                        showUpToDate(getString(R.string.fw_status_unreachable));
+                        String msg = (netErr != null && !netErr.isEmpty())
+                                ? getString(R.string.fw_status_unreachable_detail, netErr)
+                                : getString(R.string.fw_status_unreachable);
+                        showUpToDate(msg, true);
                     }
                 });
             }, "StormFwCheckUi").start();
         }
     }
 
-    private void showUpToDate(String status) {
+    private void showUsbRequired(String curVer, int curBuild, int minBuild) {
         activeManifest = null;
         progressBar.setVisibility(View.GONE);
+        setBypassControlsEnabled(true);
+        txtHeadline.setText(R.string.fw_headline_usb_required);
+        txtChangelog.setText(getString(R.string.fw_desc_usb_required, curVer, curBuild, minBuild));
+        txtStatus.setText(R.string.fw_status_usb_required);
+        txtStatus.setTextColor(palette.warningColor());
+
+        stylePrimaryBtn(btnPrimary);
+        btnPrimary.setVisibility(View.VISIBLE);
+        btnPrimary.setText(R.string.fw_btn_diag);
+        btnPrimary.setEnabled(true);
+        btnPrimary.setOnClickListener(v -> openDiagnosticsDialog());
+
+        styleNeutralBtn(btnSecondary);
+        btnSecondary.setVisibility(View.VISIBLE);
+        btnSecondary.setText(R.string.common_close);
+        btnSecondary.setOnClickListener(v -> finish());
+
+        btnSkip.setVisibility(View.GONE);
+        btnPrimary.requestFocus();
+    }
+
+    private void showUpToDate(String status, boolean isError) {
+        activeManifest = null;
+        progressBar.setVisibility(View.GONE);
+        setBypassControlsEnabled(true);
         txtHeadline.setText(R.string.fw_headline_none);
         txtChangelog.setText(getString(R.string.fw_desc_none, FirmwareOtaManager.getCurrentVersion()));
         txtStatus.setText(status != null ? status : getString(R.string.fw_status_up_to_date));
-        txtStatus.setTextColor(palette.successColor());
+        txtStatus.setTextColor(isError ? palette.dangerColor() : palette.successColor());
 
         stylePrimaryBtn(btnPrimary);
         btnPrimary.setVisibility(View.VISIBLE);
@@ -249,6 +342,7 @@ public class FirmwareUpdateActivity extends Activity {
     private void showUpdateAvailable(final FirmwareOtaManager.FirmwareManifest m) {
         activeManifest = m;
         progressBar.setVisibility(View.GONE);
+        setBypassControlsEnabled(true);
         double sizeMb = m.payloadSize / 1_048_576.0;
         txtHeadline.setText(getString(R.string.fw_headline_available, m.version, sizeMb));
         String datePart = (m.releasedAt != null && !m.releasedAt.isEmpty())
@@ -286,7 +380,144 @@ public class FirmwareUpdateActivity extends Activity {
         btnPrimary.requestFocus();
     }
 
-    private FirmwareOtaManager.ProgressListener makeProgressListener(final FirmwareOtaManager.FirmwareManifest m) {
+    private void openLocalOtaDialog() {
+        if (!FirmwareOtaManager.hasStormOtaCert()) {
+            showUsbRequired(FirmwareOtaManager.getCurrentVersion(), FirmwareOtaManager.getCurrentBuildNum(), 25);
+            return;
+        }
+        AlertDialog scanning = new AlertDialog.Builder(this)
+                .setTitle(R.string.fw_local_title)
+                .setMessage(R.string.fw_local_scanning)
+                .setCancelable(false)
+                .show();
+        new Thread(() -> {
+            final List<FirmwareOtaManager.LocalOtaCandidate> list =
+                    FirmwareOtaManager.scanLocalOta(getApplicationContext());
+            runOnUiThread(() -> {
+                if (scanning.isShowing()) scanning.dismiss();
+                if (isFinishing() || isDestroyed()) return;
+                if (list.isEmpty()) {
+                    new AlertDialog.Builder(this)
+                            .setTitle(R.string.fw_local_title)
+                            .setMessage(R.string.fw_local_none)
+                            .setPositiveButton(R.string.fw_local_btn_rescan, (d, w) -> openLocalOtaDialog())
+                            .setNegativeButton(R.string.common_close, null)
+                            .show();
+                    return;
+                }
+                String[] labels = new String[list.size()];
+                for (int i = 0; i < list.size(); i++) {
+                    FirmwareOtaManager.LocalOtaCandidate c = list.get(i);
+                    labels[i] = getString(R.string.fw_local_item, c.name, c.size / 1_048_576.0, c.parts);
+                }
+                new AlertDialog.Builder(this)
+                        .setTitle(R.string.fw_local_title)
+                        .setItems(labels, (d, which) -> confirmLocalInstall(list.get(which)))
+                        .setNeutralButton(R.string.fw_local_btn_rescan, (d, w) -> openLocalOtaDialog())
+                        .setNegativeButton(R.string.common_cancel, null)
+                        .show();
+            });
+        }, "StormLocalOtaScan").start();
+    }
+
+    private void confirmLocalInstall(final FirmwareOtaManager.LocalOtaCandidate cand) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.fw_local_title)
+                .setMessage(getString(R.string.fw_local_confirm, cand.name, FirmwareOtaManager.getTargetSlot()))
+                .setPositiveButton(R.string.fw_local_btn_install, (d, w) -> beginLocalInstall(cand))
+                .setNegativeButton(R.string.common_cancel, null)
+                .show();
+    }
+
+    private void beginLocalInstall(final FirmwareOtaManager.LocalOtaCandidate cand) {
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        setBypassControlsEnabled(false);
+        progressBar.setVisibility(View.VISIBLE);
+        progressBar.setProgress(2);
+        txtHeadline.setText(cand.name);
+        txtStatus.setTextColor(palette.warningColor());
+        txtStatus.setText(getString(R.string.ota_op_staging_local, 2));
+
+        btnPrimary.setVisibility(View.GONE);
+        btnSkip.setVisibility(View.GONE);
+        styleDangerBtn(btnSecondary);
+        btnSecondary.setVisibility(View.VISIBLE);
+        btnSecondary.setText(R.string.common_cancel);
+        btnSecondary.setEnabled(true);
+        btnSecondary.setOnClickListener(v -> {
+            StormHyperVelvetTheme.performHaptic(v, false);
+            btnSecondary.setEnabled(false);
+            FirmwareOtaManager.requestCancel(getApplicationContext());
+        });
+        btnSecondary.requestFocus();
+
+        FirmwareOtaManager.startLocalApply(getApplicationContext(), cand, makeProgressListener(null, cand));
+    }
+
+    private void openMirrorDialog() {
+        final String[] modes = {
+                FirmwareOtaManager.MIRROR_AUTO,
+                FirmwareOtaManager.MIRROR_GITHUB_FIRST,
+                FirmwareOtaManager.MIRROR_SGW_ONLY,
+                FirmwareOtaManager.MIRROR_GITHUB_ONLY
+        };
+        final String[] labels = {
+                getString(R.string.fw_mirror_auto),
+                getString(R.string.fw_mirror_github),
+                getString(R.string.fw_mirror_sgw_only),
+                getString(R.string.fw_mirror_gh_only)
+        };
+        String cur = FirmwareOtaManager.getMirrorMode(this);
+        int checked = 0;
+        for (int i = 0; i < modes.length; i++) {
+            if (modes[i].equals(cur)) checked = i;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.fw_mirror_title)
+                .setSingleChoiceItems(labels, checked, (d, which) -> {
+                    FirmwareOtaManager.setMirrorMode(getApplicationContext(), modes[which]);
+                    d.dismiss();
+                    Toast.makeText(this, R.string.fw_mirror_saved, Toast.LENGTH_SHORT).show();
+                    loadState(true);
+                })
+                .setNeutralButton(R.string.fw_mirror_custom_btn, (d, w) -> openCustomUrlDialog())
+                .setNegativeButton(R.string.common_close, null)
+                .show();
+    }
+
+    private void openCustomUrlDialog() {
+        final EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        input.setHint(R.string.fw_mirror_custom_hint);
+        input.setText(FirmwareOtaManager.getCustomManifestUrl(this));
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.fw_mirror_custom_btn)
+                .setView(input)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    String val = input.getText() != null ? input.getText().toString().trim() : "";
+                    if (!FirmwareOtaManager.setCustomManifestUrl(getApplicationContext(), val)) {
+                        Toast.makeText(this, R.string.fw_mirror_bad_url, Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    Toast.makeText(this, R.string.fw_mirror_saved, Toast.LENGTH_SHORT).show();
+                    loadState(true);
+                })
+                .setNegativeButton(R.string.common_cancel, null)
+                .show();
+    }
+
+    private void openDiagnosticsDialog() {
+        String info = FirmwareOtaManager.getDiagnosticsText(getApplicationContext());
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.fw_diag_title)
+                .setMessage(info)
+                .setPositiveButton(R.string.common_close, null)
+                .show();
+    }
+
+    private FirmwareOtaManager.ProgressListener makeProgressListener(
+            final FirmwareOtaManager.FirmwareManifest m,
+            final FirmwareOtaManager.LocalOtaCandidate localCand) {
         return (pct, msg, done, ok, isReadyReboot) ->
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
@@ -302,13 +533,15 @@ public class FirmwareUpdateActivity extends Activity {
                         readyReboot = true;
                         showReadyReboot(msg);
                     } else {
+                        setBypassControlsEnabled(true);
                         txtStatus.setTextColor(palette.dangerColor());
                         stylePrimaryBtn(btnPrimary);
                         btnPrimary.setVisibility(View.VISIBLE);
                         btnPrimary.setText(R.string.common_retry);
                         btnPrimary.setEnabled(true);
                         btnPrimary.setOnClickListener(v -> {
-                            if (m != null) beginInstall(m);
+                            if (localCand != null) beginLocalInstall(localCand);
+                            else if (m != null) beginInstall(m);
                             else loadState(true);
                         });
                         styleNeutralBtn(btnSecondary);
@@ -321,6 +554,7 @@ public class FirmwareUpdateActivity extends Activity {
 
     private void beginInstall(final FirmwareOtaManager.FirmwareManifest m) {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        setBypassControlsEnabled(false);
         progressBar.setVisibility(View.VISIBLE);
         progressBar.setProgress(1);
         txtStatus.setTextColor(palette.warningColor());
@@ -339,10 +573,11 @@ public class FirmwareUpdateActivity extends Activity {
         });
         btnSecondary.requestFocus();
 
-        FirmwareOtaManager.startDownloadAndApply(getApplicationContext(), m, makeProgressListener(m));
+        FirmwareOtaManager.startDownloadAndApply(getApplicationContext(), m, makeProgressListener(m, null));
     }
 
     private void showReadyReboot(String msg) {
+        setBypassControlsEnabled(false);
         progressBar.setVisibility(View.VISIBLE);
         progressBar.setProgress(100);
         txtHeadline.setText(R.string.fw_headline_installed);
@@ -376,7 +611,7 @@ public class FirmwareUpdateActivity extends Activity {
         b.setAllCaps(false);
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         b.setTypeface(StormHyperVelvetTheme.resolveTypeface(profile.font, true));
-        b.setPadding(dp(22), dp(12), dp(22), dp(12));
+        b.setPadding(dp(20), dp(12), dp(20), dp(12));
         b.setBackground(StormHyperVelvetTheme.makeJewelButtonDrawable(this, palette, topColor, botColor, 8));
         b.setFocusable(true);
         return b;
@@ -389,7 +624,7 @@ public class FirmwareUpdateActivity extends Activity {
         b.setAllCaps(false);
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         b.setTypeface(StormHyperVelvetTheme.resolveTypeface(profile.font, true));
-        b.setPadding(dp(22), dp(12), dp(22), dp(12));
+        b.setPadding(dp(20), dp(12), dp(20), dp(12));
         b.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, palette, accent, 8));
         b.setFocusable(true);
         return b;

@@ -319,4 +319,35 @@
     <string name="qs_theme_val_fmt">%1$s (已与 STORM TV Keyboard 同步)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
     <string name="qs_about_body">固件版本: STORM UGOOS AM9 PRO %1$s (内部版本号 %2$d，槽位 %3$s)\n设计系统: STORM HYPER VELVET 2.0.0 (9 套主题、13 种强调色、16 种语言及 RTL 支持)\n生态配置: ecosystem_profile.json 已与 STORM TV Keyboard 同步\n\n开源与第三方声明:\n- zapret nfqws (MIT) - github.com/bol-van/zapret\n- Vosk 离线语音识别 (Apache-2.0) - alphacephei.com/vosk\n- SmartTube、TorrServer、AmneziaWG (GPL-3.0) - 对应源代码可在上游代码库获取\n- JNA (LGPL-2.1 / Apache-2.0)、erofs-utils (GPL-2.0)\n- 应用目录元数据: androidtvbox.ru\n- 门户网站: stormgamesworld.ru/programs?repo=STORM_UGOOS_AM9_PRO</string>
+
+    <string name="fw_btn_local_ota">从USB或存储安装</string>
+    <string name="fw_btn_mirror">镜像与自定义URL</string>
+    <string name="fw_btn_diag">OTA诊断</string>
+    <string name="fw_headline_usb_required">需要首次通过USB升级</string>
+    <string name="fw_desc_usb_required">当前固件 %1$s (构建 %2$d) 无法直接验证OTA (需要构建 %3$d 及STORM OTA密钥)。请使用USB Burning Tool (取消勾选Erase flash可保留数据) 或Burn Card Maker刷入一次最新.img，之后即可支持在线和USB更新。</string>
+    <string name="fw_status_usb_required">此构建不支持直接OTA，请先通过USB Burning Tool更新一次。</string>
+    <string name="fw_status_unreachable_detail">无法连接更新服务器: %1$s</string>
+    <string name="ota_err_dl_part_detail">下载第 %1$d/%2$d 部分失败 (%3$s)。请切换镜像或从USB安装。</string>
+    <string name="ota_op_staging_local">正在复制本地OTA镜像 (%1$d%%)...</string>
+    <string name="ota_op_computing_headers">正在校验CrAU v2结构与校验和...</string>
+    <string name="fw_local_title">从USB或存储安装OTA</string>
+    <string name="fw_local_scanning">正在扫描USB设备和内部存储中的OTA文件...</string>
+    <string name="fw_local_none">未找到STORM OTA文件。\n\n请将 STORM_AM9PRO_OTA_*.bin (或全部分卷 .bin.001..004) 复制到U盘或 Download / Documents / STORM_OTA 目录后点击重新扫描。</string>
+    <string name="fw_local_item">%1$s (%2$.0f MB，%3$d个文件)</string>
+    <string name="fw_local_confirm">将 %1$s 安装到非活动槽位 %2$s?\n\n将保留用户数据与设置，并由update_engine验证RSA-2048签名。</string>
+    <string name="fw_local_btn_install">立即安装</string>
+    <string name="fw_local_btn_rescan">重新扫描</string>
+    <string name="fw_mirror_title">OTA镜像与自定义URL</string>
+    <string name="fw_mirror_auto">自动 (STORM GAMES WORLD -&gt; GitHub -&gt; CDN)</string>
+    <string name="fw_mirror_github">优先GitHub (GitHub -&gt; CDN -&gt; STORM GAMES WORLD)</string>
+    <string name="fw_mirror_sgw_only">仅STORM GAMES WORLD</string>
+    <string name="fw_mirror_gh_only">仅GitHub与CDN</string>
+    <string name="fw_mirror_custom_btn">设置自定义HTTPS清单URL</string>
+    <string name="fw_mirror_custom_hint">https://example.com/ota_manifest.json (留空清除)</string>
+    <string name="fw_mirror_saved">已保存OTA镜像设置</string>
+    <string name="fw_mirror_bad_url">自定义URL必须以 https:// 开头</string>
+    <string name="fw_diag_title">OTA诊断</string>
+    <string name="fw_notif_title">STORM固件更新 %1$s</string>
+    <string name="fw_notif_text">打开以安全安装到非活动槽位 %1$s</string>
+    <string name="ota_msg_ready_reboot_local">完成! 本地OTA镜像已安装到槽位 %1$s。</string>
 </resources>

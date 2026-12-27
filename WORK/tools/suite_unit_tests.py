@@ -162,6 +162,42 @@ class TestScriptsThermalOtaAndSecurity(unittest.TestCase):
         self.assertIn('OWN_P=$(read_lock_pid', o)
         self.assertIn("MERGE_TIMEOUT", o)
         self.assertIn("validate_headers", o)
+        self.assertIn("compute_crau_headers", o)
+        self.assertIn("scan_local", o)
+        self.assertIn("apply_local", o)
+        self.assertIn("--reset_status", o)
+        self.assertIn("boot_id", o)
+        self.assertIn("ota_debug.log", o)
+        self.assertIn("*[eE]-*", o)
+        # Reproducing test for P0-1: Android 14 toybox chcon has NO --reference flag
+        for sh_p in (WORK_DIR / "build" / "scripts").glob("storm_*.sh"):
+            sh_txt = sh_p.read_text(encoding="utf-8")
+            self.assertNotIn("chcon --reference", sh_txt, f"GNU chcon --reference unsupported by Toybox in {sh_p.name}")
+        for sh_name in ("storm_ota.sh", "storm_zapret.sh", "storm_firstboot.sh", "storm_delayed.sh"):
+            sh_txt = (WORK_DIR / "build" / "scripts" / sh_name).read_text(encoding="utf-8")
+            self.assertIn("stat -L -c '%C'", sh_txt, f"Missing Toybox SELinux context read in {sh_name}")
+
+    def test_ota_client_bypasses_and_push_ota_adb(self):
+        mgr = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "FirmwareOtaManager.java").read_text(encoding="utf-8")
+        self.assertIn("cdn.jsdelivr.net", mgr)
+        self.assertIn("hasStormOtaCert", mgr)
+        self.assertIn("scanLocalOta", mgr)
+        self.assertIn("startLocalApply", mgr)
+        self.assertIn("getKernelBootId", mgr)
+        self.assertIn("TimeRegionSync.syncNow", mgr)
+        self.assertNotIn('getSysProp("ro.storm.build_num", "25")', mgr)
+
+        hosts = (WORK_DIR / "build" / "scripts" / "storm_zapret_hosts.txt").read_text(encoding="utf-8")
+        self.assertIn("release-assets.githubusercontent.com", hosts)
+
+        res = subprocess.run(
+            [sys.executable, str(TOOLS_DIR / "push_ota_adb.py"), "--self-check"],
+            capture_output=True,
+            text=True,
+            **cfg.silent_subprocess_kwargs(),
+        )
+        self.assertEqual(res.returncode, 0, f"push_ota_adb --self-check failed:\n{res.stdout}\n{res.stderr}")
+        self.assertIn("PUSH_OTA_ADB_SELF_CHECK_OK", res.stdout)
 
     def test_storm_aot_real_half_threshold_and_tune_usb_guard(self):
         a = (WORK_DIR / "build" / "scripts" / "storm_aot.sh").read_text(encoding="utf-8")

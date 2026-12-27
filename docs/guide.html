@@ -446,14 +446,22 @@
       </section>
 
       <section class="hv-panel guide-section" id="sec-flash">
-        <h2>Прошивка по USB и обновление Virtual A/B OTA</h2>
+        <h2>Прошивка по USB, Virtual A/B OTA и резервные способы обновления</h2>
         <div class="hv-facet-field" style="padding:10px 12px">
-          <div class="hv-field-label">Первичная прошивка (USB Burning Tool 3.3.4+)</div>
-          <div>Скачивайте только тома <code>AM9PRO_2.2.0_STORM_CUSTOM_&lt;версия&gt;.7z.001..00N</code>, распакуйте через STORM ARCHIVATOR или 7-Zip, проверьте SHA-256 по <code>SHA256SUMS.txt</code> и прошейте с <code>Normal Erase</code> + <code>Reset After Burn</code>.</div>
+          <div class="hv-field-label">1. Обновление по воздуху (Virtual A/B OTA) и смена зеркала</div>
+          <div>Откройте <code>STORM Обновления -&gt; Быстрые настройки -&gt; Обновление прошивки</code>. Доступны 3 зеркала (STORM GAMES WORLD, GitHub, jsDelivr CDN), переключатель приоритета зеркал, свой HTTPS URL манифеста и встроенная кнопка <code>Диагностика OTA</code>. Подпись RSA-2048 проверяется ядром <code>update_engine</code> строго по ключу STORM в <code>otacerts.zip</code>.</div>
         </div>
         <div class="hv-facet-field" style="padding:10px 12px">
-          <div class="hv-field-label">Обновление по воздуху (Virtual A/B OTA)</div>
-          <div>Файлы <code>STORM_AM9PRO_OTA_*.bin.*</code> качать вручную не нужно: приставка загружает их сама, проверяет SHA-256 и подпись RSA-2048 исключительно ключом STORM в <code>otacerts.zip</code>, устанавливает в неактивный слот без перезаписи <code>bootloader</code> и сохраняет <code>/data</code>.</div>
+          <div class="hv-field-label">2. Автономное OTA с USB-флешки или памяти (без интернета и без сброса данных)</div>
+          <div>Скачайте <code>STORM_AM9PRO_OTA_*.bin.001..004</code> (или целый <code>.bin</code>) на ПК/телефон, скопируйте на флешку USB либо перешлите в <code>Download</code> / <code>Documents</code> / <code>STORM_OTA</code> через предустановленный <code>LocalSend</code> и нажмите <code>Установить с USB или памяти</code> на экране обновления прошивки.</div>
+        </div>
+        <div class="hv-facet-field" style="padding:10px 12px">
+          <div class="hv-field-label">3. Установка Virtual A/B OTA с ПК по ADB / Wi-Fi (без сброса данных)</div>
+          <div>Включите ADB по сети в Быстрых настройках и выполните на ПК: <code>python push_ota_adb.py --input STORM_AM9PRO_OTA_&lt;версия&gt;.bin.001 --serial IP_ПРИСТАВКИ:5555 --reboot</code>. Подходит даже если на старой сборке OTA по воздуху не сработало (для сборок с поддержкой ключа STORM OTA).</div>
+        </div>
+        <div class="hv-facet-field" style="padding:10px 12px">
+          <div class="hv-field-label">4. Прошивка образа .img через USB Burning Tool 3.3.4+ или Burn Card Maker</div>
+          <div>Распакуйте тома <code>AM9PRO_2.2.0_STORM_CUSTOM_&lt;версия&gt;.7z.001..00N</code> и проверьте SHA-256 по <code>SHA256SUMS.txt</code>. Для обновления поверх STORM с сохранением данных снимите галочки <code>Erase flash</code> и <code>Erase bootloader</code> (оставьте <code>Reset After Burn</code>). Для чистой установки со стока выберите <code>Normal Erase</code> + <code>Reset After Burn</code>, либо запишите <code>.img</code> на microSD через Amlogic Burn Card Maker.</div>
         </div>
       </section>
 

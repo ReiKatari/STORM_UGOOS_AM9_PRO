@@ -5,8 +5,9 @@ NFQWS=/product/bin/nfqws
 HOSTS=/product/etc/zapret/youtube_hosts.txt
 FAKE_TLS=/product/etc/zapret/tls_clienthello_www_google_com.bin
 FAKE_QUIC=/product/etc/zapret/quic_initial_www_google_com.bin
-APP_DIR=/data/data/com.storm.atvupdater
-CTL_DIR=/data/data/com.storm.atvupdater/files
+APP_DIR=/data/user/0/com.storm.atvupdater
+[ -d "$APP_DIR" ] || APP_DIR=/data/data/com.storm.atvupdater
+CTL_DIR=$APP_DIR/files
 PROFILE_FILE=$CTL_DIR/zapret_profile
 STATUS_FILE=$CTL_DIR/zapret_status
 ZAPRET_LOG=$CTL_DIR/zapret.log
@@ -54,14 +55,17 @@ NEXT_RETRY_TICK=0
 apply_app_ctx() {
     target="$1"
     if [ -d "$APP_DIR" ]; then
-        /system/bin/chcon --reference="$APP_DIR" "$target" 2>/dev/null \
-            || /system/bin/restorecon "$target" 2>/dev/null || true
+        CTX=$(/system/bin/stat -L -c '%C' "$APP_DIR" 2>/dev/null)
+        if [ -n "$CTX" ] && [ "$CTX" != "?" ]; then
+            /system/bin/chcon "$CTX" "$target" 2>/dev/null && return 0
+        fi
+        /system/bin/restorecon "$target" 2>/dev/null || true
     fi
 }
 
 ensure_ctl_dir() {
     [ -d "$APP_DIR" ] && [ ! -L "$APP_DIR" ] || return 1
-    APP_UG=$(stat -c '%u:%g' "$APP_DIR" 2>/dev/null)
+    APP_UG=$(/system/bin/stat -L -c '%u:%g' "$APP_DIR" 2>/dev/null)
     if [ ! -d "$CTL_DIR" ]; then
         /system/bin/mkdir -p "$CTL_DIR" 2>/dev/null
         if [ -n "$APP_UG" ]; then
@@ -539,8 +543,8 @@ handle_ota_request() {
     O_VAL=$(read_req_file "$OTA_REQ_FILE") || return 0
     rm -f "$OTA_REQ_FILE" 2>/dev/null
     case "$O_VAL" in
-        apply|cancel|reboot|status)
-            /system/bin/sh /product/bin/storm_ota.sh "$O_VAL" >/dev/null 2>&1 &
+        apply|apply_local|scan_local|cancel|reboot|status)
+            /system/bin/sh /product/bin/storm_ota.sh "$O_VAL" >/dev/null 2>>/dev/storm_ota_boot.err &
             ;;
     esac
 }

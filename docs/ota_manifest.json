@@ -1,55 +1,55 @@
 {
   "schema": 1,
   "device": "AM9PRO",
-  "version": "2.2.27",
-  "build_num": 27,
+  "version": "2.2.28",
+  "build_num": 28,
   "min_build_num": 25,
   "released_at": "2026-12-27",
-  "changelog_ru": "Сборка 27 (2.2.27):\n- Внедрен единый дизайн STORM HYPER VELVET 2.0.0 в STORM Обновления, Быстрые настройки, AI-Color, экран OTA и STORM TV Keyboard (9 тем ALL CAPS, 13 акцентов WCAG AA, 1px огранка, цветные иконки Закона 61, 0 сокращений)\n- Живая синхронизация темы и акцента (ecosystem_profile.json) между STORM Обновления и STORM TV Keyboard в реальном времени\n- Полная локализация 16 канонических языков STORM и поддержка RTL (ar/ur) в обоих приложениях, вынесены все строки клавиатуры и голосового ввода\n- Усилена термозащита Игрового режима (>=85 C снижает частоты CPU и GPU, возврат GPU ограничен max_freq)\n- Исправлены горячее подключение USB-Ethernet, динамическое отключение энергосбережения wlan*, проверка ip6tables/PREROUTING и защита часового пояса при активном VPN\n- Исправлены повторное открытие экрана установки OTA, зависший статус после сбоя питания, PID-защита блокировки storm_ota.sh и строгий отказ при таймауте merge\n- Добавлены экран 'О прошивке и лицензиях', пустые состояния каталога, поддержка prefers-reduced-motion и тактильный отклик HapticFeedback",
-  "changelog_en": "Build 27 (2.2.27):\n- Adopted unified STORM HYPER VELVET 2.0.0 design across STORM Updates, Quick Settings, AI-Color, OTA screen, and STORM TV Keyboard (9 ALL CAPS themes, 13 WCAG AA accents, 1px bevels, Law 61 color icons, zero abbreviations)\n- Live ecosystem_profile.json theme and accent synchronization between STORM Updates and STORM TV Keyboard\n- Full 16 canonical STORM languages + RTL (ar/ur) support across both apps with all keyboard and voice strings localized\n- Hardened Game Mode thermal guard (>=85 C relaxes both CPU and GPU; recovery clamps GPU min_freq to max_freq)\n- Fixed hotplugged USB-Ethernet tuning, dynamic wlan* power_save disable, ip6tables/PREROUTING checks, and VPN timezone protection\n- Fixed OTA progress re-attachment on activity reopen, stale pre-boot status cleanup, PID-gated storm_ota.sh lock trap, and strict merge-timeout abort\n- Added in-app About & Open-Source Licenses dialog, empty-state cards, prefers-reduced-motion respect, and haptic feedback",
-  "payload_size": 1403849505,
-  "payload_sha256": "b642d9c427f88009e3d14e5cf69c793bb7a5537d105d7fc138f72eb18dcb2b9f",
+  "changelog_ru": "Сборка 28 (2.2.28):\n- Исправлен критический баг Toybox SELinux (chcon --reference заменен на stat -L -c '%C' + chcon) в storm_ota.sh, storm_zapret.sh, storm_firstboot.sh и storm_delayed.sh, из-за которого StormUpdater не мог прочитать ota_status.json и прерывал OTA по таймауту\n- Добавлена автономная установка OTA с USB-флешки или внутренней памяти (Download / Documents / STORM_OTA, включая файлы из LocalSend) без интернета: поддержка как целого .bin, так и частей .bin.001..004 с автопроверкой CrAU v2 и RSA-2048\n- Добавлен выбор зеркала OTA (Авто: STORM GAMES WORLD -> GitHub -> jsDelivr CDN, сначала GitHub, только SGW, только GitHub/CDN) и поддержка своего HTTPS URL манифеста\n- Добавлена встроенная диагностика OTA (версия, слот, otacerts.zip, место на /data, ошибки сети и хвост ota_debug.log) и подробный вывод причин сетевых ошибок\n- Автоматическая синхронизация часов при TLS-ошибке, добавлен release-assets.githubusercontent.com в Zapret, исправлена проверка старых сборок (<2.2.25) с инструкцией обновления через USB\n- Усилен storm_ota.sh: проверка boot_id вместо wall-clock, per-PID rc/FIFO и остановка update_engine_client при отмене, --reset_status перед --update, MERGE_TIMEOUT=180с, исправлен парсер экспоненциального прогресса (1e-05)\n- Добавлен ПК-инструмент push_ota_adb.py для установки Virtual A/B OTA по ADB/Wi-Fi без потери пользовательских данных",
+  "changelog_en": "Build 28 (2.2.28):\n- Fixed critical Android 14 Toybox SELinux bug (replaced GNU chcon --reference with stat -L -c '%C' + chcon) across storm_ota.sh, storm_zapret.sh, storm_firstboot.sh, and storm_delayed.sh that prevented StormUpdater from reading ota_status.json\n- Added offline USB and internal storage OTA installation directly inside StormUpdater (supports single .bin and split .bin.001..004 via USB or LocalSend with automatic CrAU v2 header computation and RSA-2048 verification)\n- Added 3rd CDN manifest mirror (jsDelivr), mirror priority selector, and custom HTTPS manifest URL bypass\n- Added in-app OTA Diagnostics dialog (build, slot, otacerts.zip, /data free space, network error trace, and ota_debug.log tail) and transparent error reporting\n- Added automatic NTP clock-sync recovery on TLS failure, added release-assets.githubusercontent.com to Zapret hostlist, and added clear USB upgrade guidance for pre-2.2.25 builds\n- Hardened storm_ota.sh: kernel boot_id freshness, per-PID rc/FIFO and UE_PID cancel cleanup, --reset_status before --update, 180s merge timeout, and scientific-notation progress parser fix\n- Added standalone push_ota_adb.py PC helper to push and apply Virtual A/B OTA over ADB/Wi-Fi without wiping user data",
+  "payload_size": 1403875411,
+  "payload_sha256": "3cffe6aeb2091bf36a2373b2163026ac9e6d35e7da7226eb842579e057d0de6d",
   "payload_headers": [
-    "FILE_HASH=tkLZxCf4gAnj0U5c9px5O7elU30QXX/BOPcusY3LK58=",
-    "FILE_SIZE=1403849505",
-    "METADATA_HASH=pYU6jNKJ7/GFxjKsCPWvRlSE2nXxOSK/MjuYd7L0pKg=",
-    "METADATA_SIZE=52215"
+    "FILE_HASH=PP/mrrIJG/NqI3OyFjAmrJ5tNefacibrhCV54FfQ3m0=",
+    "FILE_SIZE=1403875411",
+    "METADATA_HASH=zOIJhpsfYM5O4CrAi3g0wdCVAp8qNYdpinbHPf9sAOY=",
+    "METADATA_SIZE=52213"
   ],
   "parts": [
     {
-      "name": "STORM_AM9PRO_OTA_2.2.27.bin.001",
+      "name": "STORM_AM9PRO_OTA_2.2.28.bin.001",
       "size": 367001600,
-      "sha256": "1b56a600026e933734fce26bd5842c930b7e59e8379096d3d416584fc4d124bd",
+      "sha256": "d4e0b1773c56e02d67cedd2a5c7c90e20a0c4e10c100674fcb016f5a210347d4",
       "urls": [
-        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.27.bin.001",
-        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.27/STORM_AM9PRO_OTA_2.2.27.bin.001"
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.28.bin.001",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.28/STORM_AM9PRO_OTA_2.2.28.bin.001"
       ]
     },
     {
-      "name": "STORM_AM9PRO_OTA_2.2.27.bin.002",
+      "name": "STORM_AM9PRO_OTA_2.2.28.bin.002",
       "size": 367001600,
-      "sha256": "b9a071cfb7f51dbd2da65f92a7d24ae60f89b1ed30e8da939d187f5bf725a5c2",
+      "sha256": "9341c41777a6a5081dba4c98c5c8c53b01507ee0324c3e24a0d470512c8e8250",
       "urls": [
-        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.27.bin.002",
-        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.27/STORM_AM9PRO_OTA_2.2.27.bin.002"
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.28.bin.002",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.28/STORM_AM9PRO_OTA_2.2.28.bin.002"
       ]
     },
     {
-      "name": "STORM_AM9PRO_OTA_2.2.27.bin.003",
+      "name": "STORM_AM9PRO_OTA_2.2.28.bin.003",
       "size": 367001600,
-      "sha256": "10bb958bbbac4ed28cd3dce0018b0ad71c37a2e2a3e841927033069cca7d7675",
+      "sha256": "e852d30af61abcf173d9eaed909d407d31fabe705c6711a230cb92eec33d4f51",
       "urls": [
-        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.27.bin.003",
-        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.27/STORM_AM9PRO_OTA_2.2.27.bin.003"
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.28.bin.003",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.28/STORM_AM9PRO_OTA_2.2.28.bin.003"
       ]
     },
     {
-      "name": "STORM_AM9PRO_OTA_2.2.27.bin.004",
-      "size": 302844705,
-      "sha256": "d5a47489cadbc116b505c4c7e784f99b6e357baaa827502a98a02e88a30c98ce",
+      "name": "STORM_AM9PRO_OTA_2.2.28.bin.004",
+      "size": 302870611,
+      "sha256": "1663bbe92b1182e263252cd928e173d0830a4c8a776d5ac04c6a2f30073049a8",
       "urls": [
-        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.27.bin.004",
-        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.27/STORM_AM9PRO_OTA_2.2.27.bin.004"
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.28.bin.004",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.28/STORM_AM9PRO_OTA_2.2.28.bin.004"
       ]
     }
   ]

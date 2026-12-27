@@ -319,4 +319,35 @@
     <string name="qs_theme_val_fmt">%1$s (đã đồng bộ với STORM TV Keyboard)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
     <string name="qs_about_body">Firmware: STORM UGOOS AM9 PRO %1$s (bản dựng %2$d, khe %3$s)\nHệ thống thiết kế: STORM HYPER VELVET 2.0.0 (9 chủ đề, 13 màu nhấn, 16 ngôn ngữ + RTL)\nHồ sơ hệ sinh thái: ecosystem_profile.json đồng bộ với STORM TV Keyboard\n\nThông báo mã nguồn mở &amp; bên thứ ba:\n- zapret nfqws (MIT) - github.com/bol-van/zapret\n- Vosk Offline ASR (Apache-2.0) - alphacephei.com/vosk\n- SmartTube, TorrServer, AmneziaWG (GPL-3.0) - mã nguồn tương ứng có tại các kho lưu trữ gốc\n- JNA (LGPL-2.1 / Apache-2.0), erofs-utils (GPL-2.0)\n- Siêu dữ liệu danh mục ứng dụng: androidtvbox.ru\n- Cổng thông tin: stormgamesworld.ru/programs?repo=STORM_UGOOS_AM9_PRO</string>
+
+    <string name="fw_btn_local_ota">Cai dat tu USB hoac bo nho</string>
+    <string name="fw_btn_mirror">May chu guong va URL tuy chinh</string>
+    <string name="fw_btn_diag">Chan doan OTA</string>
+    <string name="fw_headline_usb_required">Can cap nhat qua USB lan dau</string>
+    <string name="fw_desc_usb_required">Firmware %1$s (ban %2$d) khong the xac minh OTA truc tiep (can ban %3$d va khoa STORM OTA). Hay nap .img mot lan qua USB Burning Tool (bo chon Erase flash de giu du lieu) hoac Burn Card Maker.</string>
+    <string name="fw_status_usb_required">OTA truc tiep khong kha dung cho ban nay. Hay dung USB Burning Tool mot lan.</string>
+    <string name="fw_status_unreachable_detail">Khong ket noi duoc may chu cap nhat: %1$s</string>
+    <string name="ota_err_dl_part_detail">Loi tai phan %1$d/%2$d (%3$s). Hay doi may chu guong hoac cai tu USB.</string>
+    <string name="ota_op_staging_local">Dang sao chep anh OTA cuc bo (%1$d%%)...</string>
+    <string name="ota_op_computing_headers">Dang kiem tra cau truc CrAU v2 va ma bam...</string>
+    <string name="fw_local_title">Cai dat OTA tu USB hoac bo nho</string>
+    <string name="fw_local_scanning">Dang quet o USB va bo nho trong tim tep OTA...</string>
+    <string name="fw_local_none">Khong tim thay tep STORM OTA.\n\nChep STORM_AM9PRO_OTA_*.bin (hoac cac phan .bin.001..004) vao USB hoac Download / Documents / STORM_OTA roi nhan Quet lai.</string>
+    <string name="fw_local_item">%1$s (%2$.0f MB, %3$d tep)</string>
+    <string name="fw_local_confirm">Cai dat %1$s vao khe %2$s?\n\nDu lieu va cai dat duoc giu nguyen; chu ky RSA-2048 duoc xac minh boi update_engine.</string>
+    <string name="fw_local_btn_install">Cai dat ngay</string>
+    <string name="fw_local_btn_rescan">Quet lai</string>
+    <string name="fw_mirror_title">May chu guong OTA va URL tuy chinh</string>
+    <string name="fw_mirror_auto">Tu dong (STORM GAMES WORLD -&gt; GitHub -&gt; CDN)</string>
+    <string name="fw_mirror_github">Uu tien GitHub (GitHub -&gt; CDN -&gt; STORM GAMES WORLD)</string>
+    <string name="fw_mirror_sgw_only">Chi STORM GAMES WORLD</string>
+    <string name="fw_mirror_gh_only">Chi GitHub va CDN</string>
+    <string name="fw_mirror_custom_btn">Dat URL HTTPS tuy chinh</string>
+    <string name="fw_mirror_custom_hint">https://example.com/ota_manifest.json (de trong de xoa)</string>
+    <string name="fw_mirror_saved">Da luu cai dat may chu guong OTA</string>
+    <string name="fw_mirror_bad_url">URL tuy chinh phai bat dau bang https://</string>
+    <string name="fw_diag_title">Chan doan OTA</string>
+    <string name="fw_notif_title">Cap nhat firmware STORM %1$s</string>
+    <string name="fw_notif_text">Mo de cai dat an toan vao khe %1$s</string>
+    <string name="ota_msg_ready_reboot_local">Hoan tat! Da cai dat anh OTA cuc bo vao khe %1$s.</string>
 </resources>

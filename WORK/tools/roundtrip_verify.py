@@ -380,6 +380,9 @@ def main():
                 ota = (ext / "bin/storm_ota.sh").read_text(encoding="utf-8")
                 for req in (
                     "validate_headers",
+                    "compute_crau_headers",
+                    "scan_local",
+                    "apply_local",
                     "FILE_HASH=",
                     "FILE_SIZE=",
                     "METADATA_HASH=",
@@ -388,13 +391,21 @@ def main():
                     "$LOCK_DIR/pid",
                     "update_engine_client",
                     "--update",
+                    "--reset_status",
                     "cleanup_payload",
                     "StormOta",
                     "MERGE_TIMEOUT_S",
                     "is_regular_nolink",
+                    "boot_id",
+                    "stat -L -c '%C'",
+                    "ota_debug.log",
                 ):
                     if req not in ota:
                         raise RuntimeError(f"Missing in storm_ota.sh: {req!r}")
+                for sname in ("storm_ota.sh", "storm_zapret.sh", "storm_firstboot.sh", "storm_delayed.sh"):
+                    stxt = (ext / f"bin/{sname}").read_text(encoding="utf-8")
+                    if "chcon --reference" in stxt:
+                        raise RuntimeError(f"Forbidden GNU chcon --reference found in {sname} (unsupported by Android 14 toybox)")
 
                 rc = (ext / "etc/init/storm_defaults.rc").read_text(encoding="utf-8")
                 if (
@@ -432,7 +443,7 @@ def main():
                     raise RuntimeError("storm_vimu_prefs.xml must have prefere_spdif=true")
 
                 zh = (ext / "etc/zapret/youtube_hosts.txt").read_text(encoding="utf-8")
-                for host in ("sponsor.ajay.app", "www.googleapis.com", "releases.yourok.ru", "youtubei.googleapis.com"):
+                for host in ("sponsor.ajay.app", "www.googleapis.com", "releases.yourok.ru", "youtubei.googleapis.com", "release-assets.githubusercontent.com"):
                     if host not in zh:
                         raise RuntimeError(f"Missing host in youtube_hosts.txt: {host}")
 

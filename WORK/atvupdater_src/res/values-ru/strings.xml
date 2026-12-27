@@ -338,4 +338,35 @@
     <string name="qs_theme_val_fmt">%1$s (синхронизировано с STORM TV Keyboard)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
     <string name="qs_about_body">Прошивка: STORM UGOOS AM9 PRO %1$s (сборка %2$d, слот %3$s)\nДизайн-система: STORM HYPER VELVET 2.0.0 (9 тем, 13 акцентов, 16 языков и RTL)\nПрофиль экосистемы: ecosystem_profile.json синхронизируется с STORM TV Keyboard\n\nОткрытые лицензии и компоненты:\n- zapret nfqws (MIT) - github.com/bol-van/zapret\n- Vosk Offline ASR (Apache-2.0) - alphacephei.com/vosk\n- SmartTube, TorrServer, AmneziaWG (GPL-3.0) - исходный код доступен в официальных репозиториях\n- JNA (LGPL-2.1 / Apache-2.0), erofs-utils (GPL-2.0)\n- Каталог приложений: androidtvbox.ru\n- Портал: stormgamesworld.ru/programs?repo=STORM_UGOOS_AM9_PRO</string>
+
+    <string name="fw_btn_local_ota">Установить с USB или памяти</string>
+    <string name="fw_btn_mirror">Зеркало и свой URL</string>
+    <string name="fw_btn_diag">Диагностика OTA</string>
+    <string name="fw_headline_usb_required">Требуется первичная прошивка через USB</string>
+    <string name="fw_desc_usb_required">Установленная прошивка %1$s (сборка %2$d) не поддерживает прямое обновление по воздуху (требуется сборка %3$d и ключ STORM OTA). Прошейте свежий .img один раз через USB Burning Tool (снимите галочку Erase flash для сохранения данных) или Amlogic Burn Card Maker. После этого обновления будут работать по воздуху и с USB.</string>
+    <string name="fw_status_usb_required">Прямое OTA недоступно для этой сборки. Прошейте .img один раз через USB или SD-карту.</string>
+    <string name="fw_status_unreachable_detail">Нет связи с серверами обновлений: %1$s</string>
+    <string name="ota_err_dl_part_detail">Ошибка загрузки части %1$d/%2$d (%3$s). Переключите зеркало или установите с USB.</string>
+    <string name="ota_op_staging_local">Копирование образа OTA с USB или памяти (%1$d%%)...</string>
+    <string name="ota_op_computing_headers">Проверка структуры CrAU v2 и контрольных сумм...</string>
+    <string name="fw_local_title">Установка OTA с USB или памяти</string>
+    <string name="fw_local_scanning">Поиск файлов OTA на USB-накопителях и во внутренней памяти...</string>
+    <string name="fw_local_none">Файлы STORM OTA не найдены.\n\nСкопируйте STORM_AM9PRO_OTA_*.bin (или все части .bin.001..004) на флешку USB либо в папку Download / Documents / STORM_OTA (например через LocalSend) и нажмите «Искать снова».</string>
+    <string name="fw_local_item">%1$s (%2$.0f МБ, файлов: %3$d)</string>
+    <string name="fw_local_confirm">Установить %1$s в неактивный слот %2$s?\n\nДанные и настройки сохраняются, подпись RSA-2048 проверяется ядром update_engine.</string>
+    <string name="fw_local_btn_install">Установить сейчас</string>
+    <string name="fw_local_btn_rescan">Искать снова</string>
+    <string name="fw_mirror_title">Зеркало OTA и свой URL</string>
+    <string name="fw_mirror_auto">Автоматически (STORM GAMES WORLD -&gt; GitHub -&gt; CDN)</string>
+    <string name="fw_mirror_github">Сначала GitHub (GitHub -&gt; CDN -&gt; STORM GAMES WORLD)</string>
+    <string name="fw_mirror_sgw_only">Только STORM GAMES WORLD</string>
+    <string name="fw_mirror_gh_only">Только GitHub и CDN</string>
+    <string name="fw_mirror_custom_btn">Указать свой HTTPS URL манифеста</string>
+    <string name="fw_mirror_custom_hint">https://example.com/ota_manifest.json (пусто для сброса)</string>
+    <string name="fw_mirror_saved">Настройки зеркала OTA сохранены</string>
+    <string name="fw_mirror_bad_url">Свой URL должен начинаться с https://</string>
+    <string name="fw_diag_title">Диагностика OTA</string>
+    <string name="fw_notif_title">Обновление прошивки STORM %1$s</string>
+    <string name="fw_notif_text">Откройте для безопасной установки в неактивный слот %1$s</string>
+    <string name="ota_msg_ready_reboot_local">Готово! Локальный образ OTA установлен в слот %1$s.</string>
 </resources>

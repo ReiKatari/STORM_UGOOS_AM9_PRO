@@ -21,9 +21,14 @@ trap restore_role_bypass EXIT INT TERM
 fix_app_ctx() {
     pkg="$1"
     target="$2"
-    if [ -d "/data/data/$pkg" ]; then
-        /system/bin/chcon --reference="/data/data/$pkg" -R "$target" 2>/dev/null \
-            || /system/bin/restorecon -R "$target" 2>/dev/null || true
+    ref_dir="/data/user/0/$pkg"
+    [ -d "$ref_dir" ] || ref_dir="/data/data/$pkg"
+    if [ -d "$ref_dir" ]; then
+        CTX=$(/system/bin/stat -L -c '%C' "$ref_dir" 2>/dev/null)
+        if [ -n "$CTX" ] && [ "$CTX" != "?" ]; then
+            /system/bin/chcon -R "$CTX" "$target" 2>/dev/null && return 0
+        fi
+        /system/bin/restorecon -R "$target" 2>/dev/null || true
     fi
 }
 

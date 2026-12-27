@@ -13,6 +13,7 @@ oauth2.googleapis.com
 objects.githubusercontent.com
 play.googleapis.com
 raw.githubusercontent.com
+release-assets.githubusercontent.com
 releases.yourok.ru
 returnyoutubedislikeapi.com
 sponsor.ajay.app

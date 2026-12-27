@@ -319,4 +319,35 @@
     <string name="qs_theme_val_fmt">%1$s (STORM TV Keyboard के साथ सिंक किया गया)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
     <string name="qs_about_body">फर्मवेयर: STORM UGOOS AM9 PRO %1$s (बिल्ड %2$d, स्लॉट %3$s)\nडिज़ाइन सिस्टम: STORM HYPER VELVET 2.0.0 (9 थीम, 13 एक्सेंट, 16 भाषाएं + RTL)\nइकोसिस्टम प्रोफ़ाइल: STORM TV Keyboard के साथ सिंक किया गया ecosystem_profile.json\n\nओपन-सोर्स और तृतीय-पक्ष सूचनाएं:\n- zapret nfqws (MIT) - github.com/bol-van/zapret\n- Vosk ऑफ़लाइन ASR (Apache-2.0) - alphacephei.com/vosk\n- SmartTube, TorrServer, AmneziaWG (GPL-3.0) - संबंधित अपस्ट्रीम रिपॉजिटरी पर स्रोत उपलब्ध\n- JNA (LGPL-2.1 / Apache-2.0), erofs-utils (GPL-2.0)\n- ऐप कैटलॉग मेटाडेटा: androidtvbox.ru\n- पोर्टल: stormgamesworld.ru/programs?repo=STORM_UGOOS_AM9_PRO</string>
+
+    <string name="fw_btn_local_ota">USB या स्टोरेज से इंस्टॉल करें</string>
+    <string name="fw_btn_mirror">मिरर और कस्टम URL</string>
+    <string name="fw_btn_diag">OTA डायग्नोस्टिक्स</string>
+    <string name="fw_headline_usb_required">प्रारंभिक USB अपग्रेड आवश्यक है</string>
+    <string name="fw_desc_usb_required">इंस्टॉल किया गया फर्मवेयर %1$s (बिल्ड %2$d) सीधे OTA सत्यापित नहीं कर सकता (न्यूनतम बिल्ड %3$d और STORM OTA कुंजी आवश्यक)। डेटा बचाने के लिए Erase flash हटाकर USB Burning Tool से एक बार .img फ्लैश करें।</string>
+    <string name="fw_status_usb_required">इस बिल्ड के लिए सीधा OTA उपलब्ध नहीं है। एक बार USB Burning Tool उपयोग करें।</string>
+    <string name="fw_status_unreachable_detail">अपडेट सर्वर से संपर्क नहीं हो सका: %1$s</string>
+    <string name="ota_err_dl_part_detail">भाग %1$d/%2$d डाउनलोड विफल (%3$s)। मिरर बदलें या USB से इंस्टॉल करें।</string>
+    <string name="ota_op_staging_local">लोकल OTA इमेज कॉपी हो रही है (%1$d%%)...</string>
+    <string name="ota_op_computing_headers">CrAU v2 संरचना और चेकसम की जांच हो रही है...</string>
+    <string name="fw_local_title">USB या स्टोरेज से OTA इंस्टॉल करें</string>
+    <string name="fw_local_scanning">USB और स्टोरेज में OTA फाइलें खोजी जा रही हैं...</string>
+    <string name="fw_local_none">कोई STORM OTA फाइल नहीं मिली।\n\nSTORM_AM9PRO_OTA_*.bin (या .bin.001..004 भाग) USB या Download / Documents / STORM_OTA में कॉपी करें और फिर से खोजें।</string>
+    <string name="fw_local_item">%1$s (%2$.0f MB, %3$d फाइल)</string>
+    <string name="fw_local_confirm">निष्क्रिय स्लॉट %2$s में %1$s इंस्टॉल करें?\n\nडेटा और सेटिंग्स सुरक्षित रहेंगी; update_engine RSA-2048 हस्ताक्षर जांचेगा।</string>
+    <string name="fw_local_btn_install">अभी इंस्टॉल करें</string>
+    <string name="fw_local_btn_rescan">फिर से खोजें</string>
+    <string name="fw_mirror_title">OTA मिरर और कस्टम URL</string>
+    <string name="fw_mirror_auto">स्वचालित (STORM GAMES WORLD -&gt; GitHub -&gt; CDN)</string>
+    <string name="fw_mirror_github">पहले GitHub (GitHub -&gt; CDN -&gt; STORM GAMES WORLD)</string>
+    <string name="fw_mirror_sgw_only">केवल STORM GAMES WORLD</string>
+    <string name="fw_mirror_gh_only">केवल GitHub और CDN</string>
+    <string name="fw_mirror_custom_btn">कस्टम HTTPS मैनिफेस्ट URL सेट करें</string>
+    <string name="fw_mirror_custom_hint">https://example.com/ota_manifest.json (हटाने के लिए खाली)</string>
+    <string name="fw_mirror_saved">OTA मिरर सेटिंग्स सहेजी गईं</string>
+    <string name="fw_mirror_bad_url">कस्टम URL https:// से शुरू होना चाहिए</string>
+    <string name="fw_diag_title">OTA डायग्नोस्टिक्स</string>
+    <string name="fw_notif_title">STORM फर्मवेयर अपडेट %1$s</string>
+    <string name="fw_notif_text">स्लॉट %1$s में सुरक्षित इंस्टॉल के लिए खोलें</string>
+    <string name="ota_msg_ready_reboot_local">पूर्ण! लोकल OTA इमेज स्लॉट %1$s में इंस्टॉल हो गई।</string>
 </resources>

@@ -319,4 +319,35 @@
     <string name="qs_theme_val_fmt">%1$s (сінхранізавана са STORM TV Keyboard)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
     <string name="qs_about_body">Прашыўка: STORM UGOOS AM9 PRO %1$s (зборка %2$d, слот %3$s)\nДызайн-сістэма: STORM HYPER VELVET 2.0.0 (9 тэм, 13 акцэнтаў, 16 моў + RTL)\nПрофіль экасістэмы: ecosystem_profile.json сінхранізаваны са STORM TV Keyboard\n\nПаведамленні пра адкрыты код і староннія кампаненты:\n- zapret nfqws (MIT) - github.com/bol-van/zapret\n- Vosk Offline ASR (Apache-2.0) - alphacephei.com/vosk\n- SmartTube, TorrServer, AmneziaWG (GPL-3.0) - адпаведны зыходны код даступны ў асноўных рэпазіторыях\n- JNA (LGPL-2.1 / Apache-2.0), erofs-utils (GPL-2.0)\n- Метаданыя каталога праграм: androidtvbox.ru\n- Партал: stormgamesworld.ru/programs?repo=STORM_UGOOS_AM9_PRO</string>
+
+    <string name="fw_btn_local_ota">Усталяваць з USB або памяці</string>
+    <string name="fw_btn_mirror">Люстэрка і свой URL</string>
+    <string name="fw_btn_diag">Дыягностыка OTA</string>
+    <string name="fw_headline_usb_required">Патрэбна першасная прашыўка праз USB</string>
+    <string name="fw_desc_usb_required">Усталяваная прашыўка %1$s (зборка %2$d) не падтрымлівае прамое OTA (патрэбна зборка %3$d і ключ STORM OTA). Прашыйце свежы .img адзін раз праз USB Burning Tool (здыміце Erase flash для захавання даных) або Amlogic Burn Card Maker.</string>
+    <string name="fw_status_usb_required">Прамое OTA недаступнае для гэтай зборкі. Прашыйце .img адзін раз праз USB.</string>
+    <string name="fw_status_unreachable_detail">Няма сувязі з серверамі абнаўленняў: %1$s</string>
+    <string name="ota_err_dl_part_detail">Памылка загрузкі часткі %1$d/%2$d (%3$s). Пераключыце люстэрка або ўсталюйце з USB.</string>
+    <string name="ota_op_staging_local">Капіраванне лакальнага вобраза OTA (%1$d%%)...</string>
+    <string name="ota_op_computing_headers">Праверка структуры CrAU v2 і кантрольных сум...</string>
+    <string name="fw_local_title">Усталёўка OTA з USB або памяці</string>
+    <string name="fw_local_scanning">Пошук файлаў OTA на USB і ва ўнутранай памяці...</string>
+    <string name="fw_local_none">Файлы STORM OTA не знойдзены.\n\nСкапіруйце STORM_AM9PRO_OTA_*.bin (або ўсе часткі .bin.001..004) на USB-флэшку ці ў Download / Documents / STORM_OTA і націсніце «Шукаць зноў».</string>
+    <string name="fw_local_item">%1$s (%2$.0f МБ, файлаў: %3$d)</string>
+    <string name="fw_local_confirm">Усталяваць %1$s у неактыўны слот %2$s?\n\nДаныя і налады захоўваюцца, подпіс RSA-2048 правяраецца update_engine.</string>
+    <string name="fw_local_btn_install">Усталяваць зараз</string>
+    <string name="fw_local_btn_rescan">Шукаць зноў</string>
+    <string name="fw_mirror_title">Люстэрка OTA і свой URL</string>
+    <string name="fw_mirror_auto">Аўтаматычна (STORM GAMES WORLD -&gt; GitHub -&gt; CDN)</string>
+    <string name="fw_mirror_github">Спачатку GitHub (GitHub -&gt; CDN -&gt; STORM GAMES WORLD)</string>
+    <string name="fw_mirror_sgw_only">Толькі STORM GAMES WORLD</string>
+    <string name="fw_mirror_gh_only">Толькі GitHub і CDN</string>
+    <string name="fw_mirror_custom_btn">Пазначыць свой HTTPS URL маніфеста</string>
+    <string name="fw_mirror_custom_hint">https://example.com/ota_manifest.json (пуста для скіду)</string>
+    <string name="fw_mirror_saved">Налады люстэрка OTA захаваны</string>
+    <string name="fw_mirror_bad_url">Свой URL павінен пачынацца з https://</string>
+    <string name="fw_diag_title">Дыягностыка OTA</string>
+    <string name="fw_notif_title">Абнаўленне прашыўкі STORM %1$s</string>
+    <string name="fw_notif_text">Адкрыйце для бяспечнай усталёўкі ў слот %1$s</string>
+    <string name="ota_msg_ready_reboot_local">Гатова! Лакальны вобраз OTA ўсталяваны ў слот %1$s.</string>
 </resources>

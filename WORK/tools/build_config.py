@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 # ---------------------------------------------------------------- build identity
-BUILD_NUM = 27
+BUILD_NUM = 28
 FW_BASE = "AM9PRO_2.2.0"
 FW_VERSION = f"2.2.{BUILD_NUM}"
 ORIG_IMG_NAME = f"{FW_BASE}.img"
@@ -27,25 +27,25 @@ OTA_MAX_TIMESTAMP = STOCK_BUILD_DATE_UTC + BUILD_NUM * 3600
 VAB_MIN_HEADROOM_BYTES = 256 * 1024 * 1024
 
 OTA_CHANGELOG_RU = (
-    "Сборка 27 (2.2.27):\n"
-    "- Внедрен единый дизайн STORM HYPER VELVET 2.0.0 в STORM Обновления, Быстрые настройки, AI-Color, экран OTA и STORM TV Keyboard (9 тем ALL CAPS, 13 акцентов WCAG AA, 1px огранка, цветные иконки Закона 61, 0 сокращений)\n"
-    "- Живая синхронизация темы и акцента (ecosystem_profile.json) между STORM Обновления и STORM TV Keyboard в реальном времени\n"
-    "- Полная локализация 16 канонических языков STORM и поддержка RTL (ar/ur) в обоих приложениях, вынесены все строки клавиатуры и голосового ввода\n"
-    "- Усилена термозащита Игрового режима (>=85 C снижает частоты CPU и GPU, возврат GPU ограничен max_freq)\n"
-    "- Исправлены горячее подключение USB-Ethernet, динамическое отключение энергосбережения wlan*, проверка ip6tables/PREROUTING и защита часового пояса при активном VPN\n"
-    "- Исправлены повторное открытие экрана установки OTA, зависший статус после сбоя питания, PID-защита блокировки storm_ota.sh и строгий отказ при таймауте merge\n"
-    "- Добавлены экран 'О прошивке и лицензиях', пустые состояния каталога, поддержка prefers-reduced-motion и тактильный отклик HapticFeedback"
+    "Сборка 28 (2.2.28):\n"
+    "- Исправлен критический баг Toybox SELinux (chcon --reference заменен на stat -L -c '%C' + chcon) в storm_ota.sh, storm_zapret.sh, storm_firstboot.sh и storm_delayed.sh, из-за которого StormUpdater не мог прочитать ota_status.json и прерывал OTA по таймауту\n"
+    "- Добавлена автономная установка OTA с USB-флешки или внутренней памяти (Download / Documents / STORM_OTA, включая файлы из LocalSend) без интернета: поддержка как целого .bin, так и частей .bin.001..004 с автопроверкой CrAU v2 и RSA-2048\n"
+    "- Добавлен выбор зеркала OTA (Авто: STORM GAMES WORLD -> GitHub -> jsDelivr CDN, сначала GitHub, только SGW, только GitHub/CDN) и поддержка своего HTTPS URL манифеста\n"
+    "- Добавлена встроенная диагностика OTA (версия, слот, otacerts.zip, место на /data, ошибки сети и хвост ota_debug.log) и подробный вывод причин сетевых ошибок\n"
+    "- Автоматическая синхронизация часов при TLS-ошибке, добавлен release-assets.githubusercontent.com в Zapret, исправлена проверка старых сборок (<2.2.25) с инструкцией обновления через USB\n"
+    "- Усилен storm_ota.sh: проверка boot_id вместо wall-clock, per-PID rc/FIFO и остановка update_engine_client при отмене, --reset_status перед --update, MERGE_TIMEOUT=180с, исправлен парсер экспоненциального прогресса (1e-05)\n"
+    "- Добавлен ПК-инструмент push_ota_adb.py для установки Virtual A/B OTA по ADB/Wi-Fi без потери пользовательских данных"
 )
 
 OTA_CHANGELOG_EN = (
-    "Build 27 (2.2.27):\n"
-    "- Adopted unified STORM HYPER VELVET 2.0.0 design across STORM Updates, Quick Settings, AI-Color, OTA screen, and STORM TV Keyboard (9 ALL CAPS themes, 13 WCAG AA accents, 1px bevels, Law 61 color icons, zero abbreviations)\n"
-    "- Live ecosystem_profile.json theme and accent synchronization between STORM Updates and STORM TV Keyboard\n"
-    "- Full 16 canonical STORM languages + RTL (ar/ur) support across both apps with all keyboard and voice strings localized\n"
-    "- Hardened Game Mode thermal guard (>=85 C relaxes both CPU and GPU; recovery clamps GPU min_freq to max_freq)\n"
-    "- Fixed hotplugged USB-Ethernet tuning, dynamic wlan* power_save disable, ip6tables/PREROUTING checks, and VPN timezone protection\n"
-    "- Fixed OTA progress re-attachment on activity reopen, stale pre-boot status cleanup, PID-gated storm_ota.sh lock trap, and strict merge-timeout abort\n"
-    "- Added in-app About & Open-Source Licenses dialog, empty-state cards, prefers-reduced-motion respect, and haptic feedback"
+    "Build 28 (2.2.28):\n"
+    "- Fixed critical Android 14 Toybox SELinux bug (replaced GNU chcon --reference with stat -L -c '%C' + chcon) across storm_ota.sh, storm_zapret.sh, storm_firstboot.sh, and storm_delayed.sh that prevented StormUpdater from reading ota_status.json\n"
+    "- Added offline USB and internal storage OTA installation directly inside StormUpdater (supports single .bin and split .bin.001..004 via USB or LocalSend with automatic CrAU v2 header computation and RSA-2048 verification)\n"
+    "- Added 3rd CDN manifest mirror (jsDelivr), mirror priority selector, and custom HTTPS manifest URL bypass\n"
+    "- Added in-app OTA Diagnostics dialog (build, slot, otacerts.zip, /data free space, network error trace, and ota_debug.log tail) and transparent error reporting\n"
+    "- Added automatic NTP clock-sync recovery on TLS failure, added release-assets.githubusercontent.com to Zapret hostlist, and added clear USB upgrade guidance for pre-2.2.25 builds\n"
+    "- Hardened storm_ota.sh: kernel boot_id freshness, per-PID rc/FIFO and UE_PID cancel cleanup, --reset_status before --update, 180s merge timeout, and scientific-notation progress parser fix\n"
+    "- Added standalone push_ota_adb.py PC helper to push and apply Virtual A/B OTA over ADB/Wi-Fi without wiping user data"
 )
 _WORK_FALLBACK = Path(__file__).resolve().parent.parent
 _mirror_env = os.environ.get("STORM_MIRROR_DIR", "").strip()

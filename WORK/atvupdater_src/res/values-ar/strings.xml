@@ -319,4 +319,35 @@
     <string name="qs_theme_val_fmt">%1$s (متزامن مع STORM TV Keyboard)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
     <string name="qs_about_body">النظام: STORM UGOOS AM9 PRO %1$s (البنية %2$d، الفتحة %3$s)\nنظام التصميم: STORM HYPER VELVET 2.0.0 (9 سمات، 13 لون تمييز، 16 لغة + الاتجاه من اليمين إلى اليسار RTL)\nملف تعريف المنظومة: ecosystem_profile.json متزامن مع STORM TV Keyboard\n\nإشعارات المصادر المفتوحة والجهات الخارجية:\n- zapret nfqws (MIT) - github.com/bol-van/zapret\n- Vosk للتعرف الصوتي دون اتصال (Apache-2.0) - alphacephei.com/vosk\n- SmartTube وTorrServer وAmneziaWG (GPL-3.0) - الكود المصدري المقابل متاح في المستودعات الأصلية\n- JNA (LGPL-2.1 / Apache-2.0)، وerofs-utils (GPL-2.0)\n- بيانات دليل التطبيقات: androidtvbox.ru\n- البوابة: stormgamesworld.ru/programs?repo=STORM_UGOOS_AM9_PRO</string>
+
+    <string name="fw_btn_local_ota">التثبيت من USB أو الذاكرة</string>
+    <string name="fw_btn_mirror">الخادم البديل والرابط المخصص</string>
+    <string name="fw_btn_diag">تشخيص OTA</string>
+    <string name="fw_headline_usb_required">يلزم تحديث أولي عبر USB</string>
+    <string name="fw_desc_usb_required">الإصدار المثبت %1$s (البناء %2$d) لا يدعم التحقق المباشر من OTA (يلزم البناء %3$d ومفتاح STORM OTA). قم بالتثبيت مرة واحدة عبر USB Burning Tool مع إلغاء Erase flash لحفظ البيانات أو عبر Burn Card Maker.</string>
+    <string name="fw_status_usb_required">التحديث المباشر OTA غير متاح لهذا البناء. استخدم USB Burning Tool مرة واحدة.</string>
+    <string name="fw_status_unreachable_detail">تعذر الاتصال بخوادم التحديث: %1$s</string>
+    <string name="ota_err_dl_part_detail">فشل تنزيل الجزء %1$d/%2$d (%3$s). جرب تبديل الخادم أو التثبيت من USB.</string>
+    <string name="ota_op_staging_local">جاري نسخ ملف OTA المحلي (%1$d%%)...</string>
+    <string name="ota_op_computing_headers">جاري التحقق من بنية CrAU v2 والمجاميع...</string>
+    <string name="fw_local_title">تثبيت OTA من USB أو الذاكرة</string>
+    <string name="fw_local_scanning">جاري البحث عن ملفات OTA على USB والذاكرة الداخلية...</string>
+    <string name="fw_local_none">لم يتم العثور على ملفات STORM OTA.\n\nانسخ STORM_AM9PRO_OTA_*.bin (أو الأجزاء .bin.001..004) إلى USB أو مجلد Download / Documents / STORM_OTA ثم اضغط بحث مجددا.</string>
+    <string name="fw_local_item">%1$s (%2$.0f ميجابايت، %3$d ملف)</string>
+    <string name="fw_local_confirm">تثبيت %1$s في الفتحة غير النشطة %2$s؟\n\nيتم الحفاظ على البيانات والإعدادات والتحقق من توقيع RSA-2048 عبر update_engine.</string>
+    <string name="fw_local_btn_install">تثبيت الآن</string>
+    <string name="fw_local_btn_rescan">بحث مجددا</string>
+    <string name="fw_mirror_title">خادم OTA البديل والرابط المخصص</string>
+    <string name="fw_mirror_auto">تلقائي (STORM GAMES WORLD -&gt; GitHub -&gt; CDN)</string>
+    <string name="fw_mirror_github">GitHub أولا (GitHub -&gt; CDN -&gt; STORM GAMES WORLD)</string>
+    <string name="fw_mirror_sgw_only">STORM GAMES WORLD فقط</string>
+    <string name="fw_mirror_gh_only">GitHub و CDN فقط</string>
+    <string name="fw_mirror_custom_btn">تعيين رابط HTTPS مخصص</string>
+    <string name="fw_mirror_custom_hint">https://example.com/ota_manifest.json (اتركه فارغا للمسح)</string>
+    <string name="fw_mirror_saved">تم حفظ إعدادات خادم OTA</string>
+    <string name="fw_mirror_bad_url">يجب أن يبدأ الرابط المخصص بـ https://</string>
+    <string name="fw_diag_title">تشخيص OTA</string>
+    <string name="fw_notif_title">تحديث نظام STORM %1$s</string>
+    <string name="fw_notif_text">افتح للتثبيت الآمن في الفتحة %1$s</string>
+    <string name="ota_msg_ready_reboot_local">تم! تم تثبيت صورة OTA المحلية في الفتحة %1$s.</string>
 </resources>
