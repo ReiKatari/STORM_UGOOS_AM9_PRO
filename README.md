@@ -18,6 +18,25 @@
 
 **STORM UGOOS AM9 PRO** - кастомная оптимизированная прошивка Android 14 для ТВ-приставки Ugoos AM9 Pro на базе процессора Amlogic S905X5-J. Проект нацелен на максимальную скорость отклика, плавный динамический вывод изображения без черных экранов и миганий (HDMI 2.1 QMS / Seamless), стабильное воспроизведение 4K HDR и торрент-потоков, безопасное обновление прошивки по воздуху через Virtual A/B OTA с автооткатом, удобное управление с пульта Ugoos UR02 (включая Air Mouse и офлайн-голосовой ввод), корректную работу YouTube и VPN из коробки, чистый интерфейс без рекламы и заводского мусора, а также полную готовность к эмуляции консолей PS1, PS2 и Wii.
 
+
+<details>
+<summary><strong>Скриншоты интерфейса</strong></summary>
+
+<p align="center">
+  <img src="docs/images/bootanimation.png" alt="Интерфейс STORM UGOOS AM9 PRO - bootanimation" width="900"/>
+</p>
+<p align="center">
+  <img src="docs/images/keyboard_updater.png" alt="Интерфейс STORM UGOOS AM9 PRO - keyboard updater" width="900"/>
+</p>
+<p align="center">
+  <img src="docs/images/quick_settings.png" alt="Интерфейс STORM UGOOS AM9 PRO - quick settings" width="900"/>
+</p>
+<p align="center">
+  <img src="docs/images/tv_banner.png" alt="Интерфейс STORM UGOOS AM9 PRO - tv banner" width="900"/>
+</p>
+
+</details>
+
 ## Происхождение и форки
 
 Прошивка создана на базе официального стокового образа Android 14 для Ugoos AM9 Pro (Amlogic S905X5-J, 4 ядра Cortex-A510, GPU Mali-G310, 4 ГБ LPDDR5, ядро Linux GKI), очищенного от неиспользуемых сервисов, телеметрии, отладочных бинарников и демо-роликов. Все разделы (system_a, vendor_a, product_a, system_ext_a в EROFS с сохранением стоковых инодов, прав, capabilities, UUID и контекстов SELinux, а также odm_ext_a для калибровки PQ/AI-Color) детерминированно пересобраны без AVB-блокировок.
