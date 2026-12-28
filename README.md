@@ -67,13 +67,13 @@
 
 <div>
 
-**Optimierte Custom-Android-14-Firmware fuer die Ugoos AM9 Pro TV-Box (Amlogic S905X5-J) mit QMS/AFR, Audio-Passthrough und Virtual A/B OTA.**
+**Optimierte Custom-Android-14-Firmware für die Ugoos AM9 Pro TV-Box (Amlogic S905X5-J) mit QMS/AFR, Audio-Passthrough und Virtual A/B OTA.**
 
-- Freigeschaltete VESA-Aufloesungen, AI-Color-Kalibrierung sowie flimmerfreie 4K-HDR-Wiedergabe dank HDMI 2.1 QMS / Seamless und 1-Klick-AFR.
-- Tiefgreifende Optimierung von GKI-Kernel, zram und Mali-Valhall-GPU inklusive Spielmodus mit Thermoschutz fuer PS1-, PS2- und Wii-Emulatoren.
+- Freigeschaltete VESA-Auflösungen, AI-Color-Kalibrierung sowie flimmerfreie 4K-HDR-Wiedergabe dank HDMI 2.1 QMS / Seamless und 1-Klick-AFR.
+- Tiefgreifende Optimierung von GKI-Kernel, zram und Mali-Valhall-GPU inklusive Spielmodus mit Thermoschutz für PS1-, PS2- und Wii-Emulatoren.
 - Stabiles Audio-Passthrough (Dolby MAT, DTS-UHD, AC4, PCM bis 192 kHz), deaktivierter RF-DRC und HDMI-CEC-Lautstaerke in den Schnelleinstellungen.
 - Integriertes nfqws (zapret) mit 5 Profilen und VPN-Ausnahmen, TorrServe MatriX sowie werbefreie Medien-Apps ab Werk.
-- Sichere Virtual-A/B-OTA-Updates mit SHA-256- und RSA-2048-Pruefung, gepatchter Projectivy Launcher und STORM TV Keyboard mit Offline-Vosk-Spracheingabe.
+- Sichere Virtual-A/B-OTA-Updates mit SHA-256- und RSA-2048-Prüfung, gepatchter Projectivy Launcher und STORM TV Keyboard mit Offline-Vosk-Spracheingabe.
 
 Laden Sie alle .7z.001..00N-Archive und SHA256SUMS.txt herunter, entpacken Sie das .img-Image und flashen Sie es per Amlogic USB Burning Tool; spaetere Updates erfolgen automatisch per Virtual A/B OTA.
 
