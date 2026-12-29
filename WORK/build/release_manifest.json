@@ -1,16 +1,16 @@
 {
-  "fw_version": "2.2.30",
-  "build_num": 30,
-  "pq_epoch": 30,
+  "fw_version": "2.2.31",
+  "build_num": 31,
+  "pq_epoch": 31,
   "source_date_epoch": 1230768000,
   "rebuilt_parts": {
     "product_a": {
       "size": 370438144,
-      "sha256": "f55f5565470cacca823aa96c20ff7326561b4b6a4dfb830e58ff7aeffb824f6d"
+      "sha256": "6a4e5a21b771a5c61f98217a6253d048ed722380aa3fc8098ccedf188df14b67"
     },
     "system_ext_a": {
-      "size": 184705024,
-      "sha256": "c616f23fc5321562d10358355f04903a8b304b98faf4f14a73084ba9e20d39d2"
+      "size": 184717312,
+      "sha256": "9486cd9cdc135dd767b5a9669c7d5233abb7f3cee46107d9d4d20f80e3e68081"
     },
     "vendor_a": {
       "size": 169316352,

@@ -2,7 +2,7 @@
 [ -r /product/etc/storm_common.sh ] && . /product/etc/storm_common.sh
 # Root helper for STORM Virtual A/B firmware OTA via Android 14 update_engine_client (Build __STORM_BUILD_NUM__).
 # Invoked asynchronously by storm_zapret.sh (seclabel u:r:su:s0):
-#   storm_ota.sh apply | apply_local | scan_local | cancel | reboot | status
+#   storm_ota.sh apply | apply_local | scan_local | cancel | reboot | reboot_update | reboot_recovery | status
 
 APP_DIR=/data/user/0/com.storm.atvupdater
 [ -d "$APP_DIR" ] || APP_DIR=/data/data/com.storm.atvupdater
@@ -18,6 +18,7 @@ LOCK_DIR=/dev/storm_ota.lock
 CANCEL_FLAG=/dev/storm_ota.cancel
 RC_FILE="/dev/storm_ota.$$.rc"
 UE_FIFO="/dev/storm_ota.$$.fifo"
+UE_OUT="/dev/storm_ota.$$.out"
 MIN_DATA_FREE_KB=2252800 # 2.2 GiB free after staging payload into /data/ota_package
 MERGE_TIMEOUT_S=180
 
@@ -393,7 +394,7 @@ cmd_scan_local() {
 finish_cancelled() {
     log_ota "apply cancelled cleanly"
     cleanup_payload
-    rm -f "$CANCEL_FLAG" "$RC_FILE" "$UE_FIFO" 2>/dev/null
+    rm -f "$CANCEL_FLAG" "$RC_FILE" "$UE_FIFO" "$UE_OUT" 2>/dev/null
     write_status "cancelled" "UPDATE_STATUS_IDLE" "0" ""
     exit 0
 }
@@ -448,7 +449,7 @@ case "$CMD" in
             kill -9 "$UEP" 2>/dev/null || true
         fi
         cleanup_all_stage
-        rm -rf "$LOCK_DIR" /dev/storm_ota.*.rc /dev/storm_ota.rc /dev/storm_ota.*.fifo 2>/dev/null
+        rm -rf "$LOCK_DIR" /dev/storm_ota.*.rc /dev/storm_ota.rc /dev/storm_ota.*.fifo /dev/storm_ota.*.out 2>/dev/null
         rm -f "$CANCEL_FLAG" 2>/dev/null
         write_status "cancelled" "UPDATE_STATUS_IDLE" "0" ""
         exit 0
@@ -458,6 +459,18 @@ case "$CMD" in
         cleanup_all_stage
         /system/bin/sync
         /system/bin/svc power reboot >/dev/null 2>&1 || /system/bin/reboot
+        exit 0
+        ;;
+    reboot_update)
+        log_ota "reboot_update (USB Burning mode) requested"
+        /system/bin/sync
+        /system/bin/reboot update >/dev/null 2>&1 || /system/bin/setprop sys.powerctl reboot,update 2>/dev/null || /system/bin/svc power reboot update >/dev/null 2>&1
+        exit 0
+        ;;
+    reboot_recovery)
+        log_ota "reboot_recovery requested"
+        /system/bin/sync
+        /system/bin/reboot recovery >/dev/null 2>&1 || /system/bin/setprop sys.powerctl reboot,recovery 2>/dev/null || /system/bin/svc power reboot recovery >/dev/null 2>&1
         exit 0
         ;;
     apply|apply_local)
@@ -492,7 +505,7 @@ if ! /system/bin/mkdir "$LOCK_DIR" 2>/dev/null; then
 fi
 [ ! -L "$LOCK_DIR/pid" ] || rm -f "$LOCK_DIR/pid" 2>/dev/null
 echo "$$" > "$LOCK_DIR/pid" 2>/dev/null
-trap 'OWN_P=$(read_lock_pid 2>/dev/null || true); [ "$OWN_P" = "$$" ] && rm -rf "$LOCK_DIR" 2>/dev/null; rm -f "$RC_FILE" "$UE_FIFO" 2>/dev/null' EXIT INT TERM
+trap 'OWN_P=$(read_lock_pid 2>/dev/null || true); [ "$OWN_P" = "$$" ] && rm -rf "$LOCK_DIR" 2>/dev/null; rm -f "$RC_FILE" "$UE_FIFO" "$UE_OUT" 2>/dev/null' EXIT INT TERM
 
 if [ -f "$CANCEL_FLAG" ]; then
     finish_cancelled
@@ -778,7 +791,7 @@ if /system/bin/mknod "$UE_FIFO" p 2>/dev/null; then
         fi
         case "$line" in
             *"ErrorCode::"*|*"Error"*|*"ERROR"*|*"Failed"*|*"failed"*)
-                [ -z "$ERR_LINE" ] && ERR_LINE="$line"
+                [ "$OK" != "1" ] && [ -z "$ERR_LINE" ] && ERR_LINE="$line"
                 ;;
         esac
     done < "$UE_FIFO"
@@ -791,7 +804,6 @@ if /system/bin/mknod "$UE_FIFO" p 2>/dev/null; then
         printf '0|%s\n' "$ERR_LINE" > "$RC_FILE"
     fi
 else
-    UE_OUT="/dev/storm_ota.$$.out"
     rm -f "$UE_OUT" 2>/dev/null
     /system/bin/update_engine_client \
         --update \
@@ -843,7 +855,7 @@ else
             fi
             case "$line" in
                 *"ErrorCode::"*|*"Error"*|*"ERROR"*|*"Failed"*|*"failed"*)
-                    [ -z "$ERR_LINE" ] && ERR_LINE="$line"
+                    [ "$OK" != "1" ] && [ -z "$ERR_LINE" ] && ERR_LINE="$line"
                     ;;
             esac
         done
@@ -854,6 +866,7 @@ else
             printf '0|%s\n' "$ERR_LINE" > "$RC_FILE"
         fi
     }
+    rm -f "$UE_OUT" 2>/dev/null
 fi
 
 cleanup_payload
@@ -861,19 +874,23 @@ cleanup_payload
 OWN_P=$(read_lock_pid 2>/dev/null || true)
 if [ -f "$CANCEL_FLAG" ] || [ "$OWN_P" != "$$" ]; then
     log_ota "apply exiting silently after concurrent cancel (owner=${OWN_P:-revoked})"
-    rm -f "$RC_FILE" "$UE_FIFO" 2>/dev/null
+    rm -f "$RC_FILE" "$UE_FIFO" "$UE_OUT" 2>/dev/null
     exit 0
 fi
 
-RES=$(cat "$RC_FILE" 2>/dev/null)
-STATUS_OK=${RES%%|*}
-ERR_MSG=${RES#*|}
+# mksh-safe parsing: NEVER use unquoted '|' in ${var%%|*} (mksh extglob treats '|' as alternation!)
+STATUS_OK="0"
+ERR_MSG=""
+if is_regular_nolink "$RC_FILE"; then
+    IFS='|' read -r STATUS_OK ERR_MSG < "$RC_FILE" 2>/dev/null || true
+fi
 if [ "$STATUS_OK" = "1" ]; then
     cleanup_all_stage
     log_ota "OTA apply succeeded, ready to reboot"
     write_status "ready_reboot" "UPDATED_NEED_REBOOT" "100" ""
     exit 0
 else
+    [ -n "$ERR_MSG" ] || ERR_MSG="update_engine finished without success code"
     log_ota "OTA apply failed: $ERR_MSG"
     write_status "error" "UPDATE_FAILED" "0" "$ERR_MSG"
     exit 1

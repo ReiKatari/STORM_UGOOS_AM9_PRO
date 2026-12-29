@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 # ---------------------------------------------------------------- build identity
-BUILD_NUM = 30
+BUILD_NUM = 31
 FW_BASE = "AM9PRO_2.2.0"
 FW_VERSION = f"2.2.{BUILD_NUM}"
 ORIG_IMG_NAME = f"{FW_BASE}.img"
@@ -27,21 +27,19 @@ OTA_MAX_TIMESTAMP = STOCK_BUILD_DATE_UTC + BUILD_NUM * 3600
 VAB_MIN_HEADROOM_BYTES = 256 * 1024 * 1024
 
 OTA_CHANGELOG_RU = (
-    "Сборка 30 (2.2.30):\n"
-    "- Единая дизайн-система STORM HYPERION 2026 (3.0.0) во всей прошивке: 13 тем (STORM DAY по умолчанию, 100% контраст #000000/#ffffff, автомиграция старых тем), 13 акцентов, единый SSOT-генератор между StormUpdater 1.0.20, StormTvKeyboard и интерактивным веб-руководством\n"
-    "- Новое фирменное оформление (Nano Banana + контроль качества 16/16): Leanback TV-баннер, 1024x1024 иконка бренда, обновленная бутанимация STORM TV / AM9 PRO, фирменные обои Android TV 1920x1080 и монохромная иконка уведомлений Android 14\n"
-    "- Повышена безопасность и надежность: per-device случайный секрет прокси Telegram WS (SecureRandom), HTTPS-приоритет синхронизации времени + кворум SNTP, валидация Content-Range (HTTP 206) и сохранение проверенного 1.4 ГБ OTA-образа при сбое apply, сессионный ADB по Wi-Fi (сброс при перезагрузке), поблочный детектор внешних VPN поверх AdGuard TV\n"
-    "- Улучшена стабильность StormUpdater 1.0.20 и StormTvKeyboard: сохранение активных загрузок при смене темы, асинхронный ContentObserver синхронизации темы в клавиатуре, защита гонок микрофона UR02, try/finally блокировки в Быстрых настройках\n"
-    "- Дедупликация системных скриптов (/product/etc/storm_common.sh), согласованные sysctl (swappiness=60, netdev_max_backlog=4096), 16 языков для оверлея TvSettings AI-Color, обновленные локализации и документация"
+    "Сборка 31 (2.2.31):\n"
+    "- Исправлен критический баг оболочки Android 14 mksh в storm_ota.sh: ранее при 100% успешной установке OTA (kSuccess) парсер ${RES%%|*} с неэкранированной чертой '|' ошибочно выдавал 'IPC error: 1|' вместо статуса 'Готово к перезагрузке' (переведено на mksh-безопасный IFS='|' read -r)\n"
+    "- Автосброс устаревших статусов OTA (ready_reboot/error) после перезагрузки по смене kernel boot_id и совместимость со старой сигнатурой '1|' в StormUpdater 1.0.21\n"
+    "- Добавлена программная «Сервисная перезагрузка» (Быстрые настройки STORM и Диагностика OTA): перезагрузка в режим прошивки USB Burning Tool (reboot update) и Android Recovery прямо с пульта без нажатия физического микрика recovery\n"
+    "- Включает все улучшения 2.2.30: дизайн-система STORM HYPERION 2026 (3.0.0, 13 тем), фирменное оформление Nano Banana (16/16), Zapret 2, Telegram WS-прокси с per-device ключом и 16 языков"
 )
 
 OTA_CHANGELOG_EN = (
-    "Build 30 (2.2.30):\n"
-    "- Unified STORM HYPERION 2026 (3.0.0) design system across the firmware: 13 canonical themes (STORM DAY default, pure #000000/#ffffff contrast, automatic v2 theme migration), 13 accents, single-SSOT theme sync across StormUpdater 1.0.20, StormTvKeyboard, and the interactive Web Guide\n"
-    "- Flagship visual identity upgrade (Nano Banana + 16/16 Art Director audit): new Leanback TV banner, 1024x1024 brand icon, reference-locked STORM TV / AM9 PRO boot animation, 1920x1080 Android TV wallpaper, and monochrome Android 14 notification icon\n"
-    "- Security & reliability hardening: per-device random Telegram WS proxy secret (SecureRandom), HTTPS-first time sync with cold-boot SNTP quorum, strict HTTP 206 Content-Range validation and 1.4 GB verified OTA stage preservation on apply error, session-only ADB over Wi-Fi, per-network VPN detector alongside AdGuard TV\n"
-    "- StormUpdater 1.0.20 & StormTvKeyboard stability: theme switches never abort active APK installs, off-UI-thread ContentObserver profile sync in IME, UR02 mic cancellation safety, try/finally guards on all Quick Settings controls\n"
-    "- Deduplicated shell scripts (/product/etc/storm_common.sh), harmonized kernel sysctl (swappiness=60, netdev_max_backlog=4096), full 16-language TvSettings AI-Color overlay, refreshed translations and documentation"
+    "Build 31 (2.2.31):\n"
+    "- Fixed critical Android 14 mksh shell bug in storm_ota.sh: unquoted '|' inside ${RES%%|*} caused 100% successful OTA installs (kSuccess) to falsely display 'IPC error: 1|' instead of 'Ready to reboot' (replaced with mksh-safe IFS='|' read -r)\n"
+    "- Auto-reset stale OTA status phases (ready_reboot/error) across reboots via kernel boot_id plus backward-compatible '1|' self-heal in StormUpdater 1.0.21\n"
+    "- Added software Service Reboot (STORM Quick Settings and OTA Diagnostics): reboot straight into Amlogic USB Burning Tool flash mode (reboot update) or Android Recovery from the TV remote without needing the physical recovery microswitch\n"
+    "- Includes all 2.2.30 upgrades: STORM HYPERION 2026 (3.0.0, 13 themes), Nano Banana visual identity (16/16), Zapret 2, per-device random Telegram WS proxy, and 16 languages"
 )
 _WORK_FALLBACK = Path(__file__).resolve().parent.parent
 _mirror_env = os.environ.get("STORM_MIRROR_DIR", "").strip()

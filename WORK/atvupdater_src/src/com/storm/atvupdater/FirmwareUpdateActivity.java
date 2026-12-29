@@ -529,7 +529,38 @@ public class FirmwareUpdateActivity extends Activity {
         StormHyperVelvetTheme.themedDialog(this, palette)
                 .setTitle(R.string.fw_diag_title)
                 .setMessage(info)
+                .setNeutralButton(R.string.qs_card_service_reboot, (d, w) -> openServiceRebootDialog())
                 .setPositiveButton(R.string.common_close, null)
+                .show();
+    }
+
+    private void openServiceRebootDialog() {
+        final String[] labels = {
+                getString(R.string.qs_reboot_normal),
+                getString(R.string.qs_reboot_usb_burn),
+                getString(R.string.qs_reboot_recovery)
+        };
+        StormHyperVelvetTheme.themedDialog(this, palette)
+                .setTitle(R.string.qs_dlg_reboot_title)
+                .setItems(labels, (d, which) -> confirmServiceReboot(which))
+                .setNegativeButton(R.string.common_cancel, null)
+                .show();
+    }
+
+    private void confirmServiceReboot(final int mode) {
+        int msgRes = mode == 1 ? R.string.qs_reboot_confirm_usb
+                : (mode == 2 ? R.string.qs_reboot_confirm_recovery : R.string.qs_reboot_confirm_normal);
+        StormHyperVelvetTheme.themedDialog(this, palette)
+                .setTitle(R.string.qs_dlg_reboot_title)
+                .setMessage(msgRes)
+                .setPositiveButton(R.string.qs_btn_reboot_go, (d, w) -> {
+                    boolean sent;
+                    if (mode == 1) sent = FirmwareOtaManager.requestRebootToFlashMode(getApplicationContext());
+                    else if (mode == 2) sent = FirmwareOtaManager.requestRebootToRecovery(getApplicationContext());
+                    else sent = FirmwareOtaManager.requestReboot(getApplicationContext());
+                    Toast.makeText(this, sent ? R.string.qs_toast_rebooting : R.string.ota_err_ipc, Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(R.string.common_cancel, null)
                 .show();
     }
 

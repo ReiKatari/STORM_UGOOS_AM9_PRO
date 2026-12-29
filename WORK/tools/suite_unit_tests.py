@@ -438,6 +438,33 @@ class TestLocalizationAndStandards(unittest.TestCase):
             )
             self.assertEqual(r_ui.returncode, 0, f"audit-matrix --strict failed:\n{r_ui.stdout[-600:]}\n{r_ui.stderr[-400:]}")
 
+    def test_build31_mksh_param_expansion_and_ota_reboot_guards(self):
+        # Inoculation guard (DEF-MKSH-PIPE): NEVER allow unquoted '|' or extglob parens inside ${...} in any storm_*.sh
+        for sh_p in sorted((WORK_DIR / "build" / "scripts").glob("*.sh")):
+            txt = sh_p.read_text(encoding="utf-8")
+            for li, ln in enumerate(txt.splitlines(), 1):
+                if ln.lstrip().startswith("#"):
+                    continue
+                for m_pe in re.finditer(r"\$\{[^}]+\}", ln):
+                    expr = m_pe.group(0)
+                    if any(op in expr for op in ("#", "%", "/")) and any(ch in expr for ch in ("|", "(", ")")):
+                        self.fail(f"mksh extglob hazard in {sh_p.name}:{li}: {expr}")
+
+        ota_sh = (WORK_DIR / "build" / "scripts" / "storm_ota.sh").read_text(encoding="utf-8")
+        self.assertIn("IFS='|' read -r STATUS_OK ERR_MSG", ota_sh)
+        self.assertNotIn("${RES%%|*}", ota_sh)
+        self.assertNotIn("${RES#*|}", ota_sh)
+        self.assertIn("reboot_update)", ota_sh)
+        self.assertIn("reboot_recovery)", ota_sh)
+
+        zp_sh = (WORK_DIR / "build" / "scripts" / "storm_zapret.sh").read_text(encoding="utf-8")
+        self.assertIn("reboot_update|reboot_recovery", zp_sh)
+
+        ota_java = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "FirmwareOtaManager.java").read_text(encoding="utf-8")
+        self.assertIn('requestRebootToFlashMode', ota_java)
+        self.assertIn('requestRebootToRecovery', ota_java)
+        self.assertIn('"1|".equals(err.trim())', ota_java)
+
 
 if __name__ == "__main__":
     cfg.set_low_priority()

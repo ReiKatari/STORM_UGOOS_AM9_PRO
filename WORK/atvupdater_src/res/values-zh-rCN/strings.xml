@@ -364,4 +364,15 @@
     <string name="qs_tg_no_app">未安装 Telegram 应用。请在客户端手动填写 127.0.0.1:1443 与密钥。</string>
     <string name="qs_tg_toast_on">已启用 Telegram WS 代理 (127.0.0.1:1443)</string>
     <string name="qs_tg_toast_off">已禁用 Telegram WS 代理</string>
+    <string name="qs_card_service_reboot">服务重启 (USB 刷机 / Recovery)</string>
+    <string name="qs_card_service_reboot_sub">无需实体按键进入 USB Burning Tool 或 Recovery 模式</string>
+    <string name="qs_dlg_reboot_title">服务重启</string>
+    <string name="qs_reboot_normal">普通重启</string>
+    <string name="qs_reboot_usb_burn">USB Burning Tool 刷机模式 (reboot update)</string>
+    <string name="qs_reboot_recovery">Android Recovery 模式 (reboot recovery)</string>
+    <string name="qs_reboot_confirm_normal">立即正常重启电视盒子？</string>
+    <string name="qs_reboot_confirm_usb">直接重启进入 Amlogic USB Burning Tool 刷机模式（无需实体 recovery 按键）？请将 USB 线连接至电脑和 OTG 接口。</string>
+    <string name="qs_reboot_confirm_recovery">直接重启进入 Android Recovery 模式（无需实体按键）？</string>
+    <string name="qs_btn_reboot_go">立即重启</string>
+    <string name="qs_toast_rebooting">正在重启设备...</string>
 </resources>

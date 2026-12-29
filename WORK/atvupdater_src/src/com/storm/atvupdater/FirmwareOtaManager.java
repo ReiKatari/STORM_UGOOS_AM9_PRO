@@ -521,21 +521,36 @@ public final class FirmwareOtaManager {
             String raw = readTextFile(f);
             JSONObject obj = new JSONObject(raw);
             String phase = obj.optString("phase", "idle");
+            String op = obj.optString("op", "UPDATE_STATUS_IDLE");
+            int prog = obj.optInt("progress", 0);
+            String err = obj.optString("error", "");
+            String slotCur = obj.optString("slot_cur", getCurrentSlot());
+            String slotTarget = obj.optString("slot_target", getTargetSlot());
             String statusBootId = obj.optString("boot_id", "").trim();
             String curBootId = getKernelBootId();
-            if (("preparing".equals(phase) || "applying".equals(phase))
-                    && !INSTALL_RUNNING.get()
+            if (!INSTALL_RUNNING.get()
                     && !statusBootId.isEmpty() && !curBootId.isEmpty()
                     && !statusBootId.equals(curBootId)) {
                 phase = "idle";
+                op = "UPDATE_STATUS_IDLE";
+                prog = 0;
+                err = "";
+                slotCur = getCurrentSlot();
+                slotTarget = getTargetSlot();
+            } else if ("error".equals(phase) && "1|".equals(err.trim())) {
+                // Backward-compatible self-heal for legacy 2.2.29/2.2.30 mksh RC parser false error
+                phase = "ready_reboot";
+                op = "UPDATED_NEED_REBOOT";
+                prog = 100;
+                err = "";
             }
             return new OtaStatus(
                     phase,
-                    obj.optString("op", "UPDATE_STATUS_IDLE"),
-                    obj.optInt("progress", 0),
-                    obj.optString("error", ""),
-                    obj.optString("slot_cur", getCurrentSlot()),
-                    obj.optString("slot_target", getTargetSlot()),
+                    op,
+                    prog,
+                    err,
+                    slotCur,
+                    slotTarget,
                     statusBootId);
         } catch (Throwable ignored) {
             return null;
@@ -554,8 +569,16 @@ public final class FirmwareOtaManager {
         writeControlFile(ctx, FILE_OTA_REQ, "cancel");
     }
 
-    public static void requestReboot(Context ctx) {
-        writeControlFile(ctx, FILE_OTA_REQ, "reboot");
+    public static boolean requestReboot(Context ctx) {
+        return writeControlFile(ctx, FILE_OTA_REQ, "reboot");
+    }
+
+    public static boolean requestRebootToFlashMode(Context ctx) {
+        return writeControlFile(ctx, FILE_OTA_REQ, "reboot_update");
+    }
+
+    public static boolean requestRebootToRecovery(Context ctx) {
+        return writeControlFile(ctx, FILE_OTA_REQ, "reboot_recovery");
     }
 
     /**

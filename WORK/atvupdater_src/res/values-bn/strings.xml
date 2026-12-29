@@ -364,4 +364,15 @@
     <string name="qs_tg_no_app">Telegram অ্যাপ ইনস্টল নেই। 127.0.0.1:1443 এবং সিক্রেট ম্যানুয়ালি দিন।</string>
     <string name="qs_tg_toast_on">Telegram WS প্রক্সি চালু হয়েছে (127.0.0.1:1443)</string>
     <string name="qs_tg_toast_off">Telegram WS প্রক্সি বন্ধ হয়েছে</string>
+    <string name="qs_card_service_reboot">সার্ভিস রিবুট (USB / Recovery)</string>
+    <string name="qs_card_service_reboot_sub">ফিজিক্যাল বাটন ছাড়াই USB Burning Tool বা Recovery-তে যান</string>
+    <string name="qs_dlg_reboot_title">সার্ভিস রিবুট</string>
+    <string name="qs_reboot_normal">স্বাভাবিক রিবুট</string>
+    <string name="qs_reboot_usb_burn">USB Burning Tool ফ্ল্যাশ মোড (reboot update)</string>
+    <string name="qs_reboot_recovery">Android Recovery মোড (reboot recovery)</string>
+    <string name="qs_reboot_confirm_normal">এখনই স্বাভাবিকভাবে ডিভাইস রিবুট করবেন?</string>
+    <string name="qs_reboot_confirm_usb">ফিজিক্যাল recovery বাটন ছাড়াই সরাসরি Amlogic USB Burning Tool মোডে রিবুট করবেন? PC-এর OTG পোর্টে USB কেবল সংযুক্ত করুন।</string>
+    <string name="qs_reboot_confirm_recovery">ফিজিক্যাল বাটন ছাড়াই Android Recovery মোডে রিবুট করবেন?</string>
+    <string name="qs_btn_reboot_go">এখনই রিবুট করুন</string>
+    <string name="qs_toast_rebooting">ডিভাইস রিবুট হচ্ছে...</string>
 </resources>

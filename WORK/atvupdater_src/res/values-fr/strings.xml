@@ -364,4 +364,15 @@
     <string name="qs_tg_no_app">Telegram n\'est pas installé. Saisissez manuellement 127.0.0.1:1443 et le secret.</string>
     <string name="qs_tg_toast_on">Proxy WS Telegram activé (127.0.0.1:1443)</string>
     <string name="qs_tg_toast_off">Proxy WS Telegram désactivé</string>
+    <string name="qs_card_service_reboot">Redémarrage de service (USB / Recovery)</string>
+    <string name="qs_card_service_reboot_sub">Passer en mode USB Burning Tool ou Recovery sans bouton physique</string>
+    <string name="qs_dlg_reboot_title">Redémarrage de service</string>
+    <string name="qs_reboot_normal">Redémarrage normal</string>
+    <string name="qs_reboot_usb_burn">Mode flash USB Burning Tool (reboot update)</string>
+    <string name="qs_reboot_recovery">Mode Android Recovery (reboot recovery)</string>
+    <string name="qs_reboot_confirm_normal">Redémarrer normalement le boîtier maintenant ?</string>
+    <string name="qs_reboot_confirm_usb">Redémarrer directement en mode Amlogic USB Burning Tool (sans bouton recovery) ? Branchez le câble USB sur le port OTG du PC.</string>
+    <string name="qs_reboot_confirm_recovery">Redémarrer en mode Android Recovery (sans bouton physique) ?</string>
+    <string name="qs_btn_reboot_go">Redémarrer</string>
+    <string name="qs_toast_rebooting">Redémarrage de l\'appareil...</string>
 </resources>

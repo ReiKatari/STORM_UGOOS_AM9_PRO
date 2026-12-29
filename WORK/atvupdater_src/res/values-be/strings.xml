@@ -364,4 +364,15 @@
     <string name="qs_tg_no_app">Праграма Telegram не ўсталявана. Увядзіце 127.0.0.1:1443 і сакрэт уручную.</string>
     <string name="qs_tg_toast_on">Проксі Telegram уключаны (127.0.0.1:1443)</string>
     <string name="qs_tg_toast_off">Проксі Telegram выключаны</string>
+    <string name="qs_card_service_reboot">Сэрвісная перазагрузка (USB / Recovery)</string>
+    <string name="qs_card_service_reboot_sub">Пераход у рэжым прашыўкі USB або Recovery без фізічнай кнопкі</string>
+    <string name="qs_dlg_reboot_title">Сэрвісная перазагрузка</string>
+    <string name="qs_reboot_normal">Звычайная перазагрузка</string>
+    <string name="qs_reboot_usb_burn">Рэжым прашыўкі USB Burning Tool (reboot update)</string>
+    <string name="qs_reboot_recovery">Рэжым Android Recovery (reboot recovery)</string>
+    <string name="qs_reboot_confirm_normal">Выканаць звычайную перазагрузку прыстаўкі зараз?</string>
+    <string name="qs_reboot_confirm_usb">Перазагрузіць прыстаўку ў рэжым прашыўкі Amlogic USB Burning Tool (без фізічнай кнопкі recovery)? Падключыце кабель да OTG-порта ПК.</string>
+    <string name="qs_reboot_confirm_recovery">Перазагрузіць прыстаўку ў рэжым Android Recovery (без фізічнай кнопкі)?</string>
+    <string name="qs_btn_reboot_go">Перазагрузіць</string>
+    <string name="qs_toast_rebooting">Перазагрузка прылады...</string>
 </resources>

@@ -364,4 +364,15 @@
     <string name="qs_tg_no_app">Telegram non installato. Inserisci manualmente 127.0.0.1:1443 e il segreto.</string>
     <string name="qs_tg_toast_on">Proxy WS Telegram attivato (127.0.0.1:1443)</string>
     <string name="qs_tg_toast_off">Proxy WS Telegram disattivato</string>
+    <string name="qs_card_service_reboot">Riavvio di servizio (USB / Recovery)</string>
+    <string name="qs_card_service_reboot_sub">Avvia USB Burning Tool o Recovery senza tasto fisico</string>
+    <string name="qs_dlg_reboot_title">Riavvio di servizio</string>
+    <string name="qs_reboot_normal">Riavvio normale</string>
+    <string name="qs_reboot_usb_burn">Modalità USB Burning Tool (reboot update)</string>
+    <string name="qs_reboot_recovery">Modalità Android Recovery (reboot recovery)</string>
+    <string name="qs_reboot_confirm_normal">Riavviare normalmente il TV Box ora?</string>
+    <string name="qs_reboot_confirm_usb">Riavviare direttamente in modalità Amlogic USB Burning Tool (senza tasto fisico recovery)? Collega il cavo USB alla porta OTG del PC.</string>
+    <string name="qs_reboot_confirm_recovery">Riavviare in modalità Android Recovery (senza tasto fisico)?</string>
+    <string name="qs_btn_reboot_go">Riavvia ora</string>
+    <string name="qs_toast_rebooting">Riavvio del dispositivo...</string>
 </resources>

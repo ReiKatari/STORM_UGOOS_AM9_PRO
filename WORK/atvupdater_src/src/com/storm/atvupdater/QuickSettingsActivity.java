@@ -112,7 +112,7 @@ public class QuickSettingsActivity extends Activity {
     private SettingCard cardZapret, cardTgProxy;
     private SettingCard cardGameMode, cardTorrServe;
     private SettingCard cardTheme, cardAccent, cardAbout;
-    private SettingCard cardFirmware, cardSyncTime, cardAdbWifi, cardBtPair, cardBack;
+    private SettingCard cardFirmware, cardSyncTime, cardAdbWifi, cardBtPair, cardServiceReboot, cardBack;
 
     private String[] getDpiLabels() {
         return new String[] {
@@ -317,6 +317,9 @@ public class QuickSettingsActivity extends Activity {
                 getString(R.string.qs_card_adb_wifi), loading, v -> toggleAdbWifi());
         cardBtPair = addCard(root, StormHyperVelvetTheme.ICO_INDIGO, "BT",
                 getString(R.string.qs_card_bt_pair), getString(R.string.qs_card_bt_pair_sub), v -> openBtPairing());
+        cardServiceReboot = addCard(root, StormHyperVelvetTheme.ICO_ORANGE, "RST",
+                getString(R.string.qs_card_service_reboot), getString(R.string.qs_card_service_reboot_sub),
+                v -> showServiceRebootDialog());
         cardAbout = addCard(root, StormHyperVelvetTheme.ICO_VIOLET, "INF",
                 getString(R.string.qs_card_about), getString(R.string.qs_card_about_sub), v -> showAboutDialog());
         cardBack = addCard(root, StormHyperVelvetTheme.ICO_ROSE, "ESC",
@@ -394,6 +397,44 @@ public class QuickSettingsActivity extends Activity {
         lp.bottomMargin = dp(8);
         parent.addView(card, lp);
         return new SettingCard(card, tvTitle, tvVal);
+    }
+
+    private void showServiceRebootDialog() {
+        if (FirmwareOtaManager.isInstallRunning()) {
+            Toast.makeText(this, R.string.fw_toast_installing, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final String[] labels = {
+                getString(R.string.qs_reboot_normal),
+                getString(R.string.qs_reboot_usb_burn),
+                getString(R.string.qs_reboot_recovery)
+        };
+        darkDialog()
+                .setTitle(R.string.qs_dlg_reboot_title)
+                .setItems(labels, (dialog, which) -> confirmServiceReboot(which))
+                .setNegativeButton(R.string.common_cancel, null)
+                .show();
+    }
+
+    private void confirmServiceReboot(final int mode) {
+        if (FirmwareOtaManager.isInstallRunning()) {
+            Toast.makeText(this, R.string.fw_toast_installing, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        int msgRes = mode == 1 ? R.string.qs_reboot_confirm_usb
+                : (mode == 2 ? R.string.qs_reboot_confirm_recovery : R.string.qs_reboot_confirm_normal);
+        darkDialog()
+                .setTitle(R.string.qs_dlg_reboot_title)
+                .setMessage(msgRes)
+                .setPositiveButton(R.string.qs_btn_reboot_go, (dialog, which) -> {
+                    boolean sent;
+                    if (mode == 1) sent = FirmwareOtaManager.requestRebootToFlashMode(getApplicationContext());
+                    else if (mode == 2) sent = FirmwareOtaManager.requestRebootToRecovery(getApplicationContext());
+                    else sent = FirmwareOtaManager.requestReboot(getApplicationContext());
+                    Toast.makeText(this, sent ? R.string.qs_toast_rebooting : R.string.ota_err_ipc, Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(R.string.common_cancel, null)
+                .show();
     }
 
     private void showThemeDialog() {

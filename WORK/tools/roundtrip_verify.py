@@ -276,6 +276,16 @@ def main():
                     sh_chk = subprocess.run(["sh", "-n", str(a)], capture_output=True, text=True)
                     if sh_chk.returncode != 0:
                         raise RuntimeError(f"sh -n failed on {name}{rel}: {sh_chk.stderr}")
+                    sh_txt = a.read_text(encoding="utf-8")
+                    for li, ln in enumerate(sh_txt.splitlines(), 1):
+                        if ln.lstrip().startswith("#"):
+                            continue
+                        for m_pe in re.finditer(r"\$\{[^}]+\}", ln):
+                            expr = m_pe.group(0)
+                            if any(op in expr for op in ("#", "%", "/")) and any(ch in expr for ch in ("|", "(", ")")):
+                                raise RuntimeError(
+                                    f"mksh extglob hazard in {name}{rel}:{li}: unquoted metachar in {expr}"
+                                )
                 elif rel.endswith(".apk"):
                     is_preinstall = (name == "product_a" and rel.startswith("/preinstall/"))
                     apk_name = Path(src_rel).name
@@ -425,9 +435,14 @@ def main():
                     "boot_id",
                     "stat -L -c '%C'",
                     "ota_debug.log",
+                    "IFS='|' read -r STATUS_OK ERR_MSG",
+                    "reboot_update",
+                    "reboot_recovery",
                 ):
                     if req not in ota:
                         raise RuntimeError(f"Missing in storm_ota.sh: {req!r}")
+                if "${RES%%|*}" in ota or "${RES#*|}" in ota:
+                    raise RuntimeError("Forbidden mksh unquoted '|' expansion in storm_ota.sh")
                 for sname in ("storm_ota.sh", "storm_zapret.sh", "storm_firstboot.sh", "storm_delayed.sh"):
                     stxt = (ext / f"bin/{sname}").read_text(encoding="utf-8")
                     if "chcon --reference" in stxt:
