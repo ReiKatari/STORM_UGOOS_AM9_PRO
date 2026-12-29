@@ -123,6 +123,8 @@ public class StormOfflineVoice {
         }
         wakeSleeper();
         stopQuietly(recToStop);
+        clearCommunicationDevice();
+        clearCommunicationDevice();
         if (cancelLoaderOnly) {
             mainHandler.post(() -> listener.onVoiceUnavailable(null));
         }
@@ -171,6 +173,7 @@ public class StormOfflineVoice {
         }
         wakeSleeper();
         stopQuietly(recToStop);
+        clearCommunicationDevice();
     }
 
     public void stopListening() {
@@ -214,6 +217,7 @@ public class StormOfflineVoice {
         }
         wakeSleeper();
         stopQuietly(recToStop);
+        clearCommunicationDevice();
         try {
             asrExecutor.execute(() -> {
                 clearCommunicationDevice();
@@ -389,7 +393,7 @@ public class StormOfflineVoice {
             if (extMic != null) {
                 setupCommunicationDeviceIfNeeded(extMic);
             }
-            rec = openCaptureRecorder(extMic);
+            rec = openCaptureRecorder(extMic, myGen);
             if (rec == null || !isRunActive(myGen)) {
                 if (isRunActive(myGen)) {
                     terminalPosted = true;
@@ -493,7 +497,7 @@ public class StormOfflineVoice {
                         if (extMic != null) {
                             setupCommunicationDeviceIfNeeded(extMic);
                         }
-                        rec = openCaptureRecorder(extMic);
+                        rec = openCaptureRecorder(extMic, myGen);
                     }
                     if (rec == null || !isRunActive(myGen)) {
                         break;
@@ -671,14 +675,28 @@ public class StormOfflineVoice {
         }
     }
 
-    private AudioRecord openCaptureRecorder(AudioDeviceInfo extMic) {
+    private AudioRecord openCaptureRecorder(AudioDeviceInfo extMic, int myGen) {
+        if (!isRunActive(myGen)) return null;
         if (extMic != null) {
             AudioRecord r = openAudioRecord(MediaRecorder.AudioSource.MIC, extMic);
-            if (r != null) return r;
+            if (r != null) {
+                if (!isRunActive(myGen)) { releaseRecorder(r); return null; }
+                return r;
+            }
+            if (!isRunActive(myGen)) return null;
             r = openAudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, extMic);
-            if (r != null) return r;
+            if (r != null) {
+                if (!isRunActive(myGen)) { releaseRecorder(r); return null; }
+                return r;
+            }
         }
-        return openAudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, null);
+        if (!isRunActive(myGen)) return null;
+        AudioRecord r = openAudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, null);
+        if (r != null && !isRunActive(myGen)) {
+            releaseRecorder(r);
+            return null;
+        }
+        return r;
     }
 
     private AudioDeviceInfo findExternalMic() {

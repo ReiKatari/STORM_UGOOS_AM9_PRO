@@ -47,8 +47,9 @@ WORK/build/bootanimation.zip
 WORK/build/odm_ext_a.PARTITION
 WORK/build/super.PARTITION
 WORK/build/super.raw.img
-WORK/output/*.img
-WORK/output/release_*/
+WORK/output/
+WORK/ui_evidence/
+WORK/storm_release_gate_receipt.json
 WORK/tools/deps/
 WORK/tools/__pycache__/
 **/__pycache__/
@@ -96,3 +97,9 @@ hs_err_pid*.log
 .mypy_cache/
 .DS_Store
 Thumbs.db
+*.crt
+*.cer
+*.der
+*.ovpn
+*id_rsa*
+*id_ed25519*

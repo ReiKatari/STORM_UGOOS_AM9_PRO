@@ -26,8 +26,8 @@
     <string name="kbd_err_engine_unavail">محرك الصوت غير متاح</string>
     <string name="kbd_err_no_mic">الميكروفون غير متصل</string>
     <string name="kbd_err_voice_failed">خطأ في الإدخال الصوتي</string>
-    <string name="kbd_quick_season">season</string>
-    <string name="kbd_quick_movie">movie</string>
+    <string name="kbd_quick_season">موسم</string>
+    <string name="kbd_quick_movie">فيلم</string>
     <string name="kbd_desc_bksp">حذف</string>
     <string name="kbd_desc_left">المؤشر لليسار</string>
     <string name="kbd_desc_right">المؤشر لليمين</string>

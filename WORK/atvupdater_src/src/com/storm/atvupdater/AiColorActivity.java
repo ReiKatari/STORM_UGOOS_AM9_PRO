@@ -28,6 +28,7 @@ public class AiColorActivity extends Activity {
     private final AtomicBoolean applyBusy = new AtomicBoolean(false);
 
     private EcosystemProfileStore.Profile profile;
+    private String appliedSig = "";
     private StormHyperVelvetTheme.ThemePalette palette;
     private StormHyperVelvetTheme.AccentSpec accent;
 
@@ -41,6 +42,7 @@ public class AiColorActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         profile = EcosystemProfileStore.load(this);
+        appliedSig = profile.signature();
         palette = profile.palette();
         accent = profile.accentSpec();
 
@@ -81,7 +83,7 @@ public class AiColorActivity extends Activity {
             b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
             b.setTypeface(StormHyperVelvetTheme.resolveTypeface(profile.font, true));
             b.setTextColor(palette.text);
-            b.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, palette, accent, 8));
+            b.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, palette, accent, 6));
             b.setPadding(dp(20), dp(14), dp(20), dp(14));
             b.setFocusable(true);
             b.setClickable(true);
@@ -108,7 +110,7 @@ public class AiColorActivity extends Activity {
         closeBtn.setTypeface(StormHyperVelvetTheme.resolveTypeface(profile.font, true));
         closeBtn.setTextColor(StormHyperVelvetTheme.BTN_FG_WHITE);
         closeBtn.setBackground(StormHyperVelvetTheme.makeJewelButtonDrawable(
-                this, palette, accent.btnTop, accent.btnBot, 8));
+                this, palette, accent.btnTop, accent.btnBot, 6));
         closeBtn.setPadding(dp(18), dp(12), dp(18), dp(12));
         closeBtn.setOnFocusChangeListener((v, hasFocus) -> {
             if (hasFocus) userInteracted = true;
@@ -125,6 +127,14 @@ public class AiColorActivity extends Activity {
         setContentView(root);
         modeButtons[0].requestFocus();
         refreshStateAsync();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!EcosystemProfileStore.load(this).signature().equals(appliedSig)) {
+            recreate();
+        }
     }
 
     @Override
@@ -199,7 +209,6 @@ public class AiColorActivity extends Activity {
     }
 
     private int dp(int v) {
-        return Math.round(TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()));
+        return StormHyperVelvetTheme.dp(this, v);
     }
 }

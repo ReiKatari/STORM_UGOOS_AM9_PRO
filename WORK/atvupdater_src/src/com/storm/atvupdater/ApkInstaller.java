@@ -365,14 +365,40 @@ public class ApkInstaller {
         return urlStr;
     }
 
+    private static boolean isAllowedApkHost(String host, String originHost) {
+        if (host == null || host.isEmpty()) return false;
+        String h = host.toLowerCase(Locale.ROOT);
+        if (h.equals("localhost") || h.startsWith("127.") || h.startsWith("10.")
+                || h.startsWith("192.168.") || h.startsWith("169.254.") || h.equals("::1")
+                || h.equals("[::1]") || h.startsWith("[fe80:") || h.startsWith("[fc") || h.startsWith("[fd")
+                || h.matches("^172\\.(1[6-9]|2[0-9]|3[01])\\..*")) {
+            return false;
+        }
+        if (originHost != null && !originHost.isEmpty() && h.equals(originHost.toLowerCase(Locale.ROOT))) {
+            return true;
+        }
+        return h.equals("androidtvbox.ru") || h.endsWith(".androidtvbox.ru")
+                || h.equals("stormgamesworld.ru") || h.endsWith(".stormgamesworld.ru")
+                || h.equals("github.com") || h.endsWith(".github.com")
+                || h.equals("githubusercontent.com") || h.endsWith(".githubusercontent.com")
+                || h.equals("cdn.jsdelivr.net")
+                || h.equals("gitlab.com") || h.endsWith(".gitlab.com")
+                || h.equals("f-droid.org") || h.endsWith(".f-droid.org")
+                || h.endsWith(".googleusercontent.com")
+                || h.endsWith(".dropboxusercontent.com")
+                || h.equals("t.me") || h.endsWith(".telegram.org")
+                || h.equals("4pda.to") || h.endsWith(".4pda.to");
+    }
+
     private static void downloadFile(Context ctx, String urlStr, File dst, Listener listener) throws Exception {
         String curr = upgradeSiteHttp(urlStr.replace(" ", "%20"));
+        String originHost = new URL(curr).getHost();
         for (int hop = 0; hop < 6; hop++) {
             if (Thread.currentThread().isInterrupted()) {
                 throw new InterruptedException(ctx.getString(R.string.apk_err_dl_cancelled));
             }
             URL url = new URL(curr);
-            if (!"https".equalsIgnoreCase(url.getProtocol())) {
+            if (!"https".equalsIgnoreCase(url.getProtocol()) || !isAllowedApkHost(url.getHost(), originHost)) {
                 throw new Exception(ctx.getString(R.string.apk_err_https_required));
             }
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();

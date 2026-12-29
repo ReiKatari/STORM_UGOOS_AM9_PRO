@@ -27,7 +27,7 @@
     <string name="kbd_err_no_mic">Microfono no conectado</string>
     <string name="kbd_err_voice_failed">Error de entrada de voz</string>
     <string name="kbd_quick_season">temporada</string>
-    <string name="kbd_quick_movie">pelicula</string>
+    <string name="kbd_quick_movie">película</string>
     <string name="kbd_desc_bksp">Retroceso</string>
     <string name="kbd_desc_left">Cursor a la izquierda</string>
     <string name="kbd_desc_right">Cursor a la derecha</string>

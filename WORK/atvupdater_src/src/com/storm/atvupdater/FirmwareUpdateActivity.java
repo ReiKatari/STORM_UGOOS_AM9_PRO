@@ -18,6 +18,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * 10-foot STORM HYPER VELVET 2.0.0 TV UI for checking, downloading, verifying, and installing
@@ -41,6 +43,13 @@ public class FirmwareUpdateActivity extends Activity {
     private Button btnMirror;
     private Button btnDiag;
 
+    private final ExecutorService bgExecutor = Executors.newSingleThreadExecutor(r -> {
+        Thread th = new Thread(r, "StormFwUiBg");
+        th.setDaemon(true);
+        return th;
+    });
+    private String appliedSig = "";
+    private FirmwareOtaManager.ProgressListener activeProgressListener = null;
     private FirmwareOtaManager.FirmwareManifest activeManifest;
     private boolean readyReboot = false;
 
@@ -48,6 +57,7 @@ public class FirmwareUpdateActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         profile = EcosystemProfileStore.load(this);
+        appliedSig = profile.signature();
         palette = profile.palette();
         accent = profile.accentSpec();
         buildUi();
@@ -59,10 +69,18 @@ public class FirmwareUpdateActivity extends Activity {
     }
 
     @Override
-    protected void onDestroy() {
-        if (FirmwareOtaManager.isInstallRunning()) {
-            FirmwareOtaManager.attachActiveListener(null);
+    protected void onResume() {
+        super.onResume();
+        if (!EcosystemProfileStore.load(this).signature().equals(appliedSig)) {
+            recreate();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        FirmwareOtaManager.detachActiveListener(activeProgressListener);
+        activeProgressListener = null;
+        bgExecutor.shutdownNow();
         super.onDestroy();
     }
 
@@ -100,7 +118,7 @@ public class FirmwareUpdateActivity extends Activity {
 
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(StormHyperVelvetTheme.makeFacetCardStatic(this, palette, 9));
+        card.setBackground(StormHyperVelvetTheme.makeFacetCardStatic(this, palette, 8));
         card.setPadding(dp(24), dp(18), dp(24), dp(18));
 
         txtHeadline = new TextView(this);
@@ -265,7 +283,7 @@ public class FirmwareUpdateActivity extends Activity {
         }
 
         if (checkOnline && !FirmwareOtaManager.isInstallRunning()) {
-            new Thread(() -> {
+            bgExecutor.execute(() -> {
                 final FirmwareOtaManager.FirmwareManifest latest =
                         FirmwareOtaManager.checkSilently(getApplicationContext(), false);
                 final String netErr = FirmwareOtaManager.getLastNetworkError();
@@ -284,7 +302,7 @@ public class FirmwareUpdateActivity extends Activity {
                         showUpToDate(msg, true);
                     }
                 });
-            }, "StormFwCheckUi").start();
+            });
         }
     }
 
@@ -385,19 +403,19 @@ public class FirmwareUpdateActivity extends Activity {
             showUsbRequired(FirmwareOtaManager.getCurrentVersion(), FirmwareOtaManager.getCurrentBuildNum(), 25);
             return;
         }
-        AlertDialog scanning = new AlertDialog.Builder(this)
+        AlertDialog scanning = StormHyperVelvetTheme.themedDialog(this, palette)
                 .setTitle(R.string.fw_local_title)
                 .setMessage(R.string.fw_local_scanning)
                 .setCancelable(false)
                 .show();
-        new Thread(() -> {
+        bgExecutor.execute(() -> {
             final List<FirmwareOtaManager.LocalOtaCandidate> list =
                     FirmwareOtaManager.scanLocalOta(getApplicationContext());
             runOnUiThread(() -> {
                 if (scanning.isShowing()) scanning.dismiss();
                 if (isFinishing() || isDestroyed()) return;
                 if (list.isEmpty()) {
-                    new AlertDialog.Builder(this)
+                    StormHyperVelvetTheme.themedDialog(this, palette)
                             .setTitle(R.string.fw_local_title)
                             .setMessage(R.string.fw_local_none)
                             .setPositiveButton(R.string.fw_local_btn_rescan, (d, w) -> openLocalOtaDialog())
@@ -410,18 +428,18 @@ public class FirmwareUpdateActivity extends Activity {
                     FirmwareOtaManager.LocalOtaCandidate c = list.get(i);
                     labels[i] = getString(R.string.fw_local_item, c.name, c.size / 1_048_576.0, c.parts);
                 }
-                new AlertDialog.Builder(this)
+                StormHyperVelvetTheme.themedDialog(this, palette)
                         .setTitle(R.string.fw_local_title)
                         .setItems(labels, (d, which) -> confirmLocalInstall(list.get(which)))
                         .setNeutralButton(R.string.fw_local_btn_rescan, (d, w) -> openLocalOtaDialog())
                         .setNegativeButton(R.string.common_cancel, null)
                         .show();
             });
-        }, "StormLocalOtaScan").start();
+        });
     }
 
     private void confirmLocalInstall(final FirmwareOtaManager.LocalOtaCandidate cand) {
-        new AlertDialog.Builder(this)
+        StormHyperVelvetTheme.themedDialog(this, palette)
                 .setTitle(R.string.fw_local_title)
                 .setMessage(getString(R.string.fw_local_confirm, cand.name, FirmwareOtaManager.getTargetSlot()))
                 .setPositiveButton(R.string.fw_local_btn_install, (d, w) -> beginLocalInstall(cand))
@@ -472,7 +490,7 @@ public class FirmwareUpdateActivity extends Activity {
         for (int i = 0; i < modes.length; i++) {
             if (modes[i].equals(cur)) checked = i;
         }
-        new AlertDialog.Builder(this)
+        StormHyperVelvetTheme.themedDialog(this, palette)
                 .setTitle(R.string.fw_mirror_title)
                 .setSingleChoiceItems(labels, checked, (d, which) -> {
                     FirmwareOtaManager.setMirrorMode(getApplicationContext(), modes[which]);
@@ -490,7 +508,7 @@ public class FirmwareUpdateActivity extends Activity {
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         input.setHint(R.string.fw_mirror_custom_hint);
         input.setText(FirmwareOtaManager.getCustomManifestUrl(this));
-        new AlertDialog.Builder(this)
+        StormHyperVelvetTheme.themedDialog(this, palette)
                 .setTitle(R.string.fw_mirror_custom_btn)
                 .setView(input)
                 .setPositiveButton(android.R.string.ok, (d, w) -> {
@@ -508,7 +526,7 @@ public class FirmwareUpdateActivity extends Activity {
 
     private void openDiagnosticsDialog() {
         String info = FirmwareOtaManager.getDiagnosticsText(getApplicationContext());
-        new AlertDialog.Builder(this)
+        StormHyperVelvetTheme.themedDialog(this, palette)
                 .setTitle(R.string.fw_diag_title)
                 .setMessage(info)
                 .setPositiveButton(R.string.common_close, null)
@@ -518,7 +536,7 @@ public class FirmwareUpdateActivity extends Activity {
     private FirmwareOtaManager.ProgressListener makeProgressListener(
             final FirmwareOtaManager.FirmwareManifest m,
             final FirmwareOtaManager.LocalOtaCandidate localCand) {
-        return (pct, msg, done, ok, isReadyReboot) ->
+        FirmwareOtaManager.ProgressListener l = (pct, msg, done, ok, isReadyReboot) ->
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     progressBar.setProgress(Math.max(0, Math.min(100, pct)));
@@ -550,6 +568,8 @@ public class FirmwareUpdateActivity extends Activity {
                         btnPrimary.requestFocus();
                     }
                 });
+        activeProgressListener = l;
+        return l;
     }
 
     private void beginInstall(final FirmwareOtaManager.FirmwareManifest m) {
@@ -660,7 +680,6 @@ public class FirmwareUpdateActivity extends Activity {
     }
 
     private int dp(int v) {
-        return Math.round(TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()));
+        return StormHyperVelvetTheme.dp(this, v);
     }
 }

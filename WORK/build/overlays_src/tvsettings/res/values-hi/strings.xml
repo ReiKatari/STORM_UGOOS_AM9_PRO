@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storm_ai_color_title">एआई कलर करेक्शन (AI-Color)</string>
+    <string name="storm_ai_color_summary">हार्डवेयर NPU कलर करेक्शन सेटिंग्स</string>
+</resources>

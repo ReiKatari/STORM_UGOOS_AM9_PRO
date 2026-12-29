@@ -184,6 +184,10 @@ public final class TimeRegionSync {
         return ONESHOT_RETRIES.incrementAndGet() <= MAX_ONESHOT_RETRIES;
     }
 
+    public static void resetOneshotRetries() {
+        ONESHOT_RETRIES.set(0);
+    }
+
     public static String getStatusSummary(Context ctx) {
         DateFormat fmt = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, Locale.getDefault());
         String nowStr = fmt.format(new Date(System.currentTimeMillis()));
@@ -395,13 +399,12 @@ public final class TimeRegionSync {
             return t;
         });
         try {
-            // Phase 1: Parallel race of fast Stratum-1 SNTP hosts (works on cold boot) + HTTPS Date probes
+            // Phase 1: Strictly prefer TLS-authenticated HTTPS Date probes.
+            // Unauthenticated UDP/123 SNTP is ONLY allowed as a cold-boot bootstrap when the device
+            // clock is uninitialized (< 2025-01-01) AND >=2 independent SNTP hosts agree within 5s.
+            final boolean coldBootClock = System.currentTimeMillis() < 1_735_689_600_000L;
             List<Callable<ProbeResult>> phase1 = new ArrayList<Callable<ProbeResult>>();
             if (autoTime) {
-                for (int i = 0; i < 5; i++) {
-                    final String host = SNTP_HOSTS[i];
-                    phase1.add(() -> new ProbeResult("sntp:" + host, querySntp(host), null, false));
-                }
                 phase1.add(() -> {
                     HttpResult res = fetchHttp("https://connectivitycheck.gstatic.com/generate_204", "HEAD", false);
                     long d = res != null ? res.dateMs : -1L;
@@ -412,11 +415,25 @@ public final class TimeRegionSync {
                     long d = res != null ? res.dateMs : -1L;
                     return new ProbeResult("https_date:firefox", d, null, false);
                 });
+                phase1.add(() -> {
+                    HttpResult res = fetchHttp("https://www.google.com/generate_204", "HEAD", false);
+                    long d = res != null ? res.dateMs : -1L;
+                    return new ProbeResult("https_date:google", d, null, false);
+                });
+                phase1.add(() -> new ProbeResult("https_date:yandex", fetchYandexTimeMs(), null, false));
+                if (coldBootClock) {
+                    for (int i = 0; i < 4; i++) {
+                        final String host = SNTP_HOSTS[i];
+                        phase1.add(() -> new ProbeResult("sntp:" + host, querySntp(host), null, false));
+                    }
+                }
             }
-            phase1.add(() -> {
-                String tz = fetchGeoJsonTimezone("https://get.geojs.io/v1/ip/geo.json", "timezone", null);
-                return new ProbeResult("get.geojs.io", -1L, tz, true);
-            });
+            if (autoTz) {
+                phase1.add(() -> {
+                    String tz = fetchGeoJsonTimezone("https://get.geojs.io/v1/ip/geo.json", "timezone", null);
+                    return new ProbeResult("get.geojs.io", -1L, tz, true);
+                });
+            }
 
             CompletionService<ProbeResult> ecs1 = new ExecutorCompletionService<ProbeResult>(pool);
             List<Future<ProbeResult>> futs1 = new ArrayList<Future<ProbeResult>>(phase1.size());
@@ -424,15 +441,14 @@ public final class TimeRegionSync {
                 futs1.add(ecs1.submit(c));
             }
 
-            // Prefer TLS-authenticated HTTPS Date probes first, keeping SNTP as fast fallback.
             long p1Deadline = SystemClock.elapsedRealtime() + PHASE1_DEADLINE_MS;
-            boolean ipApiDone = false;
+            boolean ipApiDone = !autoTz;
             boolean httpsTimeApplied = false;
-            long fallbackSntpMs = -1L;
-            String fallbackSntpSrc = null;
+            List<Long> sntpSamplesMs = new ArrayList<Long>();
+            String sntpQuorumSrc = null;
             int pending1 = futs1.size();
             while (pending1 > 0) {
-                boolean timeDone = httpsTimeApplied;
+                boolean timeDone = httpsTimeApplied || !autoTime;
                 boolean tzDone = tzApplied || ipApiDone;
                 if (timeDone && tzDone) {
                     break;
@@ -462,9 +478,9 @@ public final class TimeRegionSync {
                                     timeApplied = true;
                                     httpsTimeApplied = true;
                                 }
-                            } else if (!isHttps && fallbackSntpMs < 0L) {
-                                fallbackSntpMs = pr.utcMs;
-                                fallbackSntpSrc = pr.source;
+                            } else if (!isHttps && coldBootClock) {
+                                sntpSamplesMs.add(pr.utcMs);
+                                if (sntpQuorumSrc == null) sntpQuorumSrc = pr.source;
                             }
                         }
                         if (autoTz && !tzApplied && isValidIanaTimeZone(pr.tzId)) {
@@ -478,54 +494,24 @@ public final class TimeRegionSync {
                 } catch (Throwable ignored) {
                 }
             }
-            if (autoTime && !timeApplied && isValidEpochMs(fallbackSntpMs)) {
-                if (applyUtcTimeIfNeeded(alarmManager, fallbackSntpMs, fallbackSntpSrc)) {
-                    syncedUtcMs = fallbackSntpMs;
-                    timeSource = fallbackSntpSrc;
+            // Only apply SNTP bootstrap on cold boot when >=2 independent hosts agree within 5 seconds
+            if (autoTime && !timeApplied && coldBootClock && sntpSamplesMs.size() >= 2) {
+                long quorumMs = -1L;
+                for (int i = 0; i < sntpSamplesMs.size() && quorumMs < 0L; i++) {
+                    for (int j = i + 1; j < sntpSamplesMs.size(); j++) {
+                        if (Math.abs(sntpSamplesMs.get(i) - sntpSamplesMs.get(j)) <= 5_000L) {
+                            quorumMs = (sntpSamplesMs.get(i) + sntpSamplesMs.get(j)) / 2L;
+                            break;
+                        }
+                    }
+                }
+                if (isValidEpochMs(quorumMs) && applyUtcTimeIfNeeded(alarmManager, quorumMs, "sntp_quorum:" + sntpQuorumSrc)) {
+                    syncedUtcMs = quorumMs;
+                    timeSource = "sntp_quorum";
                     timeApplied = true;
                 }
             }
             cancelAll(futs1);
-
-            // Quick parallel UTC fallback over SNTP + HTTPS Date if Phase 1 timed out
-            if (autoTime && !timeApplied && !Thread.currentThread().isInterrupted()) {
-                List<Callable<ProbeResult>> fb = new ArrayList<Callable<ProbeResult>>();
-                fb.add(() -> new ProbeResult("https:yandex.ru", fetchYandexTimeMs(), null, false));
-                fb.add(() -> {
-                    HttpResult r = fetchHttp("https://www.google.com/generate_204", "HEAD", false);
-                    return new ProbeResult("https_date:google", r != null ? r.dateMs : -1L, null, false);
-                });
-                fb.add(() -> new ProbeResult("sntp:" + SNTP_HOSTS[5], querySntp(SNTP_HOSTS[5]), null, false));
-                fb.add(() -> new ProbeResult("sntp:" + SNTP_HOSTS[6], querySntp(SNTP_HOSTS[6]), null, false));
-
-                CompletionService<ProbeResult> ecsFb = new ExecutorCompletionService<ProbeResult>(pool);
-                List<Future<ProbeResult>> futsFb = new ArrayList<Future<ProbeResult>>(fb.size());
-                for (Callable<ProbeResult> c : fb) {
-                    futsFb.add(ecsFb.submit(c));
-                }
-                long fbDeadline = SystemClock.elapsedRealtime() + FALLBACK_DEADLINE_MS;
-                int remFb = futsFb.size();
-                while (remFb > 0 && !timeApplied) {
-                    long rem = fbDeadline - SystemClock.elapsedRealtime();
-                    if (rem <= 0L) break;
-                    Future<ProbeResult> done = ecsFb.poll(rem, TimeUnit.MILLISECONDS);
-                    if (done == null) break;
-                    remFb--;
-                    try {
-                        ProbeResult pr = done.get();
-                        if (pr != null && isValidEpochMs(pr.utcMs)) {
-                            if (applyUtcTimeIfNeeded(alarmManager, pr.utcMs, pr.source)) {
-                                syncedUtcMs = pr.utcMs;
-                                timeSource = pr.source;
-                                timeApplied = true;
-                                break;
-                            }
-                        }
-                    } catch (Throwable ignored) {
-                    }
-                }
-                cancelAll(futsFb);
-            }
 
             // Phase 2: Parallel Geo-IP race if timezone still not detected from ip-api.com
             if (autoTz && !tzApplied && !Thread.currentThread().isInterrupted()) {

@@ -1,15 +1,8 @@
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<!-- System/priv-app default runtime permission grants (Build 23).
+<!-- System/priv-app default runtime permission grants (Build 30).
      Note: Android 14 DefaultPermissionGrantPolicy only applies to system/priv-app packages.
      All /product/preinstall/ third-party APKs are granted in storm_firstboot.sh and storm_delayed.sh. -->
 <exceptions>
-    <exception package="com.spocky.projengmenu">
-        <permission name="android.permission.READ_TV_LISTINGS" fixed="false"/>
-        <permission name="android.permission.READ_MEDIA_IMAGES" fixed="false"/>
-        <permission name="android.permission.READ_MEDIA_VIDEO" fixed="false"/>
-        <permission name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" fixed="false"/>
-        <permission name="android.permission.READ_EXTERNAL_STORAGE" fixed="false"/>
-    </exception>
     <exception package="com.google.android.tv.remote.service">
         <permission name="android.permission.ACCESS_COARSE_LOCATION" fixed="false"/>
         <permission name="android.permission.READ_EXTERNAL_STORAGE" fixed="false"/>

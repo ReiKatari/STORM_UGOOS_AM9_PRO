@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storm_ai_color_title">এআই কালার কারেকশন (AI-Color)</string>
+    <string name="storm_ai_color_summary">হার্ডওয়্যার NPU কালার কারেকশন সেটিংস</string>
+</resources>

@@ -174,13 +174,22 @@ public final class StormTgWsProxy {
                 .apply();
     }
 
-    public static String getSecretHex(Context ctx) {
-        String s = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .getString(KEY_SECRET, DEFAULT_SECRET_HEX);
-        if (s == null || s.length() != 32 || !s.matches("[0-9a-fA-F]{32}")) {
-            return DEFAULT_SECRET_HEX;
+    public static synchronized String getSecretHex(Context ctx) {
+        SharedPreferences sp = ctx.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        String s = sp.getString(KEY_SECRET, null);
+        if (s != null && s.length() == 32 && s.matches("[0-9a-fA-F]{32}")
+                && !DEFAULT_SECRET_HEX.equalsIgnoreCase(s)) {
+            return s.toLowerCase(Locale.US);
         }
-        return s.toLowerCase(Locale.US);
+        byte[] raw = new byte[16];
+        RNG.nextBytes(raw);
+        StringBuilder sb = new StringBuilder(32);
+        for (byte b : raw) {
+            sb.append(String.format(Locale.US, "%02x", b & 0xFF));
+        }
+        String generated = sb.toString();
+        sp.edit().putString(KEY_SECRET, generated).apply();
+        return generated;
     }
 
     public static String getTgProxyUri(Context ctx) {
@@ -209,9 +218,9 @@ public final class StormTgWsProxy {
         return LAST_ERROR;
     }
 
-    public static void start(Context ctx) {
+    public static boolean start(Context ctx) {
         synchronized (LOCK) {
-            if (RUNNING.get()) return;
+            if (RUNNING.get()) return true;
             String hex = getSecretHex(ctx);
             activeSecret = hexToBytes(hex);
             CF_COOLDOWN.clear();
@@ -234,10 +243,12 @@ public final class StormTgWsProxy {
                 acceptThread.setDaemon(true);
                 acceptThread.start();
                 Log.i(TAG, "Listening on " + LISTEN_HOST + ":" + LISTEN_PORT);
+                return true;
             } catch (Throwable err) {
                 LAST_ERROR = err.getClass().getSimpleName() + ": " + err.getMessage();
                 Log.e(TAG, "Failed to bind " + LISTEN_HOST + ":" + LISTEN_PORT, err);
                 stopLocked();
+                return false;
             }
         }
     }
@@ -333,7 +344,8 @@ public final class StormTgWsProxy {
                 dc -= 10000;
                 isTestDc = true;
             }
-            int dcIdx = hs.isMedia ? -dc : dc;
+            int relayDc = isTestDc ? (dc + 10000) : dc;
+            int dcIdx = hs.isMedia ? -relayDc : relayDc;
             byte[] relayInit = generateRelayInit(hs.protoTag, dcIdx);
             CryptoCtx crypto = buildCryptoCtx(hs.clientDecPrekeyIv, secret, relayInit);
 
@@ -849,7 +861,7 @@ public final class StormTgWsProxy {
                 out.flush();
 
                 String statusLine = readAsciiLine(in);
-                if (statusLine == null || !statusLine.contains(" 101 ")) {
+                if (statusLine == null || !statusLine.startsWith("HTTP/1.1 101")) {
                     throw new IOException("WS upgrade rejected: " + statusLine);
                 }
                 String expectedAccept = computeWsAccept(wsKey);
@@ -972,7 +984,7 @@ public final class StormTgWsProxy {
                 if (opcode == OP_PONG) {
                     continue;
                 }
-                if (opcode == OP_BINARY || opcode == 0x1 || opcode == OP_CONT) {
+                if (opcode == OP_BINARY || opcode == OP_CONT) {
                     if (fin && fragBuf.size() == 0) {
                         return payload;
                     }

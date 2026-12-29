@@ -1,4 +1,5 @@
 #!/system/bin/sh
+[ -r /product/etc/storm_common.sh ] && . /product/etc/storm_common.sh
 # Fast synchronous kernel, CPU/GPU, uclamp, cpuset, VM/I/O, network/USB-NIC, display, IME, a11y, and provisioning launcher (Build __STORM_BUILD_NUM__).
 # Core kernel tuning runs IMMEDIATELY before storm_firstboot.sh so clean/dirty boots are snappy from second 0.
 
@@ -54,7 +55,7 @@ for zq in /sys/block/zram*/queue; do
 done
 
 # VM tuning for 4 GiB RAM + hardware ZRAM amfc
-[ -w /proc/sys/vm/swappiness ] && echo 90 > /proc/sys/vm/swappiness 2>/dev/null
+[ -w /proc/sys/vm/swappiness ] && echo 60 > /proc/sys/vm/swappiness 2>/dev/null
 [ -w /proc/sys/vm/page-cluster ] && echo 0 > /proc/sys/vm/page-cluster 2>/dev/null
 [ -w /proc/sys/vm/max_map_count ] && echo 262144 > /proc/sys/vm/max_map_count 2>/dev/null
 [ -w /proc/sys/vm/watermark_boost_factor ] && echo 0 > /proc/sys/vm/watermark_boost_factor 2>/dev/null
@@ -75,33 +76,8 @@ fi
 [ -w /proc/sys/net/core/wmem_max ] && echo 16777216 > /proc/sys/net/core/wmem_max 2>/dev/null
 [ -w /proc/sys/net/ipv4/tcp_rmem ] && echo "4096 131072 16777216" > /proc/sys/net/ipv4/tcp_rmem 2>/dev/null
 [ -w /proc/sys/net/ipv4/tcp_wmem ] && echo "4096 65536 16777216" > /proc/sys/net/ipv4/tcp_wmem 2>/dev/null
-[ -w /proc/sys/net/core/netdev_max_backlog ] && echo 8192 > /proc/sys/net/core/netdev_max_backlog 2>/dev/null
-# Global RFS table MUST be non-zero for per-queue rps_flow_cnt to activate Receive Flow Steering
-[ -w /proc/sys/net/core/rps_sock_flow_entries ] && echo 32768 > /proc/sys/net/core/rps_sock_flow_entries 2>/dev/null
-
-[ -w /proc/sys/net/ipv6/conf/all/disable_ipv6 ] && echo 1 > /proc/sys/net/ipv6/conf/all/disable_ipv6 2>/dev/null
-[ -w /proc/sys/net/ipv6/conf/default/disable_ipv6 ] && echo 1 > /proc/sys/net/ipv6/conf/default/disable_ipv6 2>/dev/null
-for iface_path in /sys/class/net/eth* /sys/class/net/wlan* /sys/class/net/usb* /sys/class/net/enx*; do
-    [ -d "$iface_path" ] || continue
-    iface="${iface_path##*/}"
-    v6p="/proc/sys/net/ipv6/conf/${iface}/disable_ipv6"
-    [ -w "$v6p" ] && echo 1 > "$v6p" 2>/dev/null
-    for rps in "$iface_path"/queues/rx-*/rps_cpus; do
-        [ -w "$rps" ] && echo f > "$rps" 2>/dev/null
-    done
-    for rfc in "$iface_path"/queues/rx-*/rps_flow_cnt; do
-        [ -w "$rfc" ] && echo 32768 > "$rfc" 2>/dev/null
-    done
-    for xps in "$iface_path"/queues/tx-*/xps_cpus; do
-        [ -w "$xps" ] && echo f > "$xps" 2>/dev/null
-    done
-    # Disable USB autosuspend on USB-Ethernet dongles (r8152/cdc_ncm/cdc_ether) to prevent stalls under heavy load
-    if [ -f "$iface_path/device/../idVendor" ]; then
-        [ -w "$iface_path/device/../power/autosuspend" ] && echo -1 > "$iface_path/device/../power/autosuspend" 2>/dev/null
-        [ -w "$iface_path/device/../power/autosuspend_delay_ms" ] && echo -1 > "$iface_path/device/../power/autosuspend_delay_ms" 2>/dev/null
-        [ -w "$iface_path/device/../power/control" ] && echo on > "$iface_path/device/../power/control" 2>/dev/null
-    fi
-done
+[ -w /proc/sys/net/core/netdev_max_backlog ] && echo 4096 > /proc/sys/net/core/netdev_max_backlog 2>/dev/null
+storm_tune_net_ifaces
 
 # Trigger immediate UTC time + current-region TZ sync before slow provisioning
 /system/bin/am broadcast -a com.storm.atvupdater.ACTION_SYNC_TIME --include-stopped-packages -p com.storm.atvupdater >/dev/null 2>&1
@@ -194,26 +170,7 @@ esac
 
 # One-time per build accessibility bootstrap (do not clobber intentional user disables on subsequent reboots)
 if [ "$(/system/bin/getprop persist.storm.a11y_ver 2>/dev/null)" != "__STORM_BUILD_NUM__" ]; then
-    ATV_A11Y="com.tvvoicesearch.app/com.tvvoicesearch.app.SearchKeyAccessibilityService"
-    PROJ_A11Y="com.spocky.projengmenu/com.spocky.projengmenu.services.ProjectivyAccessibilityService"
-    KBD_A11Y="com.storm.tvkeyboard/com.storm.tvkeyboard.StormMicKeyService"
-    CUR_A11Y=$(/system/bin/settings get secure enabled_accessibility_services 2>/dev/null)
-    NEW_A11Y="${KBD_A11Y}:${PROJ_A11Y}:${ATV_A11Y}"
-    if [ -n "$CUR_A11Y" ] && [ "$CUR_A11Y" != "null" ]; then
-        OLD_IFS="$IFS"
-        IFS=':'
-        for svc in $CUR_A11Y; do
-            case "$svc" in
-                ""|"null"|"$KBD_A11Y"|"$PROJ_A11Y"|"$ATV_A11Y") ;;
-                *) NEW_A11Y="${NEW_A11Y}:${svc}" ;;
-            esac
-        done
-        IFS="$OLD_IFS"
-    fi
-    if [ "$NEW_A11Y" != "$CUR_A11Y" ]; then
-        /system/bin/settings put secure enabled_accessibility_services "$NEW_A11Y" 2>/dev/null
-    fi
-    /system/bin/settings put secure accessibility_enabled 1 2>/dev/null
+    storm_merge_a11y
 fi
 
 /system/bin/settings put secure tv_user_setup_complete 1 2>/dev/null

@@ -1,21 +1,12 @@
 #!/system/bin/sh
+[ -r /product/etc/storm_common.sh ] && . /product/etc/storm_common.sh
 # Delayed post-boot housekeeping running in dedicated storm_delayed oneshot init service (Build __STORM_BUILD_NUM__).
 # Runs asynchronously after storm_tune.sh without blocking boot_completed.
 
 /system/bin/sleep 10
 
 fix_app_ctx() {
-    pkg="$1"
-    target="$2"
-    ref_dir="/data/user/0/$pkg"
-    [ -d "$ref_dir" ] || ref_dir="/data/data/$pkg"
-    if [ -d "$ref_dir" ]; then
-        CTX=$(/system/bin/stat -L -c '%C' "$ref_dir" 2>/dev/null)
-        if [ -n "$CTX" ] && [ "$CTX" != "?" ]; then
-            /system/bin/chcon -R "$CTX" "$target" 2>/dev/null && return 0
-        fi
-        /system/bin/restorecon -R "$target" 2>/dev/null || true
-    fi
+    storm_fix_app_ctx "$1" "$2"
 }
 
 # Ensure VPN pre-consent appops stay granted across reboots
@@ -247,25 +238,7 @@ fi
 if [ "$(/system/bin/getprop persist.storm.a11y_ver 2>/dev/null)" != "__STORM_BUILD_NUM__" ]; then
     ATV_A11Y="com.tvvoicesearch.app/com.tvvoicesearch.app.SearchKeyAccessibilityService"
     PROJ_A11Y="com.spocky.projengmenu/com.spocky.projengmenu.services.ProjectivyAccessibilityService"
-    KBD_A11Y="com.storm.tvkeyboard/com.storm.tvkeyboard.StormMicKeyService"
-
-    CUR_A11Y=$(/system/bin/settings get secure enabled_accessibility_services 2>/dev/null)
-    NEW_A11Y="${KBD_A11Y}:${PROJ_A11Y}:${ATV_A11Y}"
-    if [ -n "$CUR_A11Y" ] && [ "$CUR_A11Y" != "null" ]; then
-        OLD_IFS="$IFS"
-        IFS=':'
-        for svc in $CUR_A11Y; do
-            case "$svc" in
-                ""|"null"|"$KBD_A11Y"|"$PROJ_A11Y"|"$ATV_A11Y") ;;
-                *) NEW_A11Y="${NEW_A11Y}:${svc}" ;;
-            esac
-        done
-        IFS="$OLD_IFS"
-    fi
-    if [ "$NEW_A11Y" != "$CUR_A11Y" ]; then
-        /system/bin/settings put secure enabled_accessibility_services "$NEW_A11Y" 2>/dev/null
-    fi
-    /system/bin/settings put secure accessibility_enabled 1 2>/dev/null
+    storm_merge_a11y
     /system/bin/setprop persist.storm.a11y_ver __STORM_BUILD_NUM__
 fi
 

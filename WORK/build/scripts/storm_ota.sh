@@ -1,4 +1,5 @@
 #!/system/bin/sh
+[ -r /product/etc/storm_common.sh ] && . /product/etc/storm_common.sh
 # Root helper for STORM Virtual A/B firmware OTA via Android 14 update_engine_client (Build __STORM_BUILD_NUM__).
 # Invoked asynchronously by storm_zapret.sh (seclabel u:r:su:s0):
 #   storm_ota.sh apply | apply_local | scan_local | cancel | reboot | status
@@ -23,27 +24,11 @@ MERGE_TIMEOUT_S=180
 # Toybox-safe SELinux context helper: Android 14 toybox chcon has NO --reference flag!
 # Read exact MCS context (e.g. u:object_r:privapp_data_file:s0:c512,c768) via stat -L -c '%C'.
 apply_app_ctx() {
-    target="$1"
-    if [ -d "$APP_DIR" ]; then
-        CTX=$(/system/bin/stat -L -c '%C' "$APP_DIR" 2>/dev/null)
-        if [ -n "$CTX" ] && [ "$CTX" != "?" ]; then
-            /system/bin/chcon "$CTX" "$target" 2>/dev/null && return 0
-        fi
-        /system/bin/restorecon "$target" 2>/dev/null || true
-    fi
+    storm_fix_app_ctx "com.storm.atvupdater" "$1"
 }
 
 ensure_ctl_dir() {
-    [ -d "$APP_DIR" ] && [ ! -L "$APP_DIR" ] || return 1
-    if [ ! -d "$CTL_DIR" ]; then
-        /system/bin/mkdir -p "$CTL_DIR" 2>/dev/null || return 1
-        APP_UG=$(/system/bin/stat -L -c '%u:%g' "$APP_DIR" 2>/dev/null)
-        [ -n "$APP_UG" ] && /system/bin/chown "$APP_UG" "$CTL_DIR" 2>/dev/null
-        /system/bin/chmod 700 "$CTL_DIR" 2>/dev/null
-        apply_app_ctx "$CTL_DIR"
-    fi
-    [ ! -L "$CTL_DIR" ] || return 1
-    return 0
+    storm_ensure_ctl_dir "$APP_DIR" "$CTL_DIR"
 }
 
 fix_ctl_file_perms() {
@@ -63,7 +48,7 @@ debug_log() {
             *[!0-9]*|"") LSZ=0 ;;
         esac
         if [ "$LSZ" -gt 65536 ] 2>/dev/null; then
-            tail -n 120 "$DEBUG_LOG" > "${DEBUG_LOG}.tmp.$$" 2>/dev/null && mv -f "${DEBUG_LOG}.tmp.$$" "$DEBUG_LOG" 2>/dev/null
+            rm -f "${DEBUG_LOG}.tmp.$$" 2>/dev/null; [ ! -L "${DEBUG_LOG}.tmp.$$" ] && tail -n 120 "$DEBUG_LOG" > "${DEBUG_LOG}.tmp.$$" 2>/dev/null && mv -f "${DEBUG_LOG}.tmp.$$" "$DEBUG_LOG" 2>/dev/null
         fi
     fi
     TS_H=$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null || echo "0")
@@ -303,10 +288,9 @@ is_safe_local_ota_path() {
     is_allowed_storage_prefix "$p" || return 1
     [ -f "$p" ] && [ ! -L "$p" ] || return 1
     CANON=$(/system/bin/readlink -f "$p" 2>/dev/null || true)
-    if [ -n "$CANON" ]; then
-        is_allowed_storage_prefix "$CANON" || return 1
-        [ -f "$CANON" ] && [ ! -L "$CANON" ] || return 1
-    fi
+    [ -n "$CANON" ] || return 1
+    is_allowed_storage_prefix "$CANON" || return 1
+    [ -f "$CANON" ] && [ ! -L "$CANON" ] || return 1
     return 0
 }
 
@@ -605,7 +589,7 @@ if [ "$CMD" = "apply_local" ]; then
                     PCT=$((5 + IDX * 3))
                     [ "$PCT" -gt 17 ] && PCT=17
                     write_status "preparing" "STAGING_LOCAL" "$PCT" ""
-                    if ! cat "$PF" >> "$OTA_BIN" 2>/dev/null; then
+                    if ! is_safe_local_ota_path "$PF" || ! cat "$PF" >> "$OTA_BIN" 2>/dev/null; then
                         cleanup_payload
                         write_status "error" "LOCAL_COPY_FAILED" "0" "Failed to read local OTA part ${SUF} (check USB / free space)"
                         exit 1
@@ -617,7 +601,7 @@ if [ "$CMD" = "apply_local" ]; then
             done
             ;;
         *)
-            if ! cp -f "$LOCAL_SRC" "$OTA_BIN" 2>/dev/null; then
+            if ! is_safe_local_ota_path "$LOCAL_SRC" || ! cp -f "$LOCAL_SRC" "$OTA_BIN" 2>/dev/null; then
                 cleanup_payload
                 write_status "error" "LOCAL_COPY_FAILED" "0" "Failed to copy local OTA file into /data/ota_package"
                 exit 1
@@ -807,13 +791,20 @@ if /system/bin/mknod "$UE_FIFO" p 2>/dev/null; then
         printf '0|%s\n' "$ERR_LINE" > "$RC_FILE"
     fi
 else
+    UE_OUT="/dev/storm_ota.$$.out"
+    rm -f "$UE_OUT" 2>/dev/null
     /system/bin/update_engine_client \
         --update \
         --payload="file://${OTA_BIN}" \
         --offset=0 \
         --size="$SZ" \
         --headers="$HDRS" \
-        --follow 2>&1 | {
+        --follow >"$UE_OUT" 2>&1 &
+    UE_PID=$!
+    echo "$UE_PID" > "$LOCK_DIR/ue_pid" 2>/dev/null
+    wait "$UE_PID" 2>/dev/null
+    rm -f "$LOCK_DIR/ue_pid" 2>/dev/null
+    cat "$UE_OUT" 2>/dev/null | {
         CUR_OP="STARTING"
         LAST_PCT=3
         OK=0

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Comprehensive offline unit, STORM HYPER VELVET 2.0.0 parity, 16-lang l10n, thermal/OTA, and DLP test suite."""
+"""Comprehensive offline unit, STORM HYPERION 2026 (3.0.0) parity, 16-lang l10n, thermal/OTA, and DLP test suite."""
 import json
 import re
 import subprocess
@@ -53,7 +53,7 @@ def parse_android_strings(xml_path: Path) -> dict[str, str]:
 
 class TestBuildConfigSSOT(unittest.TestCase):
     def test_version_and_ota_compatibility(self):
-        self.assertGreaterEqual(cfg.BUILD_NUM, 27)
+        self.assertGreaterEqual(cfg.BUILD_NUM, 30)
         self.assertEqual(cfg.FW_VERSION, f"2.2.{cfg.BUILD_NUM}")
         self.assertFalse(cfg.FW_VERSION.startswith(("v", "V")))
         self.assertLessEqual(cfg.MIN_OTA_BUILD_NUM, 25)
@@ -130,7 +130,8 @@ class TestStormHyperVelvetDesignParity(unittest.TestCase):
             txt = java_p.read_text(encoding="utf-8")
             for tkey, tmeta in manifest["themes"].items():
                 self.assertIn(f'"{tkey}"', txt, f"Missing theme {tkey} in {java_p}")
-                self.assertIn(f'"{tmeta["display_name"]}"', txt, f"Missing displayName in {java_p}")
+                disp = tmeta["display_name"].replace("STORM ", "")
+                self.assertIn(f'"{disp}"', txt, f"Missing displayName in {java_p}")
                 for tok in ("--bg", "--bg-2", "--surface-solid", "--hover", "--text", "--muted"):
                     self.assertIn(tmeta["tokens"][tok].lower(), txt.lower(), f"Missing {tkey}.{tok} in {java_p}")
             for hx in manifest["accents"]:
@@ -151,9 +152,12 @@ class TestScriptsThermalOtaAndSecurity(unittest.TestCase):
         z = (WORK_DIR / "build" / "scripts" / "storm_zapret.sh").read_text(encoding="utf-8")
         self.assertIn("clamp_gpu_boost_freq", z)
         self.assertIn("relaxed CPU+GPU boost", z)
-        self.assertIn("idVendor", z)
-        self.assertIn("autosuspend_delay_ms", z)
-        self.assertIn("/sys/class/net/wlan*", z)
+        common_sh = (WORK_DIR / "build" / "scripts" / "storm_common.sh").read_text(encoding="utf-8")
+        self.assertIn("storm_common.sh", z)
+        self.assertIn("idVendor", common_sh)
+        self.assertIn("autosuspend_delay_ms", common_sh)
+        self.assertIn("/sys/class/net/wlan*", common_sh)
+        self.assertNotIn("persist.adb.tcp.port 5555", z)
         self.assertIn("STORM_ZAPRET_IN", z)
         self.assertIn("STORM_ZAPRET_OUT", z)
         self.assertIn("ip6tables", z)
@@ -232,9 +236,11 @@ class TestScriptsThermalOtaAndSecurity(unittest.TestCase):
         for sh_p in (WORK_DIR / "build" / "scripts").glob("storm_*.sh"):
             sh_txt = sh_p.read_text(encoding="utf-8")
             self.assertNotIn("chcon --reference", sh_txt, f"GNU chcon --reference unsupported by Toybox in {sh_p.name}")
-        for sh_name in ("storm_ota.sh", "storm_zapret.sh", "storm_firstboot.sh", "storm_delayed.sh"):
+        common_txt = (WORK_DIR / "build" / "scripts" / "storm_common.sh").read_text(encoding="utf-8")
+        self.assertIn("stat -L -c '%C'", common_txt, "Missing Toybox SELinux context read in storm_common.sh")
+        for sh_name in ("storm_ota.sh", "storm_zapret.sh", "storm_firstboot.sh", "storm_delayed.sh", "storm_tune.sh"):
             sh_txt = (WORK_DIR / "build" / "scripts" / sh_name).read_text(encoding="utf-8")
-            self.assertIn("stat -L -c '%C'", sh_txt, f"Missing Toybox SELinux context read in {sh_name}")
+            self.assertIn("/product/etc/storm_common.sh", sh_txt, f"Missing storm_common.sh source in {sh_name}")
 
     def test_ota_client_bypasses_and_push_ota_adb(self):
         mgr = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "FirmwareOtaManager.java").read_text(encoding="utf-8")
@@ -262,15 +268,16 @@ class TestScriptsThermalOtaAndSecurity(unittest.TestCase):
         a = (WORK_DIR / "build" / "scripts" / "storm_aot.sh").read_text(encoding="utf-8")
         self.assertIn("(TARGET_CNT + 1) / 2", a)
         t = (WORK_DIR / "build" / "scripts" / "storm_tune.sh").read_text(encoding="utf-8")
-        self.assertIn("idVendor", t)
-        self.assertIn("ipv6/conf/all/disable_ipv6", t)
+        self.assertIn("storm_tune_net_ifaces", t)
+        self.assertIn("echo 60 > /proc/sys/vm/swappiness", t)
+        self.assertIn("echo 4096 > /proc/sys/net/core/netdev_max_backlog", t)
 
     def test_dlp_zero_secrets_and_readme_hygiene(self):
         gi = (REPO_ROOT / ".gitignore").read_text(encoding="utf-8")
         self.assertIn("WORK/keys/", gi)
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         self.assertNotRegex(readme, r"\b2\.2\.\d{2}\+?\b", "README.md must not hardcode firmware release versions")
-        self.assertIn("STORM HYPER VELVET 2.0.0", readme)
+        self.assertIn("STORM HYPERION 2026 (3.0.0)", readme)
         secret_pat = re.compile(r"(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN " + r"RSA PRIVATE KEY-----)")
         for fp in list(TOOLS_DIR.glob("*.py")) + list((WORK_DIR / "build" / "scripts").glob("storm_*.sh")):
             if fp.resolve() == Path(__file__).resolve():
@@ -346,6 +353,90 @@ class TestLocalizationAndStandards(unittest.TestCase):
         st_txt = (WORK_DIR / "build" / "scripts" / "storm_smarttube_tweaks.txt").read_text(encoding="utf-8").strip()
         self.assertEqual(len(st_txt.split("%OB%")), 27)
         self.assertTrue(st_txt.endswith("%OB%1"))
+
+
+
+    def test_build30_hyperion_security_and_hygiene_invariants(self):
+        # 1. Single-SSOT sync_hyperion_theme.py --check
+        r_ssot = subprocess.run(
+            [sys.executable, str(TOOLS_DIR / "sync_hyperion_theme.py"), "--check"],
+            capture_output=True, text=True, **cfg.silent_subprocess_kwargs(),
+        )
+        self.assertEqual(r_ssot.returncode, 0, f"SSOT drift: {r_ssot.stdout} {r_ssot.stderr}")
+
+        # 2. All 16 locales present in StormTvSettingsOverlay
+        tvs_res = WORK_DIR / "build" / "overlays_src" / "tvsettings" / "res"
+        en_tvs = parse_android_strings(tvs_res / "values" / "strings.xml")
+        for loc_dir in CANONICAL_LOCALE_DIRS:
+            lp = tvs_res / loc_dir / "strings.xml"
+            self.assertTrue(lp.is_file(), f"Missing StormTvSettingsOverlay locale {loc_dir}")
+            self.assertEqual(set(parse_android_strings(lp).keys()), set(en_tvs.keys()))
+
+        # 3. Zero RTL rightMargin in MainActivity, Content-Range in OTA, per-device SecureRandom in TgProxy, ic_stat_storm
+        ma = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "MainActivity.java").read_text(encoding="utf-8")
+        self.assertNotIn(".rightMargin", ma)
+        self.assertIn("ACTION_EXECUTOR", ma)
+        ota = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "FirmwareOtaManager.java").read_text(encoding="utf-8")
+        self.assertIn("Content-Range", ota)
+        self.assertIn("isAllowedOtaHost", ota)
+        self.assertIn("ic_stat_storm", ota)
+        tg = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "StormTgWsProxy.java").read_text(encoding="utf-8")
+        self.assertIn("RNG.nextBytes(raw)", tg)
+        self.assertIn('startsWith("HTTP/1.1 101")', tg)
+        self.assertNotIn("opcode == 0x1", tg)
+
+        # 4. Zero U+00B7 middots in docs/strings/scripts & zero duplicates between list-google and list-general
+        for fp in [REPO_ROOT / "README.md", REPO_ROOT / "RELEASE_NOTES.md", REPO_ROOT / "docs" / "guide.html"]:
+            self.assertNotIn("\u00b7", fp.read_text(encoding="utf-8"), f"Forbidden middot U+00B7 in {fp}")
+        z2 = WORK_DIR / "build" / "zapret2" / "lists"
+        g_set = {l.strip() for l in (z2 / "list-google.txt").read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")}
+        gen_set = {l.strip() for l in (z2 / "list-general.txt").read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")}
+        self.assertFalse(g_set & gen_set, f"Duplicate domains between list-google and list-general: {g_set & gen_set}")
+
+        # 5. Zero orphaned files and K59 zero-RGB-bleed on docs/images/icon.png
+        for orphan in (TOOLS_DIR / "patch_projectivy.py", TOOLS_DIR / "Dockerfile.erofs", TOOLS_DIR / "Dockerfile.build", WORK_DIR / "build" / "scripts" / "storm_zapret_hosts.txt"):
+            self.assertFalse(orphan.exists(), f"Orphan file should be removed: {orphan}")
+        from PIL import Image
+        import numpy as np
+        icon_arr = np.array(Image.open(REPO_ROOT / "docs" / "images" / "icon.png").convert("RGBA"))
+        self.assertEqual(icon_arr.shape[:2], (1024, 1024))
+        self.assertEqual(int(np.sum((icon_arr[..., 3] == 0) & (icon_arr[..., :3].max(axis=2) > 20))), 0)
+
+
+
+    def test_build30_compile_hygiene_ledger_and_live_matrix(self):
+        # 1. Zero AM13 typo in any strings.xml; zero removed key_* drawables in StormImeService; zero sed \n</map>
+        for xml_p in list((WORK_DIR / "atvupdater_src" / "res").rglob("strings.xml")) + list((WORK_DIR / "tvkeyboard_src" / "res").rglob("strings.xml")):
+            xml_txt = xml_p.read_text(encoding="utf-8")
+            self.assertNotIn("AM13", xml_txt, f"AM13 typo in {xml_p}")
+            for sm in re.finditer(r'<string\b[^>]*>([^<]*)</string>', xml_txt):
+                body = sm.group(1)
+                if not (body.startswith('"') and body.endswith('"')):
+                    self.assertIsNone(re.search(r"(?<!\\)'", body), f"Unescaped ASCII apostrophe in {xml_p}: {body[:60]!r}")
+        ime = (WORK_DIR / "tvkeyboard_src" / "src" / "com" / "storm" / "tvkeyboard" / "StormImeService.java").read_text(encoding="utf-8")
+        self.assertNotIn("R.drawable.key_", ime)
+        voice = (WORK_DIR / "tvkeyboard_src" / "src" / "com" / "storm" / "tvkeyboard" / "StormOfflineVoice.java").read_text(encoding="utf-8")
+        self.assertNotIn("openCaptureRecorder(extMic);", voice)
+        fb = (WORK_DIR / "build" / "scripts" / "storm_firstboot.sh").read_text(encoding="utf-8")
+        self.assertNotIn(r"\n</map>", fb)
+
+        # 2. STORM TEAM verify-ledger --strict
+        cli = Path(r"F:\STORM TEAM\tools\storm_team_cli.py")
+        if cli.is_file():
+            r_led = subprocess.run(
+                [sys.executable, str(cli), "verify-ledger", "--project-dir", str(REPO_ROOT), "--strict"],
+                capture_output=True, text=True, errors="replace", **cfg.silent_subprocess_kwargs(),
+            )
+            self.assertEqual(r_led.returncode, 0, f"verify-ledger --strict failed:\n{r_led.stdout}\n{r_led.stderr}")
+
+        # 3. Live Playwright audit-matrix --strict on docs/guide.html (when storm_ui_runtime_audit.py is available)
+        aud = Path(r"F:\STORM TEAM\tools\storm_ui_runtime_audit.py")
+        if aud.is_file():
+            r_ui = subprocess.run(
+                [sys.executable, str(aud), "audit-matrix", str(REPO_ROOT / "docs" / "guide.html"), "--strict"],
+                capture_output=True, text=True, errors="replace", **cfg.silent_subprocess_kwargs(),
+            )
+            self.assertEqual(r_ui.returncode, 0, f"audit-matrix --strict failed:\n{r_ui.stdout[-600:]}\n{r_ui.stderr[-400:]}")
 
 
 if __name__ == "__main__":

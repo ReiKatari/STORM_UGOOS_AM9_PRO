@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * Exported read-only ContentProvider exposing:
  * - /updates: cached update count for the Projectivy statusbar badge
- * - /profile: STORM HYPER VELVET 2.0.0 ecosystem profile for cross-UID sync with StormTvKeyboard
+ * - /profile: STORM HYPERION 2026 (3.0.0) ecosystem profile for cross-UID sync with StormTvKeyboard
  */
 public class UpdateCountProvider extends ContentProvider {
     public static final String AUTHORITY = "com.storm.atvupdater.provider";
@@ -22,7 +22,8 @@ public class UpdateCountProvider extends ContentProvider {
     public static final Uri PROFILE_URI = Uri.parse("content://" + AUTHORITY + "/profile");
     private static final String[] UPDATE_COLUMNS = new String[] { "count", "installed", "updated_at" };
     private static final String[] PROFILE_COLUMNS = new String[] {
-            "theme", "accent", "font", "language", "design_system_version"
+            "theme", "accent", "font", "language", "design_system_version",
+            "structure", "icon_pack", "view_mode", "appearance_rev"
     };
     private static final AtomicBoolean COLD_INIT_STARTED = new AtomicBoolean(false);
 
@@ -44,7 +45,9 @@ public class UpdateCountProvider extends ContentProvider {
                             "auto");
             MatrixCursor pmc = new MatrixCursor(PROFILE_COLUMNS, 1);
             pmc.addRow(new Object[] {
-                    prof.theme, prof.accent, prof.font, prof.language, StormHyperVelvetTheme.DESIGN_SYSTEM_VERSION
+                    prof.theme, prof.accent, prof.font, prof.language,
+                    StormHyperVelvetTheme.DESIGN_SYSTEM_VERSION,
+                    prof.structure, prof.iconPack, prof.viewMode, prof.appearanceRev
             });
             if (ctx != null) {
                 pmc.setNotificationUri(ctx.getContentResolver(), PROFILE_URI);

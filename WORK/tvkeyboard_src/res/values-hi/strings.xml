@@ -26,8 +26,8 @@
     <string name="kbd_err_engine_unavail">वॉयस इंजन उपलब्ध नहीं</string>
     <string name="kbd_err_no_mic">माइक्रोफोन जुड़ा नहीं है</string>
     <string name="kbd_err_voice_failed">वॉयस इनपुट त्रुटि</string>
-    <string name="kbd_quick_season">season</string>
-    <string name="kbd_quick_movie">movie</string>
+    <string name="kbd_quick_season">सीज़न</string>
+    <string name="kbd_quick_movie">फ़िल्म</string>
     <string name="kbd_desc_bksp">बैकस्पेस</string>
     <string name="kbd_desc_left">कर्सर बाएं</string>
     <string name="kbd_desc_right">कर्सर दाएं</string>

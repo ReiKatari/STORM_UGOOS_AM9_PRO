@@ -482,6 +482,7 @@ BASE_ADD_FILES = {
         ("/etc/storm_lift_display_prefs.xml", "build/scripts/storm_lift_display_prefs.xml", 0o644, 0, 0, SELINUX_SYS, True),
         ("/etc/storm_smarttube_tweaks.txt", "build/scripts/storm_smarttube_tweaks.txt", 0o644, 0, 0, SELINUX_SYS, True),
         ("/etc/init/storm_defaults.rc", "build/scripts/storm_defaults.rc", 0o644, 0, 0, SELINUX_SYS, True),
+        ("/etc/storm_common.sh", "build/scripts/storm_common.sh", 0o644, 0, 0, SELINUX_SYS, True),
         ("/bin/storm_firstboot.sh", "build/scripts/storm_firstboot.sh", 0o755, 0, 2000, SELINUX_SYS, True),
         ("/bin/storm_tune.sh", "build/scripts/storm_tune.sh", 0o755, 0, 2000, SELINUX_SYS, True),
         ("/bin/storm_delayed.sh", "build/scripts/storm_delayed.sh", 0o755, 0, 2000, SELINUX_SYS, True),
@@ -662,6 +663,7 @@ def run_checked(cmd):
 
 TEMPLATE_SCRIPT_RELS = {
     "/etc/init/storm_defaults.rc",
+    "/etc/storm_common.sh",
     "/bin/storm_firstboot.sh",
     "/bin/storm_tune.sh",
     "/bin/storm_delayed.sh",

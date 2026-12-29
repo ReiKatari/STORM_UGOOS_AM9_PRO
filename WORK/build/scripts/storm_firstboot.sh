@@ -1,4 +1,5 @@
 #!/system/bin/sh
+[ -r /product/etc/storm_common.sh ] && . /product/etc/storm_common.sh
 # Synchronized first-boot & dirty-flash upgrade provisioning (Build __STORM_BUILD_NUM__).
 # Executed synchronously from storm_tune.sh when persist.storm.setup_ver != __STORM_BUILD_NUM__.
 # Distinguishes clean boot (PREV_VER empty) from dirty-flash upgrade to preserve user customization.
@@ -19,17 +20,7 @@ restore_role_bypass() {
 trap restore_role_bypass EXIT INT TERM
 
 fix_app_ctx() {
-    pkg="$1"
-    target="$2"
-    ref_dir="/data/user/0/$pkg"
-    [ -d "$ref_dir" ] || ref_dir="/data/data/$pkg"
-    if [ -d "$ref_dir" ]; then
-        CTX=$(/system/bin/stat -L -c '%C' "$ref_dir" 2>/dev/null)
-        if [ -n "$CTX" ] && [ "$CTX" != "?" ]; then
-            /system/bin/chcon -R "$CTX" "$target" 2>/dev/null && return 0
-        fi
-        /system/bin/restorecon -R "$target" 2>/dev/null || true
-    fi
+    storm_fix_app_ctx "$1" "$2"
 }
 
 # 0. Prioritize HOME launcher (Projectivy 4.74 TryRoom Mod from /product/preinstall) IMMEDIATELY before preinstall APK loop
@@ -169,7 +160,7 @@ elif [ -f "$PROJ_PREFS" ] && grep -q '&quot;hiddenItems&quot;:\[' "$PROJ_PREFS" 
                 fi
             done
             if ! grep -q 'general_check_updates' "$PROJ_TMP" 2>/dev/null; then
-                sed -i 's|</map>|    <boolean name="general_check_updates" value="false" />\n</map>|' "$PROJ_TMP" 2>/dev/null
+                awk '{ if (index($0, "</map>")) { print "    <boolean name=\"general_check_updates\" value=\"false\" />"; } print; }' "$PROJ_TMP" > "${PROJ_TMP}.2" 2>/dev/null && mv -f "${PROJ_TMP}.2" "$PROJ_TMP" 2>/dev/null
             fi
             if grep -q '</map>' "$PROJ_TMP" 2>/dev/null; then
                 [ -n "$PROJ_UID" ] && /system/bin/chown "${PROJ_UID}:${PROJ_UID}" "$PROJ_TMP" 2>/dev/null
@@ -444,11 +435,11 @@ if [ -n "$ATV_UID" ]; then
             /system/bin/am force-stop com.tvvoicesearch.app 2>/dev/null
             cp -f "$ATV_SET" "$ATV_TMP" 2>/dev/null
             if ! grep -q 'realtek_voice_fix' "$ATV_TMP" 2>/dev/null; then
-                sed 's|</map>|    <boolean name="realtek_voice_fix" value="true" />\n</map>|' "$ATV_TMP" > "${ATV_TMP}.2" 2>/dev/null && mv -f "${ATV_TMP}.2" "$ATV_TMP"
+                awk '{ if (index($0, "</map>")) { print "    <boolean name=\"realtek_voice_fix\" value=\"true\" />"; } print; }' "$ATV_TMP" > "${ATV_TMP}.2" 2>/dev/null && mv -f "${ATV_TMP}.2" "$ATV_TMP"
                 ATV_MOD=1
             fi
             if ! grep -q 'assistant_prompt_shown' "$ATV_TMP" 2>/dev/null; then
-                sed 's|</map>|    <boolean name="assistant_prompt_shown" value="true" />\n</map>|' "$ATV_TMP" > "${ATV_TMP}.2" 2>/dev/null && mv -f "${ATV_TMP}.2" "$ATV_TMP"
+                awk '{ if (index($0, "</map>")) { print "    <boolean name=\"assistant_prompt_shown\" value=\"true\" />"; } print; }' "$ATV_TMP" > "${ATV_TMP}.2" 2>/dev/null && mv -f "${ATV_TMP}.2" "$ATV_TMP"
                 ATV_MOD=1
             fi
             if [ "$ATV_MOD" = "1" ] && [ -s "$ATV_TMP" ] && [ ! -L "$ATV_SET" ]; then
@@ -479,26 +470,7 @@ esac
 
 # Merge accessibility services (StormMicKeyService first, preserve user-enabled services)
 /system/bin/sleep 2
-KBD_A11Y="com.storm.tvkeyboard/com.storm.tvkeyboard.StormMicKeyService"
-PROJ_A11Y="com.spocky.projengmenu/com.spocky.projengmenu.services.ProjectivyAccessibilityService"
-ATV_A11Y="com.tvvoicesearch.app/com.tvvoicesearch.app.SearchKeyAccessibilityService"
-CUR_A11Y=$(/system/bin/settings get secure enabled_accessibility_services 2>/dev/null)
-NEW_A11Y="${KBD_A11Y}:${PROJ_A11Y}:${ATV_A11Y}"
-if [ -n "$CUR_A11Y" ] && [ "$CUR_A11Y" != "null" ]; then
-    OLD_IFS="$IFS"
-    IFS=':'
-    for svc in $CUR_A11Y; do
-        case "$svc" in
-            ""|"null"|"$KBD_A11Y"|"$PROJ_A11Y"|"$ATV_A11Y") ;;
-            *) NEW_A11Y="${NEW_A11Y}:${svc}" ;;
-        esac
-    done
-    IFS="$OLD_IFS"
-fi
-if [ "$NEW_A11Y" != "$CUR_A11Y" ]; then
-    /system/bin/settings put secure enabled_accessibility_services "$NEW_A11Y" 2>/dev/null
-fi
-/system/bin/settings put secure accessibility_enabled 1 2>/dev/null
+storm_merge_a11y
 
 # Enable STORM TV Keyboard as default IME (preserve user-chosen third-party IME on dirty flash)
 /system/bin/ime enable com.storm.tvkeyboard/.StormImeService >/dev/null 2>&1
@@ -630,7 +602,7 @@ if [ -d /data/data/io.lift.app ] && [ -f /product/etc/storm_lift_display_prefs.x
             /system/bin/am force-stop io.lift.app 2>/dev/null
             LIFT_TMP="${LIFT_PREFS}.tmp.$$"
             if /system/bin/cp "$LIFT_PREFS" "$LIFT_TMP" 2>/dev/null; then
-                sed -i 's|</map>|    <string name="tv_screen_scale_v1">100-percent</string>\n</map>|' "$LIFT_TMP" 2>/dev/null
+                awk '{ if (index($0, "</map>")) { print "    <string name=\"tv_screen_scale_v1\">100-percent</string>"; } print; }' "$LIFT_TMP" > "${LIFT_TMP}.2" 2>/dev/null && mv -f "${LIFT_TMP}.2" "$LIFT_TMP" 2>/dev/null
                 if grep -q '</map>' "$LIFT_TMP" 2>/dev/null; then
                     /system/bin/chown "$LIFT_UG" "$LIFT_TMP" 2>/dev/null
                     /system/bin/chmod 660 "$LIFT_TMP" 2>/dev/null

@@ -1,49 +1,53 @@
-# STORM UGOOS AM9 PRO - Build 29 (2.2.29) Report
+# STORM UGOOS AM9 PRO - Build 30 (2.2.30) Report
 
 - **Device**: Ugoos AM9 Pro (Amlogic S905X5-J, Android 14 / API 34)
-- **Version**: `2.2.29` (Build `29`, PQ Epoch `29`)
-- **Design System**: `STORM HYPER VELVET 2.0.0` (16 canonical STORM languages + RTL)
+- **Version**: `2.2.30` (Build `30`, PQ Epoch `30`)
+- **Design System**: `STORM HYPERION 2026 (3.0.0)` (13 canonical themes default `STORM DAY`, 13 accents, 16 languages + RTL)
+- **Built-in STORM Apps**: `StormUpdater 1.0.20` (`versionCode 21`), `StormTvKeyboard`, 16-language `StormTvSettingsOverlay`
 - **OTA Compatibility**: Virtual A/B CrAU v2, RSA-2048 STORM-only `otacerts.zip` (`min_build_num = 25`)
-- **Raw Burn Image**: `AM9PRO_2.2.0_STORM_CUSTOM.img` (1,939,621,104 B, SHA-256 `2e4c0241aa3782e586124e971c6e8d19617089ce0d34dd1187ff5a4aa453c3c8`)
+- **Raw Burn Image**: `AM9PRO_2.2.0_STORM_CUSTOM.img` (1,940,235,504 B, SHA-256 `2ecf4174b997a27276e6de989e1f6add9501ee3228040d42e3afe29d95b7538b`)
 
-## Highlights (2.2.29)
-Сборка 29 (2.2.29):
-- Восстановлен Projectivy Launcher 4.74 Premium Mod (TryRoom с androidtvbox.ru) без переподписи и системной блокировки: Premium активен из коробки, обновления через STORM Обновления и с androidtvbox.ru работают штатно, при грязном обновлении настройки лаунчера сохраняются
-- Полное обновление DPI-обхода на Zapret 2 (bol-van/zapret2 v1.0.9 nfqws2 + Lua): проверенный профиль GooglevideoWS (wssize 1:6) + DomainQuic (quic_upgrade) + YoutubeTLS/DomainTLS (multisplit seqovl=600) + списки 209/37 доменов и 151 российских исключений (банки, Госуслуги, VK, Ozon, WB, Яндекс, Кинопоиск, Rutube, STORM)
-- Исправлена совместимость со встроенными и внешними VPN (AmneziaWG, AdGuard VPN, WireGuard, V2Ray/Hiddify/Outline/OpenVPN): исключение UID VPN-приложений в mangle OUTPUT + автоматическая пауза Zapret (paused_vpn) при активном внешнем VPN-туннеле и автовозобновление после отключения
-- Встроен нативный прокси Telegram MTProto-over-WebSocket (Flowseal/tg-ws-proxy 1.12.0, 127.0.0.1:1443, шлюз 149.154.167.220:443 /apiws + 20 резервных узлов Cloudflare WS + прямое TCP) прямо в STORM Обновления с подключением в один клик из Быстрых настроек
-- Обновлен StormUpdater до 1.0.19: карточка прокси Telegram, статус паузы Zapret при VPN, системные уведомления о доступных обновлениях для строки состояния Projectivy без модификации APK лаунчера
+## Highlights (2.2.30)
+Сборка 30 (2.2.30):
+- Единая дизайн-система STORM HYPERION 2026 (3.0.0) во всей прошивке: 13 тем (STORM DAY по умолчанию, 100% контраст #000000/#ffffff, автомиграция старых тем), 13 акцентов, единый SSOT-генератор между StormUpdater 1.0.20, StormTvKeyboard и интерактивным веб-руководством
+- Новое фирменное оформление (Nano Banana + контроль качества 16/16): Leanback TV-баннер, 1024x1024 иконка бренда, обновленная бутанимация STORM TV / AM9 PRO, фирменные обои Android TV 1920x1080 и монохромная иконка уведомлений Android 14
+- Повышена безопасность и надежность: per-device случайный секрет прокси Telegram WS (SecureRandom), HTTPS-приоритет синхронизации времени + кворум SNTP, валидация Content-Range (HTTP 206) и сохранение проверенного 1.4 ГБ OTA-образа при сбое apply, сессионный ADB по Wi-Fi (сброс при перезагрузке), поблочный детектор внешних VPN поверх AdGuard TV
+- Улучшена стабильность StormUpdater 1.0.20 и StormTvKeyboard: сохранение активных загрузок при смене темы, асинхронный ContentObserver синхронизации темы в клавиатуре, защита гонок микрофона UR02, try/finally блокировки в Быстрых настройках
+- Дедупликация системных скриптов (/product/etc/storm_common.sh), согласованные sysctl (swappiness=60, netdev_max_backlog=4096), 16 языков для оверлея TvSettings AI-Color, обновленные локализации и документация
 
 ## PC Flash Archive Volumes (USB Burning Tool / Burn Card Maker)
 | File | Size | SHA-256 |
 | :--- | ---: | :--- |
-| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.29.7z.001` | 398,458,880 B | `567d552aeaa1202074612534e266fe352417dba4d2ce03d7976a9c54f0ef9ef0` |
-| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.29.7z.002` | 398,458,880 B | `550fef3396cc9bb5beb349d4e9469289ae2791fce643cd7bdedf878689aa8847` |
-| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.29.7z.003` | 398,458,880 B | `74f6dba2b9ef5ea65fa8adca765913402d3a6ac546fb014693c9edaa64921733` |
-| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.29.7z.004` | 157,702,319 B | `45eca6a783c6f5e49d616d2bd0b9121c65a3573fde4306e979bf675de0b62932` |
+| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.30.7z.001` | 398,458,880 B | `9d21d759c0a6365cd629f8021f51284f8c777f1d7c8b68216f440cee6f612024` |
+| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.30.7z.002` | 398,458,880 B | `c8960c0e1a241c7a48843974f98c513e950f42acf3ed676b22f2e3029fbb1c73` |
+| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.30.7z.003` | 398,458,880 B | `5fcb1ce816aa22b0b612474739480334cb0520cdda9bd1dabc08872a16467a6e` |
+| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.30.7z.004` | 157,984,747 B | `127cd798ae1b41aa38d88484d9779898feebfc1eca14d1def93db679890e0706` |
 
 ## Virtual A/B OTA Payload Parts (Auto-OTA / USB Local OTA / ADB Pusher)
 | File | Size | SHA-256 |
 | :--- | ---: | :--- |
-| `STORM_AM9PRO_OTA_2.2.29.bin.001` | 367,001,600 B | `3bcf5caafc5341beb41d60ffd10662ca0ac697918242c4a16f419b5a8fe5211a` |
-| `STORM_AM9PRO_OTA_2.2.29.bin.002` | 367,001,600 B | `786709643d1549bc2674ea5d9b9747162acab0375335511c2473ece2eb44d4ed` |
-| `STORM_AM9PRO_OTA_2.2.29.bin.003` | 367,001,600 B | `5ba1a1afc259b3f6ad87a63ce643d44667405f2a5461c5645aaaded65df13b4a` |
-| `STORM_AM9PRO_OTA_2.2.29.bin.004` | 304,722,856 B | `f604cc9c1f8c2c798411eabe349bd8d40dff9cf5c2390583e6736ad80c3bc731` |
+| `STORM_AM9PRO_OTA_2.2.30.bin.001` | 367,001,600 B | `556f1a6d3d0c277a0ff008a9f679bbdba5ca0959cda505be01fb1064ee22815b` |
+| `STORM_AM9PRO_OTA_2.2.30.bin.002` | 367,001,600 B | `30374394f87758209806370b1d08c60688b3f54d54b3879b666f6febb03aa7de` |
+| `STORM_AM9PRO_OTA_2.2.30.bin.003` | 367,001,600 B | `682b23341eaa84ed127b223cc22fdca9c52d1bdbaf4b71ee48ff44396f6306a9` |
+| `STORM_AM9PRO_OTA_2.2.30.bin.004` | 305,507,387 B | `bc4339f2a2c67442a6362a5eb43477db22b21deb44bf50f2e564e2a419440c82` |
 
 ## CrAU v2 Payload Properties
 ```text
-FILE_HASH=f7RhKzQWhllMngbhaCNb/ylUszfWkcppYYBvulnjmps=
-FILE_SIZE=1405727656
-METADATA_HASH=RLEXGcdxIlZD0v0qeQuJPLkoSw6JqzPho7liOzO83Ps=
-METADATA_SIZE=52270
+FILE_HASH=X3Xv76bcKjGzFH5X58Hyy0DKMKLqMR4Y8g8ue8vDv+w=
+FILE_SIZE=1406512187
+METADATA_HASH=uCr1jlyKzg6WGzyW83VTrAMuK/hUwq3AGRpbx2rg2p4=
+METADATA_SIZE=52269
 ```
 
 ## Verification Gates
-- Independent STORM TEAM AppSec & SRE Verifiers: `PASS` (0 P0, 0 P1, 0 P2 remaining after remediation)
-- `nfqws2 v1.0.9 --dry-run` (all 5 Lua profiles) + `sh -n` (all 6 `storm_*.sh`): `PASS`
-- Live Telegram WS probe (`149.154.167.220:443 /apiws` `*.web.telegram.org`): `HTTP 101 Switching Protocols`
-- `suite_unit_tests.py` + `audit-design --strict` (STORM HYPER VELVET 2.0.0): `PASS` (0 DRIFT)
-- `fetch_and_audit_apks.py --verify`: `PASS` (15/15 APKs incl. TryRoom 4.74 Projectivy Mod pinned)
-- `roundtrip_verify.py`: `PASS` (8/8 dynamic + `odm_ext_a` + Burn 2)
+- STORM TEAM v9.0.0 Audit Ledger (`verify-ledger --strict`): `PASS` (28/28 closed and independently verified, 0 P0 / 0 P1 / 0 P2)
+- Team 125 Independent Art Director Critic (`qa/art_director_review.json`): `16/16 PASS` (Nano Banana TV banner, 1024x1024 icon, boot animation, 1920x1080 wallpaper, Android 14 monochrome notification icon)
+- Team 106 Independent UI Matrix Verifier (`audit-matrix --strict` on `docs/guide.html`): `11/11 STATES PASS` (0 issues, 0 console errors)
+- STORM Cross-Project Design Parity (`audit-design --strict`): `PASS` (0 DRIFT, 13/13 themes, 13/13 accents, 20/20 `--ico-*` SVGs)
+- Team 106 AppSec & Team 34 SRE Independent Verifiers: `PASS` (per-device SecureRandom TG WS secret, HTTPS-first time sync + SNTP quorum, HTTP 206 Content-Range check, session-only ADB, per-network VPN detector)
+- `build_apks.py all`: `PASS` (3 RRO overlays + `StormUpdater 1.0.20` + `StormTvKeyboard`, v1/v2/v3 signed and verified)
+- `roundtrip_verify.py`: `PASS` (8/8 dynamic + `odm_ext_a` + Burn 2 + all 7 `storm_*.sh` incl. `/product/etc/storm_common.sh`)
 - `build_ota_payload.py build`: `OTA_PAYLOAD_VERIFY_OK` (13/13 partitions, RSA metadata + payload verified)
+- `fetch_and_audit_apks.py --verify`: `PASS` (15/15 APKs SHA-256 pinned)
+- `suite_unit_tests.py`: `PASS` (19/19 unit tests)
 - `7zr t`: `Everything is Ok`

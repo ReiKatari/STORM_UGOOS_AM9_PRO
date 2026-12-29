@@ -200,10 +200,10 @@ def main(argv: list[str] | None = None) -> int:
         ["shell", "unzip -l /system/etc/security/otacerts.zip 2>/dev/null || ls -l /system/etc/security/otacerts.zip"],
     )
     print(f"Device: version={cur_ver or 'unknown'} build={cur_bld or 'unknown'} slot={slot or '_a'}", flush=True)
-    if "storm_ota.x509.pem" not in cert_check and cur_bld.isdigit() and int(cur_bld) < 25:
+    if "storm_ota.x509.pem" not in cert_check:
         raise RuntimeError(
-            "Device firmware is below Build 25 and lacks storm_ota.x509.pem. "
-            "Flash once via USB Burning Tool (uncheck Erase flash to keep data)."
+            "Device /system/etc/security/otacerts.zip lacks storm_ota.x509.pem (fail-closed). "
+            "Flash STORM Build 25+ once via USB Burning Tool (uncheck Erase flash to keep data)."
         )
 
     with tempfile.TemporaryDirectory(prefix="storm_ota_adb_") as td:
@@ -239,8 +239,8 @@ def main(argv: list[str] | None = None) -> int:
 
             print("Preparing update_engine (merge + reset_status)...", flush=True)
             run_adb(args.adb, args.serial, ["shell", "setprop vendor.ota.allow_merge 1"])
-            subprocess.run([args.adb, *(["-s", args.serial] if args.serial else []), "shell", "update_engine_client --merge"], check=False)
-            subprocess.run([args.adb, *(["-s", args.serial] if args.serial else []), "shell", "update_engine_client --reset_status"], check=False)
+            subprocess.run([args.adb, *(["-s", args.serial] if args.serial else []), "shell", "update_engine_client --merge"], timeout=180, check=False)
+            subprocess.run([args.adb, *(["-s", args.serial] if args.serial else []), "shell", "update_engine_client --reset_status"], timeout=30, check=False)
 
             hdr_arg = (
                 f"FILE_HASH={headers['FILE_HASH']}\n"

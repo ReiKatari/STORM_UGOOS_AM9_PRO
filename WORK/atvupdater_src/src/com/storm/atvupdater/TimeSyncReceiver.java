@@ -33,6 +33,7 @@ public class TimeSyncReceiver extends BroadcastReceiver {
         }
 
         Context appCtx = context.getApplicationContext();
+        TimeRegionSync.resetOneshotRetries();
         TimeRegionSync.scheduleJobs(appCtx, true);
     }
 }

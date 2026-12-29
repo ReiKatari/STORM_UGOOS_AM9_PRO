@@ -43,8 +43,7 @@ public class TgProxyService extends Service {
                 app.startService(it);
             }
         } catch (Throwable ignored) {
-            // Fallback in-process bind if background foreground-service launch is restricted
-            StormTgWsProxy.start(app);
+            // Do not silently bind an unmanaged socket when Android restricts background FGS start
         }
     }
 
@@ -62,7 +61,7 @@ public class TgProxyService extends Service {
         String action = intent != null ? intent.getAction() : ACTION_START;
         if (ACTION_STOP.equals(action) || !StormTgWsProxy.isEnabled(this)) {
             StormTgWsProxy.stop();
-            stopForeground(true);
+            stopForeground(STOP_FOREGROUND_REMOVE);
             stopSelf(startId);
             return START_NOT_STICKY;
         }
@@ -71,7 +70,11 @@ public class TgProxyService extends Service {
             stopSelf(startId);
             return START_NOT_STICKY;
         }
-        StormTgWsProxy.start(getApplicationContext());
+        if (!StormTgWsProxy.start(getApplicationContext())) {
+            stopForeground(STOP_FOREGROUND_REMOVE);
+            stopSelf(startId);
+            return START_NOT_STICKY;
+        }
         return START_STICKY;
     }
 
@@ -79,14 +82,14 @@ public class TgProxyService extends Service {
     @Override
     public void onTimeout(int startId) {
         StormTgWsProxy.stop();
-        stopForeground(true);
+        stopForeground(STOP_FOREGROUND_REMOVE);
         stopSelf(startId);
     }
 
     /** Android 15+ (API 35) typed dataSync FGS timeout hook (dispatched dynamically at runtime). */
     public void onTimeout(int startId, int fgsType) {
         StormTgWsProxy.stop();
-        stopForeground(true);
+        stopForeground(STOP_FOREGROUND_REMOVE);
         stopSelf(startId);
     }
 
@@ -118,7 +121,7 @@ public class TgProxyService extends Service {
                     this, NOTIF_ID, openQs,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             Notification n = new Notification.Builder(this, CHANNEL_ID)
-                    .setSmallIcon(R.drawable.ic_launcher)
+                    .setSmallIcon(R.drawable.ic_stat_storm)
                     .setContentTitle(getString(R.string.qs_card_tg_proxy))
                     .setContentText(StormTgWsProxy.LISTEN_HOST + ":" + StormTgWsProxy.LISTEN_PORT)
                     .setContentIntent(pi)

@@ -26,7 +26,7 @@
     <string name="kbd_err_engine_unavail">Cong cu giong noi khong kha dung</string>
     <string name="kbd_err_no_mic">Chua ket noi micro</string>
     <string name="kbd_err_voice_failed">Loi nhap giong noi</string>
-    <string name="kbd_quick_season">mua</string>
+    <string name="kbd_quick_season">mùa</string>
     <string name="kbd_quick_movie">phim</string>
     <string name="kbd_desc_bksp">Xoa lui</string>
     <string name="kbd_desc_left">Con tro sang trai</string>

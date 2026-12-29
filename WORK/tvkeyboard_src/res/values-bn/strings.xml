@@ -26,8 +26,8 @@
     <string name="kbd_err_engine_unavail">ভয়েস ইঞ্জিন উপলব্ধ নয়</string>
     <string name="kbd_err_no_mic">মাইক্রোফোন সংযুক্ত নয়</string>
     <string name="kbd_err_voice_failed">ভয়েস ইনপুট ত্রুটি</string>
-    <string name="kbd_quick_season">season</string>
-    <string name="kbd_quick_movie">movie</string>
+    <string name="kbd_quick_season">সিজন</string>
+    <string name="kbd_quick_movie">সিনেমা</string>
     <string name="kbd_desc_bksp">ব্যাকস্পেস</string>
     <string name="kbd_desc_left">কার্সার বামে</string>
     <string name="kbd_desc_right">কার্সার ডানে</string>

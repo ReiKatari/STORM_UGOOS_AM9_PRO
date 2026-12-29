@@ -1,55 +1,55 @@
 {
   "schema": 1,
   "device": "AM9PRO",
-  "version": "2.2.29",
-  "build_num": 29,
+  "version": "2.2.30",
+  "build_num": 30,
   "min_build_num": 25,
-  "released_at": "2026-12-27",
-  "changelog_ru": "Сборка 29 (2.2.29):\n- Восстановлен Projectivy Launcher 4.74 Premium Mod (TryRoom с androidtvbox.ru) без переподписи и системной блокировки: Premium активен из коробки, обновления через STORM Обновления и с androidtvbox.ru работают штатно, при грязном обновлении настройки лаунчера сохраняются\n- Полное обновление DPI-обхода на Zapret 2 (bol-van/zapret2 v1.0.9 nfqws2 + Lua): проверенный профиль GooglevideoWS (wssize 1:6) + DomainQuic (quic_upgrade) + YoutubeTLS/DomainTLS (multisplit seqovl=600) + списки 209/37 доменов и 151 российских исключений (банки, Госуслуги, VK, Ozon, WB, Яндекс, Кинопоиск, Rutube, STORM)\n- Исправлена совместимость со встроенными и внешними VPN (AmneziaWG, AdGuard VPN, WireGuard, V2Ray/Hiddify/Outline/OpenVPN): исключение UID VPN-приложений в mangle OUTPUT + автоматическая пауза Zapret (paused_vpn) при активном внешнем VPN-туннеле и автовозобновление после отключения\n- Встроен нативный прокси Telegram MTProto-over-WebSocket (Flowseal/tg-ws-proxy 1.12.0, 127.0.0.1:1443, шлюз 149.154.167.220:443 /apiws + 20 резервных узлов Cloudflare WS + прямое TCP) прямо в STORM Обновления с подключением в один клик из Быстрых настроек\n- Обновлен StormUpdater до 1.0.19: карточка прокси Telegram, статус паузы Zapret при VPN, системные уведомления о доступных обновлениях для строки состояния Projectivy без модификации APK лаунчера",
-  "changelog_en": "Build 29 (2.2.29):\n- Restored authentic Projectivy Launcher 4.74 Premium Mod (TryRoom from androidtvbox.ru) unmodified in /product/preinstall with updates unblocked in StormUpdater: Premium works out of the box, androidtvbox.ru updates apply cleanly, and dirty-flash migration preserves launcher preferences\n- Upgraded kernel DPI bypass to Zapret 2 (bol-van/zapret2 v1.0.9 nfqws2 + Lua): proven GooglevideoWS (wssize 1:6) + DomainQuic (quic_upgrade) + YoutubeTLS/DomainTLS (multisplit seqovl=600) with curated hostlists (209/37 domains) and 151 Russian/local exclusions + 15 IP exclusions\n- Fixed VPN coexistence (AmneziaWG, AdGuard VPN, WireGuard, V2Ray/Hiddify/Outline/OpenVPN): VPN client UID bypass marking in mangle OUTPUT plus automatic Zapret pause (paused_vpn) whenever an external VPN tunnel is active, resuming automatically when disconnected\n- Embedded native Android Telegram MTProto-over-WebSocket proxy (Flowseal/tg-ws-proxy 1.12.0 protocol, 127.0.0.1:1443, 149.154.167.220:443 /apiws + 20 Cloudflare WS fallbacks + direct TCP fallback) in StormUpdater with 1-click Telegram connect in Quick Settings\n- Updated StormUpdater to 1.0.19 with Telegram WS proxy controls, VPN-paused Zapret status, and native update count notification for Projectivy statusbar",
-  "payload_size": 1405727656,
-  "payload_sha256": "7fb4612b341686594c9e06e168235bff2954b337d691ca6961806fba59e39a9b",
+  "released_at": "2026-12-29",
+  "changelog_ru": "Сборка 30 (2.2.30):\n- Единая дизайн-система STORM HYPERION 2026 (3.0.0) во всей прошивке: 13 тем (STORM DAY по умолчанию, 100% контраст #000000/#ffffff, автомиграция старых тем), 13 акцентов, единый SSOT-генератор между StormUpdater 1.0.20, StormTvKeyboard и интерактивным веб-руководством\n- Новое фирменное оформление (Nano Banana + контроль качества 16/16): Leanback TV-баннер, 1024x1024 иконка бренда, обновленная бутанимация STORM TV / AM9 PRO, фирменные обои Android TV 1920x1080 и монохромная иконка уведомлений Android 14\n- Повышена безопасность и надежность: per-device случайный секрет прокси Telegram WS (SecureRandom), HTTPS-приоритет синхронизации времени + кворум SNTP, валидация Content-Range (HTTP 206) и сохранение проверенного 1.4 ГБ OTA-образа при сбое apply, сессионный ADB по Wi-Fi (сброс при перезагрузке), поблочный детектор внешних VPN поверх AdGuard TV\n- Улучшена стабильность StormUpdater 1.0.20 и StormTvKeyboard: сохранение активных загрузок при смене темы, асинхронный ContentObserver синхронизации темы в клавиатуре, защита гонок микрофона UR02, try/finally блокировки в Быстрых настройках\n- Дедупликация системных скриптов (/product/etc/storm_common.sh), согласованные sysctl (swappiness=60, netdev_max_backlog=4096), 16 языков для оверлея TvSettings AI-Color, обновленные локализации и документация",
+  "changelog_en": "Build 30 (2.2.30):\n- Unified STORM HYPERION 2026 (3.0.0) design system across the firmware: 13 canonical themes (STORM DAY default, pure #000000/#ffffff contrast, automatic v2 theme migration), 13 accents, single-SSOT theme sync across StormUpdater 1.0.20, StormTvKeyboard, and the interactive Web Guide\n- Flagship visual identity upgrade (Nano Banana + 16/16 Art Director audit): new Leanback TV banner, 1024x1024 brand icon, reference-locked STORM TV / AM9 PRO boot animation, 1920x1080 Android TV wallpaper, and monochrome Android 14 notification icon\n- Security & reliability hardening: per-device random Telegram WS proxy secret (SecureRandom), HTTPS-first time sync with cold-boot SNTP quorum, strict HTTP 206 Content-Range validation and 1.4 GB verified OTA stage preservation on apply error, session-only ADB over Wi-Fi, per-network VPN detector alongside AdGuard TV\n- StormUpdater 1.0.20 & StormTvKeyboard stability: theme switches never abort active APK installs, off-UI-thread ContentObserver profile sync in IME, UR02 mic cancellation safety, try/finally guards on all Quick Settings controls\n- Deduplicated shell scripts (/product/etc/storm_common.sh), harmonized kernel sysctl (swappiness=60, netdev_max_backlog=4096), full 16-language TvSettings AI-Color overlay, refreshed translations and documentation",
+  "payload_size": 1406512187,
+  "payload_sha256": "5f75efefa6dc2a31b3147e57e7c1f2cb40ca30a2ea311e18f20f2e7bcbc3bfec",
   "payload_headers": [
-    "FILE_HASH=f7RhKzQWhllMngbhaCNb/ylUszfWkcppYYBvulnjmps=",
-    "FILE_SIZE=1405727656",
-    "METADATA_HASH=RLEXGcdxIlZD0v0qeQuJPLkoSw6JqzPho7liOzO83Ps=",
-    "METADATA_SIZE=52270"
+    "FILE_HASH=X3Xv76bcKjGzFH5X58Hyy0DKMKLqMR4Y8g8ue8vDv+w=",
+    "FILE_SIZE=1406512187",
+    "METADATA_HASH=uCr1jlyKzg6WGzyW83VTrAMuK/hUwq3AGRpbx2rg2p4=",
+    "METADATA_SIZE=52269"
   ],
   "parts": [
     {
-      "name": "STORM_AM9PRO_OTA_2.2.29.bin.001",
+      "name": "STORM_AM9PRO_OTA_2.2.30.bin.001",
       "size": 367001600,
-      "sha256": "3bcf5caafc5341beb41d60ffd10662ca0ac697918242c4a16f419b5a8fe5211a",
+      "sha256": "556f1a6d3d0c277a0ff008a9f679bbdba5ca0959cda505be01fb1064ee22815b",
       "urls": [
-        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.29.bin.001",
-        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.29/STORM_AM9PRO_OTA_2.2.29.bin.001"
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.30.bin.001",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.30/STORM_AM9PRO_OTA_2.2.30.bin.001"
       ]
     },
     {
-      "name": "STORM_AM9PRO_OTA_2.2.29.bin.002",
+      "name": "STORM_AM9PRO_OTA_2.2.30.bin.002",
       "size": 367001600,
-      "sha256": "786709643d1549bc2674ea5d9b9747162acab0375335511c2473ece2eb44d4ed",
+      "sha256": "30374394f87758209806370b1d08c60688b3f54d54b3879b666f6febb03aa7de",
       "urls": [
-        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.29.bin.002",
-        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.29/STORM_AM9PRO_OTA_2.2.29.bin.002"
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.30.bin.002",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.30/STORM_AM9PRO_OTA_2.2.30.bin.002"
       ]
     },
     {
-      "name": "STORM_AM9PRO_OTA_2.2.29.bin.003",
+      "name": "STORM_AM9PRO_OTA_2.2.30.bin.003",
       "size": 367001600,
-      "sha256": "5ba1a1afc259b3f6ad87a63ce643d44667405f2a5461c5645aaaded65df13b4a",
+      "sha256": "682b23341eaa84ed127b223cc22fdca9c52d1bdbaf4b71ee48ff44396f6306a9",
       "urls": [
-        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.29.bin.003",
-        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.29/STORM_AM9PRO_OTA_2.2.29.bin.003"
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.30.bin.003",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.30/STORM_AM9PRO_OTA_2.2.30.bin.003"
       ]
     },
     {
-      "name": "STORM_AM9PRO_OTA_2.2.29.bin.004",
-      "size": 304722856,
-      "sha256": "f604cc9c1f8c2c798411eabe349bd8d40dff9cf5c2390583e6736ad80c3bc731",
+      "name": "STORM_AM9PRO_OTA_2.2.30.bin.004",
+      "size": 305507387,
+      "sha256": "bc4339f2a2c67442a6362a5eb43477db22b21deb44bf50f2e564e2a419440c82",
       "urls": [
-        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.29.bin.004",
-        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.29/STORM_AM9PRO_OTA_2.2.29.bin.004"
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.30.bin.004",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.30/STORM_AM9PRO_OTA_2.2.30.bin.004"
       ]
     }
   ]

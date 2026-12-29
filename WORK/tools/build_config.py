@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 # ---------------------------------------------------------------- build identity
-BUILD_NUM = 29
+BUILD_NUM = 30
 FW_BASE = "AM9PRO_2.2.0"
 FW_VERSION = f"2.2.{BUILD_NUM}"
 ORIG_IMG_NAME = f"{FW_BASE}.img"
@@ -22,26 +22,26 @@ PQ_EPOCH = BUILD_NUM
 MIN_OTA_BUILD_NUM = 25
 SECURITY_PATCH_LEVEL = "2025-06-05"
 STOCK_BUILD_DATE_UTC = 1788437953
-OTA_RELEASED_AT = "2026-12-27"
+OTA_RELEASED_AT = "2026-12-29"
 OTA_MAX_TIMESTAMP = STOCK_BUILD_DATE_UTC + BUILD_NUM * 3600
 VAB_MIN_HEADROOM_BYTES = 256 * 1024 * 1024
 
 OTA_CHANGELOG_RU = (
-    "Сборка 29 (2.2.29):\n"
-    "- Восстановлен Projectivy Launcher 4.74 Premium Mod (TryRoom с androidtvbox.ru) без переподписи и системной блокировки: Premium активен из коробки, обновления через STORM Обновления и с androidtvbox.ru работают штатно, при грязном обновлении настройки лаунчера сохраняются\n"
-    "- Полное обновление DPI-обхода на Zapret 2 (bol-van/zapret2 v1.0.9 nfqws2 + Lua): проверенный профиль GooglevideoWS (wssize 1:6) + DomainQuic (quic_upgrade) + YoutubeTLS/DomainTLS (multisplit seqovl=600) + списки 209/37 доменов и 151 российских исключений (банки, Госуслуги, VK, Ozon, WB, Яндекс, Кинопоиск, Rutube, STORM)\n"
-    "- Исправлена совместимость со встроенными и внешними VPN (AmneziaWG, AdGuard VPN, WireGuard, V2Ray/Hiddify/Outline/OpenVPN): исключение UID VPN-приложений в mangle OUTPUT + автоматическая пауза Zapret (paused_vpn) при активном внешнем VPN-туннеле и автовозобновление после отключения\n"
-    "- Встроен нативный прокси Telegram MTProto-over-WebSocket (Flowseal/tg-ws-proxy 1.12.0, 127.0.0.1:1443, шлюз 149.154.167.220:443 /apiws + 20 резервных узлов Cloudflare WS + прямое TCP) прямо в STORM Обновления с подключением в один клик из Быстрых настроек\n"
-    "- Обновлен StormUpdater до 1.0.19: карточка прокси Telegram, статус паузы Zapret при VPN, системные уведомления о доступных обновлениях для строки состояния Projectivy без модификации APK лаунчера"
+    "Сборка 30 (2.2.30):\n"
+    "- Единая дизайн-система STORM HYPERION 2026 (3.0.0) во всей прошивке: 13 тем (STORM DAY по умолчанию, 100% контраст #000000/#ffffff, автомиграция старых тем), 13 акцентов, единый SSOT-генератор между StormUpdater 1.0.20, StormTvKeyboard и интерактивным веб-руководством\n"
+    "- Новое фирменное оформление (Nano Banana + контроль качества 16/16): Leanback TV-баннер, 1024x1024 иконка бренда, обновленная бутанимация STORM TV / AM9 PRO, фирменные обои Android TV 1920x1080 и монохромная иконка уведомлений Android 14\n"
+    "- Повышена безопасность и надежность: per-device случайный секрет прокси Telegram WS (SecureRandom), HTTPS-приоритет синхронизации времени + кворум SNTP, валидация Content-Range (HTTP 206) и сохранение проверенного 1.4 ГБ OTA-образа при сбое apply, сессионный ADB по Wi-Fi (сброс при перезагрузке), поблочный детектор внешних VPN поверх AdGuard TV\n"
+    "- Улучшена стабильность StormUpdater 1.0.20 и StormTvKeyboard: сохранение активных загрузок при смене темы, асинхронный ContentObserver синхронизации темы в клавиатуре, защита гонок микрофона UR02, try/finally блокировки в Быстрых настройках\n"
+    "- Дедупликация системных скриптов (/product/etc/storm_common.sh), согласованные sysctl (swappiness=60, netdev_max_backlog=4096), 16 языков для оверлея TvSettings AI-Color, обновленные локализации и документация"
 )
 
 OTA_CHANGELOG_EN = (
-    "Build 29 (2.2.29):\n"
-    "- Restored authentic Projectivy Launcher 4.74 Premium Mod (TryRoom from androidtvbox.ru) unmodified in /product/preinstall with updates unblocked in StormUpdater: Premium works out of the box, androidtvbox.ru updates apply cleanly, and dirty-flash migration preserves launcher preferences\n"
-    "- Upgraded kernel DPI bypass to Zapret 2 (bol-van/zapret2 v1.0.9 nfqws2 + Lua): proven GooglevideoWS (wssize 1:6) + DomainQuic (quic_upgrade) + YoutubeTLS/DomainTLS (multisplit seqovl=600) with curated hostlists (209/37 domains) and 151 Russian/local exclusions + 15 IP exclusions\n"
-    "- Fixed VPN coexistence (AmneziaWG, AdGuard VPN, WireGuard, V2Ray/Hiddify/Outline/OpenVPN): VPN client UID bypass marking in mangle OUTPUT plus automatic Zapret pause (paused_vpn) whenever an external VPN tunnel is active, resuming automatically when disconnected\n"
-    "- Embedded native Android Telegram MTProto-over-WebSocket proxy (Flowseal/tg-ws-proxy 1.12.0 protocol, 127.0.0.1:1443, 149.154.167.220:443 /apiws + 20 Cloudflare WS fallbacks + direct TCP fallback) in StormUpdater with 1-click Telegram connect in Quick Settings\n"
-    "- Updated StormUpdater to 1.0.19 with Telegram WS proxy controls, VPN-paused Zapret status, and native update count notification for Projectivy statusbar"
+    "Build 30 (2.2.30):\n"
+    "- Unified STORM HYPERION 2026 (3.0.0) design system across the firmware: 13 canonical themes (STORM DAY default, pure #000000/#ffffff contrast, automatic v2 theme migration), 13 accents, single-SSOT theme sync across StormUpdater 1.0.20, StormTvKeyboard, and the interactive Web Guide\n"
+    "- Flagship visual identity upgrade (Nano Banana + 16/16 Art Director audit): new Leanback TV banner, 1024x1024 brand icon, reference-locked STORM TV / AM9 PRO boot animation, 1920x1080 Android TV wallpaper, and monochrome Android 14 notification icon\n"
+    "- Security & reliability hardening: per-device random Telegram WS proxy secret (SecureRandom), HTTPS-first time sync with cold-boot SNTP quorum, strict HTTP 206 Content-Range validation and 1.4 GB verified OTA stage preservation on apply error, session-only ADB over Wi-Fi, per-network VPN detector alongside AdGuard TV\n"
+    "- StormUpdater 1.0.20 & StormTvKeyboard stability: theme switches never abort active APK installs, off-UI-thread ContentObserver profile sync in IME, UR02 mic cancellation safety, try/finally guards on all Quick Settings controls\n"
+    "- Deduplicated shell scripts (/product/etc/storm_common.sh), harmonized kernel sysctl (swappiness=60, netdev_max_backlog=4096), full 16-language TvSettings AI-Color overlay, refreshed translations and documentation"
 )
 _WORK_FALLBACK = Path(__file__).resolve().parent.parent
 _mirror_env = os.environ.get("STORM_MIRROR_DIR", "").strip()

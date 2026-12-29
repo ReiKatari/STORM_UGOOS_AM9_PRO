@@ -371,6 +371,12 @@ public final class FirmwareOtaManager {
         return INSTALL_RUNNING.get();
     }
 
+    public static void detachActiveListener(ProgressListener listener) {
+        if (listener == null || ACTIVE_LISTENER == listener) {
+            ACTIVE_LISTENER = null;
+        }
+    }
+
     public static void attachActiveListener(ProgressListener listener) {
         ACTIVE_LISTENER = listener;
         if (listener != null && (INSTALL_RUNNING.get() || (LAST_DONE && LAST_MSG != null && !LAST_MSG.isEmpty()))) {
@@ -497,7 +503,7 @@ public final class FirmwareOtaManager {
                     appCtx, NOTIF_ID_OTA, it,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             Notification n = new Notification.Builder(appCtx, NOTIF_CHANNEL_ID)
-                    .setSmallIcon(R.drawable.ic_launcher)
+                    .setSmallIcon(R.drawable.ic_stat_storm)
                     .setContentTitle(appCtx.getString(R.string.fw_notif_title, m.version))
                     .setContentText(appCtx.getString(R.string.fw_notif_text, getTargetSlot()))
                     .setContentIntent(pi)
@@ -867,12 +873,13 @@ public final class FirmwareOtaManager {
                     return;
                 }
 
-                boolean sawService = pollRootApply(appCtx, manifest.version, false, cb);
-                if (!sawService) {
-                    // Preserve verified 1.4 GB image so Retry does not re-download from scratch
-                    keepAssembledBin = true;
-                } else {
+                int applyOutcome = pollRootApply(appCtx, manifest.version, false, cb);
+                if (applyOutcome == 1 || applyOutcome == 2) {
+                    // Only wipe staged payload after successful ready_reboot (1) or explicit cancel (2)
                     wipeAllStage = true;
+                } else {
+                    // Preserve verified 1.4 GB image on error (3) or timeout/unresponsive (0) so Retry skips re-download
+                    keepAssembledBin = true;
                 }
             } catch (Throwable err) {
                 String detail = err.getMessage() != null ? err.getMessage() : err.getClass().getSimpleName();
@@ -893,7 +900,7 @@ public final class FirmwareOtaManager {
     /**
      * Poll storm_ota.sh status file until terminal phase. Returns true if root service responded.
      */
-    private static boolean pollRootApply(
+    private static int pollRootApply(
             Context appCtx, String versionOrNull, boolean isLocal, ProgressListener cb) {
         String targetSlot = getTargetSlot();
         int basePct = isLocal ? 5 : 51;
@@ -918,7 +925,7 @@ public final class FirmwareOtaManager {
                     writeControlFile(appCtx, FILE_OTA_REQ, "cancel");
                 } else if ((nowMs - cancelStartedAt) > 25_000L) {
                     cb.onProgress(0, appCtx.getString(R.string.ota_msg_cancelled), true, false, false);
-                    return sawFreshStatus;
+                    return 2;
                 }
             }
             try {
@@ -931,7 +938,7 @@ public final class FirmwareOtaManager {
                 if (System.currentTimeMillis() - startMs > IPC_STARTUP_TIMEOUT_MS) {
                     writeControlFile(appCtx, FILE_OTA_REQ, "cancel");
                     cb.onProgress(0, appCtx.getString(R.string.ota_err_svc_unresponsive), true, false, false);
-                    return false;
+                    return 0;
                 }
                 continue;
             }
@@ -941,18 +948,18 @@ public final class FirmwareOtaManager {
                         ? appCtx.getString(R.string.ota_msg_ready_reboot, versionOrNull, st.slotTarget)
                         : appCtx.getString(R.string.ota_msg_ready_reboot_local, st.slotTarget);
                 cb.onProgress(100, doneMsg, true, true, true);
-                return true;
+                return 1;
             }
             if ("cancelled".equals(st.phase)) {
                 cb.onProgress(0, appCtx.getString(R.string.ota_msg_cancelled), true, false, false);
-                return true;
+                return 2;
             }
             if ("error".equals(st.phase)) {
                 String err = (st.error != null && !st.error.isEmpty())
                         ? st.error
                         : appCtx.getString(R.string.ota_err_apply_generic);
                 cb.onProgress(0, err, true, false, false);
-                return true;
+                return 3;
             }
             if (!CANCEL_REQUESTED.get()) {
                 int uiPct = isLocal
@@ -966,10 +973,11 @@ public final class FirmwareOtaManager {
         writeControlFile(appCtx, FILE_OTA_REQ, "cancel");
         if (!sawFreshStatus) {
             cb.onProgress(0, appCtx.getString(R.string.ota_err_ue_timeout), true, false, false);
+            return 0;
         } else {
             cb.onProgress(0, appCtx.getString(R.string.ota_err_apply_timeout), true, false, false);
+            return 3;
         }
-        return sawFreshStatus;
     }
 
     private interface BytesCallback {
@@ -1052,14 +1060,25 @@ public final class FirmwareOtaManager {
                 return new DownloadResult(0, "ok", false);
             }
 
-            conn = openRedirectingConnection(urlStr, existing);
-            ACTIVE_CONN = conn;
+            conn = openRedirectingConnection(urlStr, existing, true);
             int code = conn.getResponseCode();
-            boolean append = (existing > 0L && code == HttpURLConnection.HTTP_PARTIAL);
-            if (code == HttpURLConnection.HTTP_OK && existing > 0L) {
-                existing = 0L;
-                append = false;
-            } else if (code != HttpURLConnection.HTTP_OK && code != HttpURLConnection.HTTP_PARTIAL) {
+            boolean append = false;
+            if (code == HttpURLConnection.HTTP_PARTIAL) {
+                String cr = conn.getHeaderField("Content-Range");
+                String expectedPrefix = "bytes " + existing + "-";
+                if (existing > 0L && cr != null && cr.trim().toLowerCase(Locale.ROOT).startsWith(expectedPrefix)) {
+                    append = true;
+                } else {
+                    // Reject misaligned 206 range response to prevent silent payload corruption
+                    dest.delete();
+                    return new DownloadResult(-1, "invalid Content-Range: " + cr, false);
+                }
+            } else if (code == HttpURLConnection.HTTP_OK) {
+                if (existing > 0L) {
+                    existing = 0L;
+                    append = false;
+                }
+            } else {
                 return new DownloadResult(code, "HTTP " + code, false);
             }
 
@@ -1099,14 +1118,49 @@ public final class FirmwareOtaManager {
         }
     }
 
+    private static final Pattern HDR_HASH_RE = Pattern.compile("^(?:FILE_HASH|METADATA_HASH)=[A-Za-z0-9+/=]{32,128}$");
+    private static final Pattern HDR_SIZE_RE = Pattern.compile("^(?:FILE_SIZE|METADATA_SIZE)=[0-9]{1,12}$");
+
+    private static boolean isAllowedOtaHost(String host, String extraAllowedHost) {
+        if (host == null || host.isEmpty()) return false;
+        String h = host.toLowerCase(Locale.ROOT);
+        if (extraAllowedHost != null && !extraAllowedHost.isEmpty()
+                && h.equals(extraAllowedHost.toLowerCase(Locale.ROOT))) {
+            return true;
+        }
+        return h.equals("stormgamesworld.ru") || h.endsWith(".stormgamesworld.ru")
+                || h.equals("github.com") || h.endsWith(".github.com")
+                || h.equals("githubusercontent.com") || h.endsWith(".githubusercontent.com")
+                || h.equals("cdn.jsdelivr.net");
+    }
+
+    private static boolean isValidOtaHttpsUrl(String urlStr, String extraAllowedHost) {
+        if (urlStr == null || urlStr.trim().isEmpty()) return false;
+        try {
+            URL u = new URL(urlStr.trim());
+            return "https".equalsIgnoreCase(u.getProtocol())
+                    && isAllowedOtaHost(u.getHost(), extraAllowedHost);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     private static HttpURLConnection openRedirectingConnection(String urlStr, long rangeStart) throws Exception {
+        return openRedirectingConnection(urlStr, rangeStart, false);
+    }
+
+    private static HttpURLConnection openRedirectingConnection(String urlStr, long rangeStart, boolean trackActive) throws Exception {
         String current = urlStr;
         for (int hops = 0; hops < 6; hops++) {
+            if (trackActive && CANCEL_REQUESTED.get()) {
+                throw new Exception("cancelled");
+            }
             URL u = new URL(current);
             if (!"https".equalsIgnoreCase(u.getProtocol())) {
                 throw new Exception("HTTPS required: " + current);
             }
             HttpURLConnection conn = (HttpURLConnection) u.openConnection();
+            if (trackActive) ACTIVE_CONN = conn;
             conn.setInstanceFollowRedirects(false);
             conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
             conn.setReadTimeout(READ_TIMEOUT_MS);
@@ -1229,10 +1283,10 @@ public final class FirmwareOtaManager {
             boolean hasFh = false, hasFs = false, hasMh = false, hasMs = false;
             for (int i = 0; i < hdrArr.length(); i++) {
                 String h = hdrArr.getString(i).trim();
-                if (h.startsWith("FILE_HASH=")) hasFh = true;
-                else if (h.startsWith("FILE_SIZE=")) hasFs = true;
-                else if (h.startsWith("METADATA_HASH=")) hasMh = true;
-                else if (h.startsWith("METADATA_SIZE=")) hasMs = true;
+                if (h.startsWith("FILE_HASH=") && HDR_HASH_RE.matcher(h).matches()) hasFh = true;
+                else if (h.startsWith("FILE_SIZE=") && HDR_SIZE_RE.matcher(h).matches()) hasFs = true;
+                else if (h.startsWith("METADATA_HASH=") && HDR_HASH_RE.matcher(h).matches()) hasMh = true;
+                else if (h.startsWith("METADATA_SIZE=") && HDR_SIZE_RE.matcher(h).matches()) hasMs = true;
                 else return null;
                 headers.add(h);
             }
@@ -1249,7 +1303,10 @@ public final class FirmwareOtaManager {
                 JSONArray urlArr = po.getJSONArray("urls");
                 List<String> urls = new ArrayList<>();
                 for (int j = 0; j < urlArr.length(); j++) {
-                    urls.add(urlArr.getString(j));
+                    String pu = urlArr.getString(j).trim();
+                    if (isValidOtaHttpsUrl(pu, null)) {
+                        urls.add(pu);
+                    }
                 }
                 if (!isSafePartName(name) || sz <= 0L || sha.length() != 64 || urls.isEmpty()) return null;
                 sumSize += sz;
@@ -1407,19 +1464,8 @@ public final class FirmwareOtaManager {
         try {
             File dir = ctx.getFilesDir();
             if (!dir.exists() && !dir.mkdirs()) return false;
-            File tmp = new File(dir, name + ".tmp");
-            File target = new File(dir, name);
-            try (OutputStreamWriter w = new OutputStreamWriter(new FileOutputStream(tmp), StandardCharsets.UTF_8)) {
-                w.write(content);
-                w.flush();
-            }
-            if (!tmp.renameTo(target)) {
-                try (OutputStreamWriter w = new OutputStreamWriter(new FileOutputStream(target), StandardCharsets.UTF_8)) {
-                    w.write(content);
-                    w.flush();
-                }
-                tmp.delete();
-            }
+            StormHyperVelvetTheme.writeAtomically(
+                    new File(dir, name), content.getBytes(StandardCharsets.UTF_8));
             return true;
         } catch (Throwable ignored) {
             return false;

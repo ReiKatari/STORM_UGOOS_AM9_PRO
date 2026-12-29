@@ -115,7 +115,7 @@ public final class UpdateStore {
                     ctx, NOTIF_ID_UPDATES, it,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             Notification n = new Notification.Builder(ctx, NOTIF_CHANNEL_UPDATES)
-                    .setSmallIcon(R.drawable.ic_launcher)
+                    .setSmallIcon(R.drawable.ic_stat_storm)
                     .setContentTitle(ctx.getString(R.string.app_name))
                     .setContentText(ctx.getString(R.string.upd_notif_count, count))
                     .setContentIntent(pi)

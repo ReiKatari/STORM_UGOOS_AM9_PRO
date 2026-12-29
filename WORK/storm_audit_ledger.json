@@ -1,0 +1,488 @@
+{
+  "schema": "storm.audit.ledger/1",
+  "gate_id": "G-ZERO-DROPPED-FINDINGS",
+  "project": "STORM UGOOS AM9 PRO",
+  "audit_files": [
+    "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md"
+  ],
+  "findings": [
+    {
+      "id": "P0-001",
+      "severity": "P0",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 11,
+      "summary": "- **P0-001** (`docs/guide.html`, `WORK/design/*`, `.agents/storm_design_parity.json`): Устаревшая дизайн-система `STORM HYPER VELVET 2.0.0` (`4/13` тем, `26` дрейфующих токенов, устаревший `manifest_sha256`, отсутствуют ",
+      "status": "FIXED",
+      "fixed_by": "am9pro-chief-unified-design-ecosystem-architect",
+      "changed_files": [
+        "docs/guide.html",
+        "WORK/design/storm_hyperion_2026.css",
+        "WORK/design/storm_hyper_velvet.css",
+        ".agents/storm_design_parity.json"
+      ],
+      "verified_by": "am9pro-live-visual-matrix-geometry-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: .agents/storm_design_parity.json v3.0.0, 13/13 themes (day default), 13 accents, 5 structures, 5 icon packs, 4 views, Law 77 hotkeys, DEF-013 explicit export, 0 manifest drift."
+    },
+    {
+      "id": "P0-002",
+      "severity": "P0",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 12,
+      "summary": "- **P0-002** (`docs/guide.html`): Горизонтальное переполнение и сжатие вертикальной области `<50%` на мобильном экране `390x844` (`DEF-011`, `DEF-017`), отсутствие адаптивных медиаправил/выдвижного меню и лишний веб-футе",
+      "status": "FIXED",
+      "fixed_by": "am9pro-product-ux-ui-xr-designer",
+      "changed_files": [
+        "docs/guide.html"
+      ],
+      "verified_by": "am9pro-live-visual-matrix-geometry-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: docs/guide.html 390x844 & 430x932 live Playwright audit-matrix 11/11 PASS, 0px horizontal overflow, >50% mobile scroll height, off-canvas drawer, stacked cards, 0 web footer."
+    },
+    {
+      "id": "P0-003",
+      "severity": "P0",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 18,
+      "summary": "- **P0-003** (`docs/images/tv_banner.png`, `WORK/atvupdater_src/res/drawable-nodpi/tv_banner.png`): Процедурный PIL/TTF Leanback-баннер устаревшей палитры `Slate/Sky` с артефактом голубой полосы у верхнего края (`K55`/`D",
+      "status": "FIXED",
+      "fixed_by": "am9pro-master-logo-emblem-nanobanana-artist",
+      "changed_files": [
+        "WORK/build/art/tv_banner_master.png",
+        "docs/images/tv_banner.png",
+        "WORK/atvupdater_src/res/drawable-nodpi/tv_banner.png"
+      ],
+      "verified_by": "am9pro-independent-16-of-16-art-director-critic",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (16/16): Nano Banana tv_banner_master.png cleanly downscaled to 640x360 docs/images/tv_banner.png & 320x180 Android Leanback tv_banner.png; zero top-edge stripe or PIL/TTF synthesis."
+    },
+    {
+      "id": "P0-004",
+      "severity": "P0",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 19,
+      "summary": "- **P0-004** (`docs/images/icon.png`, `WORK/tools/gen_icon.py`, `qa/`): Иконка синтезирована SVG-скриптом без Nano Banana мастера и без артефактов сертификации Команды 125 (`qa/art_director_review.json`, `qa/logo_registr",
+      "status": "FIXED",
+      "fixed_by": "am9pro-master-logo-emblem-nanobanana-artist",
+      "changed_files": [
+        "WORK/build/art/icon_master.png",
+        "docs/images/icon.png",
+        "WORK/tools/gen_icon.py",
+        "qa/asset_routing_manifest.json",
+        "qa/logo_registry.json",
+        "qa/preview_approvals.json"
+      ],
+      "verified_by": "am9pro-independent-16-of-16-art-director-critic",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (16/16): Nano Banana 1024x1024 RGBA docs/images/icon.png verified K59 alpha bleed = 0px, backed by qa/asset_routing_manifest.json, qa/logo_registry.json, qa/preview_approvals.json, qa/art_director_review.json."
+    },
+    {
+      "id": "P0-005",
+      "severity": "P0",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 20,
+      "summary": "- **P0-005** (`WORK/tools/make_bootanim.py`, `docs/images/bootanimation.png`): Бутанимация генерирует вордмарк `STORM [TV] / AM9 PRO` процедурным TTF/PIL с размытым ореолом и растянутым трекингом `14px` вместо эталонного",
+      "status": "FIXED",
+      "fixed_by": "am9pro-master-logo-emblem-nanobanana-artist",
+      "changed_files": [
+        "WORK/build/art/bootanim_logo_plate.png",
+        "WORK/tools/make_bootanim.py",
+        "WORK/build/bootanimation.zip",
+        "docs/images/bootanimation.png"
+      ],
+      "verified_by": "am9pro-independent-16-of-16-art-director-critic",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (16/16): make_bootanim.py strictly loads Nano Banana WORK/build/art/bootanim_logo_plate.png (zero PIL/TTF wordmark synthesis), bootanimation.zip 5.81 MiB ZIP_STORED, docs/images/bootanimation.png OLED #000000 edges."
+    },
+    {
+      "id": "P0-006",
+      "severity": "P0",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 21,
+      "summary": "- **P0-006** (`docs/images/quick_settings.png`, `docs/images/keyboard_updater.png`): Устаревшие превью интерфейса (`Slate/Sky #0B1220`, старый `YouTube DPI fake+multisplit`), не отражающие **STORM HYPERION 2026**, `Zapre",
+      "status": "FIXED",
+      "fixed_by": "am9pro-product-ux-ui-xr-designer",
+      "changed_files": [
+        "docs/images/quick_settings.png",
+        "docs/images/keyboard_updater.png"
+      ],
+      "verified_by": "am9pro-independent-16-of-16-art-director-critic",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (16/16): Re-inspected docs/images/quick_settings.png & regenerated docs/images/keyboard_updater.png (full 3-row Russian layout incl. row 3 я..ю, STORM HYPERION 2026 Midnight/Violet, Zapret 2, Telegram WS)."
+    },
+    {
+      "id": "P0-007",
+      "severity": "P0",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 26,
+      "summary": "- **P0-007** (`StormHyperVelvetTheme.java`, `EcosystemProfileStore.java`, `UpdateCountProvider.java`): Устаревший движок `2.0.0` (9 тем, по умолчанию `midnight`, нечистый контраст), 100% дублирование 476 строк с `StormTv",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/tools/sync_hyperion_theme.py",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/StormHyperVelvetTheme.java",
+        "WORK/tvkeyboard_src/src/com/storm/tvkeyboard/StormHyperVelvetTheme.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/EcosystemProfileStore.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/UpdateCountProvider.java"
+      ],
+      "verified_by": "am9pro-sre-reliability-engineer",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: sync_hyperion_theme.py SSOT generator builds identical 13-theme StormHyperVelvetTheme.java for both apps; EcosystemProfileStore v3 enforces DEF-013 user_appearance + appearance_rev; UpdateCountProvider exposes 9 /profile columns."
+    },
+    {
+      "id": "P0-008",
+      "severity": "P0",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 27,
+      "summary": "- **P0-008** (`TimeRegionSync.java:365-430`): Неаутентифицированный UDP/123 SNTP фоллбэк способен сдвигать системные часы `SET_TIME` при подмене в LAN и ломать проверку TLS.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-crossplatform-vpn-proxy-client-sdk-dev",
+      "changed_files": [
+        "WORK/atvupdater_src/src/com/storm/atvupdater/TimeRegionSync.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/TimeSyncReceiver.java"
+      ],
+      "verified_by": "am9pro-independent-security-appsec-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: TimeRegionSync.java uses HTTPS-first Date probes, gates SNTP to coldBootClock (<2025-01-01) with >=2-host 5s quorum, gates autoTz; TimeSyncReceiver resets ONESHOT_RETRIES."
+    },
+    {
+      "id": "P0-009",
+      "severity": "P0",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 28,
+      "summary": "- **P0-009** (`FirmwareOtaManager.java:870-874,1063-1134`): `ACTIVE_CONN` выставляется после `openRedirectingConnection()` (отмена не рвет зависший connect), `HTTP 206` дописывает без проверки `Content-Range`, а `phase=\"",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/atvupdater_src/src/com/storm/atvupdater/FirmwareOtaManager.java"
+      ],
+      "verified_by": "am9pro-independent-security-appsec-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: FirmwareOtaManager.java binds ACTIVE_CONN inside openRedirectingConnection, validates HTTP 206 Content-Range, preserves verified 1.4 GB storm_ota.bin on error/timeout, enforces isAllowedOtaHost & header regex."
+    },
+    {
+      "id": "P0-010",
+      "severity": "P0",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 29,
+      "summary": "- **P0-010** (`MainActivity.java:184,244-247`): `onDestroy()` вызывает `actionExecutor.shutdownNow()`, обрывая активную загрузку/установку APK при `recreate()` после смены темы.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/atvupdater_src/src/com/storm/atvupdater/MainActivity.java"
+      ],
+      "verified_by": "am9pro-sre-reliability-engineer",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: MainActivity.java uses static app-scoped ACTION_EXECUTOR surviving recreate() so theme changes never abort active APK downloads/installs."
+    },
+    {
+      "id": "P0-011",
+      "severity": "P0",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 35,
+      "summary": "- **P0-011** (`StormHyperVelvetTheme.java`, `StormImeService.java`): Дублированный движок `2.0.0` (9 тем), синхронный `ContentResolver.query()` на UI-потоке при каждом открытии клавиатуры без `ContentObserver`, не обновл",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/tvkeyboard_src/src/com/storm/tvkeyboard/StormHyperVelvetTheme.java",
+        "WORK/tvkeyboard_src/src/com/storm/tvkeyboard/StormImeService.java"
+      ],
+      "verified_by": "am9pro-sre-reliability-engineer",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: StormImeService.java implements off-UI-thread ContentObserver profile sync, recolors statusView, replaces removed key_*.xml with KEY_STYLE_* constants, clamps corner radius to 6dp."
+    },
+    {
+      "id": "P0-012",
+      "severity": "P0",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 36,
+      "summary": "- **P0-012** (`StormOfflineVoice.java:168-359,566-653`): `cancelDictation()`/`release()` не прерывают блокирующий `openCaptureRecorder()` до присвоения `activeRecorder`, а `release()` не ждет `clearCommunicationDevice()`",
+      "status": "FIXED",
+      "fixed_by": "am9pro-input-haptics-peripherals-engineer",
+      "changed_files": [
+        "WORK/tvkeyboard_src/src/com/storm/tvkeyboard/StormOfflineVoice.java"
+      ],
+      "verified_by": "am9pro-sre-reliability-engineer",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: StormOfflineVoice.java passes myGen to openCaptureRecorder on both initial & retry calls and invokes clearCommunicationDevice() synchronously in cancelDictation() and release()."
+    },
+    {
+      "id": "P0-013",
+      "severity": "P0",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 46,
+      "summary": "- **P0-013** (`WORK/atvupdater_src/res/values*/strings.xml`, `WORK/tvkeyboard_src/res/values*/strings.xml`, `overlays_src/tvsettings/res/values*/strings.xml`): 14 локалей `StormUpdater` все еще упоминают устаревшие `nfqw",
+      "status": "FIXED",
+      "fixed_by": "am9pro-i18n-l10n-cat-engineer",
+      "changed_files": [
+        "WORK/atvupdater_src/res/values/strings.xml",
+        "WORK/atvupdater_src/res/values-ru/strings.xml",
+        "WORK/tvkeyboard_src/res/values/strings.xml",
+        "WORK/build/overlays_src/tvsettings/res/values-de/strings.xml"
+      ],
+      "verified_by": "am9pro-sre-reliability-engineer",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: All 16 locales synced in StormUpdater (13 themes incl. values-bn, Zapret 2 nfqws2+Lua, Telegram in qs_sec_network, UTF-8 diacritics & escaped apostrophes in values-fr), StormTvKeyboard kbd_quick_*, and 16-lang StormTvSettingsOverlay."
+    },
+    {
+      "id": "P0-014",
+      "severity": "P0",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 47,
+      "summary": "- **P0-014** (`README.md`, `RELEASE_NOTES.md`, `THIRD_PARTY_NOTICES.md`, `BUILD_REPORT.md`): В `README.md` (основной текст и все 16 `<details>`) сохранились устаревшие упоминания `nfqws` v1, `patched Projectivy Launcher`",
+      "status": "FIXED",
+      "fixed_by": "am9pro-technical-writer",
+      "changed_files": [
+        "README.md",
+        "RELEASE_NOTES.md",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "verified_by": "am9pro-sre-reliability-engineer",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: README.md (body + 16 <details>, 0 hardcoded versions, full diacritics), RELEASE_NOTES.md (2.2.30, 16 langs + RTL), THIRD_PARTY_NOTICES.md (r8152, D8/R8, exact GPL-3.0 versions) verified clean."
+    },
+    {
+      "id": "P0-015",
+      "severity": "P0",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 48,
+      "summary": "- **P0-015** (`WORK/tools/suite_unit_tests.py`, `WORK/tools/roundtrip_verify.py`): Автотесты не проверяют **STORM HYPERION 2026 (3.0.0)** (13 тем, `0 DRIFT`), `storm_ui_runtime_audit.py audit-matrix --strict`, запрет `U+",
+      "status": "FIXED",
+      "fixed_by": "am9pro-devops-cicd-release-engineer",
+      "changed_files": [
+        "WORK/tools/suite_unit_tests.py",
+        "WORK/tools/roundtrip_verify.py"
+      ],
+      "verified_by": "am9pro-sre-reliability-engineer",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: suite_unit_tests.py & roundtrip_verify.py enforce HYPERION 3.0.0 SSOT, 16-lang tvsettings, storm_common.sh, Content-Range, U+00B7/apostrophe guards, K59 icon bleed, verify-ledger --strict, and audit-matrix --strict."
+    },
+    {
+      "id": "P1-001",
+      "severity": "P1",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 13,
+      "summary": "- **P1-001** (`WORK/design/storm_hyper_velvet.css`, `docs/guide.html`): Нарушения контраста (`#f8fafc`/`#b5a9d8`/`#0f172a` вместо `#ffffff`/`#000000`), завышенные радиусы (`7-9px`, `50%` вместо `<=6px` для контролов и `<",
+      "status": "FIXED",
+      "fixed_by": "am9pro-design-systems-typography-motion-engineer",
+      "changed_files": [
+        "WORK/design/storm_hyper_velvet.css",
+        "docs/guide.html"
+      ],
+      "verified_by": "am9pro-live-visual-matrix-geometry-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: Pure #000000/#ffffff text contrast across all 13 themes, <=6px controls & <=8px panels, Law 72 16x16px 4px checkboxes, soft translucent active selection, 0 contrast/radius defects in 11/11 states."
+    },
+    {
+      "id": "P1-002",
+      "severity": "P1",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 14,
+      "summary": "- **P1-002** (`docs/guide.html`): Неизменяемая ширина сайдбара `204px` (требуется `.sb-resizer` `224..420px` + `overflow-x:hidden` и корректный round-trip `#btnToggleSidebar` / `Ctrl+B` по `DEF-005`/`DEF-007`/`DEF-022`),",
+      "status": "FIXED",
+      "fixed_by": "am9pro-product-ux-ui-xr-designer",
+      "changed_files": [
+        "docs/guide.html",
+        "WORK/design/storm_hyper_velvet.css"
+      ],
+      "verified_by": "am9pro-live-visual-matrix-geometry-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: Resizable sidebar 248px (224..420px .sidebar-resizer, dblclick reset), 58px collapsed icon-only containment with DEF-022 icon_only_nav reset on expand; 01_desktop_expanded.png & 02_desktop_collapsed.png verified."
+    },
+    {
+      "id": "P1-003",
+      "severity": "P1",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 15,
+      "summary": "- **P1-003** (`docs/guide.html`): Дублирование справочной информации и блоков статуса с `QuickSettingsActivity` и `README.md`.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-product-ux-ui-xr-designer",
+      "changed_files": [
+        "docs/guide.html",
+        "README.md"
+      ],
+      "verified_by": "am9pro-live-visual-matrix-geometry-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: docs/guide.html deduplicated into 5 focused tabs (Overview, Flash & OTA, Network & Zapret 2, RMA & About, Appearance) with zero repeated prose or redundant footer."
+    },
+    {
+      "id": "P1-004",
+      "severity": "P1",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 22,
+      "summary": "- **P1-004** (`WORK/build/overlays_src/framework/res/drawable*/default_wallpaper.png`): Плоский однотонный синий градиент вместо фирменных обоев STORM HYPERION 2026 1920x1080 от Nano Banana.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-master-surface-ui-pbr-texture-artist",
+      "changed_files": [
+        "WORK/build/art/default_wallpaper_master.png",
+        "WORK/build/overlays_src/framework/res/drawable-nodpi/default_wallpaper.png",
+        "WORK/build/overlays_src/framework/res/drawable-sw600dp-nodpi/default_wallpaper.png",
+        "WORK/build/overlays_src/framework/res/drawable-sw720dp-nodpi/default_wallpaper.png"
+      ],
+      "verified_by": "am9pro-independent-16-of-16-art-director-critic",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (16/16): 1920x1080 STORM HYPERION 2026 architectural obsidian Liquid Glass wallpaper with Bayer dithering installed across all 3 StormFrameworkOverlay drawable dirs."
+    },
+    {
+      "id": "P1-005",
+      "severity": "P1",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 23,
+      "summary": "- **P1-005** (`WORK/atvupdater_src/res/drawable/ic_launcher.xml`, `TgProxyService.java`, `UpdateStore.java`, `FirmwareOtaManager.java`): Использование непрозрачного `R.drawable.ic_launcher` в `setSmallIcon()` превращает ",
+      "status": "FIXED",
+      "fixed_by": "am9pro-master-modern-fullcolor-iconographer",
+      "changed_files": [
+        "WORK/atvupdater_src/res/drawable/ic_stat_storm.xml",
+        "WORK/atvupdater_src/res/drawable/ic_launcher.xml",
+        "WORK/tvkeyboard_src/res/drawable/ic_keyboard_app.xml",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/TgProxyService.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/UpdateStore.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/FirmwareOtaManager.java"
+      ],
+      "verified_by": "am9pro-independent-16-of-16-art-director-critic",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (16/16): Crisp 24dp monochrome #FFFFFF silhouette ic_stat_storm.xml bound via setSmallIcon(R.drawable.ic_stat_storm) in TgProxyService, UpdateStore, FirmwareOtaManager; ic_launcher/ic_keyboard_app harmonized."
+    },
+    {
+      "id": "P1-006",
+      "severity": "P1",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 30,
+      "summary": "- **P1-006** (`MainActivity.java`, `FirmwareUpdateActivity.java`, `QuickSettingsActivity.java`, `AiColorActivity.java`): Гонка не-volatile `isBusy`, фиксированный 210с watchdog при пакетном обновлении, перехват фокуса пр",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/atvupdater_src/src/com/storm/atvupdater/MainActivity.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/FirmwareUpdateActivity.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/QuickSettingsActivity.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/AiColorActivity.java"
+      ],
+      "verified_by": "am9pro-sre-reliability-engineer",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: MainActivity AtomicBoolean isBusy + batch watchdog reset + RTL setMarginEnd + POST_NOTIFICATIONS; QuickSettings onResume recreate + 10 try/finally Busy flags + non-tunnel LAN IP; FirmwareUpdateActivity detachActiveListener + 7x themedDialog + bgExecutor; AiColorActivity onResume recreate."
+    },
+    {
+      "id": "P1-007",
+      "severity": "P1",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 31,
+      "summary": "- **P1-007** (`StormTgWsProxy.java`, `TgProxyService.java`): Статический общий `DEFAULT_SECRET_HEX` вместо генерации уникального 16-байтного секрета на устройство (`SecureRandom`), `START_STICKY` при сбое `bind(1443)`, т",
+      "status": "FIXED",
+      "fixed_by": "am9pro-crossplatform-vpn-proxy-client-sdk-dev",
+      "changed_files": [
+        "WORK/atvupdater_src/src/com/storm/atvupdater/StormTgWsProxy.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/TgProxyService.java"
+      ],
+      "verified_by": "am9pro-independent-security-appsec-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: StormTgWsProxy generates per-device SecureRandom secret, returns boolean from start(), preserves test DC >=10000, enforces HTTP/1.1 101 and rejects 0x1 text frames; TgProxyService returns START_NOT_STICKY on bind failure, removes silent fallback, uses STOP_FOREGROUND_REMOVE."
+    },
+    {
+      "id": "P1-008",
+      "severity": "P1",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 32,
+      "summary": "- **P1-008** (`FirmwareOtaManager.java`, `ApkInstaller.java`, `CatalogParser.java`, `TimeRegionSync.java`, `AndroidManifest.xml`): Отсутствие проверки `https://` + allowlist хостов и regex `payloadHeaders` в `parseManife",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/atvupdater_src/src/com/storm/atvupdater/FirmwareOtaManager.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/ApkInstaller.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/TimeRegionSync.java",
+        "WORK/atvupdater_src/AndroidManifest.xml"
+      ],
+      "verified_by": "am9pro-independent-security-appsec-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: FirmwareOtaManager enforces HTTPS + allowlisted OTA hosts + header regex; ApkInstaller enforces HTTPS + isAllowedApkHost blocking RFC1918/loopback/IPv6 local ranges with valid Java regex; TimeRegionSync gates GeoIP on autoTz."
+    },
+    {
+      "id": "P1-009",
+      "severity": "P1",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 37,
+      "summary": "- **P1-009** (`WORK/tvkeyboard_src/default-permissions-storm-tvkeyboard.xml`): Неиспользуемый файл-дубликат (права уже в `default-permissions-storm-apps.xml`).",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-aosp-custom-rom-apk-engineer",
+      "changed_files": [
+        "WORK/tvkeyboard_src/res/drawable/ic_keyboard_app.xml",
+        "WORK/build/scripts/default-permissions-storm-apps.xml"
+      ],
+      "verified_by": "am9pro-sre-reliability-engineer",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: Removed orphaned WORK/tvkeyboard_src/default-permissions-storm-tvkeyboard.xml and dead key_*.xml; consolidated grants in default-permissions-storm-apps.xml."
+    },
+    {
+      "id": "P1-010",
+      "severity": "P1",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 40,
+      "summary": "- **P1-010** (`WORK/build/scripts/storm_*.sh`, `build_custom_firmware.py`): Масштабное дублирование кода между `storm_firstboot.sh`, `storm_delayed.sh`, `storm_tune.sh`, `storm_zapret.sh`, `storm_ota.sh` (`fix_app_ctx`, ",
+      "status": "FIXED",
+      "fixed_by": "am9pro-linux-native-systems-rust-posix-engineer",
+      "changed_files": [
+        "WORK/build/scripts/storm_common.sh",
+        "WORK/build/scripts/storm_firstboot.sh",
+        "WORK/build/scripts/storm_delayed.sh",
+        "WORK/build/scripts/storm_tune.sh",
+        "WORK/build/scripts/storm_zapret.sh",
+        "WORK/build/scripts/storm_ota.sh",
+        "WORK/tools/build_custom_firmware.py"
+      ],
+      "verified_by": "am9pro-sre-reliability-engineer",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: Created /product/etc/storm_common.sh sourced by all 5 storm_*.sh scripts & shipped by build_custom_firmware.py; harmonized swappiness=60 & netdev_max_backlog=4096; replaced all 4 sed \\n</map> with POSIX awk."
+    },
+    {
+      "id": "P1-011",
+      "severity": "P1",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 41,
+      "summary": "- **P1-011** (`storm_zapret.sh`, `storm_ota.sh`, `WORK/build/zapret2/lists/*`): Постоянный `persist.adb.tcp.port 5555` через перезагрузки; неточный парсинг `is_external_vpn_up()` при одновременном AdGuard TV + внешнем VP",
+      "status": "FIXED",
+      "fixed_by": "am9pro-network-resilience-loadbalance-engineer",
+      "changed_files": [
+        "WORK/build/scripts/storm_zapret.sh",
+        "WORK/build/scripts/storm_ota.sh",
+        "WORK/build/zapret2/lists/list-general.txt"
+      ],
+      "verified_by": "am9pro-independent-security-appsec-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: storm_zapret.sh clears persist.adb.tcp.port (session-only ADB), parses VPN NetworkAgentInfo blocks via awk, verifies 4 ip6tables chains, uses atomic mv in read_req_file, caps storm_ota_boot.err; storm_ota.sh hardens debug_log/readlink/TOCTOU/UE_PID; 0 overlap in zapret2 lists."
+    },
+    {
+      "id": "P1-012",
+      "severity": "P1",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 42,
+      "summary": "- **P1-012** (`push_ota_adb.py`, `pack_img.py`, `WORK/build/overlays_src/*`): Fail-open проверка сертификата OTA в `push_ota_adb.py` при пустом `ro.storm.build_num` и бесконечный `--merge` без таймаута `180с`; неполный с",
+      "status": "FIXED",
+      "fixed_by": "am9pro-firmware-bootloader-engineer",
+      "changed_files": [
+        "WORK/tools/push_ota_adb.py",
+        "WORK/tools/pack_img.py",
+        "WORK/build/overlays_src/tvsettings/res/values-de/strings.xml",
+        "WORK/build/overlays_src/framework/res/values/colors.xml"
+      ],
+      "verified_by": "am9pro-independent-security-appsec-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: push_ota_adb.py enforces unconditional fail-closed storm_ota.x509.pem check and 180s --merge timeout; pack_img.py expands immutable SHA-256 guard to all stock partitions/blobs; 16-lang tvsettings overlay & framework colors.xml added."
+    },
+    {
+      "id": "P2-001",
+      "severity": "P2",
+      "source_file": "F:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 43,
+      "summary": "- **P2-001** (`WORK/tools/`, `WORK/build/scripts/`, `.gitignore`, `WORK/build/release_manifest.json`, `WORK/apks/apks_audit.json`): Осиротевшие файлы (`patch_projectivy.py`, `Dockerfile.erofs`, `Dockerfile.build`, `storm",
+      "status": "FIXED",
+      "fixed_by": "am9pro-devops-cicd-release-engineer",
+      "changed_files": [
+        ".gitignore",
+        "WORK/build/scripts/default-permissions-storm-apps.xml",
+        "WORK/tools/build_config.py"
+      ],
+      "verified_by": "am9pro-independent-security-appsec-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS: Removed 4 orphaned files (patch_projectivy.py, Dockerfile.erofs, Dockerfile.build, storm_zapret_hosts.txt), cleaned stale projengmenu exception, hardened .gitignore (*.crt, *.cer, *.der, *.ovpn, *id_rsa*, *id_ed25519*), bumped build_config.py to BUILD_NUM=30."
+    }
+  ]
+}

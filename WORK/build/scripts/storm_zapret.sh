@@ -1,4 +1,5 @@
 #!/system/bin/sh
+[ -r /product/etc/storm_common.sh ] && . /product/etc/storm_common.sh
 # Persistent YouTube/SmartTube/General kernel DPI bypass daemon (bol-van/zapret2 v1.0.9 nfqws2 + Lua)
 # + VPN coexistence (UID bypass + auto-pause), IPC, display, Game Mode, TorrServer & OTA helper (Build __STORM_BUILD_NUM__).
 
@@ -67,29 +68,11 @@ CRASH_COUNT=0
 NEXT_RETRY_TICK=0
 
 apply_app_ctx() {
-    target="$1"
-    if [ -d "$APP_DIR" ]; then
-        CTX=$(/system/bin/stat -L -c '%C' "$APP_DIR" 2>/dev/null)
-        if [ -n "$CTX" ] && [ "$CTX" != "?" ]; then
-            /system/bin/chcon "$CTX" "$target" 2>/dev/null && return 0
-        fi
-        /system/bin/restorecon "$target" 2>/dev/null || true
-    fi
+    storm_fix_app_ctx "com.storm.atvupdater" "$1"
 }
 
 ensure_ctl_dir() {
-    [ -d "$APP_DIR" ] && [ ! -L "$APP_DIR" ] || return 1
-    APP_UG=$(/system/bin/stat -L -c '%u:%g' "$APP_DIR" 2>/dev/null)
-    if [ ! -d "$CTL_DIR" ]; then
-        /system/bin/mkdir -p "$CTL_DIR" 2>/dev/null
-        if [ -n "$APP_UG" ]; then
-            /system/bin/chown "$APP_UG" "$CTL_DIR" 2>/dev/null
-        fi
-        /system/bin/chmod 700 "$CTL_DIR" 2>/dev/null
-        apply_app_ctx "$CTL_DIR"
-    fi
-    [ ! -L "$CTL_DIR" ] || return 1
-    return 0
+    storm_ensure_ctl_dir "$APP_DIR" "$CTL_DIR"
 }
 
 write_ctl_file() {
@@ -112,6 +95,13 @@ write_ctl_file() {
 read_req_file() {
     f="$1"
     [ -f "$f" ] && [ ! -L "$f" ] || return 1
+    tmp="${f}.proc.$$"
+    if /system/bin/mv -f "$f" "$tmp" 2>/dev/null; then
+        val=$(head -c 64 "$tmp" 2>/dev/null | tr -d '\r\n ')
+        rm -f "$tmp" 2>/dev/null
+        printf '%s' "$val"
+        return 0
+    fi
     head -c 64 "$f" 2>/dev/null | tr -d '\r\n '
     return 0
 }
@@ -121,34 +111,7 @@ sleep_short() {
 }
 
 tune_usb_net_interfaces() {
-    [ -w /proc/sys/net/core/rps_sock_flow_entries ] && echo 32768 > /proc/sys/net/core/rps_sock_flow_entries 2>/dev/null
-    [ -w /proc/sys/net/ipv6/conf/all/disable_ipv6 ] && echo 1 > /proc/sys/net/ipv6/conf/all/disable_ipv6 2>/dev/null
-    [ -w /proc/sys/net/ipv6/conf/default/disable_ipv6 ] && echo 1 > /proc/sys/net/ipv6/conf/default/disable_ipv6 2>/dev/null
-    for iface_path in /sys/class/net/eth* /sys/class/net/wlan* /sys/class/net/usb* /sys/class/net/enx*; do
-        [ -d "$iface_path" ] || continue
-        iface="${iface_path##*/}"
-        v6p="/proc/sys/net/ipv6/conf/${iface}/disable_ipv6"
-        [ -w "$v6p" ] && echo 1 > "$v6p" 2>/dev/null
-        for rps in "$iface_path"/queues/rx-*/rps_cpus; do
-            [ -w "$rps" ] && echo f > "$rps" 2>/dev/null
-        done
-        for rfc in "$iface_path"/queues/rx-*/rps_flow_cnt; do
-            [ -w "$rfc" ] && echo 32768 > "$rfc" 2>/dev/null
-        done
-        for xps in "$iface_path"/queues/tx-*/xps_cpus; do
-            [ -w "$xps" ] && echo f > "$xps" 2>/dev/null
-        done
-        # Restrict USB runtime PM override strictly to USB-attached NICs (verify idVendor)
-        if [ -f "$iface_path/device/../idVendor" ]; then
-            [ -w "$iface_path/device/../power/autosuspend" ] && echo -1 > "$iface_path/device/../power/autosuspend" 2>/dev/null
-            [ -w "$iface_path/device/../power/autosuspend_delay_ms" ] && echo -1 > "$iface_path/device/../power/autosuspend_delay_ms" 2>/dev/null
-            [ -w "$iface_path/device/../power/control" ] && echo on > "$iface_path/device/../power/control" 2>/dev/null
-        fi
-    done
-    for wpath in /sys/class/net/wlan*; do
-        [ -d "$wpath" ] || continue
-        /system/bin/iw dev "${wpath##*/}" set power_save off >/dev/null 2>&1
-    done
+    storm_tune_net_ifaces
 }
 
 collect_noquic_uids() {
@@ -234,21 +197,26 @@ is_external_vpn_up() {
             ""|*[!0-9]*) ADG_UID="" ;;
         esac
     fi
-    VPN_DUMP=$(/system/bin/dumpsys connectivity 2>/dev/null | grep -B 2 -A 12 'Transports: VPN')
-    if [ -n "$VPN_DUMP" ]; then
-        case "$VPN_DUMP" in
-            *"com.adguard.android"*)
-                return 1
-                ;;
-        esac
-        if [ -n "$ADG_UID" ]; then
-            case "$VPN_DUMP" in
-                *"OwnerUid: ${ADG_UID}"*|*"ownerUid: ${ADG_UID}"*|*"Uid: ${ADG_UID}"*|*"uid=${ADG_UID}"*|*"AdministratorUids: [${ADG_UID}]"*|*"AdministratorUids: [${ADG_UID},"*)
-                    return 1
-                    ;;
-            esac
-        fi
-    fi
+    # Inspect each VPN NetworkAgentInfo block individually so AdGuard TV never masks a real VPN
+    VPN_CHECK=$(/system/bin/dumpsys connectivity 2>/dev/null | awk -v adg="$ADG_UID" '
+        /NetworkAgentInfo\{/ {
+            if (in_blk && is_vpn && !is_adg) found_ext = 1;
+            in_blk = 1; is_vpn = 0; is_adg = 0;
+        }
+        in_blk && /Transports:.*VPN/ { is_vpn = 1; }
+        in_blk && /com\.adguard\.android/ { is_adg = 1; }
+        in_blk && adg != "" && ($0 ~ ("OwnerUid: " adg "([^0-9]|$)") || $0 ~ ("ownerUid: " adg "([^0-9]|$)") || $0 ~ ("Uid: " adg "([^0-9]|$)") || $0 ~ ("uid=" adg "([^0-9]|$)") || $0 ~ ("AdministratorUids: \\[" adg "(\\]|,)")) { is_adg = 1; }
+        END {
+            if (in_blk && is_vpn && !is_adg) found_ext = 1;
+            if (found_ext) print "EXT_VPN";
+            else if (in_blk && is_vpn) print "ADG_ONLY";
+            else print "UNKNOWN";
+        }
+    ')
+    case "$VPN_CHECK" in
+        EXT_VPN) return 0 ;;
+        ADG_ONLY) return 1 ;;
+    esac
     # Any other tun* VPN (AmneziaWG, WireGuard, V2Ray, Hiddify, AdGuard VPN, OpenVPN, Outline, etc.)
     return 0
 }
@@ -384,6 +352,24 @@ check_iptables_intact() {
     if [ -x /system/bin/ip6tables ] && /system/bin/ip6tables -t mangle -L POSTROUTING >/dev/null 2>&1; then
         if ! /system/bin/ip6tables -t mangle -C POSTROUTING -j STORM_ZAPRET 2>/dev/null; then
             apply_iptables "$prof"
+            return 0
+        fi
+        if [ -n "$APPLIED_VPN_UIDS" ]; then
+            if ! /system/bin/ip6tables -t mangle -C OUTPUT -j STORM_ZAPRET_OUT 2>/dev/null; then
+                apply_iptables "$prof"
+                return 0
+            fi
+        fi
+        if [ "$prof" = "1" ] || [ "$prof" = "4" ]; then
+            if ! /system/bin/ip6tables -t mangle -C PREROUTING -j STORM_ZAPRET_IN 2>/dev/null; then
+                apply_iptables "$prof"
+                return 0
+            fi
+        elif [ -n "$APPLIED_NOQUIC_UIDS" ]; then
+            if ! /system/bin/ip6tables -t filter -C OUTPUT -j STORM_ZAPRET_NOQUIC 2>/dev/null; then
+                apply_iptables "$prof"
+                return 0
+            fi
         fi
     fi
 }
@@ -611,6 +597,12 @@ start_torrserve_service() {
     || /system/bin/am startservice \
         -n ru.yourok.torrserve/ru.yourok.torrserve.server.local.TorrService \
         -a ru.yourok.torrserve.server.action_start >/dev/null 2>&1
+    POLL_TS=0
+    while [ "$POLL_TS" -lt 5 ]; do
+        is_torrserve_listening && break
+        sleep_short 0.5
+        POLL_TS=$((POLL_TS + 1))
+    done
     sync_torrserve_status
 }
 
@@ -708,7 +700,7 @@ handle_adb_wifi_request() {
             /system/bin/settings put global adb_wifi_enabled 1 2>/dev/null
             /system/bin/setprop persist.adb.tls_server.enable 1 2>/dev/null
             /system/bin/setprop service.adb.tcp.port 5555 2>/dev/null
-            /system/bin/setprop persist.adb.tcp.port 5555 2>/dev/null
+            /system/bin/setprop persist.adb.tcp.port "" 2>/dev/null
             /system/bin/stop adbd 2>/dev/null
             /system/bin/start adbd 2>/dev/null
             ;;
@@ -728,6 +720,13 @@ handle_ota_request() {
     rm -f "$OTA_REQ_FILE" 2>/dev/null
     case "$O_VAL" in
         apply|apply_local|scan_local|cancel|reboot|status)
+            if [ -f /dev/storm_ota_boot.err ] && [ ! -L /dev/storm_ota_boot.err ]; then
+                ERR_SZ=$(/system/bin/stat -c %s /dev/storm_ota_boot.err 2>/dev/null || echo 0)
+                case "$ERR_SZ" in *[!0-9]*|"") ERR_SZ=0 ;; esac
+                if [ "$ERR_SZ" -gt 65536 ] 2>/dev/null; then
+                    tail -n 80 /dev/storm_ota_boot.err > /dev/storm_ota_boot.err.tmp 2>/dev/null && mv -f /dev/storm_ota_boot.err.tmp /dev/storm_ota_boot.err 2>/dev/null
+                fi
+            fi
             /system/bin/sh /product/bin/storm_ota.sh "$O_VAL" >/dev/null 2>>/dev/storm_ota_boot.err &
             ;;
     esac

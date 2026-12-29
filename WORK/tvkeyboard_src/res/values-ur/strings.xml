@@ -26,8 +26,8 @@
     <string name="kbd_err_engine_unavail">صوتی انجن دستیاب نہیں</string>
     <string name="kbd_err_no_mic">مائیکروفون منسلک نہیں</string>
     <string name="kbd_err_voice_failed">صوتی ان پٹ میں خرابی</string>
-    <string name="kbd_quick_season">season</string>
-    <string name="kbd_quick_movie">movie</string>
+    <string name="kbd_quick_season">سیزن</string>
+    <string name="kbd_quick_movie">فلم</string>
     <string name="kbd_desc_bksp">حذف کریں</string>
     <string name="kbd_desc_left">کرسر بائیں</string>
     <string name="kbd_desc_right">کرسر دائیں</string>

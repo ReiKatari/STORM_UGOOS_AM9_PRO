@@ -26,8 +26,8 @@
     <string name="kbd_err_engine_unavail">Sprachmodul nicht verfuegbar</string>
     <string name="kbd_err_no_mic">Mikrofon nicht verbunden</string>
     <string name="kbd_err_voice_failed">Fehler bei der Spracheingabe</string>
-    <string name="kbd_quick_season">staffel</string>
-    <string name="kbd_quick_movie">film</string>
+    <string name="kbd_quick_season">Staffel</string>
+    <string name="kbd_quick_movie">Film</string>
     <string name="kbd_desc_bksp">Ruecktaste</string>
     <string name="kbd_desc_left">Cursor nach links</string>
     <string name="kbd_desc_right">Cursor nach rechts</string>

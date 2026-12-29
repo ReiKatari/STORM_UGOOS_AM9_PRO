@@ -47,6 +47,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public class QuickSettingsActivity extends Activity {
     private EcosystemProfileStore.Profile hvProfile;
+    private String hvAppliedSig = "";
     private StormHyperVelvetTheme.ThemePalette hvPalette;
     private StormHyperVelvetTheme.AccentSpec hvAccent;
     private int BG_DARK;
@@ -59,6 +60,7 @@ public class QuickSettingsActivity extends Activity {
 
     private void loadHvTheme() {
         hvProfile = EcosystemProfileStore.load(this);
+        hvAppliedSig = hvProfile.signature();
         hvPalette = hvProfile.palette();
         hvAccent = hvProfile.accentSpec();
         BG_DARK = hvPalette.bg;
@@ -224,6 +226,10 @@ public class QuickSettingsActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (!EcosystemProfileStore.load(this).signature().equals(hvAppliedSig)) {
+            recreate();
+            return;
+        }
         refreshStateAsync();
     }
 
@@ -318,7 +324,7 @@ public class QuickSettingsActivity extends Activity {
 
         scroll.addView(root);
         setContentView(scroll);
-        cardResolution.root.requestFocus();
+        cardTheme.root.requestFocus();
     }
 
     private void addSectionHeader(LinearLayout parent, String text) {
@@ -340,7 +346,7 @@ public class QuickSettingsActivity extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, hvPalette, hvAccent, 8));
+        card.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, hvPalette, hvAccent, 6));
         card.setPadding(dp(16), dp(12), dp(20), dp(12));
         card.setFocusable(true);
         card.setClickable(true);
@@ -356,7 +362,7 @@ public class QuickSettingsActivity extends Activity {
         iconWell.setTextColor(icoColor);
         iconWell.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         iconWell.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvProfile.font, true));
-        iconWell.setBackground(StormHyperVelvetTheme.makeIconWellDrawable(this, hvPalette, icoColor, 7));
+        iconWell.setBackground(StormHyperVelvetTheme.makeIconWellDrawable(this, hvPalette, icoColor, 6));
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(40), dp(40));
         ilp.setMarginEnd(dp(14));
         card.addView(iconWell, ilp);
@@ -617,9 +623,9 @@ public class QuickSettingsActivity extends Activity {
         if (!zapretBusy.compareAndSet(false, true)) return;
         cardZapret.setValue(getString(R.string.qs_applying_fmt, zapretShortLabel(key)), WARNING);
         executor.execute(() -> {
+            try {
             boolean saved = writeInternalText(FILE_ZAPRET_PROFILE, key);
             if (!saved) {
-                zapretBusy.set(false);
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     Toast.makeText(this, R.string.qs_toast_zapret_save_err, Toast.LENGTH_LONG).show();
@@ -643,7 +649,6 @@ public class QuickSettingsActivity extends Activity {
                 }
             }
             final ZapretStatus finalSt = matched;
-            zapretBusy.set(false);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 refreshStateAsync();
@@ -655,6 +660,9 @@ public class QuickSettingsActivity extends Activity {
                     Toast.makeText(this, getString(R.string.qs_toast_applied_fmt, zapretShortLabel(key)), Toast.LENGTH_SHORT).show();
                 }
             });
+            } finally {
+                zapretBusy.set(false);
+            }
         });
     }
 
@@ -737,6 +745,7 @@ public class QuickSettingsActivity extends Activity {
         final String expectedProp = "smooth".equals(targetKey) ? "0" : targetKey;
         cardAfr.setValue(getString(R.string.qs_applying_fmt, label), WARNING);
         executor.execute(() -> {
+            try {
             writeInternalText(FILE_AFR_REQ, targetKey);
             SystemControlHal.setProperty("persist.sys.afr_enable", expectedProp);
             SystemControlHal.setProperty("persist.storm.afr_user_override", "1");
@@ -747,7 +756,6 @@ public class QuickSettingsActivity extends Activity {
                 after = SystemControlHal.getSysProp("persist.sys.afr_enable", "");
             }
             final boolean verified = expectedProp.equals(after);
-            afrBusy.set(false);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 refreshStateAsync();
@@ -757,6 +765,9 @@ public class QuickSettingsActivity extends Activity {
                     openDisplaySoundSettings(getString(R.string.qs_toast_open_afr_hint));
                 }
             });
+            } finally {
+                afrBusy.set(false);
+            }
         });
     }
 
@@ -784,6 +795,7 @@ public class QuickSettingsActivity extends Activity {
         if (!hdrBusy.compareAndSet(false, true)) return;
         cardHdr.setValue(getString(R.string.qs_applying_hdr), WARNING);
         executor.execute(() -> {
+            try {
             writeInternalText(FILE_HDR_REQ, key);
             long deadline = System.currentTimeMillis() + 5000L;
             String after = "";
@@ -792,7 +804,6 @@ public class QuickSettingsActivity extends Activity {
                 after = SystemControlHal.getSysProp("persist.storm.hdr_mode", "");
                 if (key.equals(after)) break;
             }
-            hdrBusy.set(false);
             final boolean ok = key.equals(after);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
@@ -801,6 +812,9 @@ public class QuickSettingsActivity extends Activity {
                         getString(ok ? R.string.qs_toast_hdr_ok : R.string.qs_toast_hdr_sent, label),
                         Toast.LENGTH_SHORT).show();
             });
+            } finally {
+                hdrBusy.set(false);
+            }
         });
     }
 
@@ -810,6 +824,7 @@ public class QuickSettingsActivity extends Activity {
         final String target = "false".equalsIgnoreCase(cur) ? "true" : "false";
         cardHdmiAwake.setValue(getString(R.string.qs_applying_hdmi_awake), WARNING);
         executor.execute(() -> {
+            try {
             writeInternalText(FILE_HDMI_AWAKE_REQ, target);
             SystemControlHal.setProperty("persist.sys.hdmi.keep_awake", target);
             long deadline = System.currentTimeMillis() + 4500L;
@@ -818,7 +833,6 @@ public class QuickSettingsActivity extends Activity {
                 sleepQuietly(300L);
                 after = SystemControlHal.getSysProp("persist.sys.hdmi.keep_awake", "");
             }
-            hdmiAwakeBusy.set(false);
             final boolean ok = target.equalsIgnoreCase(after);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
@@ -828,6 +842,9 @@ public class QuickSettingsActivity extends Activity {
                         ok ? getString(R.string.qs_toast_hdmi_awake, state) : getString(R.string.qs_toast_apply_err),
                         Toast.LENGTH_SHORT).show();
             });
+            } finally {
+                hdmiAwakeBusy.set(false);
+            }
         });
     }
 
@@ -843,8 +860,7 @@ public class QuickSettingsActivity extends Activity {
         try {
             String tcp = SystemControlHal.getSysProp("service.adb.tcp.port", "");
             if ("5555".equals(tcp)) return true;
-            String ptcp = SystemControlHal.getSysProp("persist.adb.tcp.port", "");
-            if ("5555".equals(ptcp)) return true;
+            // Session-only ADB WiFi (service.adb.tcp.port resets cleanly on reboot)
             return Settings.Global.getInt(ctx.getContentResolver(), "adb_wifi_enabled", 0) != 0;
         } catch (Throwable ignored) {
             return false;
@@ -857,6 +873,7 @@ public class QuickSettingsActivity extends Activity {
         final boolean targetOn = !readCecVolumeEnabled(appCtx);
         cardCecVol.setValue(getString(R.string.qs_applying_cec_vol), WARNING);
         executor.execute(() -> {
+            try {
             boolean saved = writeInternalText(FILE_CEC_VOL_REQ, targetOn ? "on" : "off");
             long deadline = System.currentTimeMillis() + 4500L;
             boolean after = readCecVolumeEnabled(appCtx);
@@ -864,7 +881,6 @@ public class QuickSettingsActivity extends Activity {
                 sleepQuietly(300L);
                 after = readCecVolumeEnabled(appCtx);
             }
-            cecVolBusy.set(false);
             final boolean ok = saved && (after == targetOn);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
@@ -874,6 +890,9 @@ public class QuickSettingsActivity extends Activity {
                         ok ? getString(R.string.qs_toast_cec_vol, state) : getString(R.string.qs_toast_apply_err),
                         Toast.LENGTH_SHORT).show();
             });
+            } finally {
+                cecVolBusy.set(false);
+            }
         });
     }
 
@@ -883,6 +902,7 @@ public class QuickSettingsActivity extends Activity {
         final boolean targetOn = !readAdbWifiEnabled(appCtx);
         cardAdbWifi.setValue(getString(R.string.qs_applying_adb_wifi), WARNING);
         executor.execute(() -> {
+            try {
             boolean saved = writeInternalText(FILE_ADB_WIFI_REQ, targetOn ? "on" : "off");
             long deadline = System.currentTimeMillis() + 5000L;
             boolean after = readAdbWifiEnabled(appCtx);
@@ -890,7 +910,6 @@ public class QuickSettingsActivity extends Activity {
                 sleepQuietly(350L);
                 after = readAdbWifiEnabled(appCtx);
             }
-            adbWifiBusy.set(false);
             final boolean ok = saved && (after == targetOn);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
@@ -900,6 +919,9 @@ public class QuickSettingsActivity extends Activity {
                         ok ? getString(R.string.qs_toast_adb_wifi, state) : getString(R.string.qs_toast_apply_err),
                         Toast.LENGTH_SHORT).show();
             });
+            } finally {
+                adbWifiBusy.set(false);
+            }
         });
     }
 
@@ -914,8 +936,8 @@ public class QuickSettingsActivity extends Activity {
         cardGameMode.setValue(getString(targetOn ? R.string.qs_gm_enabling : R.string.qs_gm_disabling), WARNING);
 
         executor.execute(() -> {
+            try {
             if (!writeInternalText(FILE_GAME_REQ, reqVal)) {
-                gameBusy.set(false);
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     Toast.makeText(this, R.string.qs_toast_gm_err, Toast.LENGTH_LONG).show();
@@ -933,7 +955,6 @@ public class QuickSettingsActivity extends Activity {
                 }
             }
             final boolean ok = applied;
-            gameBusy.set(false);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 refreshStateAsync();
@@ -945,6 +966,9 @@ public class QuickSettingsActivity extends Activity {
                     Toast.makeText(this, R.string.qs_toast_gm_timeout, Toast.LENGTH_LONG).show();
                 }
             });
+            } finally {
+                gameBusy.set(false);
+            }
         });
     }
 
@@ -979,8 +1003,8 @@ public class QuickSettingsActivity extends Activity {
         if (!dpiBusy.compareAndSet(false, true)) return;
         cardDpi.setValue(getString(R.string.qs_applying_fmt, label), WARNING);
         executor.execute(() -> {
+            try {
             if (!writeInternalText(FILE_DPI_REQ, key)) {
-                dpiBusy.set(false);
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     Toast.makeText(this, R.string.qs_toast_dpi_save_err, Toast.LENGTH_LONG).show();
@@ -998,7 +1022,6 @@ public class QuickSettingsActivity extends Activity {
                 }
             }
             final boolean ok = consumed;
-            dpiBusy.set(false);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 refreshStateAsync();
@@ -1006,6 +1029,9 @@ public class QuickSettingsActivity extends Activity {
                         ok ? getString(R.string.qs_toast_dpi_ok, label) : getString(R.string.qs_toast_dpi_timeout),
                         Toast.LENGTH_SHORT).show();
             });
+            } finally {
+                dpiBusy.set(false);
+            }
         });
     }
 
@@ -1016,6 +1042,7 @@ public class QuickSettingsActivity extends Activity {
         }
         cardTorrServe.setValue(getString(R.string.qs_torr_checking), WARNING);
         executor.execute(() -> {
+            try {
             boolean reachable = isLocalPortOpen(8090, 350);
             if (!reachable) {
                 runOnUiThread(() -> {
@@ -1034,7 +1061,6 @@ public class QuickSettingsActivity extends Activity {
                 }
             }
             final boolean ready = reachable;
-            torrBusy.set(false);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 refreshStateAsync();
@@ -1044,6 +1070,9 @@ public class QuickSettingsActivity extends Activity {
                     launchTorrServeAppFallback();
                 }
             });
+            } finally {
+                torrBusy.set(false);
+            }
         });
     }
 
@@ -1087,10 +1116,10 @@ public class QuickSettingsActivity extends Activity {
         cardSyncTime.setValue(getString(R.string.qs_time_syncing), WARNING);
         final Context appCtx = getApplicationContext();
         executor.execute(() -> {
+            try {
             boolean ok = TimeRegionSync.syncNow(appCtx, true);
             TimeRegionSync.scheduleJobs(appCtx, !ok);
             final String summary = TimeRegionSync.getStatusSummary(appCtx);
-            timeBusy.set(false);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 refreshStateAsync();
@@ -1098,6 +1127,9 @@ public class QuickSettingsActivity extends Activity {
                         getString(ok ? R.string.qs_toast_time_ok : R.string.qs_toast_time_err, summary),
                         Toast.LENGTH_LONG).show();
             });
+            } finally {
+                timeBusy.set(false);
+            }
         });
     }
 
@@ -1283,26 +1315,33 @@ public class QuickSettingsActivity extends Activity {
     }
 
     private static String getLanIpAddress() {
+        String vpnFallback = null;
         try {
             Enumeration<NetworkInterface> ifaces = NetworkInterface.getNetworkInterfaces();
             while (ifaces != null && ifaces.hasMoreElements()) {
                 NetworkInterface nif = ifaces.nextElement();
                 if (!nif.isUp() || nif.isLoopback()) continue;
+                String name = nif.getName() != null ? nif.getName().toLowerCase(Locale.ROOT) : "";
+                boolean isTunnel = name.startsWith("tun") || name.startsWith("wg")
+                        || name.startsWith("awg") || name.startsWith("ppp") || name.startsWith("tap");
                 Enumeration<InetAddress> addrs = nif.getInetAddresses();
                 while (addrs.hasMoreElements()) {
                     InetAddress addr = addrs.nextElement();
                     if (!addr.isLoopbackAddress() && addr instanceof Inet4Address) {
-                        return addr.getHostAddress();
+                        if (!isTunnel) {
+                            return addr.getHostAddress();
+                        } else if (vpnFallback == null) {
+                            vpnFallback = addr.getHostAddress();
+                        }
                     }
                 }
             }
         } catch (Throwable ignored) {
         }
-        return null;
+        return vpnFallback;
     }
 
     private int dp(int v) {
-        return Math.round(TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()));
+        return StormHyperVelvetTheme.dp(this, v);
     }
 }

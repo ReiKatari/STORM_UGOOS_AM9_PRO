@@ -1,0 +1,52 @@
+{
+  "schema": "storm.logo_registry/1",
+  "project": "STORM UGOOS AM9 PRO",
+  "release": "2.2.30",
+  "logos": [
+    {
+      "path": "docs/images/tv_banner.png",
+      "width": 640,
+      "height": 360,
+      "mode": "RGB",
+      "bytes": 221524,
+      "sha256": "7edb250898b433aba2f0ac6a8643f4f64c0b8fd600efdb12303261158a537b3b",
+      "name": "STORM AM9 PRO Leanback Banner",
+      "source": "Nano Banana",
+      "k55_compliant": true
+    },
+    {
+      "path": "WORK/atvupdater_src/res/drawable-nodpi/tv_banner.png",
+      "width": 320,
+      "height": 180,
+      "mode": "RGB",
+      "bytes": 58396,
+      "sha256": "29c76da6172559e7aa5ad0a17be96a6fefcd69aba2a36c4e38908a14a8aadd41",
+      "name": "Android TV Leanback Banner 320x180",
+      "source": "Nano Banana",
+      "k55_compliant": true
+    },
+    {
+      "path": "docs/images/icon.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "bytes": 705861,
+      "sha256": "3367ad846c7e279cd36b95d9bf47c28ef12004b844718569ccb2196350b682a3",
+      "name": "STORM AM9 PRO Brand Icon",
+      "source": "Nano Banana",
+      "k55_compliant": true,
+      "k59_alpha_bleed_px": 0
+    },
+    {
+      "path": "WORK/build/art/bootanim_logo_plate.png",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGB",
+      "bytes": 101614,
+      "sha256": "380c727e186d7102554508b0bc0580135ad380d9b480e06c56ed4d50f9f1c18d",
+      "name": "STORM TV AM9 PRO Boot Logo Plate",
+      "source": "Nano Banana",
+      "k55_compliant": true
+    }
+  ]
+}

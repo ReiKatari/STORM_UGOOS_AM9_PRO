@@ -1,5 +1,6 @@
 package com.storm.atvupdater;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
@@ -37,6 +38,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MainActivity extends Activity {
     private static final int TAB_UPDATES = 0;
@@ -85,7 +87,7 @@ public class MainActivity extends Activity {
         t.setDaemon(true);
         return t;
     });
-    private final ExecutorService actionExecutor = Executors.newSingleThreadExecutor(r -> {
+    private static final ExecutorService ACTION_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "StormInstallAct");
         t.setDaemon(true);
         return t;
@@ -103,7 +105,7 @@ public class MainActivity extends Activity {
     private int activeTab = TAB_ALL;
     private boolean userSelectedTab = false;
     private String searchQuery = "";
-    private boolean isBusy = false;
+    private final AtomicBoolean isBusy = new AtomicBoolean(false);
     private Drawable fallbackIcon;
 
     private TextView statusText;
@@ -117,7 +119,7 @@ public class MainActivity extends Activity {
         if (adapter != null) adapter.notifyDataSetChanged();
     };
     private final Runnable busyWatchdogRunnable = () -> {
-        if (isBusy) {
+        if (isBusy.get()) {
             setBusy(false, getString(R.string.main_status_timeout));
         }
     };
@@ -178,9 +180,12 @@ public class MainActivity extends Activity {
         loadInitialCatalogAsync();
         refreshCatalogOnline();
         checkFirmwareBannerSilently();
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            try { requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, 1001); } catch (Throwable ignored) {}
+        }
         UpdateStore.scheduleJobs(this);
         TgProxyService.ensureSynced(this);
-        actionExecutor.execute(() -> ApkInstaller.cleanupStaleDownloads(getApplicationContext()));
+        ACTION_EXECUTOR.execute(() -> ApkInstaller.cleanupStaleDownloads(getApplicationContext()));
     }
 
     @Override
@@ -244,7 +249,7 @@ public class MainActivity extends Activity {
         }
         mainHandler.removeCallbacksAndMessages(null);
         catalogExecutor.shutdownNow();
-        actionExecutor.shutdownNow();
+        // ACTION_EXECUTOR is app-scoped so recreate() never aborts an active APK install
         iconExecutor.shutdownNow();
     }
 
@@ -342,7 +347,7 @@ public class MainActivity extends Activity {
         emptyView.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvProfile.font, true));
         emptyView.setGravity(Gravity.CENTER);
         emptyView.setPadding(dp(28), dp(28), dp(28), dp(28));
-        emptyView.setBackground(StormHyperVelvetTheme.makeFacetCardStatic(this, hvPalette, 9));
+        emptyView.setBackground(StormHyperVelvetTheme.makeFacetCardStatic(this, hvPalette, 8));
         emptyView.setVisibility(View.GONE);
         LinearLayout.LayoutParams evLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -415,7 +420,10 @@ public class MainActivity extends Activity {
         else if (activeTab == TAB_VIDEO) target = btnTabVideo;
         else if (activeTab == TAB_SYSTEM) target = btnTabSystem;
         else if (activeTab == TAB_TV) target = btnTabTv;
-        target.requestFocus();
+        View cur = getCurrentFocus();
+        if (cur == null || cur == listView) {
+            target.requestFocus();
+        }
     }
 
     private AlertDialog.Builder darkDialog() {
@@ -430,15 +438,14 @@ public class MainActivity extends Activity {
     }
 
     private int dp(int v) {
-        return Math.round(TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()));
+        return StormHyperVelvetTheme.dp(this, v);
     }
 
     private void setStatus(String msg) {
         runOnUiThread(() -> {
             if (isFinishing() || isDestroyed()) return;
             statusText.setText(msg);
-            if (isBusy) {
+            if (isBusy.get()) {
                 mainHandler.removeCallbacks(busyWatchdogRunnable);
                 mainHandler.postDelayed(busyWatchdogRunnable, BUSY_WATCHDOG_MS);
             }
@@ -448,7 +455,7 @@ public class MainActivity extends Activity {
     private void setBusy(boolean busy, String msg) {
         runOnUiThread(() -> {
             if (isFinishing() || isDestroyed()) return;
-            isBusy = busy;
+            isBusy.set(busy);
             mainHandler.removeCallbacks(busyWatchdogRunnable);
             if (busy) {
                 mainHandler.postDelayed(busyWatchdogRunnable, BUSY_WATCHDOG_MS);
@@ -495,7 +502,7 @@ public class MainActivity extends Activity {
     }
 
     private void refreshCatalogOnline() {
-        if (isBusy) {
+        if (isBusy.get()) {
             Toast.makeText(this, R.string.main_toast_wait_op, Toast.LENGTH_SHORT).show();
             return;
         }
@@ -702,13 +709,13 @@ public class MainActivity extends Activity {
                     Toast.LENGTH_LONG).show();
             return;
         }
-        if (isBusy) {
+        if (isBusy.get()) {
             Toast.makeText(this, R.string.main_toast_wait_install, Toast.LENGTH_SHORT).show();
             return;
         }
         if (entry.variants.isEmpty()) {
             setBusy(true, getString(R.string.main_status_fetching_links, entry.title));
-            actionExecutor.execute(() -> {
+            ACTION_EXECUTOR.execute(() -> {
                 try {
                     List<Model.ApkVariant> fetched = CatalogParser.fetchVariantsForEntry(entry);
                     runOnUiThread(() -> {
@@ -801,7 +808,7 @@ public class MainActivity extends Activity {
                 .setMessage(getString(R.string.main_dlg_sig_msg, pkg, ver))
                 .setPositiveButton(R.string.main_dlg_sig_replace, (d, w) -> {
                     setBusy(true, getString(R.string.main_status_replacing, pkg));
-                    actionExecutor.execute(() -> {
+                    ACTION_EXECUTOR.execute(() -> {
                         try {
                             ApkInstaller.uninstallAndInstallCached(
                                     MainActivity.this, cachePath, postId, pkg, mod, ver, url, this::setStatus);
@@ -830,7 +837,7 @@ public class MainActivity extends Activity {
 
     private void startInstall(Model.AppEntry entry, Model.ApkVariant variant) {
         setBusy(true, getString(R.string.main_status_preparing_install, entry.title));
-        actionExecutor.execute(() -> {
+        ACTION_EXECUTOR.execute(() -> {
             try {
                 ApkInstaller.downloadAndInstall(this, entry, variant, this::setStatus);
             } catch (Throwable e) {
@@ -844,7 +851,7 @@ public class MainActivity extends Activity {
     }
 
     private void updateAll() {
-        if (isBusy) {
+        if (isBusy.get()) {
             Toast.makeText(this, R.string.main_toast_wait_install, Toast.LENGTH_SHORT).show();
             return;
         }
@@ -857,11 +864,15 @@ public class MainActivity extends Activity {
             return;
         }
         setBusy(true, getString(R.string.main_status_batch_start, toUpdate.size()));
-        actionExecutor.execute(() -> {
+        ACTION_EXECUTOR.execute(() -> {
             int okCount = 0;
             for (int i = 0; i < toUpdate.size(); i++) {
                 Model.AppEntry item = toUpdate.get(i);
                 final int idx = i + 1;
+                mainHandler.post(() -> {
+                    mainHandler.removeCallbacks(busyWatchdogRunnable);
+                    mainHandler.postDelayed(busyWatchdogRunnable, BUSY_WATCHDOG_MS);
+                });
                 try {
                     boolean ok = ApkInstaller.downloadAndInstallAndWait(this, item, item.bestVariant,
                             msg -> setStatus("[" + idx + "/" + toUpdate.size() + "] " + msg));
@@ -884,11 +895,11 @@ public class MainActivity extends Activity {
     }
 
     private Drawable makeCardBackground() {
-        return StormHyperVelvetTheme.makeFacetCardStatic(this, hvPalette, 9);
+        return StormHyperVelvetTheme.makeFacetCardStatic(this, hvPalette, 8);
     }
 
     private GradientDrawable makePillBackground(int strokeColor) {
-        return StormHyperVelvetTheme.makePillDrawable(this, hvPalette, strokeColor, 7);
+        return StormHyperVelvetTheme.makePillDrawable(this, hvPalette, strokeColor, 6);
     }
 
     private class AppAdapter extends BaseAdapter {
@@ -922,7 +933,7 @@ public class MainActivity extends Activity {
                 ivIcon = new ImageView(MainActivity.this);
                 ivIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(40), dp(40));
-                ilp.rightMargin = dp(14);
+                ilp.setMarginEnd(dp(14));
                 row.addView(ivIcon, ilp);
 
                 LinearLayout left = new LinearLayout(MainActivity.this);
@@ -945,7 +956,7 @@ public class MainActivity extends Activity {
                 left.addView(tvSub);
 
                 LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-                llp.rightMargin = dp(12);
+                llp.setMarginEnd(dp(12));
                 row.addView(left, llp);
 
                 tvBadge = new TextView(MainActivity.this);

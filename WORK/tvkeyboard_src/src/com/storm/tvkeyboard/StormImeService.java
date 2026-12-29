@@ -5,6 +5,7 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.ComponentCallbacks2;
+import android.database.ContentObserver;
 import android.database.Cursor;
 import android.net.Uri;
 import android.content.pm.PackageManager;
@@ -37,12 +38,17 @@ import android.widget.TextView;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.Locale;
 
 public class StormImeService extends InputMethodService {
     private static final int MODE_RU = 0;
     private static final int MODE_EN = 1;
     private static final int MODE_SYM = 2;
+    private static final int KEY_STYLE_NORMAL = 0;
+    private static final int KEY_STYLE_ACTION = 1;
+    private static final int KEY_STYLE_ACCENT = 2;
 
     private static final int SHIFT_LOWER = 0;
     private static final int SHIFT_ONCE = 1;
@@ -65,28 +71,74 @@ public class StormImeService extends InputMethodService {
     private int COLOR_SUCCESS = Color.parseColor("#34D399");
     private int COLOR_WARNING = Color.parseColor("#FBBF24");
 
-    private boolean syncEcosystemTheme() {
-        String themeKey = StormHyperVelvetTheme.DEFAULT_THEME_KEY;
-        String accentHex = StormHyperVelvetTheme.DEFAULT_ACCENT_HEX;
-        String fontName = StormHyperVelvetTheme.DEFAULT_FONT;
-        Cursor c = null;
+    private final ExecutorService profileExecutor = Executors.newSingleThreadExecutor(r -> {
+        Thread th = new Thread(r, "StormImeProfile");
+        th.setDaemon(true);
+        return th;
+    });
+    private volatile String cachedThemeKey = StormHyperVelvetTheme.DEFAULT_THEME_KEY;
+    private volatile String cachedAccentHex = StormHyperVelvetTheme.DEFAULT_ACCENT_HEX;
+    private volatile String cachedFontName = StormHyperVelvetTheme.DEFAULT_FONT;
+    private volatile long cachedAppearanceRev = -1L;
+    private ContentObserver profileObserver = null;
+
+    private void registerProfileObserver() {
+        if (profileObserver != null) return;
+        profileObserver = new ContentObserver(handler) {
+            @Override
+            public void onChange(boolean selfChange) {
+                refreshEcosystemProfileAsync();
+            }
+        };
         try {
-            c = getContentResolver().query(PROFILE_PROVIDER_URI, null, null, null, null);
-            if (c != null && c.moveToFirst()) {
-                int iT = c.getColumnIndex("theme");
-                int iA = c.getColumnIndex("accent");
-                int iF = c.getColumnIndex("font");
-                if (iT >= 0 && c.getString(iT) != null) themeKey = c.getString(iT);
-                if (iA >= 0 && c.getString(iA) != null) accentHex = c.getString(iA);
-                if (iF >= 0 && c.getString(iF) != null) fontName = c.getString(iF);
-            }
+            getContentResolver().registerContentObserver(PROFILE_PROVIDER_URI, false, profileObserver);
         } catch (Throwable ignored) {
-        } finally {
-            if (c != null) {
-                try { c.close(); } catch (Throwable ignored) {}
-            }
         }
-        String sig = themeKey + "|" + accentHex + "|" + fontName;
+        refreshEcosystemProfileAsync();
+    }
+
+    private void refreshEcosystemProfileAsync() {
+        profileExecutor.execute(() -> {
+            String themeKey = cachedThemeKey;
+            String accentHex = cachedAccentHex;
+            String fontName = cachedFontName;
+            long rev = cachedAppearanceRev;
+            Cursor c = null;
+            try {
+                c = getContentResolver().query(PROFILE_PROVIDER_URI, null, null, null, null);
+                if (c != null && c.moveToFirst()) {
+                    int iT = c.getColumnIndex("theme");
+                    int iA = c.getColumnIndex("accent");
+                    int iF = c.getColumnIndex("font");
+                    int iR = c.getColumnIndex("appearance_rev");
+                    if (iT >= 0 && c.getString(iT) != null) themeKey = c.getString(iT);
+                    if (iA >= 0 && c.getString(iA) != null) accentHex = c.getString(iA);
+                    if (iF >= 0 && c.getString(iF) != null) fontName = c.getString(iF);
+                    if (iR >= 0) rev = c.getLong(iR);
+                }
+            } catch (Throwable ignored) {
+            } finally {
+                if (c != null) {
+                    try { c.close(); } catch (Throwable ignored) {}
+                }
+            }
+            cachedThemeKey = StormHyperVelvetTheme.migrateThemeKey(themeKey);
+            cachedAccentHex = accentHex;
+            cachedFontName = fontName;
+            cachedAppearanceRev = rev;
+            handler.post(() -> {
+                if (applyCachedEcosystemTheme() && keysContainer != null && sInputViewVisible) {
+                    rebuildKeyboard(true);
+                }
+            });
+        });
+    }
+
+    private boolean applyCachedEcosystemTheme() {
+        String themeKey = cachedThemeKey;
+        String accentHex = cachedAccentHex;
+        String fontName = cachedFontName;
+        String sig = themeKey + "|" + accentHex + "|" + fontName + "|" + cachedAppearanceRev;
         boolean changed = !sig.equals(hvAppliedSig);
         hvAppliedSig = sig;
         hvPalette = StormHyperVelvetTheme.getTheme(themeKey);
@@ -102,7 +154,16 @@ public class StormImeService extends InputMethodService {
         if (rootView != null) {
             rootView.setBackgroundColor(COLOR_BG);
         }
+        if (statusView != null) {
+            statusView.setTextColor(COLOR_TEXT_PRIMARY);
+            statusView.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvFont, true));
+        }
         return changed;
+    }
+
+    private boolean syncEcosystemTheme() {
+        refreshEcosystemProfileAsync();
+        return applyCachedEcosystemTheme();
     }
 
     private String[] getQuickRowTokens() {
@@ -213,7 +274,8 @@ public class StormImeService extends InputMethodService {
     @Override
     public View onCreateInputView() {
         sActiveInstance = new WeakReference<>(this);
-        syncEcosystemTheme();
+        registerProfileObserver();
+        applyCachedEcosystemTheme();
         rootView = new LinearLayout(this);
         rootView.setOrientation(LinearLayout.VERTICAL);
         rootView.setBackgroundColor(COLOR_BG);
@@ -370,6 +432,11 @@ public class StormImeService extends InputMethodService {
 
     @Override
     public void onDestroy() {
+        if (profileObserver != null) {
+            try { getContentResolver().unregisterContentObserver(profileObserver); } catch (Throwable ignored) {}
+            profileObserver = null;
+        }
+        profileExecutor.shutdownNow();
         sInputViewVisible = false;
         sActiveInstance = new WeakReference<>(null);
         handler.removeCallbacksAndMessages(null);
@@ -559,7 +626,7 @@ public class StormImeService extends InputMethodService {
         String[] quickRow = getQuickRowTokens();
         for (int i = 0; i < quickRow.length; i++) {
             final String token = quickRow[i];
-            Button b = makeKeyButton(token, R.drawable.key_action_bg, 1.0f, "Q_" + i, dp(32), 14, true);
+            Button b = makeKeyButton(token, KEY_STYLE_ACTION, 1.0f, "Q_" + i, dp(32), 14, true);
             b.setTextColor(COLOR_TEXT_QUICK);
             b.setOnClickListener(v -> {
                 syncCursorToView(v);
@@ -579,7 +646,7 @@ public class StormImeService extends InputMethodService {
             boolean isBksp = "⌫".equals(raw);
             String shown = (areLetters && shiftState != SHIFT_LOWER) ? applyCase(raw) : raw;
             boolean multiChar = raw.length() > 1 && !isBksp;
-            Button b = makeKeyButton(shown, isBksp ? R.drawable.key_action_bg : R.drawable.key_bg,
+            Button b = makeKeyButton(shown, isBksp ? KEY_STYLE_ACTION : KEY_STYLE_NORMAL,
                     isBksp ? 1.5f : 1.0f, isDigitRow ? ("D_" + i) : ("K_" + raw), dp(40), 17, multiChar);
             if (areLetters) {
                 b.setTag("L_" + labels.length + "_" + i);
@@ -634,7 +701,7 @@ public class StormImeService extends InputMethodService {
         LinearLayout row = makeRowLayout(0, dp(2));
         List<Button> btns = new ArrayList<>();
 
-        btnShift = makeKeyButton("⇧ abc", R.drawable.key_action_bg, 1.3f, "ACTION_SHIFT", dp(42), 15, true);
+        btnShift = makeKeyButton("⇧ abc", KEY_STYLE_ACTION, 1.3f, "ACTION_SHIFT", dp(42), 15, true);
         btnShift.setContentDescription(getString(R.string.kbd_desc_shift));
         btnShift.setOnClickListener(v -> {
             syncCursorToView(v);
@@ -643,7 +710,7 @@ public class StormImeService extends InputMethodService {
         row.addView(btnShift);
         btns.add(btnShift);
 
-        btnSym = makeKeyButton("123", R.drawable.key_action_bg, 1.1f, "ACTION_SYM", dp(42), 15, true);
+        btnSym = makeKeyButton("123", KEY_STYLE_ACTION, 1.1f, "ACTION_SYM", dp(42), 15, true);
         btnSym.setContentDescription(getString(R.string.kbd_desc_sym));
         btnSym.setOnClickListener(v -> {
             syncCursorToView(v);
@@ -652,7 +719,7 @@ public class StormImeService extends InputMethodService {
         row.addView(btnSym);
         btns.add(btnSym);
 
-        btnLang = makeKeyButton("RU", R.drawable.key_action_bg, 1.0f, "ACTION_LANG", dp(42), 15, true);
+        btnLang = makeKeyButton("RU", KEY_STYLE_ACTION, 1.0f, "ACTION_LANG", dp(42), 15, true);
         btnLang.setContentDescription(getString(R.string.kbd_desc_lang));
         btnLang.setOnClickListener(v -> {
             syncCursorToView(v);
@@ -661,7 +728,7 @@ public class StormImeService extends InputMethodService {
         row.addView(btnLang);
         btns.add(btnLang);
 
-        btnVoice = makeKeyButton("", R.drawable.key_action_bg, 0.95f, "ACTION_VOICE", dp(42), 15, false);
+        btnVoice = makeKeyButton("", KEY_STYLE_ACTION, 0.95f, "ACTION_VOICE", dp(42), 15, false);
         btnVoice.setContentDescription(getString(R.string.kbd_voice_desc));
         configureVoiceButtonIcon();
         btnVoice.setOnClickListener(v -> {
@@ -671,7 +738,7 @@ public class StormImeService extends InputMethodService {
         row.addView(btnVoice);
         btns.add(btnVoice);
 
-        Button btnSpace = makeKeyButton(getString(R.string.kbd_space), R.drawable.key_bg, 2.5f, "ACTION_SPACE", dp(42), 15, true);
+        Button btnSpace = makeKeyButton(getString(R.string.kbd_space), KEY_STYLE_NORMAL, 2.5f, "ACTION_SPACE", dp(42), 15, true);
         btnSpace.setOnClickListener(v -> {
             syncCursorToView(v);
             commitToken(" ");
@@ -683,7 +750,7 @@ public class StormImeService extends InputMethodService {
         row.addView(btnSpace);
         btns.add(btnSpace);
 
-        Button btnLeft = makeKeyButton("←", R.drawable.key_action_bg, 0.85f, "ACTION_LEFT", dp(42), 17, false);
+        Button btnLeft = makeKeyButton("←", KEY_STYLE_ACTION, 0.85f, "ACTION_LEFT", dp(42), 17, false);
         btnLeft.setContentDescription(getString(R.string.kbd_desc_left));
         btnLeft.setOnClickListener(v -> {
             syncCursorToView(v);
@@ -692,7 +759,7 @@ public class StormImeService extends InputMethodService {
         row.addView(btnLeft);
         btns.add(btnLeft);
 
-        Button btnRight = makeKeyButton("→", R.drawable.key_action_bg, 0.85f, "ACTION_RIGHT", dp(42), 17, false);
+        Button btnRight = makeKeyButton("→", KEY_STYLE_ACTION, 0.85f, "ACTION_RIGHT", dp(42), 17, false);
         btnRight.setContentDescription(getString(R.string.kbd_desc_right));
         btnRight.setOnClickListener(v -> {
             syncCursorToView(v);
@@ -701,7 +768,7 @@ public class StormImeService extends InputMethodService {
         row.addView(btnRight);
         btns.add(btnRight);
 
-        Button btnClear = makeKeyButton(getString(R.string.kbd_clear), R.drawable.key_action_bg, 1.4f, "ACTION_CLEAR", dp(42), 15, true);
+        Button btnClear = makeKeyButton(getString(R.string.kbd_clear), KEY_STYLE_ACTION, 1.4f, "ACTION_CLEAR", dp(42), 15, true);
         btnClear.setOnClickListener(v -> {
             syncCursorToView(v);
             clearAllText();
@@ -709,7 +776,7 @@ public class StormImeService extends InputMethodService {
         row.addView(btnClear);
         btns.add(btnClear);
 
-        btnSubmit = makeKeyButton("✓ " + getString(R.string.kbd_action_enter), R.drawable.key_accent_bg, 1.75f, "ACTION_SUBMIT", dp(42), 15, true);
+        btnSubmit = makeKeyButton("✓ " + getString(R.string.kbd_action_enter), KEY_STYLE_ACCENT, 1.75f, "ACTION_SUBMIT", dp(42), 15, true);
         btnSubmit.setOnClickListener(v -> {
             syncCursorToView(v);
             performSubmit();
@@ -760,13 +827,13 @@ public class StormImeService extends InputMethodService {
         b.setIncludeFontPadding(false);
         b.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvFont, true));
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSp);
-        if (bgRes == R.drawable.key_accent_bg) {
+        if (bgRes == KEY_STYLE_ACCENT) {
             b.setTextColor(StormHyperVelvetTheme.BTN_FG_WHITE);
             b.setBackground(StormHyperVelvetTheme.makeJewelButtonDrawable(
-                    this, hvPalette, hvAccent.btnTop, hvAccent.btnBot, 7));
+                    this, hvPalette, hvAccent.btnTop, hvAccent.btnBot, 6));
         } else {
             b.setTextColor(COLOR_TEXT_PRIMARY);
-            b.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, hvPalette, hvAccent, 7));
+            b.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, hvPalette, hvAccent, 6));
         }
         if (text != null && !text.isEmpty()) {
             b.setContentDescription(text);

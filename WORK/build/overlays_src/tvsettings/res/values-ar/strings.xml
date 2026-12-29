@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storm_ai_color_title">تصحيح الألوان بالذكاء الاصطناعي (AI-Color)</string>
+    <string name="storm_ai_color_summary">إعدادات تصحيح الألوان عبر معالج NPU</string>
+</resources>

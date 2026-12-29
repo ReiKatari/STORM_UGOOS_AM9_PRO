@@ -1,0 +1,119 @@
+{
+  "schema": "storm.asset_routing_manifest/1",
+  "project": "STORM UGOOS AM9 PRO",
+  "release": "2.2.30",
+  "design_system": "STORM HYPERION 2026 (3.0.0)",
+  "procedural_pil_ttf_logos_allowed": false,
+  "assets": [
+    {
+      "path": "WORK/build/art/tv_banner_master.png",
+      "width": 1344,
+      "height": 756,
+      "mode": "RGB",
+      "bytes": 827649,
+      "sha256": "40037b5323d6337de61765893357e215b0f526a3285eeef06a184dcc2690b68b",
+      "id": "tv_banner_master",
+      "pipeline": "image-generator (Nano Banana)",
+      "author_role": "am9pro-master-logo-emblem-nanobanana-artist"
+    },
+    {
+      "path": "docs/images/tv_banner.png",
+      "width": 640,
+      "height": 360,
+      "mode": "RGB",
+      "bytes": 221524,
+      "sha256": "7edb250898b433aba2f0ac6a8643f4f64c0b8fd600efdb12303261158a537b3b",
+      "id": "tv_banner_docs",
+      "pipeline": "Nano Banana master LANCZOS 640x360",
+      "author_role": "am9pro-master-logo-emblem-nanobanana-artist"
+    },
+    {
+      "path": "WORK/atvupdater_src/res/drawable-nodpi/tv_banner.png",
+      "width": 320,
+      "height": 180,
+      "mode": "RGB",
+      "bytes": 58396,
+      "sha256": "29c76da6172559e7aa5ad0a17be96a6fefcd69aba2a36c4e38908a14a8aadd41",
+      "id": "tv_banner_android",
+      "pipeline": "Nano Banana master LANCZOS 320x180",
+      "author_role": "am9pro-master-logo-emblem-nanobanana-artist"
+    },
+    {
+      "path": "WORK/build/art/icon_master.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "bytes": 705861,
+      "sha256": "3367ad846c7e279cd36b95d9bf47c28ef12004b844718569ccb2196350b682a3",
+      "id": "brand_icon_master",
+      "pipeline": "Nano Banana emblem squircle RGBA K59=0",
+      "author_role": "am9pro-master-logo-emblem-nanobanana-artist"
+    },
+    {
+      "path": "docs/images/icon.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "bytes": 705861,
+      "sha256": "3367ad846c7e279cd36b95d9bf47c28ef12004b844718569ccb2196350b682a3",
+      "id": "brand_icon_docs",
+      "pipeline": "Nano Banana emblem 1024x1024 RGBA K59=0",
+      "author_role": "am9pro-master-logo-emblem-nanobanana-artist"
+    },
+    {
+      "path": "WORK/build/art/bootanim_logo_plate.png",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGB",
+      "bytes": 101614,
+      "sha256": "380c727e186d7102554508b0bc0580135ad380d9b480e06c56ed4d50f9f1c18d",
+      "id": "bootanim_plate",
+      "pipeline": "image-generator (Nano Banana) OLED #000000 1280x720",
+      "author_role": "am9pro-master-logo-emblem-nanobanana-artist"
+    },
+    {
+      "path": "docs/images/bootanimation.png",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGB",
+      "bytes": 241473,
+      "sha256": "1a63466480d0f518d33e93015dcd07676b3c60f413744cdcb26d3c46ffd5303e",
+      "id": "bootanim_preview",
+      "pipeline": "Nano Banana master plate animated loop frame",
+      "author_role": "am9pro-master-logo-emblem-nanobanana-artist"
+    },
+    {
+      "path": "WORK/build/art/default_wallpaper_master.png",
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGB",
+      "bytes": 645274,
+      "sha256": "3c7ccb2e3b1c68ff5342e5be6e63bb75f2321eeb341a59c778cb9d3919f15b71",
+      "id": "wallpaper_master",
+      "pipeline": "STORM HYPERION 2026 Liquid Glass architectural 1920x1080",
+      "author_role": "am9pro-master-surface-ui-pbr-texture-artist"
+    },
+    {
+      "path": "docs/images/quick_settings.png",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGB",
+      "bytes": 149734,
+      "sha256": "e694f1cd96f26560387bcd2b51505ed856daff034eb3717b95c50bf2a0a73ebb",
+      "id": "ui_preview_quick_settings",
+      "pipeline": "Headless Chromium STORM HYPERION 2026 TV UI capture",
+      "author_role": "am9pro-product-ux-ui-xr-designer"
+    },
+    {
+      "path": "docs/images/keyboard_updater.png",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGB",
+      "bytes": 142119,
+      "sha256": "23604ca46ea61e376e6245ca569607d5e7e5b53beeea649a9cd9f7c35f0b9595",
+      "id": "ui_preview_keyboard_updater",
+      "pipeline": "Headless Chromium STORM HYPERION 2026 TV UI capture",
+      "author_role": "am9pro-product-ux-ui-xr-designer"
+    }
+  ]
+}
