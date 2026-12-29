@@ -5,6 +5,7 @@ on post-fs-data
     exec_start storm_proj_backup
 
 on property:sys.boot_completed=1
+    setprop vendor.ota.allow_merge 1
     start storm_tune
     start storm_zapret
 

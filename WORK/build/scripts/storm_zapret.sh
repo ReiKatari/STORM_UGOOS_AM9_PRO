@@ -719,7 +719,7 @@ handle_ota_request() {
     O_VAL=$(read_req_file "$OTA_REQ_FILE") || return 0
     rm -f "$OTA_REQ_FILE" 2>/dev/null
     case "$O_VAL" in
-        apply|apply_local|scan_local|cancel|reboot|reboot_update|reboot_recovery|status)
+        apply|apply_local|scan_local|cancel|reboot|reboot_update|reboot_recovery|status|diag)
             if [ -f /dev/storm_ota_boot.err ] && [ ! -L /dev/storm_ota_boot.err ]; then
                 ERR_SZ=$(/system/bin/stat -c %s /dev/storm_ota_boot.err 2>/dev/null || echo 0)
                 case "$ERR_SZ" in *[!0-9]*|"") ERR_SZ=0 ;; esac

@@ -2,7 +2,7 @@
 [ -r /product/etc/storm_common.sh ] && . /product/etc/storm_common.sh
 # Root helper for STORM Virtual A/B firmware OTA via Android 14 update_engine_client (Build __STORM_BUILD_NUM__).
 # Invoked asynchronously by storm_zapret.sh (seclabel u:r:su:s0):
-#   storm_ota.sh apply | apply_local | scan_local | cancel | reboot | reboot_update | reboot_recovery | status
+#   storm_ota.sh apply | apply_local | scan_local | cancel | reboot | reboot_update | reboot_recovery | status | diag
 
 APP_DIR=/data/user/0/com.storm.atvupdater
 [ -d "$APP_DIR" ] || APP_DIR=/data/data/com.storm.atvupdater
@@ -12,6 +12,7 @@ HDR_FILE=$CTL_DIR/ota_headers.txt
 LOCAL_SRC_FILE=$CTL_DIR/ota_local_src
 LOCAL_SCAN_FILE=$CTL_DIR/ota_local_scan.json
 STATUS_FILE=$CTL_DIR/ota_status.json
+SYS_DIAG_FILE=$CTL_DIR/ota_sys_diag.txt
 DEBUG_LOG=$CTL_DIR/ota_debug.log
 OTA_BIN=/data/ota_package/storm_ota.bin
 LOCK_DIR=/dev/storm_ota.lock
@@ -399,6 +400,52 @@ finish_cancelled() {
     exit 0
 }
 
+dump_slot_diag() {
+    ensure_ctl_dir || return 0
+    CUR_SFX=$(/system/bin/getprop ro.boot.slot_suffix 2>/dev/null | tr -d '\r\n ')
+    WR_BOOT=$(/system/bin/getprop ubootenv.var.write_boot 2>/dev/null | tr -d '\r\n ')
+    ALLOW_MRG=$(/system/bin/getprop vendor.ota.allow_merge 2>/dev/null | tr -d '\r\n ')
+    B_CUR="n/a"
+    B_ACT="n/a"
+    B_B0="n/a"
+    B_B1="n/a"
+    B_S0="n/a"
+    B_S1="n/a"
+    B_MRG="n/a"
+    if [ -x /system/bin/bootctl ]; then
+        B_CUR=$(/system/bin/bootctl get-current-slot 2>/dev/null | tr -d '\r\n ')
+        [ -n "$B_CUR" ] || B_CUR="err"
+        B_ACT=$(/system/bin/bootctl get-active-boot-slot 2>/dev/null | tr -d '\r\n ')
+        [ -n "$B_ACT" ] || B_ACT="err"
+        if /system/bin/bootctl is-slot-bootable 0 >/dev/null 2>&1; then B_B0="yes"; else B_B0="no"; fi
+        if /system/bin/bootctl is-slot-bootable 1 >/dev/null 2>&1; then B_B1="yes"; else B_B1="no"; fi
+        if /system/bin/bootctl is-slot-marked-successful 0 >/dev/null 2>&1; then B_S0="yes"; else B_S0="no"; fi
+        if /system/bin/bootctl is-slot-marked-successful 1 >/dev/null 2>&1; then B_S1="yes"; else B_S1="no"; fi
+        B_MRG=$(/system/bin/bootctl get-snapshot-merge-status 2>/dev/null | tr -d '\r\n ')
+        [ -n "$B_MRG" ] || B_MRG="err"
+    fi
+    DTMP="${SYS_DIAG_FILE}.tmp.$$"
+    [ ! -L "$DTMP" ] || rm -f "$DTMP" 2>/dev/null
+    {
+        printf 'slot_suffix=%s\n' "${CUR_SFX:-none}"
+        printf 'bootctl_current=%s active=%s\n' "$B_CUR" "$B_ACT"
+        printf 'slot_0(_a): bootable=%s successful=%s\n' "$B_B0" "$B_S0"
+        printf 'slot_1(_b): bootable=%s successful=%s\n' "$B_B1" "$B_S1"
+        printf 'snapshot_merge=%s\n' "$B_MRG"
+        printf 'ubootenv.var.write_boot=%s\n' "${WR_BOOT:-unset}"
+        printf 'vendor.ota.allow_merge=%s\n' "${ALLOW_MRG:-unset}"
+        UE_LOG=$(ls -1t /data/misc/update_engine_log/update_engine.*.log 2>/dev/null | head -n 1)
+        if [ -n "$UE_LOG" ] && is_regular_nolink "$UE_LOG"; then
+            printf '--- %s (tail) ---\n' "$UE_LOG"
+            tail -c 8192 "$UE_LOG" 2>/dev/null | tail -n 12 2>/dev/null || true
+        fi
+    } > "$DTMP" 2>/dev/null || return 0
+    fix_ctl_file_perms "$DTMP"
+    [ ! -L "$SYS_DIAG_FILE" ] || rm -f "$SYS_DIAG_FILE" 2>/dev/null
+    mv -f "$DTMP" "$SYS_DIAG_FILE" 2>/dev/null
+    log_ota "slot_diag: sfx=${CUR_SFX:-none} cur=$B_CUR act=$B_ACT b0=$B_B0/$B_S0 b1=$B_B1/$B_S1 merge=$B_MRG write_boot=${WR_BOOT:-unset} allow_merge=${ALLOW_MRG:-unset}"
+}
+
 CMD="$1"
 case "$CMD" in
     status)
@@ -411,6 +458,10 @@ case "$CMD" in
         else
             write_status "idle" "UPDATE_STATUS_IDLE" "0" ""
         fi
+        exit 0
+        ;;
+    diag)
+        dump_slot_diag
         exit 0
         ;;
     scan_local)
@@ -739,6 +790,7 @@ fi
 
 [ ! -L "$RC_FILE" ] || rm -f "$RC_FILE" 2>/dev/null
 echo "0|unknown" > "$RC_FILE"
+dump_slot_diag
 write_status "applying" "STARTING" "3" ""
 log_ota "invoking update_engine_client --update size=$SZ"
 
@@ -886,10 +938,23 @@ if is_regular_nolink "$RC_FILE"; then
 fi
 if [ "$STATUS_OK" = "1" ]; then
     cleanup_all_stage
+    dump_slot_diag
+    if [ -x /system/bin/bootctl ]; then
+        CUR_N=$(/system/bin/bootctl get-current-slot 2>/dev/null | tr -d '\r\n ')
+        ACT_N=$(/system/bin/bootctl get-active-boot-slot 2>/dev/null | tr -d '\r\n ')
+        case "$CUR_N:$ACT_N" in
+            0:0|1:1)
+                log_ota "OTA slot switch verification failed: cur=$CUR_N act=$ACT_N"
+                write_status "error" "SLOT_NOT_SWITCHED" "0" "update_engine reported success but active boot slot stayed at slot $ACT_N"
+                exit 1
+                ;;
+        esac
+    fi
     log_ota "OTA apply succeeded, ready to reboot"
     write_status "ready_reboot" "UPDATED_NEED_REBOOT" "100" ""
     exit 0
 else
+    dump_slot_diag
     [ -n "$ERR_MSG" ] || ERR_MSG="update_engine finished without success code"
     log_ota "OTA apply failed: $ERR_MSG"
     write_status "error" "UPDATE_FAILED" "0" "$ERR_MSG"

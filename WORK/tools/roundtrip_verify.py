@@ -438,6 +438,10 @@ def main():
                     "IFS='|' read -r STATUS_OK ERR_MSG",
                     "reboot_update",
                     "reboot_recovery",
+                    "dump_slot_diag",
+                    "get-active-boot-slot",
+                    "SLOT_NOT_SWITCHED",
+                    "ota_sys_diag.txt",
                 ):
                     if req not in ota:
                         raise RuntimeError(f"Missing in storm_ota.sh: {req!r}")
@@ -451,10 +455,11 @@ def main():
                 rc = (ext / "etc/init/storm_defaults.rc").read_text(encoding="utf-8")
                 if (
                     "start storm_zapret" not in rc
+                    or "setprop vendor.ota.allow_merge 1" not in rc
                     or f"sys.boot_completed=1 && property:persist.storm.run_aot=1 && property:persist.storm.setup_ver={cfg.BUILD_NUM}" not in rc
                     or f".storm_pq_{cfg.PQ_EPOCH}" not in rc
                 ):
-                    raise RuntimeError("storm_defaults.rc missing zapret, boot+setup-gated AOT trigger, or PQ epoch")
+                    raise RuntimeError("storm_defaults.rc missing zapret, vendor.ota.allow_merge=1, boot+setup-gated AOT trigger, or PQ epoch")
 
                 zp = (ext / "bin/storm_zapret.sh").read_text(encoding="utf-8")
                 for req in (
@@ -483,6 +488,7 @@ def main():
                     "handle_cec_vol_request",
                     "handle_adb_wifi_request",
                     "handle_ota_request",
+                    "reboot_update|reboot_recovery|status|diag",
                     "PREROUTING",
                 ):
                     if req not in zp:

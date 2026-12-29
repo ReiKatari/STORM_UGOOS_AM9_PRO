@@ -9,10 +9,12 @@ Subcommands:
   init-cert  Generate WORK/keys/storm_ota.pem + storm_ota.x509.pem (if missing) and build
              deterministic WORK/build/otacerts.zip containing strictly storm_ota.x509.pem
              (AOSP testkey is explicitly excluded for fail-closed OTA trust).
-  build      Build signed Virtual A/B payload for all 13 safe A/B partitions (excluding bootloader),
-             run full cryptographic + XZ-CRC32 + 13/13 partition SHA-256 self-verification,
-             split into <=350 MiB parts under WORK/output/release_<ver>/, write
-             payload_properties.txt and docs/ota_manifest.json, and post-validate the manifest.
+  build      Build signed Virtual A/B payload for all 14 stock A/B partitions (including
+             cryptographically verified stock-immutable bootloader so bootloader_b is populated
+             for Amlogic GPT write_boot=1 slot switching), run full cryptographic + XZ-CRC32 +
+             14/14 partition SHA-256 self-verification, split into <=350 MiB parts under
+             WORK/output/release_<ver>/, write payload_properties.txt and docs/ota_manifest.json,
+             and post-validate the manifest.
 """
 
 from __future__ import annotations
@@ -49,14 +51,25 @@ OP_REPLACE = 0
 OP_ZERO = 6
 OP_REPLACE_XZ = 8
 
-# Strictly 13 safe A/B partitions (NO bootloader for unbrickable safety)
+# All 14 stock A/B partitions matching product_a/etc/build.prop ro.product.ab_ota_partitions.
+# Stock physical partitions (including bootloader) are cryptographically locked by SHA-256 below.
 PHYSICAL_PARTS = (
     ("boot", "unpacked/img_parts/boot_a.PARTITION"),
+    ("bootloader", "unpacked/img_parts/bootloader_a.PARTITION"),
     ("init_boot", "unpacked/img_parts/init_boot_a.PARTITION"),
     ("vendor_boot", "unpacked/img_parts/vendor_boot_a.PARTITION"),
     ("dtbo", "unpacked/img_parts/dtbo_a.PARTITION"),
     ("odm_ext", "build/odm_ext_a.PARTITION"),
 )
+STOCK_IMMUTABLE_PART_SHA256 = {
+    "boot": "9901d5bff7ff3c991d27b850dd8fca0ef77e99eb0f6e9819e618bebeb7d91394",
+    "bootloader": "69bf1059c2aa1005dbc3731f7ab737b2cb97e3a683fc5a9927bd7c0e645bd5cf",
+    "dtbo": "1a36ae9c58f758f7c0008c9f5e3954c9a3bb7d5748c3760258bf16b4fe161f44",
+    "init_boot": "fe66609073286483b1fe27efe41cc7d072fa9a68ce35f1109ab667de67a302d1",
+    "vendor_boot": "612a53b6de3c1cc75653c22893a49f8b6987ccf1f226cb8a0fb0b7a1ae9709d2",
+}
+EXPECTED_BOOTLOADER_SIZE = 4097024
+EXPECTED_BOOTLOADER_GPT_OFF = 0x3E0000
 DYNAMIC_PARTS = (
     ("system", "build/erofs/system_a.img"),
     ("vendor", "build/erofs/vendor_a.img"),
@@ -68,6 +81,41 @@ DYNAMIC_PARTS = (
     ("vendor_dlkm", "unpacked/super_raw/parts/vendor_dlkm_a.img"),
 )
 DYNAMIC_NAMES = tuple(name for name, _ in DYNAMIC_PARTS)
+EXPECTED_14_PARTS = frozenset(name for name, _ in (PHYSICAL_PARTS + DYNAMIC_PARTS))
+
+
+def validate_stock_physical_source(pname: str, src_path: Path) -> None:
+    """Fail-closed SHA-256 and structural validation for immutable stock physical partitions."""
+    expected_sha = STOCK_IMMUTABLE_PART_SHA256.get(pname)
+    if expected_sha is None:
+        return
+    if not src_path.is_file():
+        raise FileNotFoundError(f"Missing immutable stock partition for {pname}: {src_path}")
+    h = hashlib.sha256()
+    with src_path.open("rb") as f:
+        while chunk := f.read(4 * 1024 * 1024):
+            h.update(chunk)
+    actual_sha = h.hexdigest().lower()
+    if actual_sha != expected_sha.lower():
+        raise RuntimeError(
+            f"STOCK IMMUTABILITY VIOLATION for {pname}: sha256 {actual_sha} != {expected_sha}"
+        )
+    if pname == "bootloader":
+        sz = src_path.stat().st_size
+        if sz != EXPECTED_BOOTLOADER_SIZE:
+            raise RuntimeError(
+                f"bootloader size mismatch: {sz} != {EXPECTED_BOOTLOADER_SIZE}"
+            )
+        with src_path.open("rb") as f:
+            head4 = f.read(4)
+            f.seek(EXPECTED_BOOTLOADER_GPT_OFF)
+            efi_sig = f.read(8)
+        if head4 != b"@ML ":
+            raise RuntimeError(f"Unexpected bootloader magic: {head4!r} (expected b'@ML ')")
+        if efi_sig != b"EFI PART":
+            raise RuntimeError(
+                f"Missing embedded GPT signature in bootloader at 0x{EXPECTED_BOOTLOADER_GPT_OFF:x}: {efi_sig!r}"
+            )
 
 
 # ---------------------------------------------------------------- protobuf wire helpers
@@ -436,7 +484,7 @@ def verify_payload(
 
         assert blk_sz == 4096, f"block_size={blk_sz}"
         assert minor_ver == 0, f"minor_version={minor_ver}"
-        assert len(raw_parts) == 13, f"expected 13 partitions, got {len(raw_parts)}"
+        assert len(raw_parts) == 14, f"expected 14 partitions, got {len(raw_parts)}"
         assert sigs_sz == meta_sig_len, f"sig size mismatch {sigs_sz} != {meta_sig_len}"
         assert dpm_bytes is not None, "Missing DynamicPartitionMetadata"
 
@@ -480,7 +528,7 @@ def verify_payload(
         ps_sig = dict((fn, val) for fn, _, val in ps_inner)[2]
         openssl_verify_digest_cert(payload_hash_calc, ps_sig, storm_cert)
 
-        # Verify EVERY operation & reconstruct ALL 13 partitions in streaming fashion
+        # Verify EVERY operation & reconstruct ALL 14 partitions in streaming fashion
         seen_names = set()
         for pu_bytes in raw_parts:
             pu_fields = _parse_proto(pu_bytes)
@@ -494,7 +542,6 @@ def verify_payload(
                     npi_bytes = val
                 elif fn == 8:
                     op_list.append(val)
-            assert pname != "bootloader", "bootloader MUST NOT be included in OTA!"
             seen_names.add(pname)
             npi = {fn: val for fn, _, val in _parse_proto(npi_bytes)}
             exp_sz, exp_sha = expected_sources[pname]
@@ -549,7 +596,7 @@ def verify_payload(
             if cursor_blk * BLOCK_SIZE != exp_sz:
                 raise RuntimeError(f"{pname}: reconstructed size mismatch!")
 
-        assert "bootloader" not in seen_names and len(seen_names) == 13
+        assert seen_names == EXPECTED_14_PARTS, f"Unexpected partition set: {sorted(seen_names)}"
 
     # Full file SHA-256 for payload_properties.txt
     fh = hashlib.sha256()
@@ -558,7 +605,7 @@ def verify_payload(
             fh.update(b)
     file_hash_b64 = base64.b64encode(fh.digest()).decode("ascii")
     meta_hash_b64 = base64.b64encode(meta_hash_calc).decode("ascii")
-    print(f"OTA_PAYLOAD_VERIFY_OK | parts=13/13 | rsa_meta=OK | rsa_payload=OK | size={total_size:,} B", flush=True)
+    print(f"OTA_PAYLOAD_VERIFY_OK | parts=14/14 | rsa_meta=OK | rsa_payload=OK | size={total_size:,} B", flush=True)
     return total_size, metadata_size, file_hash_b64, meta_hash_b64
 
 
@@ -584,12 +631,14 @@ def cmd_build() -> None:
     blob_offset = 0
     max_workers = max(1, min(4, (os.cpu_count() or 4) // 4))
 
-    print(f"Building OTA payload {payload_name} (13 safe A/B partitions, workers={max_workers})...", flush=True)
+    print(f"Building OTA payload {payload_name} (14 stock A/B partitions including immutable bootloader, workers={max_workers})...", flush=True)
     with blobs_tmp.open("wb") as bf, concurrent.futures.ProcessPoolExecutor(max_workers=max_workers) as pool:
         for pname, rel_path, is_dyn in all_parts:
             src_p = cfg.WORK / rel_path
             if not src_p.is_file():
                 raise FileNotFoundError(f"Missing source partition for {pname}: {src_p}")
+            if not is_dyn:
+                validate_stock_physical_source(pname, src_p)
             state: dict = {}
             op_bytes_list: list[bytes] = []
             part_comp_total = 0
@@ -647,7 +696,7 @@ def cmd_build() -> None:
         pf.write(payload_sig_blob)
     blobs_tmp.unlink(missing_ok=True)
 
-    # Full cryptographic + XZ-CRC32 + 13/13 partition SHA-256 self-verification
+    # Full cryptographic + XZ-CRC32 + 14/14 partition SHA-256 self-verification
     total_size, meta_sz, file_hash_b64, meta_hash_b64 = verify_payload(
         payload_path, otacerts_zip, expected_sources
     )

@@ -465,6 +465,55 @@ class TestLocalizationAndStandards(unittest.TestCase):
         self.assertIn('requestRebootToRecovery', ota_java)
         self.assertIn('"1|".equals(err.trim())', ota_java)
 
+    def test_build32_ota_14_partitions_bootloader_and_auto_merge(self):
+        # 1. Exact 14/14 parity with stock product_a/etc/build.prop ro.product.ab_ota_partitions
+        stock_bp = WORK_DIR / "unpacked" / "fs" / "product_a" / "etc" / "build.prop"
+        ab_line = next(
+            ln.split("=", 1)[1].strip()
+            for ln in stock_bp.read_text(encoding="utf-8").splitlines()
+            if ln.startswith("ro.product.ab_ota_partitions=")
+        )
+        stock_ab_parts = set(p.strip() for p in ab_line.split(",") if p.strip())
+        ota_parts = set(name for name, _ in (bop.PHYSICAL_PARTS + bop.DYNAMIC_PARTS))
+        self.assertEqual(ota_parts, stock_ab_parts)
+        self.assertEqual(len(ota_parts), 14)
+        self.assertIn("bootloader", ota_parts)
+        self.assertEqual(bop.EXPECTED_14_PARTS, stock_ab_parts)
+
+        # 2. Fail-closed stock SHA-256 and structural validation on all 5 immutable stock partitions
+        for pname, rel in bop.PHYSICAL_PARTS:
+            if pname in bop.STOCK_IMMUTABLE_PART_SHA256:
+                bop.validate_stock_physical_source(pname, WORK_DIR / rel)
+
+        # 3. Auto-merge property on boot_completed + bootctl slot-switch guard + diag IPC
+        rc = (WORK_DIR / "build" / "scripts" / "storm_defaults.rc").read_text(encoding="utf-8")
+        self.assertIn("setprop vendor.ota.allow_merge 1", rc)
+
+        ota_sh = (WORK_DIR / "build" / "scripts" / "storm_ota.sh").read_text(encoding="utf-8")
+        self.assertIn("dump_slot_diag", ota_sh)
+        self.assertIn("SLOT_NOT_SWITCHED", ota_sh)
+        self.assertIn("get-active-boot-slot", ota_sh)
+        self.assertIn("ota_sys_diag.txt", ota_sh)
+        for li, ln in enumerate(ota_sh.splitlines(), 1):
+            if ln.lstrip().startswith("#"):
+                continue
+            for m_pe in re.finditer(r"\$\{[^}]+\}", ln):
+                expr = m_pe.group(0)
+                if any(op in expr for op in ("#", "%", "/")) and any(ch in expr for ch in ("|", "(", ")")):
+                    self.fail(f"mksh extglob hazard in storm_ota.sh:{li}: {expr}")
+
+        zp_sh = (WORK_DIR / "build" / "scripts" / "storm_zapret.sh").read_text(encoding="utf-8")
+        self.assertIn("reboot_update|reboot_recovery|status|diag", zp_sh)
+
+        ota_java = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "FirmwareOtaManager.java").read_text(encoding="utf-8")
+        self.assertIn("ota_sys_diag.txt", ota_java)
+        self.assertIn("requestDiagRefresh", ota_java)
+        self.assertIn("ubootenv.var.write_boot", ota_java)
+        self.assertIn("vendor.ota.allow_merge", ota_java)
+        self.assertIn("MAX_TEXT_FILE_BYTES", ota_java)
+        self.assertIn("readTextFileTail(", ota_java)
+        self.assertIn('tail -c 8192 "$UE_LOG"', ota_sh)
+
 
 if __name__ == "__main__":
     cfg.set_low_priority()

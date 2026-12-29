@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 # ---------------------------------------------------------------- build identity
-BUILD_NUM = 31
+BUILD_NUM = 32
 FW_BASE = "AM9PRO_2.2.0"
 FW_VERSION = f"2.2.{BUILD_NUM}"
 ORIG_IMG_NAME = f"{FW_BASE}.img"
@@ -27,19 +27,19 @@ OTA_MAX_TIMESTAMP = STOCK_BUILD_DATE_UTC + BUILD_NUM * 3600
 VAB_MIN_HEADROOM_BYTES = 256 * 1024 * 1024
 
 OTA_CHANGELOG_RU = (
-    "Сборка 31 (2.2.31):\n"
-    "- Исправлен критический баг оболочки Android 14 mksh в storm_ota.sh: ранее при 100% успешной установке OTA (kSuccess) парсер ${RES%%|*} с неэкранированной чертой '|' ошибочно выдавал 'IPC error: 1|' вместо статуса 'Готово к перезагрузке' (переведено на mksh-безопасный IFS='|' read -r)\n"
-    "- Автосброс устаревших статусов OTA (ready_reboot/error) после перезагрузки по смене kernel boot_id и совместимость со старой сигнатурой '1|' в StormUpdater 1.0.21\n"
-    "- Добавлена программная «Сервисная перезагрузка» (Быстрые настройки STORM и Диагностика OTA): перезагрузка в режим прошивки USB Burning Tool (reboot update) и Android Recovery прямо с пульта без нажатия физического микрика recovery\n"
-    "- Включает все улучшения 2.2.30: дизайн-система STORM HYPERION 2026 (3.0.0, 13 тем), фирменное оформление Nano Banana (16/16), Zapret 2, Telegram WS-прокси с per-device ключом и 16 языков"
+    "Сборка 32 (2.2.32):\n"
+    "- Исправлен критический откат Virtual A/B OTA на слот _a при обновлении с 2.2.29/2.2.31: ранее в OTA-пакет входило 13 разделов без стокового bootloader, из-за чего пустой после USB-прошивки bootloader_b при write_boot=1 в GPT-режиме Amlogic S905X5-J заставлял U-Boot откатывать загрузку обратно на слот _a. Теперь OTA включает все 14/14 штатных A/B-разделов со стоковым побайтово-неизменным bootloader (SHA-256 контроль)\n"
+    "- Включено автоматическое слияние Virtual A/B снимков после загрузки (vendor.ota.allow_merge=1 в storm_defaults.rc) и проверка переключения активного слота bootctl после установки (защита SLOT_NOT_SWITCHED)\n"
+    "- Расширена «Диагностика OTA» в StormUpdater 1.0.22: отображение статусов слотов bootctl (current/active/bootable/successful), snapshot merge, write_boot, allow_merge и хвоста журнала update_engine\n"
+    "- Включает все исправления 2.2.31: фикс mksh '1|' в storm_ota.sh, автосброс статусов по boot_id и программную «Сервисную перезагрузку» без физического микрика recovery"
 )
 
 OTA_CHANGELOG_EN = (
-    "Build 31 (2.2.31):\n"
-    "- Fixed critical Android 14 mksh shell bug in storm_ota.sh: unquoted '|' inside ${RES%%|*} caused 100% successful OTA installs (kSuccess) to falsely display 'IPC error: 1|' instead of 'Ready to reboot' (replaced with mksh-safe IFS='|' read -r)\n"
-    "- Auto-reset stale OTA status phases (ready_reboot/error) across reboots via kernel boot_id plus backward-compatible '1|' self-heal in StormUpdater 1.0.21\n"
-    "- Added software Service Reboot (STORM Quick Settings and OTA Diagnostics): reboot straight into Amlogic USB Burning Tool flash mode (reboot update) or Android Recovery from the TV remote without needing the physical recovery microswitch\n"
-    "- Includes all 2.2.30 upgrades: STORM HYPERION 2026 (3.0.0, 13 themes), Nano Banana visual identity (16/16), Zapret 2, per-device random Telegram WS proxy, and 16 languages"
+    "Build 32 (2.2.32):\n"
+    "- Fixed critical Virtual A/B OTA rollback to slot _a when updating from 2.2.29/2.2.31: previous payloads packed 13 partitions without stock bootloader, leaving bootloader_b empty after USB flash so Amlogic S905X5-J U-Boot rejected slot _b under GPT write_boot=1. OTA now includes all 14/14 stock A/B partitions with cryptographically locked untouched stock bootloader (SHA-256 verified)\n"
+    "- Enabled automatic post-boot Virtual A/B snapshot merging (vendor.ota.allow_merge=1 in storm_defaults.rc) and post-apply bootctl active-slot verification (SLOT_NOT_SWITCHED fail-closed guard)\n"
+    "- Expanded OTA Diagnostics in StormUpdater 1.0.22 with bootctl slot flags (current/active/bootable/successful), snapshot merge status, write_boot, allow_merge, and update_engine log tail\n"
+    "- Includes all 2.2.31 fixes: mksh '1|' parser fix in storm_ota.sh, boot_id status reset, and software Service Reboot without physical recovery microswitch"
 )
 _WORK_FALLBACK = Path(__file__).resolve().parent.parent
 _mirror_env = os.environ.get("STORM_MIRROR_DIR", "").strip()

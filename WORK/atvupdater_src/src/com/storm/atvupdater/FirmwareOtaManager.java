@@ -65,6 +65,7 @@ public final class FirmwareOtaManager {
     private static final String FILE_OTA_STATUS = "ota_status.json";
     private static final String FILE_OTA_LOCAL_SRC = "ota_local_src";
     private static final String FILE_OTA_LOCAL_SCAN = "ota_local_scan.json";
+    private static final String FILE_OTA_SYS_DIAG = "ota_sys_diag.txt";
     private static final String FILE_OTA_DEBUG_LOG = "ota_debug.log";
     private static final String STAGE_DIR_NAME = "ota_stage";
     private static final String STAGE_BIN_NAME = "storm_ota.bin";
@@ -76,6 +77,7 @@ public final class FirmwareOtaManager {
     private static final long MIN_EXTRA_FREE_BYTES = 2_600_000_000L; // 2.6 GB buffer for Virtual A/B COW
     private static final int CONNECT_TIMEOUT_MS = 12_000;
     private static final int READ_TIMEOUT_MS = 25_000;
+    private static final int MAX_TEXT_FILE_BYTES = 65536;
     private static final long IPC_STARTUP_TIMEOUT_MS = 45_000L;
     private static final long APPLY_POLL_TIMEOUT_MS = 25L * 60L * 1000L;
     private static final Pattern BUILD_VER_RE = Pattern.compile("2\\.2\\.(\\d{1,4})");
@@ -581,6 +583,10 @@ public final class FirmwareOtaManager {
         return writeControlFile(ctx, FILE_OTA_REQ, "reboot_recovery");
     }
 
+    public static boolean requestDiagRefresh(Context ctx) {
+        return writeControlFile(ctx, FILE_OTA_REQ, "diag");
+    }
+
     /**
      * Trigger root-level USB/storage scan via storm_ota.sh scan_local and return discovered
      * CrAU v2 single .bin or split .bin.001..N OTA candidates.
@@ -638,6 +644,11 @@ public final class FirmwareOtaManager {
             sb.append("Custom URL: ").append(custom).append("\n");
         }
         sb.append("VPN active: ").append(TimeRegionSync.isVpnActive(appCtx) ? "YES" : "NO").append("\n");
+        String writeBoot = SystemControlHal.getSysProp("ubootenv.var.write_boot", "").trim();
+        String allowMerge = SystemControlHal.getSysProp("vendor.ota.allow_merge", "").trim();
+        sb.append("write_boot: ").append(writeBoot.isEmpty() ? "unset" : writeBoot)
+                .append(" | allow_merge: ").append(allowMerge.isEmpty() ? "unset" : allowMerge).append("\n");
+        requestDiagRefresh(appCtx);
         if (LAST_NET_ERROR != null && !LAST_NET_ERROR.isEmpty()) {
             sb.append("Last network error: ").append(LAST_NET_ERROR).append("\n");
         }
@@ -653,10 +664,20 @@ public final class FirmwareOtaManager {
         } else {
             sb.append("IPC status: none\n");
         }
+        File sysDiag = new File(appCtx.getFilesDir(), FILE_OTA_SYS_DIAG);
+        if (sysDiag.isFile() && sysDiag.canRead()) {
+            try {
+                String diagRaw = readTextFile(sysDiag, MAX_TEXT_FILE_BYTES).trim();
+                if (!diagRaw.isEmpty()) {
+                    sb.append("\n--- slot/bootctl diag ---\n").append(diagRaw).append('\n');
+                }
+            } catch (Throwable ignored) {
+            }
+        }
         File dbg = new File(appCtx.getFilesDir(), FILE_OTA_DEBUG_LOG);
         if (dbg.isFile() && dbg.canRead()) {
             try {
-                String raw = readTextFile(dbg);
+                String raw = readTextFileTail(dbg, MAX_TEXT_FILE_BYTES);
                 String[] lines = raw.split("\n");
                 int from = Math.max(0, lines.length - 14);
                 sb.append("\n--- ota_debug.log (tail) ---\n");
@@ -1472,12 +1493,37 @@ public final class FirmwareOtaManager {
     }
 
     private static String readTextFile(File f) throws Exception {
+        return readTextFile(f, MAX_TEXT_FILE_BYTES);
+    }
+
+    private static String readTextFile(File f, int maxBytes) throws Exception {
+        int limit = Math.max(1, maxBytes);
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         try (FileInputStream in = new FileInputStream(f)) {
             byte[] buf = new byte[4096];
+            int remaining = limit;
             int n;
-            while ((n = in.read(buf)) >= 0) {
+            while (remaining > 0 && (n = in.read(buf, 0, Math.min(buf.length, remaining))) >= 0) {
                 bos.write(buf, 0, n);
+                remaining -= n;
+            }
+        }
+        return new String(bos.toByteArray(), StandardCharsets.UTF_8);
+    }
+
+    private static String readTextFileTail(File f, int maxBytes) throws Exception {
+        int limit = Math.max(1, maxBytes);
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(f, "r")) {
+            long len = raf.length();
+            long start = Math.max(0L, len - limit);
+            if (start > 0L) raf.seek(start);
+            byte[] buf = new byte[4096];
+            int remaining = limit;
+            int n;
+            while (remaining > 0 && (n = raf.read(buf, 0, Math.min(buf.length, remaining))) >= 0) {
+                bos.write(buf, 0, n);
+                remaining -= n;
             }
         }
         return new String(bos.toByteArray(), StandardCharsets.UTF_8);

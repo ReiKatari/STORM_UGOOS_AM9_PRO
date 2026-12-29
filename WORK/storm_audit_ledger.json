@@ -522,6 +522,61 @@
       "verified_by": "am9pro-independent-security-appsec-verifier",
       "verifier_status": "PASS",
       "verification_evidence": "PASS (0 P0/0 P1/0 P2): Strict root-IPC whitelist (reboot_update|reboot_recovery), hardcoded /system/bin/reboot args + mode-preserving fallbacks, two-step confirmation dialog, mid-OTA reboot guard, and 16-locale strings verified."
+    },
+    {
+      "id": "P0-017",
+      "severity": "P0",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 55,
+      "summary": "Build 32 (2.2.32): Virtual A/B slot _b rollback fixed by including all 14/14 stock A/B partitions (byte-identical stock bootloader_a.PARTITION for bootloader_b) with fail-closed SHA-256 and @ML / EFI PART validation in build_ota_payload.py.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-firmware-bootloader-engineer",
+      "changed_files": [
+        "WORK/tools/build_ota_payload.py",
+        "README.md",
+        "WORK/tools/suite_unit_tests.py"
+      ],
+      "verified_by": "am9pro-sre-reliability-engineer",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (0 P0/0 P1/0 P2): 14/14 stock ro.product.ab_ota_partitions match, bootloader 4097024 B padded to 4100096 B with @ML + EFI PART at 0x3E0000, SHA-256 immutability lock on all 5 stock physical partitions, stale line 531 comment updated to ALL 14 partitions, OTA_PAYLOAD_VERIFY_OK parts=14/14."
+    },
+    {
+      "id": "P1-014",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 56,
+      "summary": "Build 32 (2.2.32): Set vendor.ota.allow_merge=1 on sys.boot_completed=1 for Amlogic Virtual A/B snapshot merge, added mksh-safe dump_slot_diag()/diag and SLOT_NOT_SWITCHED check in storm_ota.sh/storm_zapret.sh, and exposed bootctl/write_boot/allow_merge diagnostics in StormUpdater 1.0.22.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-os-shell-runtime-engineer",
+      "changed_files": [
+        "WORK/build/scripts/storm_defaults.rc",
+        "WORK/build/scripts/storm_ota.sh",
+        "WORK/build/scripts/storm_zapret.sh",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/FirmwareOtaManager.java",
+        "WORK/atvupdater_src/AndroidManifest.xml",
+        "WORK/tools/build_config.py",
+        "WORK/tools/roundtrip_verify.py"
+      ],
+      "verified_by": "am9pro-sre-reliability-engineer",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (0 P0/0 P1/0 P2): setprop vendor.ota.allow_merge 1 on sys.boot_completed=1, mksh-safe dump_slot_diag()/diag whitelist/SLOT_NOT_SWITCHED guard with zero extglob hazards, StormUpdater 1.0.22 (versionCode 23) diagnostics verified, docs/ota_manifest.json valid."
+    },
+    {
+      "id": "P2-002",
+      "severity": "P2",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 57,
+      "summary": "Build 32 (2.2.32): Bounded diagnostic file reads via MAX_TEXT_FILE_BYTES = 65536 in FirmwareOtaManager.java (readTextFile/readTextFileTail) and tail -c 8192 \"$UE_LOG\" | tail -n 12 in storm_ota.sh dump_slot_diag(), covered by suite_unit_tests.py.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/atvupdater_src/src/com/storm/atvupdater/FirmwareOtaManager.java",
+        "WORK/build/scripts/storm_ota.sh",
+        "WORK/tools/suite_unit_tests.py"
+      ],
+      "verified_by": "am9pro-independent-security-appsec-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (0 P0/0 P1/0 P2): MAX_TEXT_FILE_BYTES=65536 enforced in readTextFile(File,int) and RandomAccessFile readTextFileTail(File,int) for ota_sys_diag.txt/ota_debug.log; dump_slot_diag() bounds UE_LOG via tail -c 8192 | tail -n 12; regression assertions present in suite_unit_tests.py:511-513."
     }
   ]
 }
