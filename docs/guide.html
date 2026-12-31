@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; require-trusted-types-for 'script';" />
   <meta name="color-scheme" content="only dark" id="metaColorScheme" />
   <meta name="theme-color" content="#0a091c" id="metaThemeColor" />
-  <title>STORM UGOOS AM9 PRO - STORM PRISM</title>
+  <title>STORM UGOOS AM9 PRO - Руководство</title>
   <link rel="icon" type="image/png" href="images/icon.png" />
   <link rel="stylesheet" href="./assets/storm_prism.css" />
   <link rel="stylesheet" href="./assets/storm_hyper_velvet.css" />
@@ -148,6 +148,12 @@
       overflow-x: hidden;
       transition: width 0.16s ease, flex-basis 0.16s ease;
     }
+    .sidebar.dragging, .sidebar:has(.sidebar-resizer.dragging) { transition: none !important; }
+    [data-reduced-motion="1"] *, [data-reduced-motion="1"] *::before, [data-reduced-motion="1"] *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+    .storm-live-preview-host { margin: 10px 0 4px; }
     .sidebar.collapsed, body[data-icon-only="1"] .sidebar {
       width: 58px; flex: 0 0 58px; padding: 10px 7px; align-items: center;
     }
@@ -463,7 +469,7 @@
         <img src="images/icon.png" alt="STORM UGOOS AM9 PRO" class="brand-icon" />
         <div class="brand-meta">
           <div class="brand-title">STORM AM9 PRO</div>
-          <div class="brand-sub">PRISM | 5.0.0</div>
+          <div class="brand-sub">Ugoos AM9 Pro | 2.2.35</div>
         </div>
       </div>
 
@@ -542,7 +548,7 @@
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16" stroke="var(--ico-violet)"/></svg>
           </button>
           <span class="topbar-title" id="topbarTitle" data-i18n="topbar_title">STORM UGOOS AM9 PRO - Руководство</span>
-          <span class="storm-version-badge hide-mobile" data-app-version="2.2.34">2.2.34</span>
+          <span class="storm-version-badge hide-mobile" data-app-version="2.2.35">2.2.35</span>
         </div>
         <div class="topbar-actions">
           <button type="button" class="btn-3d" id="btnOpenCmd" title="Ctrl+K">
@@ -564,10 +570,10 @@
           <section class="hv-panel guide-section">
             <div class="hero-grid">
               <div class="hero-copy">
-                <span class="badge-tag">STORM PRISM | Android 14 | S905X5-J</span>
+                <span class="badge-tag">Android 14 | S905X5-J | Virtual A/B OTA</span>
                 <div class="platform-strip" id="platformStrip" aria-label="Платформы"></div>
                 <h1 data-i18n="hero_title">STORM UGOOS AM9 PRO</h1>
-                <p class="section-lead" data-i18n="hero_desc">Кастомная прошивка Android 14 для Ugoos AM9 Pro с единой дизайн-системой STORM PRISM (13 тем, 13 акцентов, 16 языков + RTL), Virtual A/B OTA, Zapret 2 (nfqws2 + Lua), встроенным Telegram WS прокси и чистой медиаэкосистемой.</p>
+                <p class="section-lead" data-i18n="hero_desc">Кастомная прошивка Android 14 для Ugoos AM9 Pro с 13 темами оформления, 13 акцентами, 16 языками + RTL, Virtual A/B OTA, Zapret 2 (nfqws2 + Lua), встроенным Telegram WS прокси и чистой медиаэкосистемой.</p>
                 <div class="storm-action-bar hero-actions">
                   <a class="btn-3d btn-primary" href="https://stormgamesworld.ru/programs?repo=STORM_UGOOS_AM9_PRO" target="_blank" rel="noopener">STORM GAMES WORLD</a>
                   <a class="btn-3d btn-emerald" href="https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases" target="_blank" rel="noopener">GitHub Releases</a>
@@ -589,7 +595,7 @@
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
                 <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12,3 21,8 21,16 12,21 3,16 3,8" fill="var(--ico-violet)" fill-opacity="0.22" stroke="var(--ico-violet)"/><path d="M12 3v9l9 4M12 12l-9 4" stroke="var(--ico-cyan)"/></svg></span>
-                <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_design">Дизайн STORM PRISM</span></span>
+                <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_design">Темы и интерфейс</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
                 <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8" stroke="var(--ico-emerald)"/><path d="M21 3v5h-5" stroke="var(--ico-teal)"/><path d="M12 8v5l3 2" stroke="var(--ico-cyan)"/></svg></span>
@@ -712,7 +718,7 @@
           <section class="hv-panel guide-section" id="sec-about">
             <h2 data-i18n="sec_about">О системе</h2>
             <div class="kpi-grid">
-              <div class="hv-facet-field kpi-card"><span class="hv-field-label">Дизайн-система</span><span class="kpi-val">STORM PRISM (5.0.0)</span></div>
+              <div class="hv-facet-field kpi-card"><span class="hv-field-label">Оформление</span><span class="kpi-val">13 тем / 8 наборов иконок</span></div>
               <div class="hv-facet-field kpi-card"><span class="hv-field-label">Палитра</span><span class="kpi-val">13 тем / 13 акцентов</span></div>
               <div class="hv-facet-field kpi-card"><span class="hv-field-label">Матрица UI</span><span class="kpi-val">5 структур / 8 пакетов / 4 вида</span></div>
               <div class="hv-facet-field kpi-card"><span class="hv-field-label">Локализация</span><span class="kpi-val">16 языков + RTL</span></div>
@@ -728,6 +734,7 @@
               <h2 data-i18n="sec_appearance" style="margin:0">Оформление STORM PRISM (5.0.0)</h2>
               <span class="storm-design-badge" data-design-system="STORM PRISM">STORM PRISM</span>
             </div>
+            <div class="storm-live-preview-host" id="stormLivePreviewHost" aria-live="polite"></div>
             <div class="hv-controls-grid">
               <div class="hv-field-group">
                 <label class="hv-field-label" for="setLang" data-i18n="lbl_lang">Язык интерфейса (16 языков и RTL)</label>
@@ -922,7 +929,7 @@
   <div class="modal-backdrop hyp-modal-backdrop" id="hotkeyModal" role="dialog" aria-modal="true" aria-labelledby="hotkeyModalTitle">
     <div class="modal-card hyp-modal">
       <div class="hyp-modal-head">
-        <strong id="hotkeyModalTitle" data-i18n="hk_title">Горячие клавиши STORM PRISM</strong>
+        <strong id="hotkeyModalTitle" data-i18n="hk_title">Горячие клавиши</strong>
         <button type="button" class="btn-3d" data-close-modal="hotkeyModal">Esc</button>
       </div>
       <div class="hyp-modal-body">

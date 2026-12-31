@@ -629,6 +629,63 @@ class TestLocalizationAndStandards(unittest.TestCase):
         voice_j = (WORK_DIR / "tvkeyboard_src" / "src" / "com" / "storm" / "tvkeyboard" / "StormOfflineVoice.java").read_text(encoding="utf-8")
         self.assertIn("lastPermissionDenied", voice_j)
 
+    def test_build35_pbr_icons_prism_def046_047_and_stability(self):
+        # 1. Epoch & AdGuard VPN fixes
+        zp_sh = (WORK_DIR / "build" / "scripts" / "storm_zapret.sh").read_text(encoding="utf-8")
+        self.assertIn("1735689600", zp_sh)
+        self.assertNotIn("1790000000", zp_sh)
+        self.assertIn("found_adg = 1", zp_sh)
+
+        dl_sh = (WORK_DIR / "build" / "scripts" / "storm_delayed.sh").read_text(encoding="utf-8")
+        self.assertIn("1735689600", dl_sh)
+        self.assertNotIn("1790000000", dl_sh)
+        self.assertIn("setprop persist.storm.run_aot 0", dl_sh)
+        tune_sh = (WORK_DIR / "build" / "scripts" / "storm_tune.sh").read_text(encoding="utf-8")
+        self.assertNotIn("setprop persist.storm.a11y_ver", tune_sh)
+
+        # 2. OTA FIFO, 64-bit awk sizing, STAGE_BIN preservation
+        ota_sh = (WORK_DIR / "build" / "scripts" / "storm_ota.sh").read_text(encoding="utf-8")
+        self.assertIn('exec 3<>"$UE_FIFO"', ota_sh)
+        self.assertIn("__STORM_UE_EOF__", ota_sh)
+        self.assertIn("preserved assembled payload in $STAGE_BIN", ota_sh)
+        self.assertIn("awk -v a=", ota_sh)
+
+        # 3. Android Java stability, locale wrapping, icon wells, TG proxy timeout
+        theme_j = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "StormHyperVelvetTheme.java").read_text(encoding="utf-8")
+        self.assertIn("wrapLocaleContext", theme_j)
+        self.assertIn("stylePrismIconWell", theme_j)
+        self.assertIn("FOCUS_INTERPOLATOR", theme_j)
+        for rel in (
+            "atvupdater_src/src/com/storm/atvupdater/MainActivity.java",
+            "atvupdater_src/src/com/storm/atvupdater/QuickSettingsActivity.java",
+            "atvupdater_src/src/com/storm/atvupdater/FirmwareUpdateActivity.java",
+            "atvupdater_src/src/com/storm/atvupdater/AiColorActivity.java",
+        ):
+            self.assertIn("attachBaseContext", (WORK_DIR / rel).read_text(encoding="utf-8"))
+
+        tg_svc = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "TgProxyService.java").read_text(encoding="utf-8")
+        self.assertIn("scheduleTimeoutRestart()", tg_svc)
+        ota_mgr = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "FirmwareOtaManager.java").read_text(encoding="utf-8")
+        self.assertIn("return parseManifest(raw, customHost);", ota_mgr)
+
+        # 4. PRISM 5.0.0 DEF-045..047 runtime & repo/in-app icons
+        prism_js = (WORK_DIR / "design" / "storm_prism_runtime.js").read_text(encoding="utf-8")
+        self.assertIn("StormLivePreview", prism_js)
+        self.assertIn("StormModalStack", prism_js)
+        self.assertIn("SameSite=Lax", prism_js)
+        self.assertIn("storm-sovereign-parse", prism_js)
+
+        guide_app = (REPO_ROOT / "docs" / "assets" / "guide_app.js").read_text(encoding="utf-8")
+        self.assertIn("renderFocusedPreview", guide_app)
+        self.assertIn("StormModalStack.push", guide_app)
+        self.assertIn("data-reduced-motion", guide_app)
+
+        self.assertTrue((REPO_ROOT / "assets" / "icon.png").is_file())
+        self.assertTrue((REPO_ROOT / "assets" / "icon_128.png").is_file())
+        for icon_name in ("ic_qs_iconpack.xml", "ic_qs_font.xml", "ic_qs_structure.xml", "ic_qs_afr.xml", "ic_qs_time.xml"):
+            xml_txt = (WORK_DIR / "atvupdater_src" / "res" / "drawable" / icon_name).read_text(encoding="utf-8")
+            self.assertIn("aapt:attr", xml_txt)
+
 
 if __name__ == "__main__":
     cfg.set_low_priority()

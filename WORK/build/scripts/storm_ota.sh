@@ -326,7 +326,7 @@ scan_local_dir() {
                 psz=$(/system/bin/stat -c %s "$pf" 2>/dev/null || echo 0)
                 case "$psz" in ""|*[!0-9]*) psz=0 ;; esac
                 p_cnt=$((p_cnt + 1))
-                t_sz=$((t_sz + psz))
+                t_sz=$(awk -v a="$t_sz" -v b="$psz" 'BEGIN { printf "%.0f", a + b }')
                 idx=$((idx + 1))
             else
                 break
@@ -619,7 +619,7 @@ if [ "$CMD" = "apply_local" ]; then
                 if [ -f "$PF" ] && [ ! -L "$PF" ]; then
                     PSZ=$(/system/bin/stat -c %s "$PF" 2>/dev/null || echo 0)
                     case "$PSZ" in ""|*[!0-9]*) PSZ=0 ;; esac
-                    SRC_TOTAL_KB=$((SRC_TOTAL_KB + (PSZ / 1024) + 1))
+                    SRC_TOTAL_KB=$(awk -v a="$SRC_TOTAL_KB" -v b="$PSZ" 'BEGIN { printf "%.0f", a + int(b / 1024) + 1 }')
                     IDX=$((IDX + 1))
                 else
                     break
@@ -640,7 +640,7 @@ if [ "$CMD" = "apply_local" ]; then
         *)
             PSZ=$(/system/bin/stat -c %s "$LOCAL_SRC" 2>/dev/null || echo 0)
             case "$PSZ" in ""|*[!0-9]*) PSZ=0 ;; esac
-            SRC_TOTAL_KB=$(((PSZ / 1024) + 1))
+            SRC_TOTAL_KB=$(awk -v b="$PSZ" 'BEGIN { printf "%.0f", int(b / 1024) + 1 }')
             ;;
     esac
 
@@ -821,20 +821,26 @@ log_ota "invoking update_engine_client --update size=$SZ"
 
 rm -f "$UE_FIFO" 2>/dev/null
 if /system/bin/mknod "$UE_FIFO" p 2>/dev/null; then
-    /system/bin/update_engine_client \
-        --update \
-        --payload="file://${OTA_BIN}" \
-        --offset=0 \
-        --size="$SZ" \
-        --headers="$HDRS" \
-        --follow >"$UE_FIFO" 2>&1 &
+    # Open FIFO read-write on fd 3 so reader never blocks forever if update_engine_client fails before opening write end
+    exec 3<>"$UE_FIFO"
+    (
+        trap 'printf "__STORM_UE_EOF__\n" >&3 2>/dev/null || true' EXIT
+        /system/bin/update_engine_client \
+            --update \
+            --payload="file://${OTA_BIN}" \
+            --offset=0 \
+            --size="$SZ" \
+            --headers="$HDRS" \
+            --follow >&3 2>&1
+    ) &
     UE_PID=$!
     echo "$UE_PID" > "$LOCK_DIR/ue_pid" 2>/dev/null
     CUR_OP="STARTING"
     LAST_PCT=$START_PCT
     OK=0
     ERR_LINE=""
-    while IFS= read -r line; do
+    while IFS= read -r line <&3; do
+        [ "$line" = "__STORM_UE_EOF__" ] && break
         debug_log "UE: $line"
         case "$line" in
             *"UPDATE_STATUS_DOWNLOADING"*) CUR_OP="UPDATE_STATUS_DOWNLOADING" ;;
@@ -872,7 +878,8 @@ if /system/bin/mknod "$UE_FIFO" p 2>/dev/null; then
                 [ "$OK" != "1" ] && [ -z "$ERR_LINE" ] && ERR_LINE="$line"
                 ;;
         esac
-    done < "$UE_FIFO"
+    done
+    exec 3<&- 3>&-
     wait "$UE_PID" 2>/dev/null
     rm -f "$UE_FIFO" "$LOCK_DIR/ue_pid" 2>/dev/null
     if [ "$OK" = "1" ]; then
@@ -951,10 +958,10 @@ else
     rm -f "$UE_OUT" 2>/dev/null
 fi
 
-cleanup_payload
 # Guard against race with concurrent cancel: never overwrite cancelled status if lock ownership was revoked
 OWN_P=$(read_lock_pid 2>/dev/null || true)
 if [ -f "$CANCEL_FLAG" ] || [ "$OWN_P" != "$$" ]; then
+    cleanup_payload
     log_ota "apply exiting silently after concurrent cancel (owner=${OWN_P:-revoked})"
     rm -f "$RC_FILE" "$UE_FIFO" "$UE_OUT" 2>/dev/null
     exit 0
@@ -967,6 +974,7 @@ if is_regular_nolink "$RC_FILE"; then
     IFS='|' read -r STATUS_OK ERR_MSG < "$RC_FILE" 2>/dev/null || true
 fi
 if [ "$STATUS_OK" = "1" ]; then
+    cleanup_payload
     cleanup_all_stage
     dump_slot_diag
     if [ -x /system/bin/bootctl ]; then
@@ -984,6 +992,36 @@ if [ "$STATUS_OK" = "1" ]; then
     write_status "ready_reboot" "UPDATED_NEED_REBOOT" "100" ""
     exit 0
 else
+    # Preserve assembled online payload in STAGE_BIN on retryable error so Retry avoids 1.4 GB re-download
+    PRESERVED_STAGE=0
+    if [ "$CMD" = "apply" ] && is_crau_file "$OTA_BIN"; then
+        if [ -L "$CTL_DIR/ota_stage" ]; then
+            rm -f "$CTL_DIR/ota_stage" 2>/dev/null || true
+        fi
+        /system/bin/mkdir -p "$CTL_DIR/ota_stage" 2>/dev/null
+        if [ -L "$STAGE_BIN" ]; then
+            rm -f "$STAGE_BIN" 2>/dev/null || true
+        fi
+        if [ -d "$CTL_DIR/ota_stage" ] && [ ! -L "$CTL_DIR/ota_stage" ]; then
+            if mv -f "$OTA_BIN" "$STAGE_BIN" 2>/dev/null; then
+                PRESERVED_STAGE=1
+            elif cp -f "$OTA_BIN" "$STAGE_BIN" 2>/dev/null; then
+                rm -f "$OTA_BIN" 2>/dev/null || true
+                PRESERVED_STAGE=1
+            fi
+            if [ "$PRESERVED_STAGE" = "1" ] && is_regular_nolink "$STAGE_BIN"; then
+                fix_ctl_file_perms "$STAGE_BIN"
+                log_ota "preserved assembled payload in $STAGE_BIN for retry"
+            else
+                PRESERVED_STAGE=0
+            fi
+        fi
+    fi
+    if [ "$PRESERVED_STAGE" = "1" ]; then
+        rm -f "$OTA_BIN" 2>/dev/null
+    else
+        cleanup_payload
+    fi
     dump_slot_diag
     [ -n "$ERR_MSG" ] || ERR_MSG="update_engine finished without success code"
     log_ota "OTA apply failed: $ERR_MSG"

@@ -433,10 +433,10 @@ fi
 /system/bin/am broadcast -a com.storm.atvupdater.ACTION_SYNC_TIME --include-stopped-packages -p com.storm.atvupdater >/dev/null 2>&1
 /system/bin/am broadcast -a com.storm.atvupdater.ACTION_REFRESH_NOW --include-stopped-packages -p com.storm.atvupdater >/dev/null 2>&1
 
-# Weekly eMMC fstrim (wait up to 15 s for real post-build NTP RTC sync past 1790000000)
+# Weekly eMMC fstrim (wait up to 15 s for real post-build NTP RTC sync past 1735689600)
 w=0
 NOW_TS=$(date +%s 2>/dev/null)
-while [ $w -lt 3 ] && [ -n "$NOW_TS" ] && [ "$NOW_TS" -le 1790000000 ]; do
+while [ $w -lt 3 ] && [ -n "$NOW_TS" ] && [ "$NOW_TS" -le 1735689600 ]; do
     w=$((w + 1))
     /system/bin/sleep 5
     NOW_TS=$(date +%s 2>/dev/null)
@@ -446,7 +446,7 @@ LAST_TRIM=$(cat "$TRIM_FILE" 2>/dev/null | tr -d '\r\n ')
 case "$LAST_TRIM" in
     *[!0-9]*|"") LAST_TRIM="" ;;
 esac
-if [ -n "$NOW_TS" ] && [ "$NOW_TS" -gt 1790000000 ]; then
+if [ -n "$NOW_TS" ] && [ "$NOW_TS" -gt 1735689600 ]; then
     if [ -z "$LAST_TRIM" ] || [ $((NOW_TS - LAST_TRIM)) -ge 604800 ]; then
         /system/bin/sm fstrim >/dev/null 2>&1
         echo "$NOW_TS" > "$TRIM_FILE" 2>/dev/null
@@ -457,5 +457,6 @@ fi
 # Trigger async AOT ONLY after delayed boot housekeeping finishes (prevents CPU/IO contention on boot)
 if [ "$(/system/bin/getprop persist.storm.setup_ver 2>/dev/null)" = "__STORM_BUILD_NUM__" ] \
    && [ "$(/system/bin/getprop persist.storm.aot_ver 2>/dev/null)" != "__STORM_BUILD_NUM__" ]; then
+    /system/bin/setprop persist.storm.run_aot 0
     /system/bin/setprop persist.storm.run_aot 1
 fi

@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 # ---------------------------------------------------------------- build identity
-BUILD_NUM = 34
+BUILD_NUM = 35
 FW_BASE = "AM9PRO_2.2.0"
 FW_VERSION = f"2.2.{BUILD_NUM}"
 ORIG_IMG_NAME = f"{FW_BASE}.img"
@@ -27,19 +27,19 @@ OTA_MAX_TIMESTAMP = STOCK_BUILD_DATE_UTC + BUILD_NUM * 3600
 VAB_MIN_HEADROOM_BYTES = 256 * 1024 * 1024
 
 OTA_CHANGELOG_RU = (
-    "Сборка 34 (2.2.34):\n"
-    "- Полный перевод на единую дизайн-систему STORM PRISM (5.0.0, Законы 1-90, DEF-001..DEF-044) и тему по умолчанию STORM MIDNIGHT (DEF-038): 8 объемных наборов иконок (prism_crystal_3d по умолчанию), 32+ анимированных GPU-иконки, флаги 16 языков + Auto (SVG), платформенные SVG-иконки, Cookies/правовой футер/защита копирования, отступы и радиусы <=6px/<=8px, полная синхронизация с STORM TORRENT\n"
-    "- Стабильность, скорость и плавность (аудит STORM TEAM 13): исправлен сброс профиля Zapret 2 на 1 каждые 2 с (read_state_file), добавлено кэширование проверки VPN на 24 с при активном AdGuard TV, двойной форк storm_ota.sh (0 зомби), защита от гонок cancel/status/apply_local и /dev/storm_ota.lock в push_ota_adb.py\n"
-    "- Оптимизация загрузки и сети: единый проход прав/AppOps в storm_delayed.sh (без ~150 дублей при старте), фоновая AOT-компиляция с nice -n 19 и термолимитом <75 C, тюнинг USB-Ethernet RTL8157 и Wi-Fi power_save при локальном hotplug, RPS/XPS на CPU 2-3, сохранение IPv6 и восстановление schedutil rate limits\n"
-    "- Приложения Android TV (StormUpdater 1.0.24, StormTvKeyboard 1.0.16): асинхронная запись профиля (0 fsync в UI-потоке), диагностика OTA и диалоги Закона 80 на фоновом потоке, координатор занятости MainActivity при смене темы, 5 новых плиток Быстрых настроек (Иконки PRISM, Язык, Шрифт, Структура, AdGuard/DNS), кэш 3 раскладок клавиатуры без задержек, фикс гонки Mic FGS и SecurityException в Vosk, GPU focus-анимации"
+    "Сборка 35 (2.2.35):\n"
+    "- Новые внешние иконки приложений и репозиториев pbr_miniature_3d (Вар. 3, Nano Banana 1024x1024, #080c17, 4 винта, 0 текста) для StormUpdater и StormTvKeyboard (10 mipmap + docs/images/icon.png + assets/icon.png + assets/icon_128.png) и 32 объемные многослойные VectorDrawable-иконки STORM PRISM внутри приложений (5 отдельных иконок для новых плиток и адаптация ячеек под 8 наборов)\n"
+    "- Полное соответствие STORM PRISM (5.0.0, epoch=48, DEF-045..DEF-047): синхронизированы storm_prism.css/js (302 КБ), добавлен живой предпросмотр StormLivePreview при наведении/фокусе, LIFO-стек Escape StormModalStack (вкл. выпадающий список языков), двухслойное сохранение Cookies (localStorage + document.cookie SameSite=Lax, [x]=essential), реальный режим снижения анимации data-reduced-motion=1, версия 2.2.35 справа от заголовка и бейдж STORM PRISM строго в Настройках\n"
+    "- Критические исправления ОС, Zapret 2 и OTA (аудит STORM TEAM 13): порог epoch 1790000000 -> 1735689600 (убран спам ACTION_SYNC_TIME, пауза загрузки 15с и блокировка fstrim), исправлен awk END в is_external_vpn_up() (AdGuard TV больше не ставит Zapret на паузу), 64-битный подсчет размеров USB OTA через awk, неблокирующий FIFO read-write (exec 3<>) с EOF-сентинелом в storm_ota.sh, сохранение STAGE_BIN при ошибке для Retry без повторного скачивания 1.4 ГБ, сброс persist.storm.run_aot перед 1 и рабочий проход storm_merge_a11y в storm_delayed.sh\n"
+    "- Приложения Android TV (StormUpdater 1.0.25, StormTvKeyboard 1.0.17): применение выбранной локали через wrapLocaleContext() в attachBaseContext() во всех 4 Activity, кастомное HTTPS-зеркало в getCachedManifest(), перезапуск TgProxyService после 6ч таймаута DATA_SYNC и ожидание порта 1443 перед запуском tg://proxy, клонирование pillDrawableCache через ConstantState, порядок ACTIVE_SOCKETS.add в StormTgWsProxy, отмена предыдущей focus-анимации и статический интерполятор, защита clipChildren/clipToPadding для 1.035x клавиш и карточек, проверка isFullKeyboard для KEYCODE_SEARCH и обновление быстрого ряда символов при смене RU<->EN"
 )
 
 OTA_CHANGELOG_EN = (
-    "Build 34 (2.2.34):\n"
-    "- Full migration to STORM PRISM (5.0.0, Laws 1-90, DEF-001..DEF-044) with default theme STORM MIDNIGHT (DEF-038): 8 volumetric icon packs (prism_crystal_3d default), 32+ animated GPU icons, offline SVG flags for 16 languages + Auto, platform SVG icons, cookie notice/legal footer/site shield, strict <=6px/<=8px radii, aligned with STORM TORRENT\n"
-    "- Stability, speed and smoothness (STORM TEAM 13 audit): fixed Zapret 2 profile reverting to 1 every 2s (read_state_file), added 24s TUN signature cache for VPN checks with AdGuard TV, double-forked storm_ota.sh (zero zombies), hardened cancel/status/apply_local races and /dev/storm_ota.lock in push_ota_adb.py\n"
-    "- Boot and network optimization: consolidated preinstall perms/AppOps into storm_delayed.sh (~150 redundant calls removed), nice -n 19 thermal-paced AOT (<75 C), RTL8157 USB-NIC & Wi-Fi power_save tuning on LAN-only hotplug, RPS/XPS pinned to CPUs 2-3, preserved IPv6, and restored schedutil rate limits\n"
-    "- Android TV apps (StormUpdater 1.0.24, StormTvKeyboard 1.0.16): async profile persistence (zero UI-thread fsync), background OTA diagnostics & Law 80 dialogs, static MainActivity install coordinator across recreate(), 5 new Quick Settings tiles (PRISM Icon Pack, Language, Font, Structure, AdGuard/DNS), 3-mode keyboard layout cache, fixed Vosk Mic FGS race & permission error overwrite, GPU focus animations"
+    "Build 35 (2.2.35):\n"
+    "- New pbr_miniature_3d (Var 3, Nano Banana 1024x1024, #080c17, 4 screws, 0 text) app and repo icons for StormUpdater and StormTvKeyboard (10 mipmaps + docs/images/icon.png + assets/icon.png + assets/icon_128.png) plus 32 volumetric multi-layer STORM PRISM VectorDrawable in-app icons (5 dedicated tile icons and 8-pack icon well styling)\n"
+    "- Full STORM PRISM (5.0.0, epoch=48, DEF-045..DEF-047) parity: synced storm_prism.css/js (302 KB), live hover/focus StormLivePreview, LIFO Escape StormModalStack (incl. language dropdown), dual-layer Cookie persistence (localStorage + document.cookie SameSite=Lax, [x]=essential), hydrated data-reduced-motion=1 CSS control, version 2.2.35 beside title, and Settings-only STORM PRISM badge\n"
+    "- Critical OS, Zapret 2, and OTA fixes (STORM TEAM 13 audit): epoch guard 1790000000 -> 1735689600 (eliminates ACTION_SYNC_TIME spam, 15s boot stall, and disabled weekly fstrim), fixed awk END in is_external_vpn_up() (AdGuard TV no longer falsely pauses Zapret), 64-bit awk size summing for >=2 GiB USB OTA, non-blocking read-write FIFO (exec 3<>) with EOF sentinel in storm_ota.sh, STAGE_BIN preservation on retryable errors, reset persist.storm.run_aot before 1, and working delayed storm_merge_a11y pass\n"
+    "- Android TV apps (StormUpdater 1.0.25, StormTvKeyboard 1.0.17): applied saved locale via wrapLocaleContext() in attachBaseContext() across all 4 Activities, custom HTTPS mirror in getCachedManifest(), TgProxyService 6h DATA_SYNC timeout restart + port 1443 wait before tg://proxy, ConstantState cloning in pillDrawableCache, ACTIVE_SOCKETS.add order fix in StormTgWsProxy, view.animate().cancel() + static interpolator, unclipped 1.035x focus scaling on QuickSettings and keyboard modeHost, isFullKeyboard guard on KEYCODE_SEARCH, and refreshed quick-row on RU<->EN switch"
 )
 _WORK_FALLBACK = Path(__file__).resolve().parent.parent
 _mirror_env = os.environ.get("STORM_MIRROR_DIR", "").strip()

@@ -1,5 +1,6 @@
 package com.storm.atvupdater;
 
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -10,6 +11,7 @@ import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
 import android.os.IBinder;
+import android.os.SystemClock;
 
 /**
  * Persistent low-priority foreground service hosting StormTgWsProxy (127.0.0.1:1443)
@@ -77,11 +79,29 @@ public class TgProxyService extends Service {
         return START_STICKY;
     }
 
+    private void scheduleTimeoutRestart() {
+        try {
+            Context app = getApplicationContext();
+            if (!StormTgWsProxy.isEnabled(app)) return;
+            AlarmManager am = (AlarmManager) app.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            Intent restart = new Intent(app, TgProxyService.class);
+            restart.setAction(ACTION_START);
+            PendingIntent pi = PendingIntent.getForegroundService(
+                    app, NOTIF_ID + 1, restart,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            am.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + 5000L, pi);
+        } catch (Throwable err) {
+            android.util.Log.w("StormTgSvc", "scheduleTimeoutRestart failed: " + err.getMessage());
+        }
+    }
+
     /** Android 14 (API 34) FGS timeout hook. */
     @Override
     public void onTimeout(int startId) {
         StormTgWsProxy.stop();
         stopForeground(STOP_FOREGROUND_REMOVE);
+        scheduleTimeoutRestart();
         stopSelf(startId);
     }
 
@@ -89,6 +109,7 @@ public class TgProxyService extends Service {
     public void onTimeout(int startId, int fgsType) {
         StormTgWsProxy.stop();
         stopForeground(STOP_FOREGROUND_REMOVE);
+        scheduleTimeoutRestart();
         stopSelf(startId);
     }
 

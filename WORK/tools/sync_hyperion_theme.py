@@ -126,6 +126,7 @@ package {package_name};
 
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
@@ -143,10 +144,12 @@ import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.animation.DecelerateInterpolator;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.Locale;
 
 /**
  * Native Android STORM PRISM (5.0.0) Design Engine (STORM TORRENT parity).
@@ -464,6 +467,8 @@ public final class StormHyperVelvetTheme {{
         stylePrismDialog(dialog, p);
     }}
 
+    private static final DecelerateInterpolator FOCUS_INTERPOLATOR = new DecelerateInterpolator();
+
     /**
      * Smooth GPU-only focus animation (120ms scale + elevation) for TV D-pad ergonomics (Law 85 / Law 88).
      */
@@ -473,14 +478,124 @@ public final class StormHyperVelvetTheme {{
         final float liftPx = dp(v.getContext(), 4);
         v.setOnFocusChangeListener((view, hasFocus) -> {{
             if (prev != null) prev.onFocusChange(view, hasFocus);
+            view.animate().cancel();
             view.animate()
                     .scaleX(hasFocus ? 1.03f : 1.0f)
                     .scaleY(hasFocus ? 1.03f : 1.0f)
                     .translationZ(hasFocus ? liftPx : 0f)
                     .setDuration(120L)
-                    .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                    .setInterpolator(FOCUS_INTERPOLATOR)
                     .start();
         }});
+    }}
+
+    private static final Locale INITIAL_OS_LOCALE = Locale.getDefault();
+
+    /**
+     * Apply explicit STORM ecosystem language preference (when not "auto") to an Activity base Context.
+     * Reads SharedPreferences first (written synchronously) so recreate() immediately sees new language.
+     */
+    public static Context wrapLocaleContext(Context base) {{
+        if (base == null) return null;
+        try {{
+            String lang = "";
+            try {{
+                android.content.SharedPreferences sp = base.getSharedPreferences("storm_ecosystem_profile", Context.MODE_PRIVATE);
+                if (sp != null) {{
+                    String pLang = sp.getString("language", "");
+                    if (pLang != null) lang = pLang.trim();
+                }}
+            }} catch (Throwable spErr) {{
+                Log.w(TAG, "wrapLocaleContext prefs fallback: " + spErr.getMessage());
+            }}
+            if (lang.isEmpty()) {{
+                File profileFile = new File(base.getFilesDir(), "ecosystem_profile.json");
+                if (profileFile.isFile()) {{
+                    byte[] buf = new byte[(int) Math.min(profileFile.length(), 4096L)];
+                    try (java.io.FileInputStream fis = new java.io.FileInputStream(profileFile)) {{
+                        int n = fis.read(buf);
+                        if (n > 0) {{
+                            String raw = new String(buf, 0, n, java.nio.charset.StandardCharsets.UTF_8);
+                            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\\"language\\\"\\\\s*:\\\\s*\\\"([^\\\"]+)\\\"").matcher(raw);
+                            if (m.find()) lang = m.group(1).trim();
+                        }}
+                    }}
+                }}
+            }}
+            Locale loc;
+            if (lang.isEmpty() || "auto".equalsIgnoreCase(lang)) {{
+                loc = INITIAL_OS_LOCALE != null ? INITIAL_OS_LOCALE : Locale.getDefault();
+                Locale.setDefault(loc);
+                if (lang.isEmpty() || "auto".equalsIgnoreCase(lang)) {{
+                    Configuration cfgAuto = new Configuration(base.getResources().getConfiguration());
+                    cfgAuto.setLocale(loc);
+                    cfgAuto.setLayoutDirection(loc);
+                    return base.createConfigurationContext(cfgAuto);
+                }}
+            }}
+            loc = Locale.forLanguageTag(lang);
+            if (loc == null || loc.getLanguage().isEmpty()) return base;
+            Locale.setDefault(loc);
+            Configuration cfg = new Configuration(base.getResources().getConfiguration());
+            cfg.setLocale(loc);
+            cfg.setLayoutDirection(loc);
+            return base.createConfigurationContext(cfg);
+        }} catch (Throwable err) {{
+            Log.w(TAG, "wrapLocaleContext fallback: " + err.getMessage());
+            return base;
+        }}
+    }}
+
+    /**
+     * Adapt icon well styling across all 8 canonical STORM PRISM volumetric icon packs (DEF-043 / Law 89).
+     */
+    public static GradientDrawable stylePrismIconWell(Context ctx, ThemePalette p, String iconPack, int icoColor, int radiusDp) {{
+        int r = dp(ctx, clampControlRadiusDp(radiusDp));
+        String pk = (iconPack != null) ? iconPack.trim().toLowerCase(Locale.ROOT) : DEFAULT_ICON_PACK;
+        int topAlpha = p.isDay ? 52 : 76;
+        int botAlpha = p.isDay ? 18 : 26;
+        int strokeAlpha = p.isDay ? 120 : 145;
+        int topColor = withAlpha(icoColor, topAlpha);
+        int botColor = withAlpha(icoColor, botAlpha);
+        int strokeColor = withAlpha(icoColor, strokeAlpha);
+        GradientDrawable.Orientation orient = GradientDrawable.Orientation.TL_BR;
+        if ("cyber_hologram_tube".equals(pk)) {{
+            topColor = withAlpha(icoColor, 34);
+            botColor = withAlpha(Color.parseColor("#0EA5E9"), p.isDay ? 22 : 44);
+            strokeColor = withAlpha(icoColor, 210);
+        }} else if ("obsidian_plasma_core".equals(pk)) {{
+            topColor = withAlpha(Color.parseColor("#0B0B14"), p.isDay ? 40 : 210);
+            botColor = withAlpha(icoColor, p.isDay ? 42 : 95);
+            strokeColor = withAlpha(icoColor, 195);
+        }} else if ("candy_lacquer_studio".equals(pk)) {{
+            topColor = withAlpha(Color.WHITE, p.isDay ? 190 : 88);
+            botColor = withAlpha(icoColor, p.isDay ? 64 : 112);
+            strokeColor = withAlpha(Color.WHITE, p.isDay ? 180 : 120);
+        }} else if ("horology_microgear".equals(pk)) {{
+            topColor = withAlpha(Color.parseColor("#F59E0B"), p.isDay ? 44 : 68);
+            botColor = withAlpha(Color.parseColor("#1E293B"), p.isDay ? 36 : 168);
+            strokeColor = withAlpha(Color.parseColor("#FBBF24"), 155);
+        }} else if ("stained_glass_facets".equals(pk)) {{
+            orient = GradientDrawable.Orientation.TR_BL;
+            topColor = withAlpha(icoColor, p.isDay ? 72 : 108);
+            botColor = withAlpha(Color.parseColor("#8B5CF6"), p.isDay ? 36 : 64);
+            strokeColor = withAlpha(Color.WHITE, 160);
+        }} else if ("tactile_clay_soft3d".equals(pk)) {{
+            orient = GradientDrawable.Orientation.TOP_BOTTOM;
+            topColor = withAlpha(icoColor, p.isDay ? 62 : 92);
+            botColor = withAlpha(icoColor, p.isDay ? 32 : 52);
+            strokeColor = withAlpha(Color.WHITE, p.isDay ? 130 : 82);
+        }} else if ("isometric_diorama_3d".equals(pk)) {{
+            orient = GradientDrawable.Orientation.BL_TR;
+            topColor = withAlpha(icoColor, p.isDay ? 56 : 86);
+            botColor = withAlpha(Color.parseColor("#0F172A"), p.isDay ? 24 : 140);
+            strokeColor = withAlpha(icoColor, 165);
+        }}
+        GradientDrawable gd = new GradientDrawable(orient, new int[] {{ topColor, botColor }});
+        gd.setShape(GradientDrawable.RECTANGLE);
+        gd.setCornerRadius(r);
+        gd.setStroke(Math.max(1, dp(ctx, 1)), strokeColor);
+        return gd;
     }}
 
     public static boolean isReducedMotion(Context ctx) {{

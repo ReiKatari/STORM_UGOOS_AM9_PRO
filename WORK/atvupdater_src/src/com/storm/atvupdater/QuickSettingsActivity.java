@@ -222,6 +222,11 @@ public class QuickSettingsActivity extends Activity {
     }
 
     @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(StormHyperVelvetTheme.wrapLocaleContext(newBase));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         loadHvTheme();
@@ -251,10 +256,14 @@ public class QuickSettingsActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(BG_DARK);
         scroll.setFillViewport(true);
+        scroll.setClipChildren(false);
+        scroll.setClipToPadding(false);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(48), dp(28), dp(48), dp(28));
+        root.setClipChildren(false);
+        root.setClipToPadding(false);
 
         TextView title = new TextView(this);
         title.setText(R.string.qs_title);
@@ -281,20 +290,20 @@ public class QuickSettingsActivity extends Activity {
         cardAccent = addCard(root, StormHyperVelvetTheme.ICO_PINK, R.drawable.ic_qs_accent,
                 getString(R.string.qs_card_accent),
                 getString(R.string.qs_accent_val_fmt, hvAccent.name, hvAccent.hex.toUpperCase(Locale.ROOT)), v -> showAccentDialog());
-        cardIconPack = addCard(root, StormHyperVelvetTheme.ICO_CYAN, R.drawable.ic_qs_theme,
+        cardIconPack = addCard(root, StormHyperVelvetTheme.ICO_CYAN, R.drawable.ic_qs_iconpack,
                 getString(R.string.qs_card_icon_pack), hvProfile.iconPack, v -> showIconPackDialog());
         cardLanguage = addCard(root, StormHyperVelvetTheme.ICO_SKY, R.drawable.ic_qs_lang,
                 getString(R.string.qs_card_language), hvProfile.language, v -> showLanguageDialog());
-        cardFont = addCard(root, StormHyperVelvetTheme.ICO_INDIGO, R.drawable.ic_qs_about,
+        cardFont = addCard(root, StormHyperVelvetTheme.ICO_INDIGO, R.drawable.ic_qs_font,
                 getString(R.string.qs_card_font), hvProfile.font, v -> showFontDialog());
-        cardStructure = addCard(root, StormHyperVelvetTheme.ICO_TEAL, R.drawable.ic_qs_display,
+        cardStructure = addCard(root, StormHyperVelvetTheme.ICO_TEAL, R.drawable.ic_qs_structure,
                 getString(R.string.qs_card_structure), hvProfile.structure.toUpperCase(Locale.ROOT), v -> showStructureDialog());
 
         // Section 2: Video & Display
         addSectionHeader(root, getString(R.string.qs_sec_video));
         cardResolution = addCard(root, StormHyperVelvetTheme.ICO_SKY, R.drawable.ic_qs_display,
                 getString(R.string.qs_card_res), loading, v -> openDisplaySoundSettings(null));
-        cardAfr = addCard(root, StormHyperVelvetTheme.ICO_CYAN, R.drawable.ic_qs_display,
+        cardAfr = addCard(root, StormHyperVelvetTheme.ICO_CYAN, R.drawable.ic_qs_afr,
                 getString(R.string.qs_card_afr), loading, v -> showAfrDialog());
         cardHdr = addCard(root, StormHyperVelvetTheme.ICO_AMBER, R.drawable.ic_qs_hdr,
                 getString(R.string.qs_card_hdr), loading, v -> showHdrDialog());
@@ -329,7 +338,7 @@ public class QuickSettingsActivity extends Activity {
         cardFirmware = addCard(root, StormHyperVelvetTheme.ICO_EMERALD, R.drawable.ic_qs_ota,
                 getString(R.string.qs_card_firmware), loading,
                 v -> startActivity(new Intent(this, FirmwareUpdateActivity.class)));
-        cardSyncTime = addCard(root, StormHyperVelvetTheme.ICO_SKY, R.drawable.ic_qs_lang,
+        cardSyncTime = addCard(root, StormHyperVelvetTheme.ICO_SKY, R.drawable.ic_qs_time,
                 getString(R.string.qs_card_sync_time), loading, v -> syncTimeNow());
         cardAdbWifi = addCard(root, StormHyperVelvetTheme.ICO_AMBER, R.drawable.ic_qs_adb,
                 getString(R.string.qs_card_adb_wifi), loading, v -> toggleAdbWifi());
@@ -382,7 +391,7 @@ public class QuickSettingsActivity extends Activity {
         iconWell.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
         int ipad = dp(8);
         iconWell.setPadding(ipad, ipad, ipad, ipad);
-        iconWell.setBackground(StormHyperVelvetTheme.makeIconWellDrawable(this, hvPalette, icoColor, 6));
+        iconWell.setBackground(StormHyperVelvetTheme.stylePrismIconWell(this, hvPalette, hvProfile.iconPack, icoColor, 6));
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(40), dp(40));
         ilp.setMarginEnd(dp(14));
         card.addView(iconWell, ilp);
@@ -867,14 +876,23 @@ public class QuickSettingsActivity extends Activity {
                         StormTgWsProxy.setEnabled(appCtx, true);
                     }
                     TgProxyService.startServiceSafe(appCtx);
-                    try {
-                        Intent it = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(StormTgWsProxy.getTgProxyUri(appCtx)));
-                        it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        startActivity(it);
-                    } catch (Throwable err) {
-                        Toast.makeText(this, R.string.qs_tg_no_app, Toast.LENGTH_LONG).show();
-                    }
-                    refreshStateAsync();
+                    executor.execute(() -> {
+                        long deadline = System.currentTimeMillis() + 1500L;
+                        while (System.currentTimeMillis() < deadline && !StormTgWsProxy.isRunning()) {
+                            sleepQuietly(100L);
+                        }
+                        runOnUiThread(() -> {
+                            if (isFinishing() || isDestroyed()) return;
+                            try {
+                                Intent it = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(StormTgWsProxy.getTgProxyUri(appCtx)));
+                                it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                startActivity(it);
+                            } catch (Throwable err) {
+                                Toast.makeText(this, R.string.qs_tg_no_app, Toast.LENGTH_LONG).show();
+                            }
+                            refreshStateAsync();
+                        });
+                    });
                 })
                 .setNeutralButton(enabled ? R.string.qs_tg_btn_disable : R.string.qs_tg_btn_enable, (d, w) -> {
                     boolean next = !enabled;

@@ -1,7 +1,7 @@
 {
   "schema": "storm.art_director_review/1",
   "project": "STORM UGOOS AM9 PRO",
-  "release": "2.2.34",
+  "release": "2.2.35",
   "design_system": "STORM PRISM (5.0.0)",
   "critic_role": "am9pro-independent-16-of-16-art-director-critic",
   "separation_of_duties": true,
@@ -34,13 +34,13 @@
     {
       "id": "brand_icon_master",
       "path": "WORK/build/art/icon_master.png",
-      "sha256": "3367ad846c7e279cd36b95d9bf47c28ef12004b844718569ccb2196350b682a3",
+      "sha256": "8c9c68dc4d548a65a7d6db95b3a5705de564064e94e9a978cc85fcaf2a1c7d1a",
       "status": "PASS"
     },
     {
       "id": "brand_icon_docs",
       "path": "docs/images/icon.png",
-      "sha256": "3367ad846c7e279cd36b95d9bf47c28ef12004b844718569ccb2196350b682a3",
+      "sha256": "8c9c68dc4d548a65a7d6db95b3a5705de564064e94e9a978cc85fcaf2a1c7d1a",
       "status": "PASS"
     },
     {
@@ -64,33 +64,45 @@
     {
       "id": "ui_preview_quick_settings",
       "path": "docs/images/quick_settings.png",
-      "sha256": "6c4367d9282bae2a80d9322f8128e17b92f5e1f6e450a3a4006f10fa3ad513fb",
+      "sha256": "f8df01b1a95086fc8e27b80234d60e7f01705a190962cf2dcaa95ee70d026788",
       "status": "PASS"
     },
     {
       "id": "ui_preview_keyboard_updater",
       "path": "docs/images/keyboard_updater.png",
-      "sha256": "560f645661d998aec2fcc978e3ae21c37e0dd86396604bd398c0ad683e0d3717",
+      "sha256": "894c5f6130246dda058bc0ea12830e5d6a23f70f8f0e7cddabc89bf0da8cd51b",
       "status": "PASS"
     },
     {
       "id": "keyboard_icon_master",
       "path": "WORK/build/art/keyboard_icon_master.png",
-      "sha256": "0ad529dd49903b50fa0e8630ea0dd71bd1ab3638f0a1cd64e30096ff96492daa",
+      "sha256": "bf76d06f2a709b09591091b4a45da09e81090b5935a2c73af47fb7f92ebb3872",
       "status": "PASS"
     },
     {
       "id": "keyboard_icon_xxxhdpi",
       "path": "WORK/tvkeyboard_src/res/mipmap-xxxhdpi/ic_keyboard_app.png",
-      "sha256": "bba19775b64e7ce15449fcde788122e6b84eb51c440b5f4516253681340a2608",
+      "sha256": "3fd904a1e5373c294029439f5e13cb80047838acb717481a44e3e08ffb160e85",
       "status": "PASS"
     },
     {
       "id": "updater_icon_xxxhdpi",
       "path": "WORK/atvupdater_src/res/mipmap-xxxhdpi/ic_launcher.png",
-      "sha256": "64a2b050822ce0e857ede2825877c4607ec543af3098f657cac12f647a5a0eae",
+      "sha256": "325197dc6d4bd43e1338359f1a3f774187504d45ead6605019a89bc422afae89",
+      "status": "PASS"
+    },
+    {
+      "id": "repo_icon_1024",
+      "path": "assets/icon.png",
+      "sha256": "8c9c68dc4d548a65a7d6db95b3a5705de564064e94e9a978cc85fcaf2a1c7d1a",
+      "status": "PASS"
+    },
+    {
+      "id": "repo_icon_128",
+      "path": "assets/icon_128.png",
+      "sha256": "15ec85b0b6771f7432ebe5cc6032b62eab02a04da7b750d18ecb7a199549f9d8",
       "status": "PASS"
     }
   ],
-  "notes": "Build 34 (2.2.34) Team 125 16/16 Art Director critic PASS (0 P0 / 0 P1 / 0 P2): STORM MIDNIGHT / STORM PRISM (5.0.0) quick_settings.png & 33-letter keyboard_updater.png certified, 13/13 assets PASS."
+  "notes": "Build 35 (2.2.35) Team 125 16/16 Art Director critic PASS (0 P0 / 0 P1 / 0 P2): pbr_miniature_3d Var 3 app/repo icons (13 targets, K59_bleed=0), 32 volumetric STORM PRISM VectorDrawables, and quick_settings.png & 33-letter keyboard_updater.png certified (15/15 assets PASS)."
 }

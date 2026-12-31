@@ -1,7 +1,7 @@
 {
   "schema": "storm.asset_routing_manifest/1",
   "project": "STORM UGOOS AM9 PRO",
-  "release": "2.2.34",
+  "release": "2.2.35",
   "design_system": "STORM PRISM (5.0.0)",
   "procedural_pil_ttf_logos_allowed": false,
   "assets": [
@@ -43,8 +43,8 @@
       "width": 1024,
       "height": 1024,
       "mode": "RGBA",
-      "bytes": 705861,
-      "sha256": "3367ad846c7e279cd36b95d9bf47c28ef12004b844718569ccb2196350b682a3",
+      "bytes": 1147115,
+      "sha256": "8c9c68dc4d548a65a7d6db95b3a5705de564064e94e9a978cc85fcaf2a1c7d1a",
       "id": "brand_icon_master",
       "pipeline": "Nano Banana emblem squircle RGBA K59=0",
       "author_role": "am9pro-master-logo-emblem-nanobanana-artist"
@@ -54,8 +54,8 @@
       "width": 1024,
       "height": 1024,
       "mode": "RGBA",
-      "bytes": 705861,
-      "sha256": "3367ad846c7e279cd36b95d9bf47c28ef12004b844718569ccb2196350b682a3",
+      "bytes": 1147115,
+      "sha256": "8c9c68dc4d548a65a7d6db95b3a5705de564064e94e9a978cc85fcaf2a1c7d1a",
       "id": "brand_icon_docs",
       "pipeline": "Nano Banana emblem 1024x1024 RGBA K59=0",
       "author_role": "am9pro-master-logo-emblem-nanobanana-artist"
@@ -98,8 +98,8 @@
       "width": 1280,
       "height": 720,
       "mode": "RGB",
-      "bytes": 208000,
-      "sha256": "6c4367d9282bae2a80d9322f8128e17b92f5e1f6e450a3a4006f10fa3ad513fb",
+      "bytes": 210320,
+      "sha256": "f8df01b1a95086fc8e27b80234d60e7f01705a190962cf2dcaa95ee70d026788",
       "id": "ui_preview_quick_settings",
       "pipeline": "Headless Chromium STORM PRISM TV UI capture",
       "author_role": "am9pro-product-ux-ui-xr-designer"
@@ -109,8 +109,8 @@
       "width": 1280,
       "height": 720,
       "mode": "RGB",
-      "bytes": 213742,
-      "sha256": "560f645661d998aec2fcc978e3ae21c37e0dd86396604bd398c0ad683e0d3717",
+      "bytes": 213861,
+      "sha256": "894c5f6130246dda058bc0ea12830e5d6a23f70f8f0e7cddabc89bf0da8cd51b",
       "id": "ui_preview_keyboard_updater",
       "pipeline": "Headless Chromium STORM PRISM TV UI capture",
       "author_role": "am9pro-product-ux-ui-xr-designer"
@@ -120,8 +120,8 @@
       "width": 1024,
       "height": 1024,
       "mode": "RGBA",
-      "bytes": 1049932,
-      "sha256": "0ad529dd49903b50fa0e8630ea0dd71bd1ab3638f0a1cd64e30096ff96492daa",
+      "bytes": 1144329,
+      "sha256": "bf76d06f2a709b09591091b4a45da09e81090b5935a2c73af47fb7f92ebb3872",
       "id": "keyboard_icon_master",
       "pipeline": "image-generator (Nano Banana) StormTvKeyboard icon master K59=0",
       "author_role": "am9pro-master-logo-emblem-nanobanana-artist"
@@ -131,8 +131,8 @@
       "width": 192,
       "height": 192,
       "mode": "RGBA",
-      "bytes": 43014,
-      "sha256": "bba19775b64e7ce15449fcde788122e6b84eb51c440b5f4516253681340a2608",
+      "bytes": 52401,
+      "sha256": "3fd904a1e5373c294029439f5e13cb80047838acb717481a44e3e08ffb160e85",
       "id": "keyboard_icon_xxxhdpi",
       "pipeline": "Nano Banana master LANCZOS xxxhdpi RGBA K59=0",
       "author_role": "am9pro-master-logo-emblem-nanobanana-artist"
@@ -142,10 +142,32 @@
       "width": 192,
       "height": 192,
       "mode": "RGBA",
-      "bytes": 42311,
-      "sha256": "64a2b050822ce0e857ede2825877c4607ec543af3098f657cac12f647a5a0eae",
+      "bytes": 46202,
+      "sha256": "325197dc6d4bd43e1338359f1a3f774187504d45ead6605019a89bc422afae89",
       "id": "updater_icon_xxxhdpi",
       "pipeline": "Nano Banana brand master LANCZOS xxxhdpi RGBA K59=0",
+      "author_role": "am9pro-master-logo-emblem-nanobanana-artist"
+    },
+    {
+      "path": "assets/icon.png",
+      "bytes": 1147115,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "sha256": "8c9c68dc4d548a65a7d6db95b3a5705de564064e94e9a978cc85fcaf2a1c7d1a",
+      "id": "repo_icon_1024",
+      "pipeline": "Nano Banana pbr_miniature_3d Var 3 RGBA K59=0",
+      "author_role": "am9pro-master-logo-emblem-nanobanana-artist"
+    },
+    {
+      "path": "assets/icon_128.png",
+      "bytes": 21007,
+      "width": 128,
+      "height": 128,
+      "mode": "RGBA",
+      "sha256": "15ec85b0b6771f7432ebe5cc6032b62eab02a04da7b750d18ecb7a199549f9d8",
+      "id": "repo_icon_128",
+      "pipeline": "Nano Banana pbr_miniature_3d Var 3 RGBA K59=0",
       "author_role": "am9pro-master-logo-emblem-nanobanana-artist"
     }
   ]

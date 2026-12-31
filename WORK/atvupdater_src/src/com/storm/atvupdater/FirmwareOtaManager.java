@@ -402,7 +402,8 @@ public final class FirmwareOtaManager {
         SharedPreferences sp = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         String raw = sp.getString(KEY_CACHED_MANIFEST, null);
         if (raw == null || raw.trim().isEmpty()) return null;
-        return parseManifest(raw);
+        String customHost = safeHost(getCustomManifestUrl(ctx));
+        return parseManifest(raw, customHost);
     }
 
     public static boolean hasPendingFirmwareUpdate(Context ctx) {

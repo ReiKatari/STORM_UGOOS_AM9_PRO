@@ -4799,3 +4799,221 @@ button:hover > .storm-ico, .sv-ico-card:hover .storm-ico, .ico-tile:hover .storm
 @media (prefers-reduced-motion: reduce) {
   button:hover > .storm-ico, .sv-ico-card:hover .storm-ico, .ico-tile:hover .storm-ico { transform: none !important; }
 }
+
+/* ============================================================================
+   DEF-047: STORM LIVE PREVIEW STAGE & LIFO MODAL SELECTOR PREVIEW
+   ============================================================================ */
+.storm-live-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.storm-live-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.storm-live-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 5px;
+  border: 1px solid currentColor;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.storm-live-meta-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.storm-live-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.storm-live-mini-app {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-sizing: border-box;
+  min-width: 0;
+}
+.storm-live-mini-app.is-struct-s2,
+.storm-live-mini-app.is-struct-s3,
+.storm-live-mini-app.is-struct-s5 {
+  flex-direction: column;
+}
+.storm-live-mini-app.is-struct-s1 .storm-live-mini-nav,
+.storm-live-mini-app.is-struct-s4 .storm-live-mini-nav {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-right: 8px;
+  border-right: 1px solid rgba(148, 163, 184, 0.24);
+  min-width: 94px;
+}
+.storm-live-mini-app[dir="rtl"] .storm-live-mini-nav {
+  padding-right: 0;
+  padding-left: 8px;
+  border-right: 0;
+  border-left: 1px solid rgba(148, 163, 184, 0.24);
+}
+.storm-live-mini-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.storm-live-mini-icons,
+.storm-pack-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.storm-live-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.storm-live-mini-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.storm-live-mini-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.storm-live-flag-slot {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.storm-live-sample-title {
+  font-weight: 700;
+  line-height: 1.2;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.storm-live-mini-cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 5px;
+  color: #ffffff;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.storm-live-mini-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  gap: 6px;
+}
+.storm-live-mini-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  min-width: 0;
+}
+.storm-live-mini-bar {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  width: 68%;
+}
+.storm-live-mini-card-lbl {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.storm-live-stage-foot {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.storm-wf-svg {
+  display: block;
+  flex-shrink: 0;
+}
+.storm-focused-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+.storm-font-specimen,
+.storm-scale-specimen,
+.storm-lang-specimen {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--st-line-hi, rgba(148, 163, 184, 0.34));
+  background: var(--st-control-bg, rgba(15, 23, 42, 0.55));
+  color: var(--t-fg, #ffffff);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.storm-font-specimen-big {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.storm-font-specimen-line {
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.storm-font-specimen-nums {
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.storm-font-specimen-desc,
+.storm-scale-specimen-lbl {
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.storm-scale-specimen-sample {
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}

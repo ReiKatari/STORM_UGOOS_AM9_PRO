@@ -168,6 +168,11 @@ public class MainActivity extends Activity {
     };
 
     @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(StormHyperVelvetTheme.wrapLocaleContext(newBase));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (savedInstanceState != null) {
@@ -275,7 +280,7 @@ public class MainActivity extends Activity {
         header.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView title = new TextView(this);
-        title.setText(getString(R.string.app_name) + " | STORM PRISM | 1.0.24");
+        title.setText(getString(R.string.app_name) + " 1.0.25");
         title.setTextColor(TEXT_PRIMARY);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         title.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvProfile.font, true));
@@ -933,9 +938,21 @@ public class MainActivity extends Activity {
 
     private GradientDrawable makePillBackground(int strokeColor) {
         GradientDrawable cached = pillDrawableCache.get(strokeColor);
-        if (cached != null) return cached;
+        if (cached != null) {
+            Drawable.ConstantState cs = cached.getConstantState();
+            if (cs != null) {
+                Drawable clone = cs.newDrawable(getResources()).mutate();
+                if (clone instanceof GradientDrawable) return (GradientDrawable) clone;
+            }
+            return StormHyperVelvetTheme.makePillDrawable(this, hvPalette, strokeColor, 6);
+        }
         GradientDrawable created = StormHyperVelvetTheme.makePillDrawable(this, hvPalette, strokeColor, 6);
         pillDrawableCache.put(strokeColor, created);
+        Drawable.ConstantState cs = created.getConstantState();
+        if (cs != null) {
+            Drawable clone = cs.newDrawable(getResources()).mutate();
+            if (clone instanceof GradientDrawable) return (GradientDrawable) clone;
+        }
         return created;
     }
 

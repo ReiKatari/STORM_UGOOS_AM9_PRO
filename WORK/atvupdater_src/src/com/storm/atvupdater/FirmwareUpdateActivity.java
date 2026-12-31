@@ -2,6 +2,7 @@ package com.storm.atvupdater;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.os.Bundle;
 import android.text.InputType;
 import android.util.TypedValue;
@@ -52,6 +53,11 @@ public class FirmwareUpdateActivity extends Activity {
     private FirmwareOtaManager.ProgressListener activeProgressListener = null;
     private FirmwareOtaManager.FirmwareManifest activeManifest;
     private boolean readyReboot = false;
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(StormHyperVelvetTheme.wrapLocaleContext(newBase));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

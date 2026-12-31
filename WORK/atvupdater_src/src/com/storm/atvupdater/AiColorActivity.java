@@ -1,6 +1,7 @@
 package com.storm.atvupdater;
 
 import android.app.Activity;
+import android.content.Context;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.util.TypedValue;
@@ -16,7 +17,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Native hardware AI-Color control dialog styled with STORM MONOLITH (4.0.0).
+ * Native hardware AI-Color control dialog styled with STORM PRISM (5.0.0).
  * Launched from TvSettings -> Picture -> Expert or STORM Quick Settings.
  */
 public class AiColorActivity extends Activity {
@@ -37,6 +38,11 @@ public class AiColorActivity extends Activity {
     private final Button[] modeButtons = new Button[4];
     private int currentMode = -1;
     private boolean userInteracted = false;
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(StormHyperVelvetTheme.wrapLocaleContext(newBase));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

@@ -653,6 +653,8 @@ public class StormImeService extends InputMethodService {
             LinearLayout savedHost = keysContainer;
             LinearLayout modeHost = new LinearLayout(this);
             modeHost.setOrientation(LinearLayout.VERTICAL);
+            modeHost.setClipChildren(false);
+            modeHost.setClipToPadding(false);
             savedHost.addView(modeHost, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             keysContainer = modeHost;
@@ -1092,6 +1094,11 @@ public class StormImeService extends InputMethodService {
     private void toggleLanguage() {
         currentLang = (currentLang == MODE_RU) ? MODE_EN : MODE_RU;
         currentMode = currentLang;
+        // Drop cached symbol layout so language-specific quick-row tokens rebuild cleanly
+        if (modeCache[MODE_SYM] != null && modeCache[MODE_SYM].container != null && keysContainer != null) {
+            keysContainer.removeView(modeCache[MODE_SYM].container);
+        }
+        modeCache[MODE_SYM] = null;
         rebuildKeyboard(true);
     }
 
@@ -1454,6 +1461,14 @@ public class StormImeService extends InputMethodService {
         if (keyCode == KeyEvent.KEYCODE_ASSIST
                 || keyCode == KeyEvent.KEYCODE_VOICE_ASSIST
                 || keyCode == KeyEvent.KEYCODE_SEARCH) {
+            if (keyCode == KeyEvent.KEYCODE_SEARCH) {
+                android.view.InputDevice dev = event.getDevice();
+                boolean isFullKeyboard = (dev != null
+                        && dev.getKeyboardType() == android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC);
+                if (isFullKeyboard) {
+                    return super.onKeyDown(keyCode, event);
+                }
+            }
             if (event.getRepeatCount() == 0) {
                 handleRemoteMicPress();
             }

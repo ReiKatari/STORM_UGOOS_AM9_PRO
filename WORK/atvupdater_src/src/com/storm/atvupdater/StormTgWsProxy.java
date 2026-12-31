@@ -304,12 +304,12 @@ public final class StormTgWsProxy {
                 ExecutorService pool = workerPool;
                 if (pool != null && !pool.isShutdown()) {
                     try {
-                        ACTIVE_SOCKETS.add(client);
                         byte[] sec = activeSecret;
                         if (sec == null) {
                             safeClose(client);
                             continue;
                         }
+                        ACTIVE_SOCKETS.add(client);
                         pool.execute(() -> handleClient(client, sec));
                     } catch (RejectedExecutionException rej) {
                         ACTIVE_SOCKETS.remove(client);

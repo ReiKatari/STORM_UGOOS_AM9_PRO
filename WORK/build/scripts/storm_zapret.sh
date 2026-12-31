@@ -226,6 +226,7 @@ is_external_vpn_up() {
     VPN_CHECK=$(/system/bin/dumpsys connectivity 2>/dev/null | awk -v adg="$ADG_UID" '
         /NetworkAgentInfo\{/ {
             if (in_blk && is_vpn && !is_adg) found_ext = 1;
+            else if (in_blk && is_vpn && is_adg) found_adg = 1;
             in_blk = 1; is_vpn = 0; is_adg = 0;
         }
         in_blk && /Transports:.*VPN/ { is_vpn = 1; }
@@ -233,8 +234,9 @@ is_external_vpn_up() {
         in_blk && adg != "" && ($0 ~ ("OwnerUid: " adg "([^0-9]|$)") || $0 ~ ("ownerUid: " adg "([^0-9]|$)") || $0 ~ ("Uid: " adg "([^0-9]|$)") || $0 ~ ("uid=" adg "([^0-9]|$)") || $0 ~ ("AdministratorUids: \\[" adg "(\\]|,)")) { is_adg = 1; }
         END {
             if (in_blk && is_vpn && !is_adg) found_ext = 1;
+            else if (in_blk && is_vpn && is_adg) found_adg = 1;
             if (found_ext) print "EXT_VPN";
-            else if (in_blk && is_vpn) print "ADG_ONLY";
+            else if (found_adg) print "ADG_ONLY";
             else print "UNKNOWN";
         }
     ')
@@ -994,7 +996,7 @@ check_network_time_sync() {
             PREV_IFACE_SIG="$CUR_IFACE_SIG"
             tune_usb_net_interfaces
             [ -n "$ACTIVE_PROFILE" ] && [ "$ACTIVE_PROFILE" != "off" ] && [ "$VPN_PAUSED" = "0" ] && check_iptables_intact "$ACTIVE_PROFILE"
-        elif [ -n "$NOW_S" ] && [ "$NOW_S" -le 1790000000 ] && [ $((LOOP_TICK - LAST_TIME_TRIG)) -ge 30 ]; then
+        elif [ -n "$NOW_S" ] && [ "$NOW_S" -le 1735689600 ] && [ $((LOOP_TICK - LAST_TIME_TRIG)) -ge 30 ]; then
             DO_SYNC=1
         fi
         if [ "$DO_SYNC" = "1" ]; then

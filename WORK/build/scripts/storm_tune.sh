@@ -168,10 +168,9 @@ case "$CUR_IME" in
         ;;
 esac
 
-# One-time per build accessibility bootstrap (do not clobber intentional user disables on subsequent reboots)
+# One-time per build accessibility bootstrap (post-settle pass in storm_delayed.sh sets persist.storm.a11y_ver)
 if [ "$(/system/bin/getprop persist.storm.a11y_ver 2>/dev/null)" != "__STORM_BUILD_NUM__" ]; then
     storm_merge_a11y
-    /system/bin/setprop persist.storm.a11y_ver __STORM_BUILD_NUM__
 fi
 
 /system/bin/settings put secure tv_user_setup_complete 1 2>/dev/null

@@ -30,7 +30,7 @@
           tab_rma: "RMA и о системе", tab_appearance: "Оформление", st_soc: "Платформа", st_os: "Система",
           st_profile: "Профиль", st_activity: "Пульс", btn_search: "Поиск", btn_customize: "Настроить интерфейс",
           hero_title: "STORM UGOOS AM9 PRO",
-          hero_desc: "Кастомная прошивка Android 14 для Ugoos AM9 Pro с единой дизайн-системой STORM PRISM (13 тем, 13 акцентов, 16 языков + RTL), Virtual A/B OTA, Zapret 2 (nfqws2 + Lua), встроенным Telegram WS прокси и чистой медиаэкосистемой.",
+          hero_desc: "Кастомная прошивка Android 14 для Ugoos AM9 Pro с 13 темами оформления, 13 акцентами, 16 языками + RTL, Virtual A/B OTA, Zapret 2 (nfqws2 + Lua), встроенным Telegram WS прокси и чистой медиаэкосистемой.",
           sec_subsystems: "Ключевые подсистемы прошивки", sec_flash: "Способы установки и обновления прошивки",
           sec_network: "Сеть: Zapret 2 (nfqws2 + Lua), VPN и Telegram WS прокси", sec_rma: "Аппаратная граница безопасности и RMA",
           sec_about: "О системе", sec_appearance: "Оформление STORM PRISM (5.0.0)",
@@ -41,9 +41,9 @@
           lbl_views: "Режим отображения (4 вида)", lbl_icon_only: "Компактная панель (только иконки)",
           lbl_reduced_motion: "Уменьшить анимации", lbl_glass: "Матовое стекло (backdrop-filter)", lbl_dots: "Оптическая сетка 22px",
           btn_export: "Экспорт профиля", btn_reset: "Сбросить (STORM MIDNIGHT)",
-          cmd_title: "Быстрый поиск и команды", hk_title: "Горячие клавиши STORM PRISM",
+          cmd_title: "Быстрый поиск и команды", hk_title: "Горячие клавиши",
           th_method: "Способ", th_data: "Сохранение данных", th_steps: "Файлы и действия", th_key: "Клавиша", th_action: "Действие",
-          ctx_header: "STORM PRISM - Быстрые действия", ctx_copy: "Копировать текст", ctx_search: "Поиск и команды",
+          ctx_header: "Быстрые действия", ctx_copy: "Копировать текст", ctx_search: "Поиск и команды",
           ctx_hotkeys: "Горячие клавиши", ctx_theme: "Переключить день/ночь", ctx_appearance: "Оформление", ctx_reset: "Сбросить макет"
         },
         en: {
@@ -52,7 +52,7 @@
           tab_rma: "RMA & About", tab_appearance: "Appearance", st_soc: "Platform", st_os: "System",
           st_profile: "Profile", st_activity: "Pulse", btn_search: "Search", btn_customize: "Customize UI",
           hero_title: "STORM UGOOS AM9 PRO",
-          hero_desc: "Custom Android 14 firmware for Ugoos AM9 Pro featuring STORM PRISM (13 themes, 13 accents, 16 languages + RTL), Virtual A/B OTA, Zapret 2 (nfqws2 + Lua), built-in Telegram WS proxy, and clean media ecosystem.",
+          hero_desc: "Custom Android 14 firmware for Ugoos AM9 Pro featuring 13 themes, 13 accents, 16 languages + RTL, Virtual A/B OTA, Zapret 2 (nfqws2 + Lua), built-in Telegram WS proxy, and clean media ecosystem.",
           sec_subsystems: "Core Firmware Subsystems", sec_flash: "Flashing & Update Methods",
           sec_network: "Network: Zapret 2 (nfqws2 + Lua), VPN & Telegram WS Proxy", sec_rma: "Hardware Security Boundary & RMA",
           sec_about: "About System", sec_appearance: "STORM PRISM (5.0.0) Appearance",
@@ -63,9 +63,9 @@
           lbl_views: "Display mode (4 views)", lbl_icon_only: "Compact sidebar (icons only)",
           lbl_reduced_motion: "Reduce motion", lbl_glass: "Frosted glass (backdrop-filter)", lbl_dots: "Optical 22px dot grid",
           btn_export: "Export profile", btn_reset: "Reset (STORM MIDNIGHT)",
-          cmd_title: "Quick Search & Commands", hk_title: "STORM PRISM Hotkeys",
+          cmd_title: "Quick Search & Commands", hk_title: "Hotkeys",
           th_method: "Method", th_data: "Data retention", th_steps: "Files & steps", th_key: "Key", th_action: "Action",
-          ctx_header: "STORM PRISM - Quick Actions", ctx_copy: "Copy text", ctx_search: "Search & Commands",
+          ctx_header: "Quick Actions", ctx_copy: "Copy text", ctx_search: "Search & Commands",
           ctx_hotkeys: "Keyboard shortcuts", ctx_theme: "Toggle Day/Night", ctx_appearance: "Appearance", ctx_reset: "Reset layout"
         }
       };
@@ -212,7 +212,7 @@
       }
 
       function applyTheme(tkey, persist, skipUndo) {
-        if (!THEME_CLASS[tkey]) tkey = "day";
+        if (!THEME_CLASS[tkey]) tkey = "midnight";
         if (!skipUndo && tkey !== state.theme) {
           themeUndoStack.push(state.theme);
           themeRedoStack = [];
@@ -365,6 +365,9 @@
         el.classList.add("open");
         modalStack = modalStack.filter(function (x) { return x !== id; });
         modalStack.push(id);
+        if (window.StormModalStack && window.StormModalStack.push) {
+          window.StormModalStack.push(id, function () { closeModal(id); return true; });
+        }
         if (id === "cmdModal") {
           var inp = document.getElementById("cmdInput");
           if (inp) { inp.value = ""; renderCmdResults(""); setTimeout(function () { inp.focus(); }, 10); }
@@ -374,6 +377,9 @@
         var el = document.getElementById(id);
         if (el) el.classList.remove("open");
         modalStack = modalStack.filter(function (x) { return x !== id; });
+        if (window.StormModalStack && window.StormModalStack.remove) {
+          window.StormModalStack.remove(id);
+        }
       }
 
       var CMD_LIST = [
@@ -381,7 +387,7 @@
         { title: "Прошивка и Virtual A/B OTA (14/14)", action: function () { switchTab("flash"); } },
         { title: "Сеть, Zapret 2 и Telegram WS прокси", action: function () { switchTab("network"); } },
         { title: "RMA, диагностика и О системе", action: function () { switchTab("rma"); } },
-        { title: "Оформление STORM PRISM", action: function () { switchTab("appearance"); } },
+        { title: "Оформление и темы", action: function () { switchTab("appearance"); } },
         { title: "Тема: STORM DAY", action: function () { applyTheme("day", true); } },
         { title: "Тема: STORM NIGHT", action: function () { applyTheme("night", true); } },
         { title: "Тема: STORM MIDNIGHT", action: function () { applyTheme("midnight", true); } },
@@ -503,7 +509,7 @@
         ctxMenu.replaceChildren();
         var hdr = document.createElement("div");
         hdr.className = "storm-ctx-header";
-        hdr.textContent = dict.ctx_header || "STORM PRISM";
+        hdr.textContent = dict.ctx_header || "Quick Actions";
         ctxMenu.appendChild(hdr);
         items.forEach(function (it) {
           if (it.sep) {
@@ -592,7 +598,17 @@
       document.getElementById("setFont").addEventListener("change", function (e) { applyFont(e.target.value, true); });
       document.getElementById("setLang").addEventListener("change", function (e) { applyLang(e.target.value, true); if (typeof syncLangFlagButton === "function") syncLangFlagButton(e.target.value); });
       chkIconOnly.addEventListener("change", function (e) { state.icon_only_nav = !!e.target.checked; applySidebarState(state.icon_only_nav, true); });
-      chkReducedMotion.addEventListener("change", function (e) { state.reduced_motion = !!e.target.checked; document.documentElement.style.scrollBehavior = state.reduced_motion ? "auto" : ""; saveState(true); });
+      function applyReducedMotion(on, persist) {
+        state.reduced_motion = !!on;
+        document.documentElement.setAttribute("data-reduced-motion", state.reduced_motion ? "1" : "0");
+        document.documentElement.style.scrollBehavior = state.reduced_motion ? "auto" : "";
+        if (window.STORM_PRISM && window.STORM_PRISM.Motion && window.STORM_PRISM.Motion.setReduced) {
+          try { window.STORM_PRISM.Motion.setReduced(state.reduced_motion); } catch (err) { void err; }
+        }
+        if (chkReducedMotion) chkReducedMotion.checked = state.reduced_motion;
+        if (persist) saveState(true);
+      }
+      chkReducedMotion.addEventListener("change", function (e) { applyReducedMotion(e.target.checked, true); });
       chkGlass.addEventListener("change", function (e) { state.glass_enabled = !!e.target.checked; syncBodyClasses(); saveState(true); });
       chkDots.addEventListener("change", function (e) { state.dots_enabled = !!e.target.checked; syncBodyClasses(); saveState(true); });
       rngBlur.addEventListener("input", function (e) { applyBlur(e.target.value, true); });
@@ -602,7 +618,7 @@
       var resizer = document.getElementById("sbResizer");
       if (resizer) {
         var dragging = false;
-        resizer.addEventListener("mousedown", function (e) { dragging = true; resizer.classList.add("dragging"); e.preventDefault(); });
+        resizer.addEventListener("mousedown", function (e) { dragging = true; resizer.classList.add("dragging"); sidebarEl.classList.add("dragging"); e.preventDefault(); });
         window.addEventListener("mousemove", function (e) {
           if (!dragging) return;
           var isRtl = document.documentElement.dir === "rtl";
@@ -610,7 +626,7 @@
           state.sidebar_width = Math.max(224, Math.min(420, Math.round(raw)));
           document.documentElement.style.setProperty("--sb-w", state.sidebar_width + "px");
         });
-        window.addEventListener("mouseup", function () { if (dragging) { dragging = false; resizer.classList.remove("dragging"); saveState(false); } });
+        window.addEventListener("mouseup", function () { if (dragging) { dragging = false; resizer.classList.remove("dragging"); sidebarEl.classList.remove("dragging"); saveState(false); } });
         resizer.addEventListener("dblclick", function () { state.sidebar_width = 252; document.documentElement.style.setProperty("--sb-w", "252px"); saveState(false); });
       }
 
@@ -679,6 +695,7 @@
       applyScale(state.ui_scale, false);
       if (chkGlass) chkGlass.checked = state.glass_enabled;
       if (chkDots) chkDots.checked = state.dots_enabled;
+      applyReducedMotion(state.reduced_motion, false);
       applySidebarState(state.sidebar_collapsed, false);
 
       /* === STORM PRISM (5.0.0) Runtime Wiring (Laws 83-89 / DEF-035..DEF-043) === */
@@ -748,6 +765,20 @@
         var btn = document.getElementById("btnLangFlag");
         var listEl = document.getElementById("langFlagList");
         if (!btn || !listEl || !PRISM || !PRISM.LanguageFlags || !PRISM.SafeHtml) return;
+        var closeLangDropdown = function () {
+          listEl.hidden = true;
+          btn.setAttribute("aria-expanded", "false");
+          if (window.StormModalStack && window.StormModalStack.remove) {
+            window.StormModalStack.remove("langFlagDropdown");
+          }
+        };
+        var openLangDropdown = function () {
+          listEl.hidden = false;
+          btn.setAttribute("aria-expanded", "true");
+          if (window.StormModalStack && window.StormModalStack.push) {
+            window.StormModalStack.push("langFlagDropdown", function () { closeLangDropdown(); return true; });
+          }
+        };
         var langs = [
           { code: "auto", label: "Auto (OS)" }, { code: "de", label: "Deutsch" }, { code: "en", label: "English" },
           { code: "es", label: "Español" }, { code: "fr", label: "Français" }, { code: "it", label: "Italiano" },
@@ -770,25 +801,35 @@
           nm.textContent = lg.label;
           opt.appendChild(fl);
           opt.appendChild(nm);
+          opt.addEventListener("mouseenter", function () {
+            if (typeof previewAppearance === "function") previewAppearance("lang", lg.code);
+          });
+          opt.addEventListener("focus", function () {
+            if (typeof previewAppearance === "function") previewAppearance("lang", lg.code);
+          });
+          opt.addEventListener("mouseleave", function () {
+            if (typeof revertAppearancePreview === "function") revertAppearancePreview();
+          });
+          opt.addEventListener("blur", function () {
+            if (typeof revertAppearancePreview === "function") revertAppearancePreview();
+          });
           opt.addEventListener("click", function () {
             applyLang(lg.code, true);
             syncLangFlagButton(lg.code);
-            listEl.hidden = true;
-            btn.setAttribute("aria-expanded", "false");
+            if (typeof revertAppearancePreview === "function") revertAppearancePreview();
+            closeLangDropdown();
           });
           frag.appendChild(opt);
         });
         listEl.replaceChildren(frag);
         btn.addEventListener("click", function (ev) {
           ev.stopPropagation();
-          var open = listEl.hidden;
-          listEl.hidden = !open;
-          btn.setAttribute("aria-expanded", open ? "true" : "false");
+          if (listEl.hidden) openLangDropdown();
+          else closeLangDropdown();
         });
         document.addEventListener("click", function (ev) {
           if (!listEl.hidden && !listEl.contains(ev.target) && ev.target !== btn) {
-            listEl.hidden = true;
-            btn.setAttribute("aria-expanded", "false");
+            closeLangDropdown();
           }
         });
         syncLangFlagButton(state.language);
@@ -815,7 +856,7 @@
           PRISM.LegalFooter.mount({
             hostEl: footerHost,
             productName: "STORM UGOOS AM9 PRO",
-            version: "2.2.34",
+            version: "2.2.35",
             onOpenCookies: function () { openLegalInfo("cookies"); },
             onOpenLegal: openLegalInfo
           });
@@ -823,6 +864,81 @@
         if (PRISM.CookieConsent && PRISM.CookieConsent.mount) {
           PRISM.CookieConsent.mount({ onOpenLegal: openLegalInfo });
         }
+        if (PRISM.ModalStack && PRISM.ModalStack.installGlobalEscapeListener) {
+          PRISM.ModalStack.installGlobalEscapeListener();
+        }
+        var PREVIEW_THEME_MAP = {
+          day: "t01", night: "t02", midnight: "t03", dream: "t04", elements: "t05",
+          gothic: "t06", energy: "t07", blade: "t08", electro: "t09", fantasy: "t10",
+          cyberpunk_2077: "t11", warhammer_40k: "t12", city: "t13"
+        };
+        var PREVIEW_ACCENT_MAP = {
+          "#8b5cf6": "violet", "#06b6d4": "cyan", "#3b82f6": "blue", "#6366f1": "indigo",
+          "#14b8a6": "teal", "#10b981": "emerald", "#84cc16": "lime", "#f59e0b": "amber",
+          "#f97316": "orange", "#ef4444": "crimson", "#f43f5e": "rose", "#ec4899": "pink",
+          "#e2e8f0": "platinum"
+        };
+        var mapPreviewTheme = function (k) {
+          var low = String(k || "midnight").toLowerCase();
+          return PREVIEW_THEME_MAP[low] || low;
+        };
+        var mapPreviewAccent = function (hx) {
+          var low = String(hx || "").toLowerCase();
+          return PREVIEW_ACCENT_MAP[low] || "violet";
+        };
+        var previewHost = document.getElementById("stormLivePreviewHost");
+        var getPreviewState = function () {
+          return {
+            theme: mapPreviewTheme(state.theme),
+            accent: mapPreviewAccent(state.accent),
+            font: state.font,
+            scale: (state.ui_scale || 100) / 100,
+            lang: state.language || "ru",
+            viewMode: state.view_mode || "flagship",
+            structId: state.structure || "s1",
+            iconPack: state.icon_pack || "prism_crystal_3d"
+          };
+        };
+        var revertAppearancePreview = function () {
+          if (previewHost && PRISM.LivePreview && PRISM.LivePreview.renderStage) {
+            PRISM.LivePreview.renderStage(previewHost, getPreviewState(), { isPreview: false });
+          }
+        };
+        var previewAppearance = function (kind, val) {
+          if (previewHost && PRISM.LivePreview && PRISM.LivePreview.renderFocusedPreview) {
+            var mapped = val;
+            if (kind === "theme") mapped = mapPreviewTheme(val);
+            else if (kind === "accent") mapped = mapPreviewAccent(val);
+            PRISM.LivePreview.renderFocusedPreview(previewHost, kind, mapped, getPreviewState());
+          }
+        };
+        revertAppearancePreview();
+        var bindPreview = function (selector, kind, attr) {
+          document.querySelectorAll(selector).forEach(function (btn) {
+            var val = btn.getAttribute(attr);
+            btn.addEventListener("mouseenter", function () { previewAppearance(kind, val); });
+            btn.addEventListener("focus", function () { previewAppearance(kind, val); });
+            btn.addEventListener("mouseleave", revertAppearancePreview);
+            btn.addEventListener("blur", revertAppearancePreview);
+            btn.addEventListener("click", function () { setTimeout(revertAppearancePreview, 0); });
+          });
+        };
+        bindPreview("[data-pick-theme]", "theme", "data-pick-theme");
+        bindPreview("[data-pick-accent]", "accent", "data-pick-accent");
+        bindPreview("[data-pick-structure]", "struct", "data-pick-structure");
+        bindPreview("[data-pick-pack]", "icon-pack", "data-pick-pack");
+        bindPreview("[data-pick-view]", "view", "data-pick-view");
+        var selFont = document.getElementById("setFont");
+        if (selFont) {
+          selFont.addEventListener("focus", function () { previewAppearance("font", selFont.value); });
+          selFont.addEventListener("blur", revertAppearancePreview);
+          selFont.addEventListener("change", function () { previewAppearance("font", selFont.value); setTimeout(revertAppearancePreview, 0); });
+        }
+        if (rngBlur) {
+          rngBlur.addEventListener("input", function () { setTimeout(revertAppearancePreview, 0); });
+          rngBlur.addEventListener("focus", function () { revertAppearancePreview(); });
+        }
+        if (rngScale) rngScale.addEventListener("input", function () { previewAppearance("scale", (parseFloat(rngScale.value) || 100) / 100); });
         renderPlatformStrip();
         renderPrismShowcase(state.icon_pack);
         initLangFlagDropdown();
