@@ -3,6 +3,9 @@
 *storm_git_token*
 WORK/keys/
 *.p12
+*.p8
+*.pk8
+*.rsa
 *.jks
 *.keystore
 *.pass

@@ -52,8 +52,7 @@ public class TgProxyService extends Service {
         StormTgWsProxy.stop();
         try {
             app.stopService(new Intent(app, TgProxyService.class));
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormTgSvc", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
     }
 
     @Override

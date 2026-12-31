@@ -308,17 +308,17 @@
     <string name="main_empty_search">Па запыце \"%1$s\" праграм не знойдзена. Націсніце Назад для скіду пошуку.</string>
     <string name="main_empty_generic">Спіс каталога пусты. Націсніце Абнавіць для сінхранізацыі.</string>
     <string name="qs_sec_appearance">Знешні выгляд STORM</string>
-    <string name="qs_card_theme">Тэма (STORM HYPERION 2026)</string>
+    <string name="qs_card_theme">Тэма (STORM MONOLITH)</string>
     <string name="qs_card_accent">Колер акцэнту</string>
     <string name="qs_card_about">Пра прашыўку і адкрытыя ліцэнзіі</string>
-    <string name="qs_card_about_sub">STORM HYPERION 2026 (3.0.0), профіль экасістэмы і звесткі пра кампаненты</string>
+    <string name="qs_card_about_sub">STORM MONOLITH (4.0.0), профіль экасістэмы і звесткі пра кампаненты</string>
     <string name="qs_dlg_theme_title">Тэма STORM (13 тэм)</string>
     <string name="qs_dlg_accent_title">Колер акцэнту STORM (13 колераў)</string>
     <string name="qs_toast_theme_set">Тэма ўжыта: %1$s</string>
     <string name="qs_toast_accent_set">Колер акцэнту ўжыты: %1$s</string>
     <string name="qs_theme_val_fmt">%1$s (сінхранізавана са STORM TV Keyboard)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
-    <string name="qs_about_body">Прашыўка: STORM UGOOS AM9 PRO %1$s (зборка %2$d, слот %3$s)\nДызайн-сістэма: STORM HYPERION 2026 (3.0.0 - 13 тэм, 13 акцэнтаў, 16 моў і RTL)\nСетка: Zapret 2 (nfqws2 + Lua, MIT), проксі Telegram WS (tg-ws-proxy, MIT)\nАдкрытыя кампаненты: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk і JNA (Apache-2.0 / LGPL-2.1).\nПоўны спіс ліцэнзій: THIRD_PARTY_NOTICES.md.</string>
+    <string name="qs_about_body">Прашыўка: STORM UGOOS AM9 PRO %1$s (зборка %2$d, слот %3$s)\nДызайн-сістэма: STORM MONOLITH (4.0.0 - 13 тэм, 13 акцэнтаў, 16 моў і RTL)\nСетка: Zapret 2 (nfqws2 + Lua, MIT), проксі Telegram WS (tg-ws-proxy, MIT)\nАдкрытыя кампаненты: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk і JNA (Apache-2.0 / LGPL-2.1).\nПоўны спіс ліцэнзій: THIRD_PARTY_NOTICES.md.</string>
 
     <string name="fw_btn_local_ota">Усталяваць з USB або памяці</string>
     <string name="fw_btn_mirror">Люстэрка і свой URL</string>

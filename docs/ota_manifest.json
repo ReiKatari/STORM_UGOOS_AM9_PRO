@@ -1,55 +1,55 @@
 {
   "schema": 1,
   "device": "AM9PRO",
-  "version": "2.2.32",
-  "build_num": 32,
+  "version": "2.2.33",
+  "build_num": 33,
   "min_build_num": 25,
-  "released_at": "2026-12-29",
-  "changelog_ru": "Сборка 32 (2.2.32):\n- Исправлен критический откат Virtual A/B OTA на слот _a при обновлении с 2.2.29/2.2.31: ранее в OTA-пакет входило 13 разделов без стокового bootloader, из-за чего пустой после USB-прошивки bootloader_b при write_boot=1 в GPT-режиме Amlogic S905X5-J заставлял U-Boot откатывать загрузку обратно на слот _a. Теперь OTA включает все 14/14 штатных A/B-разделов со стоковым побайтово-неизменным bootloader (SHA-256 контроль)\n- Включено автоматическое слияние Virtual A/B снимков после загрузки (vendor.ota.allow_merge=1 в storm_defaults.rc) и проверка переключения активного слота bootctl после установки (защита SLOT_NOT_SWITCHED)\n- Расширена «Диагностика OTA» в StormUpdater 1.0.22: отображение статусов слотов bootctl (current/active/bootable/successful), snapshot merge, write_boot, allow_merge и хвоста журнала update_engine\n- Включает все исправления 2.2.31: фикс mksh '1|' в storm_ota.sh, автосброс статусов по boot_id и программную «Сервисную перезагрузку» без физического микрика recovery",
-  "changelog_en": "Build 32 (2.2.32):\n- Fixed critical Virtual A/B OTA rollback to slot _a when updating from 2.2.29/2.2.31: previous payloads packed 13 partitions without stock bootloader, leaving bootloader_b empty after USB flash so Amlogic S905X5-J U-Boot rejected slot _b under GPT write_boot=1. OTA now includes all 14/14 stock A/B partitions with cryptographically locked untouched stock bootloader (SHA-256 verified)\n- Enabled automatic post-boot Virtual A/B snapshot merging (vendor.ota.allow_merge=1 in storm_defaults.rc) and post-apply bootctl active-slot verification (SLOT_NOT_SWITCHED fail-closed guard)\n- Expanded OTA Diagnostics in StormUpdater 1.0.22 with bootctl slot flags (current/active/bootable/successful), snapshot merge status, write_boot, allow_merge, and update_engine log tail\n- Includes all 2.2.31 fixes: mksh '1|' parser fix in storm_ota.sh, boot_id status reset, and software Service Reboot without physical recovery microswitch",
-  "payload_size": 1409576609,
-  "payload_sha256": "fe4fc2c9243034d7c0e452c0cf3701316cf32143d4caf2e097bb00b4b4620b72",
+  "released_at": "2026-12-31",
+  "changelog_ru": "Сборка 33 (2.2.33):\n- Полный перевод на единую дизайн-систему STORM MONOLITH (4.0.0, Законы 79-82) в согласованности с STORM TORRENT: матовое стекло, сетка 22px, кнопки <=6dp, угловые тумблеры 40x20, ползунки без белых треков, окна 90%x90% с блюром, V+H таблицы и 13-темное контекстное меню .storm-ctx-menu\n- Арт-контроль 16/16 (Команда 125): новая Nano Banana иконка StormTvKeyboard 1.0.15, mipmap-иконки обоих приложений, цветные векторные иконки в Быстрых настройках, AiColorActivity и на клавиатуре вместо ASCII/Unicode-заглушек, обновленные скриншоты\n- Безопасность и надежность Q31 Shield: ключи подписи вынесены за пределы рабочей папки, ужесточены проверки редиректов/IP в OTA и ApkInstaller, VPN-проверка по getAllNetworks(), UpdateCheckReceiver переведен в exported=false, устранены утечка Activity, мигание темы клавиатуры и тихие catch-блоки\n- Включает все исправления 2.2.32: Virtual A/B OTA 14/14 со стоковым bootloader_b, vendor.ota.allow_merge=1 и диагностику bootctl",
+  "changelog_en": "Build 33 (2.2.33):\n- Full migration to STORM MONOLITH (4.0.0, Laws 79-82) aligned with STORM TORRENT: frosted glass, 22px dot-field, <=6dp beveled buttons, 40x20 angular switches, machined sliders, 90%x90% blurred modals, V+H centered tables, and 13-theme .storm-ctx-menu\n- 16/16 Art Director compliance (Team 125): new Nano Banana StormTvKeyboard 1.0.15 icon master, K59-clean launcher mipmaps, multicolor vector drawables across Quick Settings, AiColorActivity and keyboard, refreshed STORM DAY screenshots\n- Q31 Shield security & reliability: external signing keys vault, OTA/ApkInstaller redirect & resolved public IP checks, getAllNetworks() VPN detection, exported=false UpdateCheckReceiver, fixed Activity leak, keyboard theme flash, and DEF-028 silent catches\n- Includes all 2.2.32 fixes: 14/14 Virtual A/B OTA with untouched stock bootloader_b, vendor.ota.allow_merge=1, and bootctl diagnostics",
+  "payload_size": 1409774625,
+  "payload_sha256": "e074ad36f6abceb1bd8d1fce2c0542be001179556f1040dc7b63ad5ba27ed384",
   "payload_headers": [
-    "FILE_HASH=/k/CySQwNNfA5FLAzzcBMWzzIUPUyvLgl7sAtLRiC3I=",
-    "FILE_SIZE=1409576609",
-    "METADATA_HASH=G9fuyQrwLBTOulVcjVrASd8Mz/O/SkrIWXBYxyIZWLM=",
+    "FILE_HASH=4HStNvarzrG9jR/OLAVCvgAReVVvEEDce2OtW6J+04Q=",
+    "FILE_SIZE=1409774625",
+    "METADATA_HASH=zBz5f4x/i2/s+uS9+FhNylHHllxQuVHTeV67dCIKa4c=",
     "METADATA_SIZE=52435"
   ],
   "parts": [
     {
-      "name": "STORM_AM9PRO_OTA_2.2.32.bin.001",
+      "name": "STORM_AM9PRO_OTA_2.2.33.bin.001",
       "size": 367001600,
-      "sha256": "7ebd3ebb12570480b33f2ab91b17b50ef86590d50c2e3161a143faf539f495e3",
+      "sha256": "12c8139b4dbf01f4a5b1ad8a4b57bb28ea9ab436d7c85f443c0dcb5432c5a409",
       "urls": [
-        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.32.bin.001",
-        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.32/STORM_AM9PRO_OTA_2.2.32.bin.001"
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.33.bin.001",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.33/STORM_AM9PRO_OTA_2.2.33.bin.001"
       ]
     },
     {
-      "name": "STORM_AM9PRO_OTA_2.2.32.bin.002",
+      "name": "STORM_AM9PRO_OTA_2.2.33.bin.002",
       "size": 367001600,
       "sha256": "8eb448cf0055f01c32952219b84dde1b828996ef29c063fcc76a6a9647129e4d",
       "urls": [
-        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.32.bin.002",
-        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.32/STORM_AM9PRO_OTA_2.2.32.bin.002"
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.33.bin.002",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.33/STORM_AM9PRO_OTA_2.2.33.bin.002"
       ]
     },
     {
-      "name": "STORM_AM9PRO_OTA_2.2.32.bin.003",
+      "name": "STORM_AM9PRO_OTA_2.2.33.bin.003",
       "size": 367001600,
-      "sha256": "85c2c48ce3345c1ef6edad63955045e1009cb95fa1f273830cc79abb0f24847c",
+      "sha256": "b89050f179d783a228d7464084a2dbdd1e56682b3bca8d621822960736f43520",
       "urls": [
-        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.32.bin.003",
-        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.32/STORM_AM9PRO_OTA_2.2.32.bin.003"
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.33.bin.003",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.33/STORM_AM9PRO_OTA_2.2.33.bin.003"
       ]
     },
     {
-      "name": "STORM_AM9PRO_OTA_2.2.32.bin.004",
-      "size": 308571809,
-      "sha256": "6b5c831624702a1071c9bdbf2cd164c9dc8baf503071fcfe0c99e6cfe686bfd8",
+      "name": "STORM_AM9PRO_OTA_2.2.33.bin.004",
+      "size": 308769825,
+      "sha256": "a77f02f68c259c2241709da945522d22f3b50d43528111206b5bb29e07e2f877",
       "urls": [
-        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.32.bin.004",
-        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.32/STORM_AM9PRO_OTA_2.2.32.bin.004"
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.33.bin.004",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.33/STORM_AM9PRO_OTA_2.2.33.bin.004"
       ]
     }
   ]

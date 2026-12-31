@@ -10,7 +10,7 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Unified STORM HYPERION 2026 (3.0.0) Ecosystem Profile Store (ecosystem_profile.json).
+ * Unified STORM MONOLITH (4.0.0) Ecosystem Profile Store (ecosystem_profile.json).
  * Enforces DEF-013 explicit-only appearance writes (change_source="user_appearance", monotonic
  * appearance_rev) and publishes updates via UpdateCountProvider (/profile) for StormTvKeyboard.
  */
@@ -143,7 +143,8 @@ public final class EcosystemProfileStore {
         writeProfileJson(appCtx, normTheme, normAccent, normFont, normLang, normStruct, normPack, normView, nextRev);
         try {
             appCtx.getContentResolver().notifyChange(PROFILE_URI, null);
-        } catch (Throwable ignored) {
+        } catch (Throwable err) {
+            android.util.Log.w("StormProfile", "notifyChange failed: " + err.getMessage());
         }
     }
 
@@ -162,7 +163,7 @@ public final class EcosystemProfileStore {
             String structure, String iconPack, String viewMode, long rev) {
         try {
             JSONObject obj = new JSONObject();
-            obj.put("schema", "storm.ecosystem.profile/3");
+            obj.put("schema", "storm.ecosystem.profile/4");
             obj.put("design_system_version", StormHyperVelvetTheme.DESIGN_SYSTEM_VERSION);
             obj.put("preset", StormHyperVelvetTheme.APPROVED_PRESET);
             obj.put("theme", theme);
@@ -176,7 +177,8 @@ public final class EcosystemProfileStore {
             obj.put("change_source", CHANGE_SOURCE_USER);
             byte[] bytes = (obj.toString(2) + "\n").getBytes(StandardCharsets.UTF_8);
             StormHyperVelvetTheme.writeAtomically(new File(appCtx.getFilesDir(), PROFILE_FILE_NAME), bytes);
-        } catch (Throwable ignored) {
+        } catch (Throwable err) {
+            android.util.Log.w("StormProfile", "writeProfileJson failed: " + err.getMessage());
         }
     }
 }

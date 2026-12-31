@@ -86,7 +86,7 @@ get_boot_id() {
 }
 
 json_escape() {
-    printf '%s' "$1" | tr '\r\n' '  ' | sed 's/\\/\\\\/g; s/"/\\"/g' | cut -c1-260
+    printf '%s' "$1" | tr '\r\n\t' '   ' | tr -d '\000-\010\013\014\016-\037' | sed 's/\\/\\\\/g; s/"/\\"/g' | cut -c1-260
 }
 
 frac_to_pct() {

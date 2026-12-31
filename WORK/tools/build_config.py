@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 # ---------------------------------------------------------------- build identity
-BUILD_NUM = 32
+BUILD_NUM = 33
 FW_BASE = "AM9PRO_2.2.0"
 FW_VERSION = f"2.2.{BUILD_NUM}"
 ORIG_IMG_NAME = f"{FW_BASE}.img"
@@ -22,24 +22,24 @@ PQ_EPOCH = BUILD_NUM
 MIN_OTA_BUILD_NUM = 25
 SECURITY_PATCH_LEVEL = "2025-06-05"
 STOCK_BUILD_DATE_UTC = 1788437953
-OTA_RELEASED_AT = "2026-12-29"
+OTA_RELEASED_AT = "2026-12-31"
 OTA_MAX_TIMESTAMP = STOCK_BUILD_DATE_UTC + BUILD_NUM * 3600
 VAB_MIN_HEADROOM_BYTES = 256 * 1024 * 1024
 
 OTA_CHANGELOG_RU = (
-    "Сборка 32 (2.2.32):\n"
-    "- Исправлен критический откат Virtual A/B OTA на слот _a при обновлении с 2.2.29/2.2.31: ранее в OTA-пакет входило 13 разделов без стокового bootloader, из-за чего пустой после USB-прошивки bootloader_b при write_boot=1 в GPT-режиме Amlogic S905X5-J заставлял U-Boot откатывать загрузку обратно на слот _a. Теперь OTA включает все 14/14 штатных A/B-разделов со стоковым побайтово-неизменным bootloader (SHA-256 контроль)\n"
-    "- Включено автоматическое слияние Virtual A/B снимков после загрузки (vendor.ota.allow_merge=1 в storm_defaults.rc) и проверка переключения активного слота bootctl после установки (защита SLOT_NOT_SWITCHED)\n"
-    "- Расширена «Диагностика OTA» в StormUpdater 1.0.22: отображение статусов слотов bootctl (current/active/bootable/successful), snapshot merge, write_boot, allow_merge и хвоста журнала update_engine\n"
-    "- Включает все исправления 2.2.31: фикс mksh '1|' в storm_ota.sh, автосброс статусов по boot_id и программную «Сервисную перезагрузку» без физического микрика recovery"
+    "Сборка 33 (2.2.33):\n"
+    "- Полный перевод на единую дизайн-систему STORM MONOLITH (4.0.0, Законы 79-82) в согласованности с STORM TORRENT: матовое стекло, сетка 22px, кнопки <=6dp, угловые тумблеры 40x20, ползунки без белых треков, окна 90%x90% с блюром, V+H таблицы и 13-темное контекстное меню .storm-ctx-menu\n"
+    "- Арт-контроль 16/16 (Команда 125): новая Nano Banana иконка StormTvKeyboard 1.0.15, mipmap-иконки обоих приложений, цветные векторные иконки в Быстрых настройках, AiColorActivity и на клавиатуре вместо ASCII/Unicode-заглушек, обновленные скриншоты\n"
+    "- Безопасность и надежность Q31 Shield: ключи подписи вынесены за пределы рабочей папки, ужесточены проверки редиректов/IP в OTA и ApkInstaller, VPN-проверка по getAllNetworks(), UpdateCheckReceiver переведен в exported=false, устранены утечка Activity, мигание темы клавиатуры и тихие catch-блоки\n"
+    "- Включает все исправления 2.2.32: Virtual A/B OTA 14/14 со стоковым bootloader_b, vendor.ota.allow_merge=1 и диагностику bootctl"
 )
 
 OTA_CHANGELOG_EN = (
-    "Build 32 (2.2.32):\n"
-    "- Fixed critical Virtual A/B OTA rollback to slot _a when updating from 2.2.29/2.2.31: previous payloads packed 13 partitions without stock bootloader, leaving bootloader_b empty after USB flash so Amlogic S905X5-J U-Boot rejected slot _b under GPT write_boot=1. OTA now includes all 14/14 stock A/B partitions with cryptographically locked untouched stock bootloader (SHA-256 verified)\n"
-    "- Enabled automatic post-boot Virtual A/B snapshot merging (vendor.ota.allow_merge=1 in storm_defaults.rc) and post-apply bootctl active-slot verification (SLOT_NOT_SWITCHED fail-closed guard)\n"
-    "- Expanded OTA Diagnostics in StormUpdater 1.0.22 with bootctl slot flags (current/active/bootable/successful), snapshot merge status, write_boot, allow_merge, and update_engine log tail\n"
-    "- Includes all 2.2.31 fixes: mksh '1|' parser fix in storm_ota.sh, boot_id status reset, and software Service Reboot without physical recovery microswitch"
+    "Build 33 (2.2.33):\n"
+    "- Full migration to STORM MONOLITH (4.0.0, Laws 79-82) aligned with STORM TORRENT: frosted glass, 22px dot-field, <=6dp beveled buttons, 40x20 angular switches, machined sliders, 90%x90% blurred modals, V+H centered tables, and 13-theme .storm-ctx-menu\n"
+    "- 16/16 Art Director compliance (Team 125): new Nano Banana StormTvKeyboard 1.0.15 icon master, K59-clean launcher mipmaps, multicolor vector drawables across Quick Settings, AiColorActivity and keyboard, refreshed STORM DAY screenshots\n"
+    "- Q31 Shield security & reliability: external signing keys vault, OTA/ApkInstaller redirect & resolved public IP checks, getAllNetworks() VPN detection, exported=false UpdateCheckReceiver, fixed Activity leak, keyboard theme flash, and DEF-028 silent catches\n"
+    "- Includes all 2.2.32 fixes: 14/14 Virtual A/B OTA with untouched stock bootloader_b, vendor.ota.allow_merge=1, and bootctl diagnostics"
 )
 _WORK_FALLBACK = Path(__file__).resolve().parent.parent
 _mirror_env = os.environ.get("STORM_MIRROR_DIR", "").strip()
@@ -84,15 +84,33 @@ OTA_KEY_REL = "keys/storm_ota.pem"
 OTA_CERT_REL = "keys/storm_ota.x509.pem"
 
 
+def resolve_keys_dir() -> Path:
+    """Resolve external signing keys vault outside workspace (Q31 Shield DEF-028)."""
+    env_dir = os.environ.get("STORM_AM9PRO_KEYS_DIR", "").strip()
+    if env_dir:
+        p = Path(env_dir)
+        if p.is_dir():
+            return p
+    ext = Path.home() / ".storm_keys" / "storm_ugoos_am9_pro"
+    if ext.is_dir():
+        return ext
+    legacy = HOST_WORK / "keys"
+    if legacy.is_dir():
+        return legacy
+    raise FileNotFoundError(
+        "Signing keys directory not found: set STORM_AM9PRO_KEYS_DIR or populate ~/.storm_keys/storm_ugoos_am9_pro"
+    )
+
+
 def keystore_password() -> str:
-    """Keystore password from STORM_KS_PASS env or WORK/keys/storm_am9pro.pass."""
+    """Keystore password from STORM_KS_PASS env or resolve_keys_dir()/storm_am9pro.pass."""
     env = os.environ.get("STORM_KS_PASS")
     if env:
         return env
-    pf = HOST_WORK / KEYSTORE_PASS_FILE_REL
+    pf = resolve_keys_dir() / "storm_am9pro.pass"
     if pf.is_file():
         return pf.read_text(encoding="utf-8").strip()
-    raise RuntimeError("Set STORM_KS_PASS or create WORK/keys/storm_am9pro.pass")
+    raise RuntimeError("Set STORM_KS_PASS or create storm_am9pro.pass in signing keys directory")
 
 
 # ---------------------------------------------------------------- super / liblp geometry (from stock super_lpdump.json)

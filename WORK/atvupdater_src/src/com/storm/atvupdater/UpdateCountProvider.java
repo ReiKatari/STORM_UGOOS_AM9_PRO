@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * Exported read-only ContentProvider exposing:
  * - /updates: cached update count for the Projectivy statusbar badge
- * - /profile: STORM HYPERION 2026 (3.0.0) ecosystem profile for cross-UID sync with StormTvKeyboard
+ * - /profile: STORM MONOLITH (4.0.0) ecosystem profile for cross-UID sync with StormTvKeyboard
  */
 public class UpdateCountProvider extends ContentProvider {
     public static final String AUTHORITY = "com.storm.atvupdater.provider";
@@ -69,14 +69,16 @@ public class UpdateCountProvider extends ContentProvider {
                         UpdateStore.computeAndPublish(appCtx, false);
                         UpdateStore.scheduleJobs(appCtx);
                         UpdateStore.computeAndPublish(appCtx, true);
-                    } catch (Throwable ignored) {
+                    } catch (Throwable err) {
+                        android.util.Log.w("StormUpdInit", "Cold init failed: " + err.getMessage());
                         COLD_INIT_STARTED.set(false);
                     }
                 }, "StormUpdInit");
                 t.setDaemon(true);
                 try {
                     t.start();
-                } catch (Throwable ignored) {
+                } catch (Throwable err) {
+                    android.util.Log.w("StormUpdInit", "Cold init thread start failed: " + err.getMessage());
                     COLD_INIT_STARTED.set(false);
                 }
             }

@@ -308,17 +308,17 @@
     <string name="main_empty_search">\"%1$s\"-এর সাথে কোনো অ্যাপ্লিকেশন মেলেনি। অনুসন্ধান রিসেট করতে পিছনে চাপুন।</string>
     <string name="main_empty_generic">ক্যাটালগ তালিকা খালি। সিঙ্ক করতে রিফ্রেশ করুন চাপুন।</string>
     <string name="qs_sec_appearance">STORM চেহারা</string>
-    <string name="qs_card_theme">থিম (STORM HYPERION 2026)</string>
+    <string name="qs_card_theme">থিম (STORM MONOLITH)</string>
     <string name="qs_card_accent">অ্যাক্সেন্ট রঙ</string>
     <string name="qs_card_about">ফার্মওয়্যার ও ওপেন-সোর্স লাইসেন্স সম্পর্কে</string>
-    <string name="qs_card_about_sub">STORM HYPERION 2026 (3.0.0), ইকোসিস্টেম প্রোফাইল এবং স্বীকৃতি</string>
+    <string name="qs_card_about_sub">STORM MONOLITH (4.0.0), ইকোসিস্টেম প্রোফাইল এবং স্বীকৃতি</string>
     <string name="qs_dlg_theme_title">STORM থিম (13টি থিম)</string>
     <string name="qs_dlg_accent_title">STORM অ্যাক্সেন্ট রঙ (13টি রঙ)</string>
     <string name="qs_toast_theme_set">থিম প্রয়োগ করা হয়েছে: %1$s</string>
     <string name="qs_toast_accent_set">অ্যাক্সেন্ট প্রয়োগ করা হয়েছে: %1$s</string>
     <string name="qs_theme_val_fmt">%1$s (STORM TV Keyboard-এর সাথে সিঙ্ক করা)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
-    <string name="qs_about_body">ফার্মওয়্যার: STORM UGOOS AM9 PRO %1$s (বিল্ড %2$d, স্লট %3$s)\nডিজাইন সিস্টেম: STORM HYPERION 2026 (3.0.0 - 13 থিম, 13 অ্যাকসেন্ট, 16 ভাষা + RTL)\nনেটওয়ার্ক: Zapret 2 (nfqws2 + Lua, MIT), Telegram WS প্রক্সি (tg-ws-proxy, MIT)\nওপেন-সোর্স উপাদান: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk ও JNA।\nসম্পূর্ণ লাইসেন্স তালিকা: THIRD_PARTY_NOTICES.md।</string>
+    <string name="qs_about_body">ফার্মওয়্যার: STORM UGOOS AM9 PRO %1$s (বিল্ড %2$d, স্লট %3$s)\nডিজাইন সিস্টেম: STORM MONOLITH (4.0.0 - 13 থিম, 13 অ্যাকসেন্ট, 16 ভাষা + RTL)\nনেটওয়ার্ক: Zapret 2 (nfqws2 + Lua, MIT), Telegram WS প্রক্সি (tg-ws-proxy, MIT)\nওপেন-সোর্স উপাদান: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk ও JNA।\nসম্পূর্ণ লাইসেন্স তালিকা: THIRD_PARTY_NOTICES.md।</string>
 
     <string name="fw_btn_local_ota">USB বা স্টোরেজ থেকে ইনস্টল করুন</string>
     <string name="fw_btn_mirror">মিরর এবং কাস্টম URL</string>

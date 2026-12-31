@@ -308,17 +308,17 @@
     <string name="main_empty_search">Aucune application ne correspond à \"%1$s\". Appuyez sur Retour pour réinitialiser la recherche.</string>
     <string name="main_empty_generic">La liste du catalogue est vide. Appuyez sur Actualiser pour synchroniser.</string>
     <string name="qs_sec_appearance">Apparence STORM</string>
-    <string name="qs_card_theme">Thème (STORM HYPERION 2026)</string>
+    <string name="qs_card_theme">Thème (STORM MONOLITH)</string>
     <string name="qs_card_accent">Couleur d\'accentuation</string>
     <string name="qs_card_about">À propos du micrologiciel et licences open source</string>
-    <string name="qs_card_about_sub">STORM HYPERION 2026 (3.0.0), profil d\'écosystème et attributions</string>
+    <string name="qs_card_about_sub">STORM MONOLITH (4.0.0), profil d\'écosystème et attributions</string>
     <string name="qs_dlg_theme_title">Thème STORM (13 thèmes)</string>
     <string name="qs_dlg_accent_title">Couleur d\'accentuation STORM (13 couleurs)</string>
     <string name="qs_toast_theme_set">Thème appliqué : %1$s</string>
     <string name="qs_toast_accent_set">Couleur d\'accentuation appliquée : %1$s</string>
     <string name="qs_theme_val_fmt">%1$s (synchronisé avec STORM TV Keyboard)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
-    <string name="qs_about_body">Firmware : STORM UGOOS AM9 PRO %1$s (build %2$d, emplacement %3$s)\nSystème de design : STORM HYPERION 2026 (3.0.0 - 13 thèmes, 13 accents, 16 langues + RTL)\nRéseau : Zapret 2 (nfqws2 + Lua, MIT), Proxy Telegram WS (tg-ws-proxy, MIT)\nComposants open source : SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk et JNA (Apache-2.0 / LGPL-2.1).\nLicences complètes : THIRD_PARTY_NOTICES.md.</string>
+    <string name="qs_about_body">Firmware : STORM UGOOS AM9 PRO %1$s (build %2$d, emplacement %3$s)\nSystème de design : STORM MONOLITH (4.0.0 - 13 thèmes, 13 accents, 16 langues + RTL)\nRéseau : Zapret 2 (nfqws2 + Lua, MIT), Proxy Telegram WS (tg-ws-proxy, MIT)\nComposants open source : SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk et JNA (Apache-2.0 / LGPL-2.1).\nLicences complètes : THIRD_PARTY_NOTICES.md.</string>
 
     <string name="fw_btn_local_ota">Installer depuis USB ou stockage</string>
     <string name="fw_btn_mirror">Miroirs et URL personnalisée</string>

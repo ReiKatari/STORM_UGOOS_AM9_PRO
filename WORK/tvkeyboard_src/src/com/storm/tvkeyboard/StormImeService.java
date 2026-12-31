@@ -91,8 +91,19 @@ public class StormImeService extends InputMethodService {
             }
         };
         try {
+            android.content.SharedPreferences sp = getSharedPreferences("storm_kbd_theme_cache", MODE_PRIVATE);
+            cachedThemeKey = StormHyperVelvetTheme.migrateThemeKey(
+                    sp.getString("theme", cachedThemeKey));
+            cachedAccentHex = sp.getString("accent", cachedAccentHex);
+            cachedFontName = sp.getString("font", cachedFontName);
+            cachedAppearanceRev = sp.getLong("rev", cachedAppearanceRev);
+        } catch (Throwable err) {
+            Log.w(TAG, "load cached theme prefs failed: " + err.getMessage());
+        }
+        try {
             getContentResolver().registerContentObserver(PROFILE_PROVIDER_URI, false, profileObserver);
-        } catch (Throwable ignored) {
+        } catch (Throwable err) {
+            Log.w(TAG, "registerContentObserver failed: " + err.getMessage());
         }
         refreshEcosystemProfileAsync();
     }
@@ -116,18 +127,29 @@ public class StormImeService extends InputMethodService {
                     if (iF >= 0 && c.getString(iF) != null) fontName = c.getString(iF);
                     if (iR >= 0) rev = c.getLong(iR);
                 }
-            } catch (Throwable ignored) {
+            } catch (Throwable err) {
+                Log.w(TAG, "profile query failed: " + err.getMessage());
             } finally {
                 if (c != null) {
-                    try { c.close(); } catch (Throwable ignored) {}
+                    try { c.close(); } catch (Throwable err) { Log.w(TAG, "cursor close: " + err.getMessage()); }
                 }
             }
             cachedThemeKey = StormHyperVelvetTheme.migrateThemeKey(themeKey);
             cachedAccentHex = accentHex;
             cachedFontName = fontName;
             cachedAppearanceRev = rev;
+            try {
+                getSharedPreferences("storm_kbd_theme_cache", MODE_PRIVATE).edit()
+                        .putString("theme", cachedThemeKey)
+                        .putString("accent", cachedAccentHex)
+                        .putString("font", cachedFontName)
+                        .putLong("rev", cachedAppearanceRev)
+                        .apply();
+            } catch (Throwable err) {
+                Log.w(TAG, "save cached theme prefs failed: " + err.getMessage());
+            }
             handler.post(() -> {
-                if (applyCachedEcosystemTheme() && keysContainer != null && sInputViewVisible) {
+                if (applyCachedEcosystemTheme() && keysContainer != null && sInputViewVisible && keysContainer.isAttachedToWindow()) {
                     rebuildKeyboard(true);
                 }
             });
@@ -289,7 +311,7 @@ public class StormImeService extends InputMethodService {
 
         statusView = new TextView(this);
         statusView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        statusView.setTypeface(Typeface.DEFAULT_BOLD);
+        statusView.setTypeface(StormHyperVelvetTheme.resolveTypeface(cachedFontName, true));
         statusView.setTextColor(COLOR_TEXT_PRIMARY);
         statusView.setGravity(Gravity.CENTER);
         statusView.setSingleLine(true);
@@ -433,7 +455,7 @@ public class StormImeService extends InputMethodService {
     @Override
     public void onDestroy() {
         if (profileObserver != null) {
-            try { getContentResolver().unregisterContentObserver(profileObserver); } catch (Throwable ignored) {}
+            try { getContentResolver().unregisterContentObserver(profileObserver); } catch (Throwable ignored) { android.util.Log.d("StormIme", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
             profileObserver = null;
         }
         profileExecutor.shutdownNow();
@@ -661,7 +683,18 @@ public class StormImeService extends InputMethodService {
             } else if (isBksp) {
                 b.setTag("ACTION_BKSP");
                 b.setContentDescription(getString(R.string.kbd_desc_bksp));
-                b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
+                b.setText("");
+                int bkspRes = (hvPalette != null && hvPalette.isDay)
+                        ? R.drawable.ic_key_backspace_day
+                        : R.drawable.ic_key_backspace_dark;
+                Drawable bIco = getDrawable(bkspRes);
+                if (bIco != null) {
+                    bIco = bIco.mutate();
+                    int isz = dp(20);
+                    bIco.setBounds(0, 0, isz, isz);
+                    b.setCompoundDrawables(bIco, null, null, null);
+                    b.setPadding(dp(12), 0, dp(12), 0);
+                }
                 b.setOnClickListener(v -> {
                     syncCursorToView(v);
                     sendBackspace();
@@ -701,7 +734,16 @@ public class StormImeService extends InputMethodService {
         LinearLayout row = makeRowLayout(0, dp(2));
         List<Button> btns = new ArrayList<>();
 
-        btnShift = makeKeyButton("⇧ abc", KEY_STYLE_ACTION, 1.3f, "ACTION_SHIFT", dp(42), 15, true);
+        btnShift = makeKeyButton("abc", KEY_STYLE_ACTION, 1.3f, "ACTION_SHIFT", dp(42), 15, true);
+        Drawable sIco = getDrawable(R.drawable.ic_key_shift);
+        if (sIco != null) {
+            sIco = sIco.mutate();
+            int isz = dp(16);
+            sIco.setBounds(0, 0, isz, isz);
+            btnShift.setCompoundDrawables(sIco, null, null, null);
+            btnShift.setCompoundDrawablePadding(dp(4));
+            btnShift.setPadding(dp(8), 0, dp(8), 0);
+        }
         btnShift.setContentDescription(getString(R.string.kbd_desc_shift));
         btnShift.setOnClickListener(v -> {
             syncCursorToView(v);
@@ -750,8 +792,10 @@ public class StormImeService extends InputMethodService {
         row.addView(btnSpace);
         btns.add(btnSpace);
 
-        Button btnLeft = makeKeyButton("←", KEY_STYLE_ACTION, 0.85f, "ACTION_LEFT", dp(42), 17, false);
+        Button btnLeft = makeKeyButton("", KEY_STYLE_ACTION, 0.85f, "ACTION_LEFT", dp(42), 17, false);
         btnLeft.setContentDescription(getString(R.string.kbd_desc_left));
+        Drawable lIco = getDrawable(R.drawable.ic_key_left);
+        if (lIco != null) { lIco = lIco.mutate(); int isz = dp(20); lIco.setBounds(0, 0, isz, isz); btnLeft.setCompoundDrawables(lIco, null, null, null); }
         btnLeft.setOnClickListener(v -> {
             syncCursorToView(v);
             moveCursor(-1);
@@ -759,8 +803,10 @@ public class StormImeService extends InputMethodService {
         row.addView(btnLeft);
         btns.add(btnLeft);
 
-        Button btnRight = makeKeyButton("→", KEY_STYLE_ACTION, 0.85f, "ACTION_RIGHT", dp(42), 17, false);
+        Button btnRight = makeKeyButton("", KEY_STYLE_ACTION, 0.85f, "ACTION_RIGHT", dp(42), 17, false);
         btnRight.setContentDescription(getString(R.string.kbd_desc_right));
+        Drawable rIco = getDrawable(R.drawable.ic_key_right);
+        if (rIco != null) { rIco = rIco.mutate(); int isz = dp(20); rIco.setBounds(0, 0, isz, isz); btnRight.setCompoundDrawables(rIco, null, null, null); }
         btnRight.setOnClickListener(v -> {
             syncCursorToView(v);
             moveCursor(1);
@@ -776,7 +822,16 @@ public class StormImeService extends InputMethodService {
         row.addView(btnClear);
         btns.add(btnClear);
 
-        btnSubmit = makeKeyButton("✓ " + getString(R.string.kbd_action_enter), KEY_STYLE_ACCENT, 1.75f, "ACTION_SUBMIT", dp(42), 15, true);
+        btnSubmit = makeKeyButton(getString(R.string.kbd_action_enter), KEY_STYLE_ACCENT, 1.75f, "ACTION_SUBMIT", dp(42), 15, true);
+        Drawable cIco = getDrawable(R.drawable.ic_key_check);
+        if (cIco != null) {
+            cIco = cIco.mutate();
+            int isz = dp(16);
+            cIco.setBounds(0, 0, isz, isz);
+            btnSubmit.setCompoundDrawables(cIco, null, null, null);
+            btnSubmit.setCompoundDrawablePadding(dp(4));
+            btnSubmit.setPadding(dp(10), 0, dp(10), 0);
+        }
         btnSubmit.setOnClickListener(v -> {
             syncCursorToView(v);
             performSubmit();
@@ -804,14 +859,14 @@ public class StormImeService extends InputMethodService {
 
     private void configureVoiceButtonIcon() {
         if (btnVoice == null) return;
-        Drawable mic = getDrawable(R.drawable.ic_mic);
+        int micRes = (hvPalette != null && hvPalette.isDay) ? R.drawable.ic_mic_day : R.drawable.ic_mic_dark;
+        Drawable mic = getDrawable(micRes);
         if (mic != null) {
             mic = mic.mutate();
             int sz = dp(22);
             mic.setBounds(0, 0, sz, sz);
             btnVoice.setCompoundDrawables(null, mic, null, null);
             btnVoice.setCompoundDrawablePadding(0);
-            // Center the top drawable vertically when button has no text
             btnVoice.setPadding(dp(2), dp(10), dp(2), dp(10));
         }
     }
@@ -897,19 +952,19 @@ public class StormImeService extends InputMethodService {
         if (btnShift != null) {
             boolean sym = (currentMode == MODE_SYM);
             if (sym) {
-                btnShift.setText(currentLang == MODE_EN ? "⇧ ABC" : "⇧ АБВ");
+                btnShift.setText(currentLang == MODE_EN ? "ABC" : "АБВ");
                 btnShift.setTextColor(COLOR_TEXT_SECONDARY);
                 btnShift.setSelected(false);
             } else if (shiftState == SHIFT_CAPS) {
-                btnShift.setText("⇧ CAPS");
+                btnShift.setText("CAPS");
                 btnShift.setTextColor(COLOR_WARNING);
                 btnShift.setSelected(true);
             } else if (shiftState == SHIFT_ONCE) {
-                btnShift.setText(currentMode == MODE_EN ? "⇧ Abc" : "⇧ Абв");
+                btnShift.setText(currentMode == MODE_EN ? "Abc" : "Абв");
                 btnShift.setTextColor(COLOR_ACCENT);
                 btnShift.setSelected(true);
             } else {
-                btnShift.setText(currentMode == MODE_EN ? "⇧ abc" : "⇧ абв");
+                btnShift.setText(currentMode == MODE_EN ? "abc" : "абв");
                 btnShift.setTextColor(COLOR_TEXT_PRIMARY);
                 btnShift.setSelected(false);
             }
@@ -932,15 +987,15 @@ public class StormImeService extends InputMethodService {
         if (btnSubmit == null) return;
         int action = (info != null) ? (info.imeOptions & EditorInfo.IME_MASK_ACTION) : EditorInfo.IME_ACTION_NONE;
         if (action == EditorInfo.IME_ACTION_SEARCH) {
-            btnSubmit.setText("✓ " + getString(R.string.kbd_action_search));
+            btnSubmit.setText(getString(R.string.kbd_action_search));
         } else if (action == EditorInfo.IME_ACTION_GO) {
-            btnSubmit.setText("✓ " + getString(R.string.kbd_action_go));
+            btnSubmit.setText(getString(R.string.kbd_action_go));
         } else if (action == EditorInfo.IME_ACTION_SEND) {
-            btnSubmit.setText("✓ " + getString(R.string.kbd_action_send));
+            btnSubmit.setText(getString(R.string.kbd_action_send));
         } else if (action == EditorInfo.IME_ACTION_NEXT) {
-            btnSubmit.setText("✓ " + getString(R.string.kbd_action_next));
+            btnSubmit.setText(getString(R.string.kbd_action_next));
         } else {
-            btnSubmit.setText("✓ " + getString(R.string.kbd_action_enter));
+            btnSubmit.setText(getString(R.string.kbd_action_enter));
         }
     }
 
@@ -1143,7 +1198,7 @@ public class StormImeService extends InputMethodService {
                     shiftState = SHIFT_LOWER;
                     refreshLetterLabels();
                 }
-                showStatus("✓ " + out, COLOR_SUCCESS, 2000L);
+                showStatus(out, COLOR_SUCCESS, 2000L);
             }
 
             @Override
@@ -1244,8 +1299,7 @@ public class StormImeService extends InputMethodService {
         if (!voiceForegroundActive) return;
         try {
             stopForeground(STOP_FOREGROUND_REMOVE);
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormIme", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         voiceForegroundActive = false;
     }
 
@@ -1253,12 +1307,17 @@ public class StormImeService extends InputMethodService {
         if (btnVoice == null) return;
         boolean dict = (offlineVoice != null && offlineVoice.isDictating());
         btnVoice.setSelected(dict);
-        if (dict) {
-            int tint = voiceSpeechActive ? hvPalette.iconColor(StormHyperVelvetTheme.ICO_EMERALD) : COLOR_WARNING;
-            btnVoice.setCompoundDrawableTintList(ColorStateList.valueOf(tint));
-        } else {
-            btnVoice.setCompoundDrawableTintList(null);
+        int micRes = dict
+                ? R.drawable.ic_mic_active
+                : ((hvPalette != null && hvPalette.isDay) ? R.drawable.ic_mic_day : R.drawable.ic_mic_dark);
+        Drawable mic = getDrawable(micRes);
+        if (mic != null) {
+            mic = mic.mutate();
+            int sz = dp(22);
+            mic.setBounds(0, 0, sz, sz);
+            btnVoice.setCompoundDrawables(null, mic, null, null);
         }
+        btnVoice.setCompoundDrawableTintList(null);
     }
 
     private void hideStatusBar() {

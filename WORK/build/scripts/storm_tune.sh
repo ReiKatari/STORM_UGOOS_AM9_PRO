@@ -145,7 +145,7 @@ if [ -r /sys/class/amhdmitx/amhdmitx0/disp_cap ]; then
                     DISP_DUMP=$(/system/bin/dumpsys display 2>/dev/null)
                     SF_FPS=$(printf '%s\n' "$DISP_DUMP" | sed -n "s/.*width=${PREF_W}, height=${PREF_H}, fps=\(${PREF_HZ}[0-9.]*\).*/\1/p" | head -n 1)
                     if [ -z "$SF_FPS" ]; then
-                        SF_FPS=$(printf '%s\n' "$DISP_DUMP" | sed -n "s/.*width=${PREF_W}, height=${PREF_H}, fps=\(59\.[0-9]*\|60\.[0-9]*\|120\.[0-9]*\).*/\1/p" | head -n 1)
+                        SF_FPS=$(printf '%s\n' "$DISP_DUMP" | sed -nE "s/.*width=${PREF_W}, height=${PREF_H}, fps=(59\.[0-9]*|60\.[0-9]*|120\.[0-9]*).*/\1/p" | head -n 1)
                     fi
                     if [ -z "$SF_FPS" ]; then
                         SF_FPS=$(printf '%s\n' "$DISP_DUMP" | sed -n "s/.*width=${PREF_W}, height=${PREF_H}, fps=\([0-9.][0-9.]*\).*/\1/p" | head -n 1)

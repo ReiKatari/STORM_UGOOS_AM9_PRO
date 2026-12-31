@@ -241,9 +241,9 @@
     <string name="qs_zapret_state_active_pid">aktiv (PID %1$s)</string>
     <string name="qs_zapret_state_failed">Start fehlgeschlagen</string>
     <string name="qs_zapret_state_starting">wird gestartet...</string>
-    <string name="qs_gm_state_on">EIN - CPU/GPU maximal, TorrServe pausiert</string>
+    <string name="qs_gm_state_on">EIN - CPU/GPU максимумimal, TorrServe pausiert</string>
     <string name="qs_gm_state_off">AUS - Normalmodus</string>
-    <string name="qs_gm_enabling">Wird aktiviert (CPU/GPU maximal)...</string>
+    <string name="qs_gm_enabling">Wird aktiviert (CPU/GPU максимумimal)...</string>
     <string name="qs_gm_disabling">Wird deaktiviert...</string>
     <string name="qs_torr_active">aktiv</string>
     <string name="qs_torr_stopped">gestoppt (startet beim Öffnen)</string>
@@ -271,7 +271,7 @@
     <string name="qs_toast_hdmi_awake">HDMI aktiv halten: %1$s</string>
     <string name="qs_toast_gm_busy">Spielmodus wird umgeschaltet...</string>
     <string name="qs_toast_gm_err">Spielmodus konnte nicht umgeschaltet werden</string>
-    <string name="qs_toast_gm_on">Spielmodus EIN (CPU/GPU maximal)</string>
+    <string name="qs_toast_gm_on">Spielmodus EIN (CPU/GPU максимумimal)</string>
     <string name="qs_toast_gm_off">Spielmodus AUS</string>
     <string name="qs_toast_gm_timeout">Steuerungsdienst hat beim Umschalten des Spielmodus nicht geantwortet</string>
     <string name="qs_toast_dpi_busy">Skalierung der Oberfläche wird angewendet...</string>
@@ -308,17 +308,17 @@
     <string name="main_empty_search">Keine Anwendungen für \"%1$s\" gefunden. Drücken Sie Zurück, um die Suche zurückzusetzen.</string>
     <string name="main_empty_generic">Die Katalogliste ist leer. Drücken Sie Aktualisieren zum Synchronisieren.</string>
     <string name="qs_sec_appearance">STORM Erscheinungsbild</string>
-    <string name="qs_card_theme">Design (STORM HYPERION 2026)</string>
+    <string name="qs_card_theme">Design (STORM MONOLITH)</string>
     <string name="qs_card_accent">Akzentfarbe</string>
     <string name="qs_card_about">Über die Firmware &amp; Open-Source-Lizenzen</string>
-    <string name="qs_card_about_sub">STORM HYPERION 2026 (3.0.0), Ökosystem-Profil und Lizenznachweise</string>
+    <string name="qs_card_about_sub">STORM MONOLITH (4.0.0), Ökosystem-Profil und Lizenznachweise</string>
     <string name="qs_dlg_theme_title">STORM Design (13 Designs)</string>
     <string name="qs_dlg_accent_title">STORM Akzentfarbe (13 Farben)</string>
     <string name="qs_toast_theme_set">Design angewendet: %1$s</string>
     <string name="qs_toast_accent_set">Akzentfarbe angewendet: %1$s</string>
     <string name="qs_theme_val_fmt">%1$s (synchronisiert mit STORM TV Keyboard)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
-    <string name="qs_about_body">Firmware: STORM UGOOS AM9 PRO %1$s (Build %2$d, Slot %3$s)\nDesignsystem: STORM HYPERION 2026 (3.0.0 - 13 Themen, 13 Akzente, 16 Sprachen + RTL)\nNetzwerk: Zapret 2 (nfqws2 + Lua, MIT), Telegram-WS-Proxy (tg-ws-proxy, MIT)\nOpen-Source-Komponenten: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk &amp; JNA (Apache-2.0 / LGPL-2.1).\nVollständige Lizenzhinweise: THIRD_PARTY_NOTICES.md.</string>
+    <string name="qs_about_body">Firmware: STORM UGOOS AM9 PRO %1$s (Build %2$d, Slot %3$s)\nDesignsystem: STORM MONOLITH (4.0.0 - 13 Themen, 13 Akzente, 16 Sprachen + RTL)\nNetzwerk: Zapret 2 (nfqws2 + Lua, MIT), Telegram-WS-Proxy (tg-ws-proxy, MIT)\nOpen-Source-Komponenten: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk &amp; JNA (Apache-2.0 / LGPL-2.1).\nVollständige Lizenzhinweise: THIRD_PARTY_NOTICES.md.</string>
 
     <string name="fw_btn_local_ota">Von USB oder Speicher installieren</string>
     <string name="fw_btn_mirror">Spiegelserver und eigene URL</string>

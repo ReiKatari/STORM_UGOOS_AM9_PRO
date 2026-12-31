@@ -209,7 +209,7 @@
     <string name="qs_card_torrserve">Веб-интерфейс TorrServe (:8090)</string>
     <string name="qs_card_firmware">Прошивка STORM (OTA)</string>
     <string name="qs_card_sync_time">Синхронизация времени и региона</string>
-    <string name="qs_card_bt_pair">Сопряжение BT-пульта UR02</string>
+    <string name="qs_card_bt_pair">Сопряжение Bluetooth-пульта UR02</string>
     <string name="qs_card_bt_pair_sub">Мастер подключения Bluetooth-устройств</string>
     <string name="qs_card_back_sub">Закрыть быстрые настройки</string>
     <string name="qs_adb_online">ADB Wi-Fi: %1$s:5555</string>
@@ -261,7 +261,7 @@
     <string name="qs_zapret_state_starting">запускается...</string>
     <string name="qs_gm_state_on">Включено - максимум CPU/GPU, TorrServe на паузе</string>
     <string name="qs_gm_state_off">Выключено - обычный режим</string>
-    <string name="qs_gm_enabling">Включение (CPU/GPU max)...</string>
+    <string name="qs_gm_enabling">Включение (CPU/GPU максимум)...</string>
     <string name="qs_gm_disabling">Выключение...</string>
     <string name="qs_torr_active">активен</string>
     <string name="qs_torr_stopped">остановлен (запустится при открытии)</string>
@@ -307,7 +307,7 @@
     <string name="qs_toast_display_err">Не удалось открыть настройки экрана</string>
     <string name="qs_toast_bt_opened">Открыты настройки Bluetooth для сопряжения пульта UR02</string>
     <string name="qs_toast_bt_settings_hint">Откройте «Пульты и аксессуары»</string>
-    <string name="qs_toast_bt_unavailable">Мастер BT-пульта недоступен</string>
+    <string name="qs_toast_bt_unavailable">Мастер Bluetooth-пульта недоступен</string>
     <string name="qs_res_fmt">%1$dx%2$d @ %3$.2f Гц</string>
     <string name="qs_card_cec_vol">Громкость HDMI-CEC (ТВ/Ресивер)</string>
     <string name="qs_cec_vol_on">Включено - пульт управляет громкостью ТВ/ресивера по CEC</string>
@@ -322,22 +322,22 @@
     <string name="qs_applying_adb_wifi">Переключение сетевого ADB...</string>
     <string name="qs_toast_adb_wifi">Сетевой ADB (5555): %1$s</string>
     <string name="qs_toast_apply_err">Служба управления не применила настройку</string>
-    <!-- STORM HYPERION 2026 (3.0.0) Appearance, About & Empty States -->
+    <!-- STORM MONOLITH (4.0.0) Appearance, About & Empty States -->
     <string name="main_empty_updates">Все установленные приложения уже обновлены до актуальных версий.</string>
     <string name="main_empty_search">По запросу «%1$s» ничего не найдено. Нажмите «Назад» для сброса поиска.</string>
     <string name="main_empty_generic">Список каталога пуст. Нажмите «Обновить» для синхронизации.</string>
     <string name="qs_sec_appearance">Оформление STORM</string>
-    <string name="qs_card_theme">Тема оформления (STORM HYPERION 2026)</string>
+    <string name="qs_card_theme">Тема оформления (STORM MONOLITH)</string>
     <string name="qs_card_accent">Акцентный цвет</string>
     <string name="qs_card_about">О прошивке и лицензиях ПО</string>
-    <string name="qs_card_about_sub">STORM HYPERION 2026 (3.0.0), профиль экосистемы и атрибуция</string>
+    <string name="qs_card_about_sub">STORM MONOLITH (4.0.0), профиль экосистемы и атрибуция</string>
     <string name="qs_dlg_theme_title">Тема оформления STORM (13 тем)</string>
     <string name="qs_dlg_accent_title">Акцентный цвет STORM (13 цветов)</string>
     <string name="qs_toast_theme_set">Применена тема: %1$s</string>
     <string name="qs_toast_accent_set">Применен акцент: %1$s</string>
     <string name="qs_theme_val_fmt">%1$s (синхронизировано с STORM TV Keyboard)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
-    <string name="qs_about_body">Прошивка: STORM UGOOS AM9 PRO %1$s (сборка %2$d, слот %3$s)\nДизайн-система: STORM HYPERION 2026 (3.0.0 - 13 тем, 13 акцентов, 16 языков и RTL)\nСеть: Zapret 2 (nfqws2 + Lua, MIT), прокси Telegram WS (tg-ws-proxy, MIT)\nОткрытые компоненты: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk и JNA (Apache-2.0 / LGPL-2.1).\nПолный перечень лицензий и атрибуций: THIRD_PARTY_NOTICES.md.</string>
+    <string name="qs_about_body">Прошивка: STORM UGOOS AM9 PRO %1$s (сборка %2$d, слот %3$s)\nДизайн-система: STORM MONOLITH (4.0.0 - 13 тем, 13 акцентов, 16 языков и RTL)\nСеть: Zapret 2 (nfqws2 + Lua, MIT), прокси Telegram WS (tg-ws-proxy, MIT)\nОткрытые компоненты: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk и JNA (Apache-2.0 / LGPL-2.1).\nПолный перечень лицензий и атрибуций: THIRD_PARTY_NOTICES.md.</string>
 
     <string name="fw_btn_local_ota">Установить с USB или памяти</string>
     <string name="fw_btn_mirror">Зеркало и свой URL</string>

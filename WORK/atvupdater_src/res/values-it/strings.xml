@@ -308,17 +308,17 @@
     <string name="main_empty_search">Nessuna applicazione corrisponde a \"%1$s\". Premi Indietro per reimpostare la ricerca.</string>
     <string name="main_empty_generic">L\'elenco del catalogo è vuoto. Premi Ricarica per sincronizzare.</string>
     <string name="qs_sec_appearance">Aspetto STORM</string>
-    <string name="qs_card_theme">Tema (STORM HYPERION 2026)</string>
+    <string name="qs_card_theme">Tema (STORM MONOLITH)</string>
     <string name="qs_card_accent">Colore d\'accento</string>
     <string name="qs_card_about">Informazioni sul firmware e licenze Open-Source</string>
-    <string name="qs_card_about_sub">STORM HYPERION 2026 (3.0.0), profilo ecosistema e attribuzioni</string>
+    <string name="qs_card_about_sub">STORM MONOLITH (4.0.0), profilo ecosistema e attribuzioni</string>
     <string name="qs_dlg_theme_title">Tema STORM (13 temi)</string>
     <string name="qs_dlg_accent_title">Colore d\'accento STORM (13 colori)</string>
     <string name="qs_toast_theme_set">Tema applicato: %1$s</string>
     <string name="qs_toast_accent_set">Colore d\'accento applicato: %1$s</string>
     <string name="qs_theme_val_fmt">%1$s (sincronizzato con STORM TV Keyboard)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
-    <string name="qs_about_body">Firmware: STORM UGOOS AM9 PRO %1$s (build %2$d, slot %3$s)\nSistema di design: STORM HYPERION 2026 (3.0.0 - 13 temi, 13 accenti, 16 lingue + RTL)\nRete: Zapret 2 (nfqws2 + Lua, MIT), Proxy Telegram WS (tg-ws-proxy, MIT)\nComponenti open source: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk e JNA (Apache-2.0 / LGPL-2.1).\nLicenze complete: THIRD_PARTY_NOTICES.md.</string>
+    <string name="qs_about_body">Firmware: STORM UGOOS AM9 PRO %1$s (build %2$d, slot %3$s)\nSistema di design: STORM MONOLITH (4.0.0 - 13 temi, 13 accenti, 16 lingue + RTL)\nRete: Zapret 2 (nfqws2 + Lua, MIT), Proxy Telegram WS (tg-ws-proxy, MIT)\nComponenti open source: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk e JNA (Apache-2.0 / LGPL-2.1).\nLicenze complete: THIRD_PARTY_NOTICES.md.</string>
 
     <string name="fw_btn_local_ota">Installa da USB o memoria</string>
     <string name="fw_btn_mirror">Mirror e URL personalizzato</string>

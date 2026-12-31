@@ -652,7 +652,7 @@ def write_tar_entry(
 
 def run_checked(cmd):
     print("+", " ".join(str(c) for c in cmd), flush=True)
-    p = subprocess.run([str(c) for c in cmd], capture_output=True, text=True)
+    p = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, **cfg.silent_subprocess_kwargs())
     if p.stdout.strip():
         print(p.stdout.strip(), flush=True)
     if p.stderr.strip():
@@ -988,6 +988,9 @@ def verify_all(erofs_meta, add_dirs: dict, add_files: dict, extract_parts=None):
         raise RuntimeError(f"Group A overflow: {total_a} > {MAX_GROUP_A_BYTES}")
     if aligned_end > cfg.SUPER_SIZE:
         raise RuntimeError(f"Super aligned overflow: {aligned_end} > {cfg.SUPER_SIZE}")
+    headroom_a = cfg.GROUP_MAX_SIZE - cfg.aligned_group_bytes(sizes)
+    if headroom_a < cfg.VAB_MIN_HEADROOM_BYTES:
+        raise RuntimeError(f"Virtual A/B headroom too low: {headroom_a:,} B < {cfg.VAB_MIN_HEADROOM_BYTES:,} B")
 
     # Emit deterministic release_manifest.json with SHA-256 of stock-immutable & rebuilt partitions
     def _sha256_path(p: Path) -> str:
@@ -1044,7 +1047,7 @@ def main():
         p = subprocess.run([
             "docker", "run", "--rm", *cfg.docker_limits(),
             "-v", f"{HOST_WORK}:/work", cfg.DOCKER_IMAGE, *args,
-        ])
+        ], **cfg.silent_subprocess_kwargs())
         raise SystemExit(p.returncode)
 
     sys.path.insert(0, "/work/tools")

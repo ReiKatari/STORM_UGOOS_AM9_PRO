@@ -259,9 +259,9 @@
     <string name="qs_zapret_state_active_pid">active (PID %1$s)</string>
     <string name="qs_zapret_state_failed">launch failed</string>
     <string name="qs_zapret_state_starting">starting...</string>
-    <string name="qs_gm_state_on">ON - CPU/GPU max, TorrServe paused</string>
+    <string name="qs_gm_state_on">ON - CPU/GPU максимум, TorrServe paused</string>
     <string name="qs_gm_state_off">OFF - normal mode</string>
-    <string name="qs_gm_enabling">Enabling (CPU/GPU max)...</string>
+    <string name="qs_gm_enabling">Enabling (CPU/GPU максимум)...</string>
     <string name="qs_gm_disabling">Disabling...</string>
     <string name="qs_torr_active">active</string>
     <string name="qs_torr_stopped">stopped (starts when opened)</string>
@@ -289,7 +289,7 @@
     <string name="qs_toast_hdmi_awake">HDMI Keep-Awake: %1$s</string>
     <string name="qs_toast_gm_busy">Switching Game Mode...</string>
     <string name="qs_toast_gm_err">Failed to toggle Game Mode</string>
-    <string name="qs_toast_gm_on">Game Mode ON (CPU/GPU max)</string>
+    <string name="qs_toast_gm_on">Game Mode ON (CPU/GPU максимум)</string>
     <string name="qs_toast_gm_off">Game Mode OFF</string>
     <string name="qs_toast_gm_timeout">Control daemon did not respond to Game Mode switch</string>
     <string name="qs_toast_dpi_busy">Applying interface scale...</string>
@@ -322,22 +322,22 @@
     <string name="qs_applying_adb_wifi">Switching Network ADB...</string>
     <string name="qs_toast_adb_wifi">Network ADB (5555): %1$s</string>
     <string name="qs_toast_apply_err">Control daemon did not apply setting</string>
-    <!-- STORM HYPERION 2026 (3.0.0) Appearance, About & Empty States -->
+    <!-- STORM MONOLITH (4.0.0) Appearance, About & Empty States -->
     <string name="main_empty_updates">All installed applications are up to date.</string>
     <string name="main_empty_search">No applications matched "%1$s". Press Back to reset search.</string>
     <string name="main_empty_generic">Catalog list is empty. Press Refresh to sync.</string>
     <string name="qs_sec_appearance">STORM Appearance</string>
-    <string name="qs_card_theme">Theme (STORM HYPERION 2026)</string>
+    <string name="qs_card_theme">Theme (STORM MONOLITH)</string>
     <string name="qs_card_accent">Accent Color</string>
     <string name="qs_card_about">About Firmware &amp; Open-Source Licenses</string>
-    <string name="qs_card_about_sub">STORM HYPERION 2026 (3.0.0), ecosystem profile and attributions</string>
+    <string name="qs_card_about_sub">STORM MONOLITH (4.0.0), ecosystem profile and attributions</string>
     <string name="qs_dlg_theme_title">STORM Theme (13 themes)</string>
     <string name="qs_dlg_accent_title">STORM Accent Color (13 colors)</string>
     <string name="qs_toast_theme_set">Theme applied: %1$s</string>
     <string name="qs_toast_accent_set">Accent applied: %1$s</string>
     <string name="qs_theme_val_fmt">%1$s (synced with STORM TV Keyboard)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
-    <string name="qs_about_body">Firmware: STORM UGOOS AM9 PRO %1$s (build %2$d, slot %3$s)\nDesign System: STORM HYPERION 2026 (3.0.0 - 13 themes, 13 accents, 16 languages + RTL)\nNetwork: Zapret 2 (nfqws2 + Lua, MIT), Telegram WS Proxy (tg-ws-proxy, MIT)\nOpen-Source Components: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk &amp; JNA (Apache-2.0 / LGPL-2.1).\nFull license &amp; attribution manifest: THIRD_PARTY_NOTICES.md.</string>
+    <string name="qs_about_body">Firmware: STORM UGOOS AM9 PRO %1$s (build %2$d, slot %3$s)\nDesign System: STORM MONOLITH (4.0.0 - 13 themes, 13 accents, 16 languages + RTL)\nNetwork: Zapret 2 (nfqws2 + Lua, MIT), Telegram WS Proxy (tg-ws-proxy, MIT)\nOpen-Source Components: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk &amp; JNA (Apache-2.0 / LGPL-2.1).\nFull license &amp; attribution manifest: THIRD_PARTY_NOTICES.md.</string>
 
     <string name="fw_btn_local_ota">Install from USB or Storage</string>
     <string name="fw_btn_mirror">Mirror and Custom URL</string>

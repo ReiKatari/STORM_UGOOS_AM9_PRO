@@ -11,12 +11,12 @@
   <img src="https://img.shields.io/badge/Display-4K_HDR_%2B_QMS_AFR-8b5cf6?style=for-the-badge" alt="Display 4K HDR + QMS AFR"/>
   <img src="https://img.shields.io/badge/Audio-Dolby_MAT_%2F_DTS--UHD-f59e0b?style=for-the-badge" alt="Audio Dolby MAT / DTS-UHD"/>
   <img src="https://img.shields.io/badge/OTA-Virtual_A%2FB-6366f1?style=for-the-badge" alt="OTA Virtual A/B"/>
-  <img src="https://img.shields.io/badge/Design-STORM_HYPERION_2026-8b5cf6?style=for-the-badge" alt="Design STORM HYPERION 2026"/>
+  <img src="https://img.shields.io/badge/Design-STORM_MONOLITH_2026-8b5cf6?style=for-the-badge" alt="Design STORM MONOLITH"/>
 </p>
 
 ## Описание
 
-**STORM UGOOS AM9 PRO** - кастомная оптимизированная прошивка Android 14 для ТВ-приставки Ugoos AM9 Pro на базе процессора Amlogic S905X5-J с единым интерфейсом **STORM HYPERION 2026 (3.0.0)**. Проект нацелен на максимальную скорость отклика, плавный динамический вывод изображения без черных экранов и миганий (HDMI 2.1 QMS / Seamless), стабильное воспроизведение 4K HDR и торрент-потоков, безопасное обновление прошивки по воздуху через Virtual A/B OTA с автооткатом, удобное управление с пульта Ugoos UR02 (включая Air Mouse и офлайн-голосовой ввод), корректную работу YouTube, Telegram и VPN из коробки, чистый интерфейс без рекламы и заводского мусора, а также полную готовность к эмуляции консолей PS1, PS2 и Wii.
+**STORM UGOOS AM9 PRO** - кастомная оптимизированная прошивка Android 14 для ТВ-приставки Ugoos AM9 Pro на базе процессора Amlogic S905X5-J с единым интерфейсом **STORM MONOLITH (4.0.0)**. Проект нацелен на максимальную скорость отклика, плавный динамический вывод изображения без черных экранов и миганий (HDMI 2.1 QMS / Seamless), стабильное воспроизведение 4K HDR и торрент-потоков, безопасное обновление прошивки по воздуху через Virtual A/B OTA с автооткатом, удобное управление с пульта Ugoos UR02 (включая Air Mouse и офлайн-голосовой ввод), корректную работу YouTube, Telegram и VPN из коробки, чистый интерфейс без рекламы и заводского мусора, а также полную готовность к эмуляции консолей PS1, PS2 и Wii.
 
 <details>
 <summary><strong>Скриншоты интерфейса</strong></summary>
@@ -43,14 +43,14 @@
 ## Описание технологического стека
 
 - **Системные разделы и упаковка**: EROFS (`mkfs.erofs`), ext4 (`odm_ext_a`), Android dynamic partitions (`liblp`), контейнер Amlogic Burn и формат обновления Android 14 Virtual A/B (`IBootControl`), единая библиотека системных скриптов `/product/etc/storm_common.sh`.
-- **Графика и видеостек**: Hardware Composer (HighPerformance / cpuset foreground), разблокированный `hwcomposer.amlogic.so` для не-16:9 VESA-режимов, калибровка PQ/AI-SR/deblock (`pq_default.ini` и `pq.db`), Vulkan HWUI, фирменные обои 1920x1080 и анимация загрузки 1280x720 (24 fps, дизеринг Bayer 8x8) на базе мастер-ассетов STORM HYPERION 2026.
+- **Графика и видеостек**: Hardware Composer (HighPerformance / cpuset foreground), разблокированный `hwcomposer.amlogic.so` для не-16:9 VESA-режимов, калибровка PQ/AI-SR/deblock (`pq_default.ini` и `pq.db`), Vulkan HWUI, фирменные обои 1920x1080 и анимация загрузки 1280x720 (24 fps, дизеринг Bayer 8x8) на базе мастер-ассетов STORM MONOLITH.
 - **Аудиостек**: Dolby MAT, E-AC3 JOC, AC4, DTS-HD, DTS-UHD / DTS-UHD P2, прямой PCM до 192 кГц, отключенный жесткий динамический компрессор RF DRC (`droidaudio.ini`) и исправленное управление громкостью HDMI-CEC.
 - **Сеть и обход блокировок**: встроенный `nfqws2` (`zapret2` + Lua) с 5 профилями, списками исключений российских сервисов, обходом UID VPN-клиентов и поблочной автопаузой при активном внешнем VPN (`paused_vpn`), встроенный нативный прокси Telegram MTProto-over-WebSocket (`127.0.0.1:1443` с уникальным случайным ключом `SecureRandom` и резервом Cloudflare WS), RFS/RPS/XPS и BBR-буферы, HTTPS-приоритетная синхронизация времени с кворумным SNTP-фоллбэком на холодном старте.
 - **Фирменные компоненты и языки**: Java / Android SDK (`STORM Обновления` со встроенным прокси Telegram, `STORM TV Keyboard` с офлайн-распознаванием речи Vosk и асинхронной синхронизацией тем через `ContentObserver`), оригинальный немодифицированный `Projectivy Launcher Premium Mod (TryRoom)` с обновляемостью через каталог `androidtvbox.ru`, три статических RRO-оверлея (`StormFrameworkOverlay`, `StormSettingsOverlay`, `StormTvSettingsOverlay` на 16 языках), а также инструменты сборки на Python и Shell.
 
 ## Ключевые возможности
 
-- **Дизайн-система STORM HYPERION 2026 (3.0.0)**: 13 канонических тем (включая `STORM DAY` по умолчанию, чистый контраст `#000000`/`#ffffff` и автомиграцию старых тем), 13 акцентов WCAG AA, 11 цветных иконочных токенов Закона 61, 16 языков + RTL, явная синхронизация `ecosystem_profile.json` (`DEF-013`) между `STORM Обновления`, `STORM TV Keyboard` и интерактивным веб-руководством [docs/guide.html](docs/guide.html).
+- **Дизайн-система STORM MONOLITH (4.0.0)**: 13 канонических тем (включая `STORM DAY` по умолчанию, чистый контраст `#000000`/`#ffffff` и автомиграцию старых тем), 13 акцентов WCAG AA, 11 цветных иконочных токенов Закона 61, 16 языков + RTL, явная синхронизация `ecosystem_profile.json` (`DEF-013`) между `STORM Обновления`, `STORM TV Keyboard` и интерактивным веб-руководством [docs/guide.html](docs/guide.html).
 - **Экран, VESA и QMS / AFR**: разблокированы нестандартные VESA-разрешения (ультраширокие и компьютерные мониторы), включена калибровка AI-Color и PQ/AI-SR/deblock, по умолчанию активен профиль Плавный без миганий (HDMI 2.1 QMS / Seamless), доступно Кино AFR в 1 клик (с исключением SmartTube и задержкой возврата 3 с), переключатель режима HDR (Адаптивный / Всегда HDR10), HDMI Keep-Awake, исправлены смещения VSync и предустановлено положение экрана 98%.
 - **Оптимизация ядра, ОЗУ и накопителя**: планировщик `schedutil` с минимальной частотой 1000 МГц и выключенным `sched_energy_aware`, GPU Mali Valhall от 400 МГц с опросом 20 мс, `uclamp.min` (top-app=35, foreground=15), согласованные параметры `zram` (`swappiness=60`, `page-cluster=0`) и сети (`netdev_max_backlog=4096`, глобальный RFS + RPS/XPS и BBR-буферы для Ethernet, Wi-Fi и USB-Ethernet адаптеров), бережная фоновая AOT-компиляция.
 - **Звук без срывов и HDMI-CEC**: стабильный вывод звука по HDMI с 30 шагами громкости, настроенным bitstream passthrough (Dolby MAT, E-AC3 JOC, AC4, DTS-HD, DTS-UHD P2 и прямой PCM до 192 кГц), отключенным жестким компрессором RF DRC и переключателем громкости HDMI-CEC (ТВ/Ресивер) в Быстрых настройках.
@@ -77,7 +77,7 @@
 - **Программы и утилиты**: Amlogic USB Burning Tool, Android SDK Platform-Tools (ADB), `aml-linux-usb-burn`, STORM ARCHIVATOR, 7-Zip, `zapret2` (`nfqws2` + Lua), `tg-ws-proxy`, TorrServe MatriX, X-plore File Manager, Via Browser, LocalSend.
 - **Технологии и библиотеки**: Amlogic GKI Linux kernel, EROFS (`mkfs.erofs`), Android dynamic partitions (`liblp`), Hardware Composer (HWC), Vulkan HWUI, Vosk Offline Speech Recognition, Dolby MAT, E-AC3 JOC, AC4, DTS-HD, DTS-UHD, OpenSSL / Android Virtual A/B `IBootControl`.
 - **Медиаприложения и сетевые клиенты**: SmartTube, ATV Поиск, Projectivy Launcher (TryRoom Mod), Vimu Media Player, Lampa, NUM, Lift и Lift Torrent, МОЁ ТВ, AdGuard TV, AmneziaWG.
-- **Дизайн-система и экосистема**: единый дизайн **STORM HYPERION 2026 (3.0.0)** (13 тем, 13 акцентов WCAG AA, 1px огранка, цветные иконки Закона 61, 16 языков + RTL, синхронизация `ecosystem_profile.json` с `STORM TV Keyboard` и интерактивное руководство [docs/guide.html](docs/guide.html)); полная атрибуция и лицензии приведены в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Дизайн-система и экосистема**: единый дизайн **STORM MONOLITH (4.0.0)** (13 тем, 13 акцентов WCAG AA, 1px огранка, цветные иконки Закона 61, 16 языков + RTL, синхронизация `ecosystem_profile.json` с `STORM TV Keyboard` и интерактивное руководство [docs/guide.html](docs/guide.html)); полная атрибуция и лицензии приведены в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Локализация и описание на 16 языках
 
@@ -86,9 +86,9 @@
 
 <div>
 
-**Optimierte Custom-Android-14-Firmware für die Ugoos AM9 Pro TV-Box (Amlogic S905X5-J) im Design STORM HYPERION 2026 (3.0.0) mit QMS/AFR, Audio-Passthrough und Virtual A/B OTA.**
+**Optimierte Custom-Android-14-Firmware für die Ugoos AM9 Pro TV-Box (Amlogic S905X5-J) im Design STORM MONOLITH (4.0.0) mit QMS/AFR, Audio-Passthrough und Virtual A/B OTA.**
 
-- Einheitliches Design STORM HYPERION 2026 (13 Themen, 13 Akzente, 16 Sprachen + RTL), freigeschaltete VESA-Auflösungen, AI-Color-Kalibrierung und flimmerfreie 4K-HDR-Ausgabe über HDMI 2.1 QMS / Seamless und 1-Klick-AFR.
+- Einheitliches Design STORM MONOLITH (13 Themen, 13 Akzente, 16 Sprachen + RTL), freigeschaltete VESA-Auflösungen, AI-Color-Kalibrierung und flimmerfreie 4K-HDR-Ausgabe über HDMI 2.1 QMS / Seamless und 1-Klick-AFR.
 - Tiefgreifende Optimierung von GKI-Kernel, zram und Mali-Valhall-GPU inklusive Spielmodus mit Thermoschutz (ab 85 C) für PS1-, PS2- und Wii-Emulatoren.
 - Stabiles Audio-Passthrough (Dolby MAT, DTS-UHD, AC4, PCM bis 192 kHz), deaktivierter RF-DRC und HDMI-CEC-Lautstärke in den Schnelleinstellungen.
 - Integriertes Zapret 2 (nfqws2 + Lua) mit 5 Profilen, automatischer VPN-Pause (paused_vpn) sowie nativem Telegram-MTProto-WebSocket-Proxy (127.0.0.1:1443) mit gerätespezifischem Schlüssel.
@@ -105,9 +105,9 @@ Laden Sie alle .7z.001..00N-Archive und SHA256SUMS.txt herunter, entpacken Sie d
 
 <div>
 
-**Custom optimized Android 14 firmware for Ugoos AM9 Pro (Amlogic S905X5-J) powered by STORM HYPERION 2026 (3.0.0), featuring VESA unlock, QMS/AFR, audio passthrough, Zapret 2, Telegram WS proxy, and Virtual A/B OTA.**
+**Custom optimized Android 14 firmware for Ugoos AM9 Pro (Amlogic S905X5-J) powered by STORM MONOLITH (4.0.0), featuring VESA unlock, QMS/AFR, audio passthrough, Zapret 2, Telegram WS proxy, and Virtual A/B OTA.**
 
-- Unified STORM HYPERION 2026 design system (13 themes, 13 accents, 16 languages + RTL), unlocked VESA display modes, AI-Color calibration, flicker-free 4K HDR output via HDMI 2.1 QMS / Seamless, and 1-click Cinema AFR.
+- Unified STORM MONOLITH design system (13 themes, 13 accents, 16 languages + RTL), unlocked VESA display modes, AI-Color calibration, flicker-free 4K HDR output via HDMI 2.1 QMS / Seamless, and 1-click Cinema AFR.
 - Tuned Linux GKI kernel, zram, and Mali Valhall GPU scheduling plus a 1-click Game Mode with 85 C thermal guard for PS1, PS2, and Wii emulation.
 - Clean HDMI audio passthrough supporting Dolby MAT, DTS-UHD, AC4, and 192 kHz PCM with RF DRC disabled and an HDMI-CEC volume toggle.
 - Built-in Zapret 2 (nfqws2 + Lua) DPI bypass with 5 profiles, VPN UID exclusions and automatic VPN pause (paused_vpn), plus an embedded native Telegram MTProto-over-WebSocket proxy (127.0.0.1:1443) with a per-device random secret.
@@ -124,9 +124,9 @@ Download all .7z.001..00N archive volumes with SHA256SUMS.txt, extract the .img 
 
 <div>
 
-**Firmware Android 14 personalizado y optimizado para Ugoos AM9 Pro (Amlogic S905X5-J) con diseño STORM HYPERION 2026 (3.0.0), QMS/AFR, passthrough de audio y Virtual A/B OTA.**
+**Firmware Android 14 personalizado y optimizado para Ugoos AM9 Pro (Amlogic S905X5-J) con diseño STORM MONOLITH (4.0.0), QMS/AFR, passthrough de audio y Virtual A/B OTA.**
 
-- Interfaz unificada STORM HYPERION 2026 (13 temas, 13 acentos, 16 idiomas + RTL), resoluciones VESA desbloqueadas, calibración AI-Color y salida 4K HDR fluida sin parpadeos mediante HDMI 2.1 QMS / Seamless y AFR en un clic.
+- Interfaz unificada STORM MONOLITH (13 temas, 13 acentos, 16 idiomas + RTL), resoluciones VESA desbloqueadas, calibración AI-Color y salida 4K HDR fluida sin parpadeos mediante HDMI 2.1 QMS / Seamless y AFR en un clic.
 - Optimización del kernel GKI, zram y GPU Mali Valhall junto con Modo Juego y protección térmica desde 85 C para emuladores de PS1, PS2 y Wii.
 - Audio passthrough estable para Dolby MAT, DTS-UHD, AC4 y PCM hasta 192 kHz con RF DRC desactivado y control de volumen HDMI-CEC.
 - Zapret 2 (nfqws2 + Lua) integrado con 5 perfiles, pausa automática con VPN (paused_vpn) y proxy nativo Telegram MTProto-over-WebSocket (127.0.0.1:1443) con clave única por dispositivo.
@@ -143,9 +143,9 @@ Descarga todos los volúmenes .7z.001..00N y SHA256SUMS.txt, extrae la imagen .i
 
 <div>
 
-**Firmware Android 14 optimisé pour Ugoos AM9 Pro (Amlogic S905X5-J) avec design STORM HYPERION 2026 (3.0.0), déblocage VESA, QMS/AFR, audio passthrough et Virtual A/B OTA.**
+**Firmware Android 14 optimisé pour Ugoos AM9 Pro (Amlogic S905X5-J) avec design STORM MONOLITH (4.0.0), déblocage VESA, QMS/AFR, audio passthrough et Virtual A/B OTA.**
 
-- Interface unifiée STORM HYPERION 2026 (13 thèmes, 13 accents, 16 langues + RTL), résolutions VESA débloquées, calibration AI-Color et affichage 4K HDR fluide sans écran noir grâce à HDMI 2.1 QMS / Seamless et AFR en un clic.
+- Interface unifiée STORM MONOLITH (13 thèmes, 13 accents, 16 langues + RTL), résolutions VESA débloquées, calibration AI-Color et affichage 4K HDR fluide sans écran noir grâce à HDMI 2.1 QMS / Seamless et AFR en un clic.
 - Optimisation du noyau GKI, de zram et du GPU Mali Valhall avec Mode Jeu et protection thermique dès 85 C pour l'émulation PS1, PS2 et Wii.
 - Audio passthrough fiable (Dolby MAT, DTS-UHD, AC4, PCM jusqu'à 192 kHz), RF DRC désactivé et contrôle du volume HDMI-CEC.
 - Zapret 2 (nfqws2 + Lua) intégré avec 5 profils, mise en pause automatique avec VPN (paused_vpn) et proxy natif Telegram MTProto-over-WebSocket (127.0.0.1:1443) avec secret aléatoire par appareil.
@@ -162,9 +162,9 @@ Téléchargez tous les volumes .7z.001..00N avec SHA256SUMS.txt, extrayez l'imag
 
 <div>
 
-**Firmware Android 14 personalizzato e ottimizzato per Ugoos AM9 Pro (Amlogic S905X5-J) con design STORM HYPERION 2026 (3.0.0), sblocco VESA, QMS/AFR, passthrough audio e Virtual A/B OTA.**
+**Firmware Android 14 personalizzato e ottimizzato per Ugoos AM9 Pro (Amlogic S905X5-J) con design STORM MONOLITH (4.0.0), sblocco VESA, QMS/AFR, passthrough audio e Virtual A/B OTA.**
 
-- Design unificato STORM HYPERION 2026 (13 temi, 13 accenti, 16 lingue + RTL), risoluzioni VESA sbloccate, calibrazione AI-Color e riproduzione 4K HDR fluida senza schermate nere grazie a HDMI 2.1 QMS / Seamless e AFR.
+- Design unificato STORM MONOLITH (13 temi, 13 accenti, 16 lingue + RTL), risoluzioni VESA sbloccate, calibrazione AI-Color e riproduzione 4K HDR fluida senza schermate nere grazie a HDMI 2.1 QMS / Seamless e AFR.
 - Ottimizzazione di kernel GKI, zram e GPU Mali Valhall con Modalità Gioco e protezione termica da 85 C per emulatori PS1, PS2 e Wii.
 - Passthrough audio stabile per Dolby MAT, DTS-UHD, AC4 e PCM fino a 192 kHz con RF DRC disattivato e controllo volume HDMI-CEC.
 - Zapret 2 (nfqws2 + Lua) integrato a 5 profili con pausa automatica VPN (paused_vpn) e proxy nativo Telegram MTProto-over-WebSocket (127.0.0.1:1443) con chiave univoca per dispositivo.
@@ -181,9 +181,9 @@ Scarica tutti i volumi .7z.001..00N e SHA256SUMS.txt, estrai il file .img e flas
 
 <div>
 
-**Firmware Android 14 customizado e otimizado para Ugoos AM9 Pro (Amlogic S905X5-J) com design STORM HYPERION 2026 (3.0.0), VESA, QMS/AFR, passthrough de áudio e Virtual A/B OTA.**
+**Firmware Android 14 customizado e otimizado para Ugoos AM9 Pro (Amlogic S905X5-J) com design STORM MONOLITH (4.0.0), VESA, QMS/AFR, passthrough de áudio e Virtual A/B OTA.**
 
-- Interface unificada STORM HYPERION 2026 (13 temas, 13 cores de destaque, 16 idiomas + RTL), resoluções VESA desbloqueadas, calibração AI-Color e exibição 4K HDR fluida sem telas pretas via HDMI 2.1 QMS / Seamless e AFR.
+- Interface unificada STORM MONOLITH (13 temas, 13 cores de destaque, 16 idiomas + RTL), resoluções VESA desbloqueadas, calibração AI-Color e exibição 4K HDR fluida sem telas pretas via HDMI 2.1 QMS / Seamless e AFR.
 - Otimização de kernel GKI, zram e GPU Mali Valhall com Modo Jogo e proteção térmica a partir de 85 C para emuladores de PS1, PS2 e Wii.
 - Passthrough de áudio estável (Dolby MAT, DTS-UHD, AC4, PCM até 192 kHz) com RF DRC desativado e controle de volume HDMI-CEC.
 - Zapret 2 (nfqws2 + Lua) integrado com 5 perfis, pausa automática com VPN (paused_vpn) e proxy nativo Telegram MTProto-over-WebSocket (127.0.0.1:1443) com chave exclusiva por dispositivo.
@@ -200,9 +200,9 @@ Baixe todos os volumes .7z.001..00N com SHA256SUMS.txt, extraia a imagem .img e 
 
 <div>
 
-**Firmware Android 14 tùy chỉnh tối ưu cho Ugoos AM9 Pro (Amlogic S905X5-J) với giao diện STORM HYPERION 2026 (3.0.0), VESA, QMS/AFR, audio passthrough và Virtual A/B OTA.**
+**Firmware Android 14 tùy chỉnh tối ưu cho Ugoos AM9 Pro (Amlogic S905X5-J) với giao diện STORM MONOLITH (4.0.0), VESA, QMS/AFR, audio passthrough và Virtual A/B OTA.**
 
-- Hệ thống thiết kế thống nhất STORM HYPERION 2026 (13 chủ đề, 13 màu nhấn, 16 ngôn ngữ + RTL), mở khóa độ phân giải VESA, hiệu chỉnh AI-Color và xuất hình 4K HDR mượt mà không màn hình đen qua HDMI 2.1 QMS / Seamless và AFR 1 chạm.
+- Hệ thống thiết kế thống nhất STORM MONOLITH (13 chủ đề, 13 màu nhấn, 16 ngôn ngữ + RTL), mở khóa độ phân giải VESA, hiệu chỉnh AI-Color và xuất hình 4K HDR mượt mà không màn hình đen qua HDMI 2.1 QMS / Seamless và AFR 1 chạm.
 - Tối ưu hóa nhân GKI, zram và GPU Mali Valhall cùng Chế độ Game bảo vệ nhiệt tự động từ 85 C cho giả lập PS1, PS2 và Wii.
 - Truyền âm thanh passthrough ổn định (Dolby MAT, DTS-UHD, AC4, PCM đến 192 kHz), tắt RF DRC và hỗ trợ điều khiển âm lượng HDMI-CEC.
 - Tích hợp Zapret 2 (nfqws2 + Lua) 5 cấu hình kèm tự động tạm dừng khi bật VPN (paused_vpn) và proxy Telegram MTProto-over-WebSocket gốc (127.0.0.1:1443) với khóa riêng cho từng thiết bị.
@@ -219,9 +219,9 @@ Tải đầy đủ các phần .7z.001..00N và SHA256SUMS.txt, giải nén tệ
 
 <div>
 
-**Кастамная аптымізаваная прашыўка Android 14 для ТВ-прыстаўкі Ugoos AM9 Pro (Amlogic S905X5-J) з дызайнам STORM HYPERION 2026 (3.0.0), QMS/AFR, passthrough і Virtual A/B OTA.**
+**Кастамная аптымізаваная прашыўка Android 14 для ТВ-прыстаўкі Ugoos AM9 Pro (Amlogic S905X5-J) з дызайнам STORM MONOLITH (4.0.0), QMS/AFR, passthrough і Virtual A/B OTA.**
 
-- Адзіная дызайн-сістэма STORM HYPERION 2026 (13 тэм, 13 акцэнтаў, 16 моў + RTL), разблакаваныя VESA-разрозненні, каліброўка AI-Color і плаўны вывад 4K HDR без чорных экранаў (HDMI 2.1 QMS / AFR).
+- Адзіная дызайн-сістэма STORM MONOLITH (13 тэм, 13 акцэнтаў, 16 моў + RTL), разблакаваныя VESA-разрозненні, каліброўка AI-Color і плаўны вывад 4K HDR без чорных экранаў (HDMI 2.1 QMS / AFR).
 - Аптымізацыя ядра Linux GKI, памяці zram і графікі Mali Valhall, а таксама гульнявы рэжым з тэрмаабаронай ад 85 C для эмулятараў PS1, PS2 і Wii.
 - Аўдыя-passthrough (Dolby MAT, DTS-UHD, AC4, PCM да 192 кГц), адключаны RF DRC і пераключальнік гучнасці HDMI-CEC.
 - Убудаваны Zapret 2 (nfqws2 + Lua) з 5 профілямі, аўтапаўзай пры VPN (paused_vpn) і натыўны проксі Telegram MTProto-over-WebSocket (127.0.0.1:1443) з унікальным ключом на прыладу.
@@ -238,9 +238,9 @@ Tải đầy đủ các phần .7z.001..00N và SHA256SUMS.txt, giải nén tệ
 
 <div>
 
-**Кастомная оптимизированная прошивка Android 14 для ТВ-приставки Ugoos AM9 Pro (Amlogic S905X5-J) с дизайном STORM HYPERION 2026 (3.0.0), QMS/AFR, аудио-passthrough, Zapret 2, прокси Telegram и Virtual A/B OTA.**
+**Кастомная оптимизированная прошивка Android 14 для ТВ-приставки Ugoos AM9 Pro (Amlogic S905X5-J) с дизайном STORM MONOLITH (4.0.0), QMS/AFR, аудио-passthrough, Zapret 2, прокси Telegram и Virtual A/B OTA.**
 
-- Единый дизайн STORM HYPERION 2026 (13 тем, 13 акцентов, 16 языков + RTL), разблокированные VESA-режимы, калибровка AI-Color и плавный вывод 4K HDR без черных экранов через HDMI 2.1 QMS / Seamless и AFR в 1 клик.
+- Единый дизайн STORM MONOLITH (13 тем, 13 акцентов, 16 языков + RTL), разблокированные VESA-режимы, калибровка AI-Color и плавный вывод 4K HDR без черных экранов через HDMI 2.1 QMS / Seamless и AFR в 1 клик.
 - Глубокая оптимизация ядра GKI, zram и GPU Mali Valhall, а также Игровой режим с термозащитой от 85 C для эмуляторов PS1, PS2 и Wii.
 - Стабильный аудио-passthrough (Dolby MAT, DTS-UHD, AC4, PCM до 192 кГц) с отключенным RF DRC и переключателем громкости HDMI-CEC.
 - Встроенный Zapret 2 (nfqws2 + Lua) с 5 профилями, исключением UID VPN-клиентов и автопаузой при активном VPN (paused_vpn), а также нативный прокси Telegram MTProto-over-WebSocket (127.0.0.1:1443) с уникальным ключом на устройство.
@@ -257,9 +257,9 @@ Tải đầy đủ các phần .7z.001..00N và SHA256SUMS.txt, giải nén tệ
 
 <div>
 
-**Кастомна оптимізована прошивка Android 14 для ТВ-приставки Ugoos AM9 Pro (Amlogic S905X5-J) з дизайном STORM HYPERION 2026 (3.0.0), QMS/AFR, аудіо-passthrough і Virtual A/B OTA.**
+**Кастомна оптимізована прошивка Android 14 для ТВ-приставки Ugoos AM9 Pro (Amlogic S905X5-J) з дизайном STORM MONOLITH (4.0.0), QMS/AFR, аудіо-passthrough і Virtual A/B OTA.**
 
-- Єдина дизайн-система STORM HYPERION 2026 (13 тем, 13 акцентів, 16 мов + RTL), розблоковані VESA-режими, калібрування AI-Color та плавне виведення 4K HDR без чорних екранів через HDMI 2.1 QMS / Seamless і AFR в 1 клік.
+- Єдина дизайн-система STORM MONOLITH (13 тем, 13 акцентів, 16 мов + RTL), розблоковані VESA-режими, калібрування AI-Color та плавне виведення 4K HDR без чорних екранів через HDMI 2.1 QMS / Seamless і AFR в 1 клік.
 - Глибока оптимізація ядра GKI, zram та GPU Mali Valhall, а також Ігровий режим із термозахистом від 85 C для емуляторів PS1, PS2 та Wii.
 - Стабільний аудіо-passthrough (Dolby MAT, DTS-UHD, AC4, PCM до 192 кГц) із вимкненим RF DRC та перемикачем гучності HDMI-CEC.
 - Вбудований Zapret 2 (nfqws2 + Lua) із 5 профілями, автопаузою при VPN (paused_vpn) та нативний проксі Telegram MTProto-over-WebSocket (127.0.0.1:1443) з унікальним ключем на пристрій.
@@ -276,9 +276,9 @@ Tải đầy đủ các phần .7z.001..00N và SHA256SUMS.txt, giải nén tệ
 
 <div dir="rtl">
 
-**Ugoos AM9 Pro (Amlogic S905X5-J) کے لیے بہتر بنایا گیا کسٹم Android 14 فرم ویئر - STORM HYPERION 2026 (3.0.0)، QMS/AFR، آڈیو پاس تھرو، Zapret 2 اور Virtual A/B OTA کے ساتھ۔**
+**Ugoos AM9 Pro (Amlogic S905X5-J) کے لیے بہتر بنایا گیا کسٹم Android 14 فرم ویئر - STORM MONOLITH (4.0.0)، QMS/AFR، آڈیو پاس تھرو، Zapret 2 اور Virtual A/B OTA کے ساتھ۔**
 
-- متحد STORM HYPERION 2026 ڈیزائن (13 تھیمز، 13 رنگ، 16 زبانیں + RTL)، ان لاک شدہ VESA ریزولوشنز، AI-Color کیلیبریشن اور HDMI 2.1 QMS / AFR سپورٹ۔
+- متحد STORM MONOLITH ڈیزائن (13 تھیمز، 13 رنگ، 16 زبانیں + RTL)، ان لاک شدہ VESA ریزولوشنز، AI-Color کیلیبریشن اور HDMI 2.1 QMS / AFR سپورٹ۔
 - PS1، PS2 اور Wii ایمولیٹرز کے لیے 85 C تھرمل تحفظ کے ساتھ گیم موڈ، GKI کرنل، zram اور Mali Valhall GPU کی گہری بہتری۔
 - RF DRC بند ہونے اور HDMI-CEC والیوم ٹوگل کے ساتھ Dolby MAT، DTS-UHD، AC4 اور 192 kHz تک PCM آڈیو پاس تھرو۔
 - VPN کے ساتھ خودکار وقفہ (paused_vpn) والا Zapret 2 (nfqws2 + Lua) اور منفرد ڈیوائس کلید کے ساتھ مقامی Telegram MTProto-over-WebSocket پراکسی (127.0.0.1:1443)۔
@@ -295,9 +295,9 @@ Tải đầy đủ các phần .7z.001..00N và SHA256SUMS.txt, giải nén tệ
 
 <div dir="rtl">
 
-**نظام Android 14 مخصص ومحسن لجهاز Ugoos AM9 Pro (Amlogic S905X5-J) بتصميم STORM HYPERION 2026 (3.0.0) مع دعم 4K HDR QMS و Zapret 2 ووكيل Telegram و Virtual A/B OTA.**
+**نظام Android 14 مخصص ومحسن لجهاز Ugoos AM9 Pro (Amlogic S905X5-J) بتصميم STORM MONOLITH (4.0.0) مع دعم 4K HDR QMS و Zapret 2 ووكيل Telegram و Virtual A/B OTA.**
 
-- نظام التصميم الموحد STORM HYPERION 2026 (13 سمة و 13 لونا و 16 لغة مع RTL) ودعم دقة VESA وتقنية AI-Color و HDMI 2.1 QMS / Seamless لتشغيل 4K HDR بسلاسة دون شاشات سوداء.
+- نظام التصميم الموحد STORM MONOLITH (13 سمة و 13 لونا و 16 لغة مع RTL) ودعم دقة VESA وتقنية AI-Color و HDMI 2.1 QMS / Seamless لتشغيل 4K HDR بسلاسة دون شاشات سوداء.
 - تحسين نواة GKI والذاكرة zram ومعالج الرسوميات Mali Valhall مع وضع الألعاب وحماية حرارية تلقائية من 85 C لمحاكيات PS1 و PS2 و Wii.
 - تمرير صوت احترافي (Dolby MAT و DTS-UHD و AC4 و PCM حتى 192 كيلوهرتز) مع التحكم بمستوى صوت HDMI-CEC.
 - أداة Zapret 2 (nfqws2 + Lua) مدمجة بخمسة ملفات مع إيقاف تلقائي عند تشغيل VPN (paused_vpn) ووكيل Telegram أصلي MTProto-over-WebSocket (127.0.0.1:1443) بمفتاح فريد لكل جهاز.
@@ -314,9 +314,9 @@ Tải đầy đủ các phần .7z.001..00N và SHA256SUMS.txt, giải nén tệ
 
 <div>
 
-**Ugoos AM9 Pro (Amlogic S905X5-J) के लिए STORM HYPERION 2026 (3.0.0) डिज़ाइन, QMS/AFR, ऑडियो पासथ्रू, Zapret 2 और Virtual A/B OTA के साथ ऑप्टिमाइज़्ड कस्टम Android 14 फर्मवेयर।**
+**Ugoos AM9 Pro (Amlogic S905X5-J) के लिए STORM MONOLITH (4.0.0) डिज़ाइन, QMS/AFR, ऑडियो पासथ्रू, Zapret 2 और Virtual A/B OTA के साथ ऑप्टिमाइज़्ड कस्टम Android 14 फर्मवेयर।**
 
-- एकीकृत STORM HYPERION 2026 डिज़ाइन (13 थीम, 13 एक्सेंट, 16 भाषाएँ + RTL), अनलॉक किए गए VESA रिज़ॉल्यूशन, AI-Color कैलिब्रेशन और HDMI 2.1 QMS / Seamless व 1-क्लिक AFR के साथ बिना झिलमिलाहट 4K HDR आउटपुट।
+- एकीकृत STORM MONOLITH डिज़ाइन (13 थीम, 13 एक्सेंट, 16 भाषाएँ + RTL), अनलॉक किए गए VESA रिज़ॉल्यूशन, AI-Color कैलिब्रेशन और HDMI 2.1 QMS / Seamless व 1-क्लिक AFR के साथ बिना झिलमिलाहट 4K HDR आउटपुट।
 - PS1, PS2 और Wii एमुलेटर के लिए 85 C थर्मल सुरक्षा वाले गेम मोड के साथ GKI कर्नेल, zram और Mali Valhall GPU का गहरा ऑप्टिमाइज़ेशन।
 - Dolby MAT, DTS-UHD, AC4 और 192 kHz PCM तक के लिए स्थिर ऑडियो पासथ्रू तथा क्विक सेटिंग्स में HDMI-CEC वॉल्यूम टॉगल।
 - 5-प्रोफ़ाइल बिल्ट-इन Zapret 2 (nfqws2 + Lua) ऑटो-पॉज़ VPN (paused_vpn) के साथ तथा प्रति-डिवाइस रैंडम कुंजी वाला नेटिव Telegram MTProto-over-WebSocket प्रॉक्सी (127.0.0.1:1443)।
@@ -333,9 +333,9 @@ Tải đầy đủ các phần .7z.001..00N và SHA256SUMS.txt, giải nén tệ
 
 <div>
 
-**Ugoos AM9 Pro (Amlogic S905X5-J) টিভি বক্সের জন্য STORM HYPERION 2026 (3.0.0) ডিজাইন, QMS/AFR, অডিও পাসথ্রু, Zapret 2 ও Virtual A/B OTA সহ অপ্টিমাইজড কাস্টম Android 14 ফার্মওয়্যার।**
+**Ugoos AM9 Pro (Amlogic S905X5-J) টিভি বক্সের জন্য STORM MONOLITH (4.0.0) ডিজাইন, QMS/AFR, অডিও পাসথ্রু, Zapret 2 ও Virtual A/B OTA সহ অপ্টিমাইজড কাস্টম Android 14 ফার্মওয়্যার।**
 
-- একীভূত STORM HYPERION 2026 ডিজাইন (১৩টি থিম, ১৩টি অ্যাকসেন্ট, ১৬টি ভাষা + RTL), আনলক করা VESA রেজোলিউশন, AI-Color ক্যালিব্রেশন এবং HDMI 2.1 QMS / Seamless ও AFR সাপোর্ট।
+- একীভূত STORM MONOLITH ডিজাইন (১৩টি থিম, ১৩টি অ্যাকসেন্ট, ১৬টি ভাষা + RTL), আনলক করা VESA রেজোলিউশন, AI-Color ক্যালিব্রেশন এবং HDMI 2.1 QMS / Seamless ও AFR সাপোর্ট।
 - GKI কার্নেল, zram ও Mali Valhall GPU অপ্টিমাইজেশন এবং PS1, PS2 ও Wii এমুলেটরের জন্য 85 C থার্মাল সুরক্ষাসহ গেমিং মোড।
 - Dolby MAT, DTS-UHD, AC4 ও ১৯২ kHz পর্যন্ত PCM পাসথ্রু এবং কুইক সেটিংস থেকে HDMI-CEC ভলিউম নিয়ন্ত্রণ।
 - ৫ প্রোফাইলের Zapret 2 (nfqws2 + Lua) অটো-পজ VPN (paused_vpn) সহ এবং প্রতি ডিভাইসে অনন্য কী-যুক্ত নেটিভ Telegram MTProto-over-WebSocket প্রক্সি (127.0.0.1:1443)।
@@ -352,9 +352,9 @@ Tải đầy đủ các phần .7z.001..00N và SHA256SUMS.txt, giải nén tệ
 
 <div>
 
-**Ugoos AM9 Pro (Amlogic S905X5-J) 向けに最適化された STORM HYPERION 2026 (3.0.0) 採用カスタム Android 14 ファームウェア（VESA解放・QMS/AFR・Zapret 2・Telegram WS プロキシ・Virtual A/B OTA対応）。**
+**Ugoos AM9 Pro (Amlogic S905X5-J) 向けに最適化された STORM MONOLITH (4.0.0) 採用カスタム Android 14 ファームウェア（VESA解放・QMS/AFR・Zapret 2・Telegram WS プロキシ・Virtual A/B OTA対応）。**
 
-- 統一デザイン STORM HYPERION 2026（13テーマ・13アクセント・16言語＋RTL）、非標準VESA解像度のアンロック、AI-Colorキャリブレーション、HDMI 2.1 QMS / SeamlessとワンクリックAFRによる滑らかな4K HDR出力。
+- 統一デザイン STORM MONOLITH（13テーマ・13アクセント・16言語＋RTL）、非標準VESA解像度のアンロック、AI-Colorキャリブレーション、HDMI 2.1 QMS / SeamlessとワンクリックAFRによる滑らかな4K HDR出力。
 - GKIカーネル、zram、Mali Valhall GPUの最適化に加え、PS1・PS2・Wiiエミュレータ向けの85 Cサーマル保護付きゲームモードを搭載。
 - Dolby MAT、DTS-UHD、AC4、最大192 kHzのPCMに対応する安定したオーディオパススルーとHDMI-CEC音量切替。
 - VPN自動一時停止（paused_vpn）対応の5プロファイル内蔵 Zapret 2（nfqws2 + Lua）および端末固有シークレット付きネイティブ Telegram MTProto-over-WebSocket プロキシ（127.0.0.1:1443）を統合。
@@ -371,9 +371,9 @@ Tải đầy đủ các phần .7z.001..00N và SHA256SUMS.txt, giải nén tệ
 
 <div>
 
-**专为 Ugoos AM9 Pro（Amlogic S905X5-J）优化的 Android 14 定制固件，搭载 STORM HYPERION 2026 (3.0.0) 统一界面、VESA 解锁、QMS/AFR、Zapret 2、Telegram WS 代理与 Virtual A/B OTA。**
+**专为 Ugoos AM9 Pro（Amlogic S905X5-J）优化的 Android 14 定制固件，搭载 STORM MONOLITH (4.0.0) 统一界面、VESA 解锁、QMS/AFR、Zapret 2、Telegram WS 代理与 Virtual A/B OTA。**
 
-- 统一设计语言 STORM HYPERION 2026（13 套主题、13 种强调色、16 种语言及 RTL），解锁非标准 VESA 分辨率、AI-Color 校准与 HDMI 2.1 QMS / Seamless 无黑屏 4K HDR 输出及一键 AFR。
+- 统一设计语言 STORM MONOLITH（13 套主题、13 种强调色、16 种语言及 RTL），解锁非标准 VESA 分辨率、AI-Color 校准与 HDMI 2.1 QMS / Seamless 无黑屏 4K HDR 输出及一键 AFR。
 - 深度优化 GKI 内核、zram 与 Mali Valhall GPU 调度，内置面向 PS1、PS2 与 Wii 模拟器的 85 C 温控游戏模式。
 - 稳定 HDMI 音频直通（Dolby MAT、DTS-UHD、AC4、最高 192 kHz PCM），禁用 RF DRC 并在快捷设置提供 HDMI-CEC 音量开关。
 - 内置 5 套配置的 Zapret 2（nfqws2 + Lua）支持 VPN 自动暂停（paused_vpn），以及采用设备独立随机密钥的原生 Telegram MTProto-over-WebSocket 代理（127.0.0.1:1443）。

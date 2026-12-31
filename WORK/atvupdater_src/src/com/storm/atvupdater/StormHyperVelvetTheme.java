@@ -5,32 +5,41 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.StateListDrawable;
+import android.os.Build;
 import android.provider.Settings;
+import android.util.DisplayMetrics;
+import android.util.Log;
 import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
 /**
- * Native Android STORM HYPERION 2026 (3.0.0) Design Engine.
+ * Native Android STORM MONOLITH (4.0.0) Design Engine (STORM TORRENT parity).
  * Canonical Single-SSOT generated 1:1 from F:/STORM TEAM/standards/design_system_manifest.json:
  * - 13 canonical ALL CAPS themes (STORM DAY default, pure #000000 light / #ffffff dark contrast)
- * - Automatic legacy v2.0.0 theme key migration (dark->night, elemental->elements, storm->day,
+ * - Automatic legacy v2.0.0/v3.0.0 theme key migration (dark->night, elemental->elements, storm->day,
  *   cyberpunk->cyberpunk_2077, warhammer->warhammer_40k)
  * - 13 WCAG AA accents, <=6dp controls / <=8dp panels (DEF-010), soft 12% focus/selection fill
  * - 11 Law-61 multi-color semantic --ico-* tokens (Dark + WCAG AA Light palettes)
- * - 11 STORM font families (Century Gothic default), reduced-motion, haptics & atomic IO helpers.
+ * - Machined angular switches (40x20dp, 5dp housing), 16x16dp 4dp checkboxes, fader SeekBars
+ * - Law 80 90%x90% blurred/dimmed dialogs (API 34+ Window blur), zero silent catches (DEF-028).
  */
 public final class StormHyperVelvetTheme {
-    public static final String DESIGN_SYSTEM_VERSION = "3.0.0";
-    public static final String APPROVED_PRESET = "STORM HYPERION 2026";
+    private static final String TAG = "StormMonolith";
+    public static final String DESIGN_SYSTEM_VERSION = "4.0.0";
+    public static final String APPROVED_PRESET = "STORM MONOLITH";
     public static final String DEFAULT_THEME_KEY = "day";
     public static final String DEFAULT_ACCENT_HEX = "#8b5cf6";
     public static final String DEFAULT_FONT = "Century Gothic";
@@ -121,6 +130,7 @@ public final class StormHyperVelvetTheme {
         }
 
         public int warningColor() {
+            if ("city".equals(key)) return Color.parseColor("#78350F");
             return iconColor(ICO_AMBER);
         }
 
@@ -234,7 +244,7 @@ public final class StormHyperVelvetTheme {
     }
 
     /**
-     * Normalize legacy STORM HYPER VELVET 2.0.0 keys to STORM HYPERION 2026 (3.0.0) canonical keys.
+     * Normalize legacy theme keys to STORM MONOLITH (4.0.0) canonical keys.
      */
     public static String migrateThemeKey(String raw) {
         if (raw == null) return DEFAULT_THEME_KEY;
@@ -315,12 +325,52 @@ public final class StormHyperVelvetTheme {
         return new AlertDialog.Builder(ctx, getDialogThemeRes(p));
     }
 
+    /**
+     * Law 80 (DEF-030): Apply 90% x 90% proportional sizing, dim behind, and API 31+/34+ blur.
+     */
+    public static void styleMonolithDialog(AlertDialog dialog, ThemePalette p) {
+        if (dialog == null) return;
+        Window w = dialog.getWindow();
+        if (w == null) return;
+        Context ctx = dialog.getContext();
+        DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
+        int targetW = Math.round(dm.widthPixels * 0.90f);
+        int targetH = Math.round(dm.heightPixels * 0.90f);
+        w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        WindowManager.LayoutParams lp = w.getAttributes();
+        lp.dimAmount = (p != null && p.isDay) ? 0.34f : 0.68f;
+        lp.width = Math.max(dp(ctx, 320), targetW);
+        lp.height = WindowManager.LayoutParams.WRAP_CONTENT;
+        lp.gravity = Gravity.CENTER;
+        w.setAttributes(lp);
+        if (p != null) {
+            w.setBackgroundDrawable(makeFacetCardStatic(ctx, p, 8));
+        } else {
+            w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+        if (Build.VERSION.SDK_INT >= 31) {
+            try {
+                w.setBackgroundBlurRadius(dp(ctx, 22));
+                w.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
+                lp.setBlurBehindRadius(dp(ctx, 22));
+                w.setAttributes(lp);
+            } catch (Throwable err) {
+                Log.w(TAG, "Dialog blur unavailable: " + err.getMessage());
+            }
+        }
+        View decor = w.getDecorView();
+        if (decor != null) {
+            decor.setMinimumHeight(Math.min(dp(ctx, 240), targetH));
+        }
+    }
+
     public static boolean isReducedMotion(Context ctx) {
         try {
             float scale = Settings.Global.getFloat(
                     ctx.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1.0f);
             return scale <= 0.0f;
-        } catch (Throwable ignored) {
+        } catch (Throwable err) {
+            Log.w(TAG, "isReducedMotion failed: " + err.getMessage());
             return false;
         }
     }
@@ -331,7 +381,8 @@ public final class StormHyperVelvetTheme {
             v.performHapticFeedback(
                     confirm ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.VIRTUAL_KEY,
                     HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
-        } catch (Throwable ignored) {
+        } catch (Throwable err) {
+            Log.w(TAG, "performHaptic failed: " + err.getMessage());
         }
     }
 
@@ -377,7 +428,8 @@ public final class StormHyperVelvetTheme {
             fos.flush();
             try {
                 fos.getFD().sync();
-            } catch (Throwable ignored) {
+            } catch (Throwable err) {
+                Log.w(TAG, "fsync skipped for " + tmp.getName() + ": " + err.getMessage());
             }
         }
         if (!tmp.renameTo(target)) {
@@ -524,6 +576,29 @@ public final class StormHyperVelvetTheme {
         gd.setCornerRadius(dp(ctx, clampControlRadiusDp(radiusDp)));
         gd.setColor(withAlpha(icoColor, p.isDay ? 32 : 42));
         gd.setStroke(Math.max(1, dp(ctx, 1)), withAlpha(icoColor, p.isDay ? 120 : 145));
+        return gd;
+    }
+
+    public static GradientDrawable makeMonolithInputDrawable(Context ctx, ThemePalette p, int radiusDp) {
+        GradientDrawable gd = new GradientDrawable();
+        gd.setShape(GradientDrawable.RECTANGLE);
+        gd.setCornerRadius(dp(ctx, clampControlRadiusDp(radiusDp)));
+        gd.setColor(p.isDay ? Color.parseColor("#FFFFFF") : Color.parseColor("#E606090F"));
+        gd.setStroke(Math.max(1, dp(ctx, 1)), p.facetOuter);
+        return gd;
+    }
+
+    public static GradientDrawable makeMonolithSwitchTrack(Context ctx, ThemePalette p, AccentSpec a, boolean on) {
+        GradientDrawable gd = new GradientDrawable();
+        gd.setShape(GradientDrawable.RECTANGLE);
+        gd.setCornerRadius(dp(ctx, 5));
+        if (on) {
+            gd.setColor(withAlpha(a.color, 210));
+            gd.setStroke(Math.max(1, dp(ctx, 1)), a.color);
+        } else {
+            gd.setColor(p.isDay ? Color.parseColor("#240F172A") : Color.parseColor("#E606090F"));
+            gd.setStroke(Math.max(1, dp(ctx, 1)), p.facetOuter);
+        }
         return gd;
     }
 

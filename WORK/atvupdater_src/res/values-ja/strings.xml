@@ -308,17 +308,17 @@
     <string name="main_empty_search">「%1$s」に一致するアプリはありません。戻るボタンを押して検索をリセットしてください。</string>
     <string name="main_empty_generic">カタログリストが空です。更新ボタンを押して同期してください。</string>
     <string name="qs_sec_appearance">STORM 外観</string>
-    <string name="qs_card_theme">テーマ (STORM HYPERION 2026)</string>
+    <string name="qs_card_theme">テーマ (STORM MONOLITH)</string>
     <string name="qs_card_accent">アクセントカラー</string>
     <string name="qs_card_about">ファームウェア情報とオープンソースライセンス</string>
-    <string name="qs_card_about_sub">STORM HYPERION 2026 (3.0.0)、エコシステムプロファイルおよび著作権表示</string>
+    <string name="qs_card_about_sub">STORM MONOLITH (4.0.0)、エコシステムプロファイルおよび著作権表示</string>
     <string name="qs_dlg_theme_title">STORM テーマ (13 種類)</string>
     <string name="qs_dlg_accent_title">STORM アクセントカラー (13 色)</string>
     <string name="qs_toast_theme_set">テーマを適用しました: %1$s</string>
     <string name="qs_toast_accent_set">アクセントカラーを適用しました: %1$s</string>
     <string name="qs_theme_val_fmt">%1$s (STORM TV Keyboard と同期済み)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
-    <string name="qs_about_body">ファームウェア: STORM UGOOS AM9 PRO %1$s (ビルド %2$d, スロット %3$s)\nデザインシステム: STORM HYPERION 2026 (3.0.0 - 13テーマ, 13アクセント, 16言語 + RTL)\nネットワーク: Zapret 2 (nfqws2 + Lua, MIT), Telegram WS プロキシ (tg-ws-proxy, MIT)\nオープンソース: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk / JNA.\n完全なライセンス一覧: THIRD_PARTY_NOTICES.md.</string>
+    <string name="qs_about_body">ファームウェア: STORM UGOOS AM9 PRO %1$s (ビルド %2$d, スロット %3$s)\nデザインシステム: STORM MONOLITH (4.0.0 - 13テーマ, 13アクセント, 16言語 + RTL)\nネットワーク: Zapret 2 (nfqws2 + Lua, MIT), Telegram WS プロキシ (tg-ws-proxy, MIT)\nオープンソース: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk / JNA.\n完全なライセンス一覧: THIRD_PARTY_NOTICES.md.</string>
 
     <string name="fw_btn_local_ota">USBまたはストレージからインストール</string>
     <string name="fw_btn_mirror">ミラーとカスタムURL</string>

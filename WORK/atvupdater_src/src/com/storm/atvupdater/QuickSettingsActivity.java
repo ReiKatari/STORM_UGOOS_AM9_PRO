@@ -253,7 +253,7 @@ public class QuickSettingsActivity extends Activity {
         title.setText(R.string.qs_title);
         title.setTextColor(TEXT_PRIMARY);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvProfile.font, true));
         root.addView(title);
 
         diagText = new TextView(this);
@@ -265,64 +265,64 @@ public class QuickSettingsActivity extends Activity {
 
         String loading = getString(R.string.common_loading);
 
-        // Section 1: STORM HYPER VELVET 2.0.0 Appearance
+        // Section 1: STORM MONOLITH 4.0.0 Appearance
         addSectionHeader(root, getString(R.string.qs_sec_appearance));
-        cardTheme = addCard(root, StormHyperVelvetTheme.ICO_VIOLET, "TM",
+        cardTheme = addCard(root, StormHyperVelvetTheme.ICO_VIOLET, R.drawable.ic_qs_theme,
                 getString(R.string.qs_card_theme),
                 getString(R.string.qs_theme_val_fmt, hvPalette.displayName), v -> showThemeDialog());
-        cardAccent = addCard(root, StormHyperVelvetTheme.ICO_PINK, "AC",
+        cardAccent = addCard(root, StormHyperVelvetTheme.ICO_PINK, R.drawable.ic_qs_accent,
                 getString(R.string.qs_card_accent),
                 getString(R.string.qs_accent_val_fmt, hvAccent.name, hvAccent.hex.toUpperCase(Locale.ROOT)), v -> showAccentDialog());
 
         // Section 2: Video & Display
         addSectionHeader(root, getString(R.string.qs_sec_video));
-        cardResolution = addCard(root, StormHyperVelvetTheme.ICO_SKY, "4K",
+        cardResolution = addCard(root, StormHyperVelvetTheme.ICO_SKY, R.drawable.ic_qs_display,
                 getString(R.string.qs_card_res), loading, v -> openDisplaySoundSettings(null));
-        cardAfr = addCard(root, StormHyperVelvetTheme.ICO_CYAN, "Hz",
+        cardAfr = addCard(root, StormHyperVelvetTheme.ICO_CYAN, R.drawable.ic_qs_display,
                 getString(R.string.qs_card_afr), loading, v -> showAfrDialog());
-        cardHdr = addCard(root, StormHyperVelvetTheme.ICO_AMBER, "HDR",
+        cardHdr = addCard(root, StormHyperVelvetTheme.ICO_AMBER, R.drawable.ic_qs_hdr,
                 getString(R.string.qs_card_hdr), loading, v -> showHdrDialog());
-        cardHdmiAwake = addCard(root, StormHyperVelvetTheme.ICO_EMERALD, "CEC",
+        cardHdmiAwake = addCard(root, StormHyperVelvetTheme.ICO_EMERALD, R.drawable.ic_qs_display,
                 getString(R.string.qs_card_hdmi_awake), loading, v -> toggleHdmiAwake());
-        cardCecVol = addCard(root, StormHyperVelvetTheme.ICO_ORANGE, "VOL",
+        cardCecVol = addCard(root, StormHyperVelvetTheme.ICO_ORANGE, R.drawable.ic_qs_hdr,
                 getString(R.string.qs_card_cec_vol), loading, v -> toggleCecVol());
-        cardDpi = addCard(root, StormHyperVelvetTheme.ICO_INDIGO, "DPI",
+        cardDpi = addCard(root, StormHyperVelvetTheme.ICO_INDIGO, R.drawable.ic_qs_dpi,
                 getString(R.string.qs_card_dpi), loading, v -> showDpiDialog());
-        cardAiColor = addCard(root, StormHyperVelvetTheme.ICO_ROSE, "AI",
+        cardAiColor = addCard(root, StormHyperVelvetTheme.ICO_ROSE, R.drawable.ic_qs_aicolor,
                 getString(R.string.ai_color_title), getString(R.string.qs_card_ai_color_sub),
                 v -> startActivity(new Intent(this, AiColorActivity.class)));
 
         // Section 3: Network, YouTube & Telegram
         addSectionHeader(root, getString(R.string.qs_sec_network));
-        cardZapret = addCard(root, StormHyperVelvetTheme.ICO_TEAL, "DPI",
+        cardZapret = addCard(root, StormHyperVelvetTheme.ICO_TEAL, R.drawable.ic_qs_zapret,
                 getString(R.string.qs_card_zapret), loading, v -> showZapretDialog());
-        cardTgProxy = addCard(root, StormHyperVelvetTheme.ICO_SKY, "TG",
+        cardTgProxy = addCard(root, StormHyperVelvetTheme.ICO_SKY, R.drawable.ic_qs_tg,
                 getString(R.string.qs_card_tg_proxy), loading, v -> showTgProxyDialog());
 
         // Section 4: Games & Torrents
         addSectionHeader(root, getString(R.string.qs_sec_games));
-        cardGameMode = addCard(root, StormHyperVelvetTheme.ICO_LIME, "GM",
+        cardGameMode = addCard(root, StormHyperVelvetTheme.ICO_LIME, R.drawable.ic_qs_game,
                 getString(R.string.qs_card_game_mode), loading, v -> toggleGameMode());
-        cardTorrServe = addCard(root, StormHyperVelvetTheme.ICO_CYAN, "TS",
+        cardTorrServe = addCard(root, StormHyperVelvetTheme.ICO_CYAN, R.drawable.ic_qs_dns,
                 getString(R.string.qs_card_torrserve), loading, v -> openTorrServeWebUi());
 
         // Section 5: System, Remote & About
         addSectionHeader(root, getString(R.string.qs_sec_system));
-        cardFirmware = addCard(root, StormHyperVelvetTheme.ICO_EMERALD, "OTA",
+        cardFirmware = addCard(root, StormHyperVelvetTheme.ICO_EMERALD, R.drawable.ic_qs_ota,
                 getString(R.string.qs_card_firmware), loading,
                 v -> startActivity(new Intent(this, FirmwareUpdateActivity.class)));
-        cardSyncTime = addCard(root, StormHyperVelvetTheme.ICO_SKY, "CLK",
+        cardSyncTime = addCard(root, StormHyperVelvetTheme.ICO_SKY, R.drawable.ic_qs_lang,
                 getString(R.string.qs_card_sync_time), loading, v -> syncTimeNow());
-        cardAdbWifi = addCard(root, StormHyperVelvetTheme.ICO_AMBER, "ADB",
+        cardAdbWifi = addCard(root, StormHyperVelvetTheme.ICO_AMBER, R.drawable.ic_qs_adb,
                 getString(R.string.qs_card_adb_wifi), loading, v -> toggleAdbWifi());
-        cardBtPair = addCard(root, StormHyperVelvetTheme.ICO_INDIGO, "BT",
+        cardBtPair = addCard(root, StormHyperVelvetTheme.ICO_INDIGO, R.drawable.ic_qs_dns,
                 getString(R.string.qs_card_bt_pair), getString(R.string.qs_card_bt_pair_sub), v -> openBtPairing());
-        cardServiceReboot = addCard(root, StormHyperVelvetTheme.ICO_ORANGE, "RST",
+        cardServiceReboot = addCard(root, StormHyperVelvetTheme.ICO_ORANGE, R.drawable.ic_qs_reboot,
                 getString(R.string.qs_card_service_reboot), getString(R.string.qs_card_service_reboot_sub),
                 v -> showServiceRebootDialog());
-        cardAbout = addCard(root, StormHyperVelvetTheme.ICO_VIOLET, "INF",
+        cardAbout = addCard(root, StormHyperVelvetTheme.ICO_VIOLET, R.drawable.ic_qs_about,
                 getString(R.string.qs_card_about), getString(R.string.qs_card_about_sub), v -> showAboutDialog());
-        cardBack = addCard(root, StormHyperVelvetTheme.ICO_ROSE, "ESC",
+        cardBack = addCard(root, StormHyperVelvetTheme.ICO_ROSE, R.drawable.ic_qs_reboot,
                 getString(R.string.common_back), getString(R.string.qs_card_back_sub), v -> finish());
 
         scroll.addView(root);
@@ -335,7 +335,7 @@ public class QuickSettingsActivity extends Activity {
         tv.setText(text.toUpperCase(Locale.getDefault()));
         tv.setTextColor(ACCENT);
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        tv.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvProfile.font, true));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(12);
@@ -344,7 +344,7 @@ public class QuickSettingsActivity extends Activity {
     }
 
     private SettingCard addCard(
-            LinearLayout parent, int icoToken, String badgeGlyph,
+            LinearLayout parent, int icoToken, int iconRes,
             String title, String subtitle, View.OnClickListener click) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
@@ -359,12 +359,11 @@ public class QuickSettingsActivity extends Activity {
         });
 
         int icoColor = hvPalette.iconColor(icoToken);
-        TextView iconWell = new TextView(this);
-        iconWell.setText(badgeGlyph);
-        iconWell.setGravity(Gravity.CENTER);
-        iconWell.setTextColor(icoColor);
-        iconWell.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        iconWell.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvProfile.font, true));
+        android.widget.ImageView iconWell = new android.widget.ImageView(this);
+        iconWell.setImageResource(iconRes);
+        iconWell.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
+        int ipad = dp(8);
+        iconWell.setPadding(ipad, ipad, ipad, ipad);
         iconWell.setBackground(StormHyperVelvetTheme.makeIconWellDrawable(this, hvPalette, icoColor, 6));
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(40), dp(40));
         ilp.setMarginEnd(dp(14));
@@ -1123,8 +1122,7 @@ public class QuickSettingsActivity extends Activity {
         try {
             startActivity(via);
             return;
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormQs", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, uri));
         } catch (Throwable t) {
@@ -1143,8 +1141,7 @@ public class QuickSettingsActivity extends Activity {
                 startActivity(launch);
                 Toast.makeText(this, R.string.qs_toast_torr_opened_app, Toast.LENGTH_LONG).show();
                 return;
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable ignored) { android.util.Log.d("StormQs", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         }
         Toast.makeText(this, R.string.qs_toast_torr_unreachable, Toast.LENGTH_LONG).show();
     }
@@ -1194,15 +1191,13 @@ public class QuickSettingsActivity extends Activity {
             it.putExtra("no_input_mode", true);
             startActivity(it);
             return;
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormQs", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         try {
             Intent bt = new Intent(Settings.ACTION_BLUETOOTH_SETTINGS);
             startActivity(bt);
             Toast.makeText(this, R.string.qs_toast_bt_opened, Toast.LENGTH_LONG).show();
             return;
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormQs", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         try {
             startActivity(new Intent(Settings.ACTION_SETTINGS));
             Toast.makeText(this, R.string.qs_toast_bt_settings_hint, Toast.LENGTH_LONG).show();
@@ -1350,8 +1345,7 @@ public class QuickSettingsActivity extends Activity {
                 return getString(R.string.qs_res_fmt,
                         m.getPhysicalWidth(), m.getPhysicalHeight(), m.getRefreshRate());
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormQs", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         return getString(R.string.common_unknown);
     }
 
@@ -1377,8 +1371,7 @@ public class QuickSettingsActivity extends Activity {
                     }
                 }
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormQs", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         return vpnFallback;
     }
 

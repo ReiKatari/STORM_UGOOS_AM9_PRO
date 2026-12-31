@@ -80,7 +80,7 @@ public final class FirmwareOtaManager {
     private static final int MAX_TEXT_FILE_BYTES = 65536;
     private static final long IPC_STARTUP_TIMEOUT_MS = 45_000L;
     private static final long APPLY_POLL_TIMEOUT_MS = 25L * 60L * 1000L;
-    private static final Pattern BUILD_VER_RE = Pattern.compile("2\\.2\\.(\\d{1,4})");
+    private static final Pattern BUILD_VER_RE = Pattern.compile("\\d+\\.\\d+\\.(\\d{1,4})");
 
     private static final AtomicBoolean CHECK_IN_FLIGHT = new AtomicBoolean(false);
     private static final AtomicBoolean INSTALL_RUNNING = new AtomicBoolean(false);
@@ -202,8 +202,7 @@ public final class FirmwareOtaManager {
             try {
                 int v = Integer.parseInt(raw);
                 if (v > 0) return v;
-            } catch (NumberFormatException ignored) {
-            }
+            } catch (NumberFormatException ignored) { android.util.Log.d("StormOtaMgr", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         }
         String fwVer = SystemControlHal.getSysProp("ro.storm.fw_version", "").trim();
         int parsed = parseBuildFromVersion(fwVer);
@@ -219,8 +218,7 @@ public final class FirmwareOtaManager {
         if (m.find()) {
             try {
                 return Integer.parseInt(m.group(1));
-            } catch (NumberFormatException ignored) {
-            }
+            } catch (NumberFormatException ignored) { android.util.Log.d("StormOtaMgr", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         }
         return 0;
     }
@@ -261,8 +259,7 @@ public final class FirmwareOtaManager {
             if (f.isFile()) {
                 return readTextFile(f).trim();
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormOtaMgr", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         return "";
     }
 
@@ -397,8 +394,7 @@ public final class FirmwareOtaManager {
         if (l != null) {
             try {
                 l.onProgress(pct, LAST_MSG, done, ok, readyReboot);
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable ignored) { android.util.Log.d("StormOtaMgr", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         }
     }
 
@@ -473,8 +469,7 @@ public final class FirmwareOtaManager {
                     try {
                         appCtx.startActivity(it);
                         launched = true;
-                    } catch (Throwable ignored) {
-                    }
+                    } catch (Throwable ignored) { android.util.Log.d("StormOtaMgr", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
                     postUpdateNotification(appCtx, parsed);
                     if (launched) {
                         sp.edit().putInt(KEY_PROMPTED_BOOT, bootCount).apply();
@@ -512,8 +507,7 @@ public final class FirmwareOtaManager {
                     .setAutoCancel(true)
                     .build();
             nm.notify(NOTIF_ID_OTA, n);
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormOtaMgr", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
     }
 
     public static OtaStatus readStatus(Context ctx) {
@@ -565,8 +559,7 @@ public final class FirmwareOtaManager {
         if (c != null) {
             try {
                 c.disconnect();
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable ignored) { android.util.Log.d("StormOtaMgr", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         }
         writeControlFile(ctx, FILE_OTA_REQ, "cancel");
     }
@@ -624,8 +617,7 @@ public final class FirmwareOtaManager {
                     out.add(new LocalOtaCandidate(kind, path, name, parts, size));
                 }
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormOtaMgr", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         return out;
     }
 
@@ -671,8 +663,7 @@ public final class FirmwareOtaManager {
                 if (!diagRaw.isEmpty()) {
                     sb.append("\n--- slot/bootctl diag ---\n").append(diagRaw).append('\n');
                 }
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable ignored) { android.util.Log.d("StormOtaMgr", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         }
         File dbg = new File(appCtx.getFilesDir(), FILE_OTA_DEBUG_LOG);
         if (dbg.isFile() && dbg.canRead()) {
@@ -684,8 +675,7 @@ public final class FirmwareOtaManager {
                 for (int i = from; i < lines.length; i++) {
                     sb.append(lines[i]).append('\n');
                 }
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable ignored) { android.util.Log.d("StormOtaMgr", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         }
         return sb.toString().trim();
     }
@@ -773,8 +763,7 @@ public final class FirmwareOtaManager {
                 if (targetShaFile.isFile()) {
                     try {
                         prevTargetSha = readTextFile(targetShaFile).trim();
-                    } catch (Throwable ignored) {
-                    }
+                    } catch (Throwable ignored) { android.util.Log.d("StormOtaMgr", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
                 }
                 if (!manifest.payloadSha256.equalsIgnoreCase(prevTargetSha)) {
                     cleanupStage(stageDir);
@@ -1053,8 +1042,7 @@ public final class FirmwareOtaManager {
                         tlsSynced = true;
                         try {
                             TimeRegionSync.syncNow(appCtx, true);
-                        } catch (Throwable ignored) {
-                        }
+                        } catch (Throwable ignored) { android.util.Log.d("StormOtaMgr", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
                     }
                     if (errs.length() > 0) errs.append("; ");
                     errs.append(host).append(": ").append(res.detail);
@@ -1165,9 +1153,47 @@ public final class FirmwareOtaManager {
     private static final Pattern HDR_HASH_RE = Pattern.compile("^(?:FILE_HASH|METADATA_HASH)=[A-Za-z0-9+/=]{32,128}$");
     private static final Pattern HDR_SIZE_RE = Pattern.compile("^(?:FILE_SIZE|METADATA_SIZE)=[0-9]{1,12}$");
 
+    private static boolean isPublicRoutableIp(String host) {
+        if (host == null || host.isEmpty()) return false;
+        String clean = host.trim().toLowerCase(Locale.ROOT);
+        if (clean.startsWith("[") && clean.endsWith("]")) clean = clean.substring(1, clean.length() - 1);
+        boolean isIpv6 = clean.contains(":");
+        if (clean.equals("localhost") || clean.equals("0.0.0.0") || clean.equals("::1")
+                || clean.startsWith("::ffff:127.") || clean.startsWith("127.")
+                || clean.startsWith("10.") || clean.startsWith("192.168.")
+                || clean.startsWith("169.254.") || clean.startsWith("fe80:")
+                || (isIpv6 && (clean.startsWith("fc") || clean.startsWith("fd")))
+                || clean.matches("^172\\.(1[6-9]|2[0-9]|3[01])\\..*")
+                || clean.matches("^100\\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\..*")) {
+            return false;
+        }
+        try {
+            java.net.InetAddress[] addrs = java.net.InetAddress.getAllByName(clean);
+            for (java.net.InetAddress a : addrs) {
+                if (a.isAnyLocalAddress() || a.isLoopbackAddress() || a.isLinkLocalAddress()
+                        || a.isSiteLocalAddress() || a.isMulticastAddress()) {
+                    return false;
+                }
+                byte[] b = a.getAddress();
+                if (b.length == 4) {
+                    int b0 = b[0] & 0xFF;
+                    int b1 = b[1] & 0xFF;
+                    if (b0 == 100 && b1 >= 64 && b1 <= 127) return false;
+                } else if (b.length == 16 && (b[0] & 0xFE) == 0xFC) {
+                    return false;
+                }
+            }
+        } catch (Throwable err) {
+            android.util.Log.w("StormOtaMgr", "DNS resolution check failed for " + clean + ": " + err.getMessage());
+            return false;
+        }
+        return true;
+    }
+
     private static boolean isAllowedOtaHost(String host, String extraAllowedHost) {
         if (host == null || host.isEmpty()) return false;
         String h = host.toLowerCase(Locale.ROOT);
+        if (!isPublicRoutableIp(h)) return false;
         if (extraAllowedHost != null && !extraAllowedHost.isEmpty()
                 && h.equals(extraAllowedHost.toLowerCase(Locale.ROOT))) {
             return true;
@@ -1184,7 +1210,8 @@ public final class FirmwareOtaManager {
             URL u = new URL(urlStr.trim());
             return "https".equalsIgnoreCase(u.getProtocol())
                     && isAllowedOtaHost(u.getHost(), extraAllowedHost);
-        } catch (Throwable ignored) {
+        } catch (Throwable err) {
+            android.util.Log.w("StormOtaMgr", "Invalid OTA URL rejected: " + err.getMessage());
             return false;
         }
     }
@@ -1195,13 +1222,14 @@ public final class FirmwareOtaManager {
 
     private static HttpURLConnection openRedirectingConnection(String urlStr, long rangeStart, boolean trackActive) throws Exception {
         String current = urlStr;
+        String initialHost = new URL(urlStr).getHost();
         for (int hops = 0; hops < 6; hops++) {
             if (trackActive && CANCEL_REQUESTED.get()) {
                 throw new Exception("cancelled");
             }
             URL u = new URL(current);
-            if (!"https".equalsIgnoreCase(u.getProtocol())) {
-                throw new Exception("HTTPS required: " + current);
+            if (!"https".equalsIgnoreCase(u.getProtocol()) || !isAllowedOtaHost(u.getHost(), initialHost)) {
+                throw new Exception("Blocked OTA host or non-HTTPS URL: " + current);
             }
             HttpURLConnection conn = (HttpURLConnection) u.openConnection();
             if (trackActive) ACTIVE_CONN = conn;
@@ -1219,8 +1247,9 @@ public final class FirmwareOtaManager {
                 conn.disconnect();
                 if (loc == null || loc.isEmpty()) throw new Exception("Empty redirect");
                 String next = new URL(u, loc).toString();
-                if (!"https".equalsIgnoreCase(new URL(next).getProtocol())) {
-                    throw new Exception("Blocked insecure redirect: " + next);
+                URL nextUrl = new URL(next);
+                if (!"https".equalsIgnoreCase(nextUrl.getProtocol()) || !isAllowedOtaHost(nextUrl.getHost(), initialHost)) {
+                    throw new Exception("Blocked insecure or disallowed redirect: " + next);
                 }
                 current = next;
                 continue;
@@ -1275,8 +1304,7 @@ public final class FirmwareOtaManager {
                         tlsSynced = true;
                         try {
                             TimeRegionSync.syncNow(ctx, true);
-                        } catch (Throwable ignored) {
-                        }
+                        } catch (Throwable ignored) { android.util.Log.d("StormOtaMgr", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
                     }
                     try {
                         Thread.sleep(800L * attempt);
@@ -1427,14 +1455,12 @@ public final class FirmwareOtaManager {
             StatFs sf = new StatFs("/data");
             long b = sf.getAvailableBytes();
             if (b > 0L) return b;
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormOtaMgr", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         try {
             if (ctx != null && ctx.getFilesDir() != null) {
                 return ctx.getFilesDir().getUsableSpace();
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormOtaMgr", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         return 0L;
     }
 
@@ -1488,8 +1514,7 @@ public final class FirmwareOtaManager {
             if (files != null) {
                 for (File f : files) f.delete();
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormOtaMgr", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
     }
 
     private static String readTextFile(File f) throws Exception {

@@ -367,9 +367,10 @@ public class FirmwareUpdateActivity extends Activity {
                 ? getString(R.string.fw_date_prefix, m.releasedAt)
                 : "";
         String localizedChangelog = m.getLocalizedChangelog();
-        txtChangelog.setText(datePart + (localizedChangelog.isEmpty()
+        String rawLog = datePart + (localizedChangelog.isEmpty()
                 ? getString(R.string.fw_default_changelog)
-                : localizedChangelog));
+                : localizedChangelog);
+        txtChangelog.setText(formatChangelogMarkdown(rawLog));
         txtStatus.setText(getString(R.string.fw_status_ready_dl, FirmwareOtaManager.getTargetSlot()));
         txtStatus.setTextColor(accent.readableAccentText(palette));
 
@@ -663,7 +664,7 @@ public class FirmwareUpdateActivity extends Activity {
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         b.setTypeface(StormHyperVelvetTheme.resolveTypeface(profile.font, true));
         b.setPadding(dp(20), dp(12), dp(20), dp(12));
-        b.setBackground(StormHyperVelvetTheme.makeJewelButtonDrawable(this, palette, topColor, botColor, 8));
+        b.setBackground(StormHyperVelvetTheme.makeJewelButtonDrawable(this, palette, topColor, botColor, 6));
         b.setFocusable(true);
         return b;
     }
@@ -676,31 +677,50 @@ public class FirmwareUpdateActivity extends Activity {
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         b.setTypeface(StormHyperVelvetTheme.resolveTypeface(profile.font, true));
         b.setPadding(dp(20), dp(12), dp(20), dp(12));
-        b.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, palette, accent, 8));
+        b.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, palette, accent, 6));
         b.setFocusable(true);
         return b;
     }
 
     private void stylePrimaryBtn(Button b) {
         b.setTextColor(StormHyperVelvetTheme.BTN_FG_WHITE);
-        b.setBackground(StormHyperVelvetTheme.makeJewelButtonDrawable(this, palette, accent.btnTop, accent.btnBot, 8));
+        b.setBackground(StormHyperVelvetTheme.makeJewelButtonDrawable(this, palette, accent.btnTop, accent.btnBot, 6));
     }
 
     private void styleEmeraldBtn(Button b) {
         b.setTextColor(StormHyperVelvetTheme.BTN_FG_WHITE);
         b.setBackground(StormHyperVelvetTheme.makeJewelButtonDrawable(
-                this, palette, StormHyperVelvetTheme.SEM_EMERALD_TOP, StormHyperVelvetTheme.SEM_EMERALD_BOT, 8));
+                this, palette, StormHyperVelvetTheme.SEM_EMERALD_TOP, StormHyperVelvetTheme.SEM_EMERALD_BOT, 6));
     }
 
     private void styleDangerBtn(Button b) {
         b.setTextColor(StormHyperVelvetTheme.BTN_FG_WHITE);
         b.setBackground(StormHyperVelvetTheme.makeJewelButtonDrawable(
-                this, palette, StormHyperVelvetTheme.SEM_DANGER_TOP, StormHyperVelvetTheme.SEM_DANGER_BOT, 8));
+                this, palette, StormHyperVelvetTheme.SEM_DANGER_TOP, StormHyperVelvetTheme.SEM_DANGER_BOT, 6));
+    }
+
+    private static CharSequence formatChangelogMarkdown(String raw) {
+        if (raw == null || raw.isEmpty()) return "";
+        String[] lines = raw.split("\\r?\\n");
+        StringBuilder html = new StringBuilder();
+        for (String ln : lines) {
+            String esc = android.text.TextUtils.htmlEncode(ln.trim());
+            if (esc.isEmpty()) {
+                html.append("<br/>");
+            } else if (esc.startsWith("#")) {
+                html.append("<b>").append(esc.replaceFirst("^#+\\s*", "")).append("</b><br/>");
+            } else if (esc.startsWith("- ")) {
+                html.append("&#8226; ").append(esc.substring(2)).append("<br/>");
+            } else {
+                html.append(esc).append("<br/>");
+            }
+        }
+        return android.text.Html.fromHtml(html.toString(), android.text.Html.FROM_HTML_MODE_COMPACT);
     }
 
     private void styleNeutralBtn(Button b) {
         b.setTextColor(palette.text);
-        b.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, palette, accent, 8));
+        b.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, palette, accent, 6));
     }
 
     private LinearLayout.LayoutParams marginEnd(int px) {

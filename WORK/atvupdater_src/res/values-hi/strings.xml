@@ -308,17 +308,17 @@
     <string name="main_empty_search">\"%1$s\" से कोई एप्लिकेशन मेल नहीं खाया। खोज रीसेट करने के लिए वापस दबाएं।</string>
     <string name="main_empty_generic">कैटलॉग सूची खाली है। सिंक करने के लिए ताज़ा करें दबाएं।</string>
     <string name="qs_sec_appearance">STORM स्वरूप</string>
-    <string name="qs_card_theme">थीम (STORM HYPERION 2026)</string>
+    <string name="qs_card_theme">थीम (STORM MONOLITH)</string>
     <string name="qs_card_accent">एक्सेंट रंग</string>
     <string name="qs_card_about">फर्मवेयर और ओपन-सोर्स लाइसेंस के बारे में</string>
-    <string name="qs_card_about_sub">STORM HYPERION 2026 (3.0.0), इकोसिस्टम प्रोफ़ाइल और श्रेय</string>
+    <string name="qs_card_about_sub">STORM MONOLITH (4.0.0), इकोसिस्टम प्रोफ़ाइल और श्रेय</string>
     <string name="qs_dlg_theme_title">STORM थीम (13 थीम)</string>
     <string name="qs_dlg_accent_title">STORM एक्सेंट रंग (13 रंग)</string>
     <string name="qs_toast_theme_set">थीम लागू की गई: %1$s</string>
     <string name="qs_toast_accent_set">एक्सेंट लागू किया गया: %1$s</string>
     <string name="qs_theme_val_fmt">%1$s (STORM TV Keyboard के साथ सिंक किया गया)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
-    <string name="qs_about_body">फर्मवेयर: STORM UGOOS AM9 PRO %1$s (बिल्ड %2$d, स्लॉट %3$s)\nडिज़ाइन सिस्टम: STORM HYPERION 2026 (3.0.0 - 13 थीम, 13 एक्सेंट, 16 भाषाएँ + RTL)\nनेटवर्क: Zapret 2 (nfqws2 + Lua, MIT), Telegram WS प्रॉक्सी (tg-ws-proxy, MIT)\nओपन-सोर्स घटक: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk और JNA।\nपूर्ण लाइसेंस सूची: THIRD_PARTY_NOTICES.md।</string>
+    <string name="qs_about_body">फर्मवेयर: STORM UGOOS AM9 PRO %1$s (बिल्ड %2$d, स्लॉट %3$s)\nडिज़ाइन सिस्टम: STORM MONOLITH (4.0.0 - 13 थीम, 13 एक्सेंट, 16 भाषाएँ + RTL)\nनेटवर्क: Zapret 2 (nfqws2 + Lua, MIT), Telegram WS प्रॉक्सी (tg-ws-proxy, MIT)\nओपन-सोर्स घटक: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk और JNA।\nपूर्ण लाइसेंस सूची: THIRD_PARTY_NOTICES.md।</string>
 
     <string name="fw_btn_local_ota">USB या स्टोरेज से इंस्टॉल करें</string>
     <string name="fw_btn_mirror">मिरर और कस्टम URL</string>

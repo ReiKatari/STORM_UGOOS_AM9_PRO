@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Comprehensive offline unit, STORM HYPERION 2026 (3.0.0) parity, 16-lang l10n, thermal/OTA, and DLP test suite."""
+"""Comprehensive offline unit, STORM MONOLITH (4.0.0) parity, 16-lang l10n, thermal/OTA, and DLP test suite."""
 import json
 import re
 import subprocess
@@ -277,7 +277,7 @@ class TestScriptsThermalOtaAndSecurity(unittest.TestCase):
         self.assertIn("WORK/keys/", gi)
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         self.assertNotRegex(readme, r"\b2\.2\.\d{2}\+?\b", "README.md must not hardcode firmware release versions")
-        self.assertIn("STORM HYPERION 2026 (3.0.0)", readme)
+        self.assertIn("STORM MONOLITH (4.0.0)", readme)
         secret_pat = re.compile(r"(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN " + r"RSA PRIVATE KEY-----)")
         for fp in list(TOOLS_DIR.glob("*.py")) + list((WORK_DIR / "build" / "scripts").glob("storm_*.sh")):
             if fp.resolve() == Path(__file__).resolve():
@@ -513,6 +513,64 @@ class TestLocalizationAndStandards(unittest.TestCase):
         self.assertIn("MAX_TEXT_FILE_BYTES", ota_java)
         self.assertIn("readTextFileTail(", ota_java)
         self.assertIn('tail -c 8192 "$UE_LOG"', ota_sh)
+
+    def test_build33_storm_monolith_400_and_q31_shield(self):
+        # 1. SSOT constants in generated Java theme engines
+        for rel in (
+            "atvupdater_src/src/com/storm/atvupdater/StormHyperVelvetTheme.java",
+            "tvkeyboard_src/src/com/storm/tvkeyboard/StormHyperVelvetTheme.java",
+        ):
+            txt = (WORK_DIR / rel).read_text(encoding="utf-8")
+            self.assertIn('DESIGN_SYSTEM_VERSION = "4.0.0"', txt)
+            self.assertIn('APPROVED_PRESET = "STORM MONOLITH"', txt)
+            self.assertIn("styleMonolithDialog", txt)
+
+        # 2. External signing keys vault (Q31 Shield)
+        self.assertFalse((WORK_DIR / "keys").exists(), "WORK/keys/ must not exist inside workspace")
+        kdir = cfg.resolve_keys_dir()
+        self.assertTrue((kdir / "storm_am9pro.p12").is_file())
+        self.assertTrue((kdir / "storm_ota.pem").is_file())
+
+        # 3. STORM MONOLITH Laws 79-82 parity in docs/guide.html & CSS
+        guide = (REPO_ROOT / "docs" / "guide.html").read_text(encoding="utf-8")
+        self.assertIn("STORM MONOLITH", guide)
+        self.assertNotIn("STORM HYPERION 2026", guide)
+        self.assertIn("storm-ctx-menu", guide)
+        self.assertIn("width: 90% !important", guide)
+        self.assertIn("storm-switch", guide)
+        self.assertIn("st-range", guide)
+        self.assertIn("Content-Security-Policy", guide)
+
+        hv_css = (WORK_DIR / "design" / "storm_hyper_velvet.css").read_text(encoding="utf-8")
+        self.assertIn("STORM MONOLITH", hv_css)
+        self.assertIn("--st-glass-blur", hv_css)
+        self.assertIn(".storm-ctx-menu", hv_css)
+
+        # 4. Q31 Shield CLI strict check
+        r = subprocess.run(
+            [sys.executable, r"F:\STORM TEAM\tools\storm_team_cli.py", "audit-q31-shield", "--project-dir", str(REPO_ROOT), "--strict"],
+            capture_output=True, text=True, errors="replace", **cfg.silent_subprocess_kwargs(),
+        )
+        self.assertEqual(r.returncode, 0, f"audit-q31-shield --strict failed:\n{r.stdout}\n{r.stderr}")
+
+        # 5. Build 33 script & Java hardening checks
+        tune_sh = (WORK_DIR / "build" / "scripts" / "storm_tune.sh").read_text(encoding="utf-8")
+        self.assertIn("sed -nE", tune_sh)
+        zp_sh = (WORK_DIR / "build" / "scripts" / "storm_zapret.sh").read_text(encoding="utf-8")
+        self.assertIn('dur="${1:-0.1}"', zp_sh)
+        self.assertNotIn("persist.adb.tls_server.enable 1", zp_sh)
+        fb_sh = (WORK_DIR / "build" / "scripts" / "storm_firstboot.sh").read_text(encoding="utf-8")
+        self.assertIn("captive_portal_use_https 1", fb_sh)
+        self.assertIn("grep -q '</map>' \"$ATV_TMP\"", fb_sh)
+        ota_sh = (WORK_DIR / "build" / "scripts" / "storm_ota.sh").read_text(encoding="utf-8")
+        self.assertIn(r"tr -d '\000-\010\013\014\016-\037'", ota_sh)
+        manifest = (WORK_DIR / "atvupdater_src" / "AndroidManifest.xml").read_text(encoding="utf-8")
+        self.assertIn('android:name=".UpdateCheckReceiver"\n            android:exported="false"', manifest.replace("\r\n", "\n"))
+        self.assertIn("density", manifest)
+        trs = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "TimeRegionSync.java").read_text(encoding="utf-8")
+        self.assertIn("getAllNetworks()", trs)
+        ota_j = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "FirmwareOtaManager.java").read_text(encoding="utf-8")
+        self.assertIn("isPublicRoutableIp", ota_j)
 
 
 if __name__ == "__main__":

@@ -26,7 +26,7 @@ ANDROID_JAR = SDK / "platforms" / f"android-{cfg.COMPILE_SDK}" / "android.jar"
 # Container-side paths (SDK mounted read-only at /sdk, WORK at /work)
 C_BT = f"/sdk/build-tools/{cfg.BUILD_TOOLS}"
 C_ANDROID_JAR = f"/sdk/platforms/android-{cfg.COMPILE_SDK}/android.jar"
-C_KEYSTORE = f"/work/{cfg.KEYSTORE_REL}"
+C_KEYSTORE = "/keys/storm_am9pro.p12"
 
 BUILD_TMP = WORK / "build" / "tmp"
 OUT_APKS = WORK / "build" / "apks"
@@ -56,10 +56,16 @@ def run(cmd, env=None):
 
 def docker_bash(script: str, env_names=()):
     env = dict(os.environ)
+    keys_dir = cfg.resolve_keys_dir()
     cmd = ["docker", "run", "--rm", *cfg.docker_limits()]
     for name in env_names:
         cmd.extend(["-e", name])
-    cmd.extend(["-v", f"{WORK}:/work", "-v", f"{SDK}:/sdk:ro", cfg.DOCKER_IMAGE, "bash", "-c", script])
+    cmd.extend([
+        "-v", f"{WORK}:/work",
+        "-v", f"{SDK}:/sdk:ro",
+        "-v", f"{keys_dir}:/keys:ro",
+        cfg.DOCKER_IMAGE, "bash", "-c", script,
+    ])
     if "STORM_KS_PASS" in env_names:
         env["STORM_KS_PASS"] = cfg.keystore_password()
     return run(cmd, env=env)

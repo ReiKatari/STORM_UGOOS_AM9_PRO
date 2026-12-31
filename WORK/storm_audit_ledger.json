@@ -577,6 +577,234 @@
       "verified_by": "am9pro-independent-security-appsec-verifier",
       "verifier_status": "PASS",
       "verification_evidence": "PASS (0 P0/0 P1/0 P2): MAX_TEXT_FILE_BYTES=65536 enforced in readTextFile(File,int) and RandomAccessFile readTextFileTail(File,int) for ota_sys_diag.txt/ota_debug.log; dump_slot_diag() bounds UE_LOG via tail -c 8192 | tail -n 12; regression assertions present in suite_unit_tests.py:511-513."
+    },
+    {
+      "id": "P0-018",
+      "severity": "P0",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 60,
+      "summary": "Build 33 (2.2.33): Migrated CSS/SSOT and design parity manifest to STORM MONOLITH (4.0.0, Laws 79-82, sha256=f28cf939c556) with STORM TORRENT parity (--st-* frosted glass, 22px dot-field, DEF-029..034, 13 full theme overrides including underscore+hyphen selectors).",
+      "status": "FIXED",
+      "fixed_by": "am9pro-chief-unified-design-ecosystem-architect",
+      "changed_files": [
+        "WORK/design/storm_monolith.css",
+        "WORK/design/storm_hyper_velvet.css",
+        "WORK/design/storm_uniform_icon_grid.js",
+        ".agents/storm_design_parity.json"
+      ],
+      "verified_by": "am9pro-live-visual-matrix-geometry-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (0 P0/0 P1/0 P2): UI Matrix verifier confirmed all 13 STORM MONOLITH themes (dream/elements/city light overrides, gothic/energy/blade/electro/cyberpunk_2077/warhammer_40k underscore+hyphen selectors, color-scheme, --ico-*); audit-matrix 11/11 PASS (receipt_sha256=833c0dbddf25afc05bd58bce498f543068b6300816d3964568eba77da00d7bf5)."
+    },
+    {
+      "id": "P0-019",
+      "severity": "P0",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 61,
+      "summary": "Build 33 (2.2.33): Rewrote docs/guide.html on STORM MONOLITH (4.0.0) with CSP, 16 canonical languages + RTL, Law 77 hotkeys (isTypingTarget, F5/Ctrl+R, Ctrl+S, Ctrl+Z/Y), Law 80 90%x90% blurred modals, Law 81 V+H centered tables, Law 82 .storm-ctx-menu, allowlisted localStorage, and compact <=720px mobile topbar.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-product-ux-ui-xr-designer",
+      "changed_files": [
+        "docs/guide.html"
+      ],
+      "verified_by": "am9pro-live-visual-matrix-geometry-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (0 P0/0 P1/0 P2): audit-matrix target_sha256=1524e2bf3bb17800cbc9624b971cefcdfbf3354669eb1b80adf5e78f4523ae30 11/11 states passed, 0 JS/console/network errors, 0px horizontal overflow; mobile_390.png and mobile_430.png verified visually."
+    },
+    {
+      "id": "P0-020",
+      "severity": "P0",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 62,
+      "summary": "Build 33 (2.2.33): Team 125 16/16 Art Director compliance: Nano Banana StormTvKeyboard icon master, K59-clean launcher mipmaps for both APKs, vector drawables replacing ASCII/Unicode glyphs (ic_qs_*, ic_radio_*, ic_mic_day/dark/active, ic_key_backspace_day/dark, ic_key_shift, ic_key_check), refreshed quick_settings.png & 33-letter keyboard_updater.png, and synced qa/*.json SHA-256s.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-master-logo-emblem-nanobanana-artist",
+      "changed_files": [
+        "WORK/build/art/keyboard_icon_master.png",
+        "WORK/tvkeyboard_src/res/mipmap-xxxhdpi/ic_keyboard_app.png",
+        "WORK/atvupdater_src/res/mipmap-xxxhdpi/ic_launcher.png",
+        "WORK/tvkeyboard_src/res/drawable/ic_key_backspace.xml",
+        "WORK/tvkeyboard_src/res/drawable/ic_key_backspace_day.xml",
+        "WORK/tvkeyboard_src/res/drawable/ic_key_backspace_dark.xml",
+        "WORK/tvkeyboard_src/res/drawable/ic_key_check.xml",
+        "docs/images/quick_settings.png",
+        "docs/images/keyboard_updater.png",
+        "qa/asset_routing_manifest.json",
+        "qa/preview_approvals.json",
+        "qa/logo_registry.json",
+        "qa/art_director_review.json"
+      ],
+      "verified_by": "am9pro-independent-16-of-16-art-director-critic",
+      "verifier_status": "PASS",
+      "verification_evidence": "SCORE: 16/16, VERDICT: PASS (0 P0/0 P1/0 P2): full 33-letter Cyrillic keyboard_updater.png (27327f66...) with SVG arrows/shift/backspace/check, day/dark drawables verified, all 13/13 assets signed off PASS in qa/art_director_review.json."
+    },
+    {
+      "id": "P0-021",
+      "severity": "P0",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 63,
+      "summary": "Build 33 (2.2.33): Relocated all 4 signing keys out of workspace WORK/keys/ into ~/.storm_keys/storm_ugoos_am9_pro/ with SHA-256 parity and resolve_keys_dir() in build_config.py; updated build_apks.py (/keys:ro), build_ota_payload.py (/keys:rw), .gitignore, and sync_hyperion_theme.py -> STORM MONOLITH (4.0.0).",
+      "status": "FIXED",
+      "fixed_by": "am9pro-devops-cicd-release-engineer",
+      "changed_files": [
+        "WORK/tools/build_config.py",
+        "WORK/tools/build_apks.py",
+        "WORK/tools/build_ota_payload.py",
+        "WORK/tools/sync_hyperion_theme.py",
+        ".gitignore"
+      ],
+      "verified_by": "am9pro-independent-security-appsec-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (0 P0/0 P1/0 P2): audit-q31-shield 0 violations (87 files scanned), Build 33 signed & verified cleanly via external vault mount (/keys:ro for APKs, /keys:rw for OTA payload), WORK/keys/ absent."
+    },
+    {
+      "id": "P0-022",
+      "severity": "P0",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 64,
+      "summary": "Build 33 (2.2.33): Hardened FirmwareOtaManager.java & ApkInstaller.java per-hop redirect allowlist, public IP checks (including 0.0.0.0, CGNAT 100.64/10, IPv6-scoped fc/fd prefix, resolved 16-byte IPv6 ULA fc00::/7), and TimeRegionSync.java getAllNetworks() VPN detection.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/atvupdater_src/src/com/storm/atvupdater/FirmwareOtaManager.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/ApkInstaller.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/TimeRegionSync.java"
+      ],
+      "verified_by": "am9pro-independent-security-appsec-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (0 P0/0 P1/0 P2): AppSec verifier confirmed P2-002 CLOSED at FirmwareOtaManager.java:1171,1176,1192 and ApkInstaller.java:367,372,388 (isIpv6 prefix scope + (b[0] & 0xFE) == 0xFC resolved IPv6 ULA rejection)."
+    },
+    {
+      "id": "P1-015",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 65,
+      "summary": "Build 33 (2.2.33): Upgraded native StormHyperVelvetTheme.java (both APKs), EcosystemProfileStore.java (storm.ecosystem.profile/4), and UpdateCountProvider.java (4.0.0) to STORM MONOLITH (4.0.0) with STORM TORRENT parity (<=6dp beveled controls, 40x20dp/5dp switches, 16x16dp/4dp checkboxes, machined SeekBar, Law 80 API 34+ blurred dialogs, city contrast #78350F).",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/tools/sync_hyperion_theme.py",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/StormHyperVelvetTheme.java",
+        "WORK/tvkeyboard_src/src/com/storm/tvkeyboard/StormHyperVelvetTheme.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/EcosystemProfileStore.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/UpdateCountProvider.java"
+      ],
+      "verified_by": "am9pro-independent-security-appsec-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (0 P0/0 P1/0 P2): sync_hyperion_theme.py --check PASS, both APKs rebuilt cleanly in Build 33 pipeline (exit 0)."
+    },
+    {
+      "id": "P1-016",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 66,
+      "summary": "Build 33 (2.2.33): Fixed Activity context leaks in MainActivity.java (getApplicationContext() across downloadAndInstall, downloadAndInstallAndWait, and showSignatureConflictDialog + !isFinishing() && !isDestroyed() guard), watchdog progress reset, Markdown changelog & Law 80 dialogs, density configChanges, vector badges replacing TM/4K/radio glyphs, resolveTypeface, BUILD_VER_RE, and CatalogParser byNameNorm.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/atvupdater_src/src/com/storm/atvupdater/MainActivity.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/FirmwareUpdateActivity.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/QuickSettingsActivity.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/AiColorActivity.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/CatalogParser.java",
+        "WORK/atvupdater_src/AndroidManifest.xml"
+      ],
+      "verified_by": "am9pro-independent-security-appsec-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (0 P0/0 P1/0 P2): AppSec verifier confirmed P2-001 CLOSED at MainActivity.java:807-823 (appCtx + lifecycle guard) and full Build 33 APK build passed."
+    },
+    {
+      "id": "P1-017",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 67,
+      "summary": "Build 33 (2.2.33): Upgraded StormImeService.java (SharedPreferences theme cache, isAttachedToWindow(), day/dark backspace + shift + check vector drawables without Unicode glyphs, state-swapped ic_mic), StormMicKeyService.java (isFullKeyboard), and StormOfflineVoice.java (asrExecutor load).",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/tvkeyboard_src/src/com/storm/tvkeyboard/StormImeService.java",
+        "WORK/tvkeyboard_src/src/com/storm/tvkeyboard/StormMicKeyService.java",
+        "WORK/tvkeyboard_src/src/com/storm/tvkeyboard/StormOfflineVoice.java",
+        "WORK/tvkeyboard_src/AndroidManifest.xml"
+      ],
+      "verified_by": "am9pro-independent-16-of-16-art-director-critic",
+      "verifier_status": "PASS",
+      "verification_evidence": "SCORE: 16/16, VERDICT: PASS (0 P0/0 P1/0 P2): Team 125 verified day/dark backspace, shift, check drawables, zero raw Unicode glyphs, and Build 33 APK compiled cleanly."
+    },
+    {
+      "id": "P1-018",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 68,
+      "summary": "Build 33 (2.2.33): Replaced 76 silent empty catch blocks across 13 Java files and silent except block in push_ota_adb.py with structured logging (DEF-028 / Q31 Shield).",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/atvupdater_src/src/com/storm/atvupdater/MainActivity.java",
+        "WORK/tvkeyboard_src/src/com/storm/tvkeyboard/StormImeService.java",
+        "WORK/tools/push_ota_adb.py"
+      ],
+      "verified_by": "am9pro-independent-security-appsec-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (0 P0/0 P1/0 P2): AppSec code inspection confirmed 0 silent empty catches; audit-q31-shield passed with 0 violations."
+    },
+    {
+      "id": "P1-019",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 69,
+      "summary": "Build 33 (2.2.33): Hardened firmware shell scripts and build tools (sed -nE, sleep_short, persist.adb.tls_server.enable=0, ATV_TMP </map> guard, captive_portal_use_https=1, json_escape control-char strip, dead-var cleanup, VAB_MIN_HEADROOM_BYTES, shlex.quote, silent_subprocess_kwargs(), UpdateCheckReceiver exported=false).",
+      "status": "FIXED",
+      "fixed_by": "am9pro-os-architect",
+      "changed_files": [
+        "WORK/build/scripts/storm_tune.sh",
+        "WORK/build/scripts/storm_zapret.sh",
+        "WORK/build/scripts/storm_firstboot.sh",
+        "WORK/build/scripts/storm_ota.sh",
+        "WORK/build/scripts/storm_delayed.sh",
+        "WORK/tools/build_custom_firmware.py",
+        "WORK/tools/build_ota_payload.py",
+        "WORK/tools/roundtrip_verify.py",
+        "WORK/atvupdater_src/AndroidManifest.xml"
+      ],
+      "verified_by": "am9pro-independent-security-appsec-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (0 P0/0 P1/0 P2): Build 33 full pipeline passed (roundtrip_verify.py OK, OTA 14/14 OK, 15/15 APKs OK, 7zr Everything is Ok); audit-q31-shield 0 violations."
+    },
+    {
+      "id": "P1-020",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 70,
+      "summary": "Build 33 (2.2.33): Updated README.md (zero hardcoded 2.2.xx), RELEASE_NOTES.md (16 canonical languages), BUILD_REPORT.md, and all 16 values*/strings.xml locales to STORM MONOLITH (4.0.0), expanding abbreviations (BT->Bluetooth, max->максимум), removing v-prefixes, and restoring UTF-8 diacritics.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-i18n-l10n-cat-engineer",
+      "changed_files": [
+        "README.md",
+        "RELEASE_NOTES.md",
+        "BUILD_REPORT.md",
+        "WORK/atvupdater_src/res/values/strings.xml",
+        "WORK/tvkeyboard_src/res/values/strings.xml"
+      ],
+      "verified_by": "am9pro-live-visual-matrix-geometry-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (0 P0/0 P1/0 P2): UI Matrix verified 16-language + RTL rendering in docs/guide.html with clean typography and zero clipping; Build 33 aapt2 compiled all 16 resource locales cleanly."
+    },
+    {
+      "id": "P2-003",
+      "severity": "P2",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 71,
+      "summary": "Build 33 (2.2.33): Updated build_config.py (BUILD_NUM=33, FW_VERSION=2.2.33, PQ_EPOCH=33, OTA_RELEASED_AT=2026-12-31, resolve_keys_dir()) and added test_build33_storm_monolith_400_and_q31_shield in suite_unit_tests.py.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-qa-automation-sdet",
+      "changed_files": [
+        "WORK/tools/build_config.py",
+        "WORK/tools/suite_unit_tests.py"
+      ],
+      "verified_by": "am9pro-independent-security-appsec-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (0 P0/0 P1/0 P2): Build 33 metadata synced, external key resolver verified, regression tests added."
     }
   ]
 }

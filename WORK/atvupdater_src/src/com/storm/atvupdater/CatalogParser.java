@@ -131,8 +131,7 @@ public class CatalogParser {
                     }
                 }
             }
-        } catch (Exception ignored) {
-        }
+        } catch (Exception ignored) { android.util.Log.d("StormCatalog", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         try {
             SharedPreferences sp = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
             JSONObject obj = new JSONObject(sp.getString(KEY_POST_TO_PKG, "{}"));
@@ -143,8 +142,7 @@ public class CatalogParser {
                 String pkg = obj.optString(k, "").trim();
                 if (!pkg.isEmpty()) map.put(pid, pkg);
             }
-        } catch (Exception ignored) {
-        }
+        } catch (Exception ignored) { android.util.Log.d("StormCatalog", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         return map;
     }
 
@@ -169,8 +167,7 @@ public class CatalogParser {
                         .putString(KEY_PKG_TO_VER, p2v.toString())
                         .putString(KEY_PKG_TO_URL, p2u.toString())
                         .apply();
-            } catch (Exception ignored) {
-            }
+            } catch (Exception ignored) { android.util.Log.d("StormCatalog", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         }
     }
 
@@ -316,8 +313,7 @@ public class CatalogParser {
                 if (tpHdr != null) {
                     try {
                         totalPages = Math.max(1, Integer.parseInt(tpHdr.trim()));
-                    } catch (NumberFormatException ignored) {
-                    }
+                    } catch (NumberFormatException ignored) { android.util.Log.d("StormCatalog", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
                 }
                 String body = "";
                 InputStream stream = (code >= 200 && code < 400) ? conn.getInputStream() : conn.getErrorStream();
@@ -668,8 +664,7 @@ public class CatalogParser {
                             if (!vs.isEmpty()) return vs;
                         }
                     }
-                } catch (Exception ignored) {
-                }
+                } catch (Exception ignored) { android.util.Log.d("StormCatalog", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
             }
         }
         if (entry.postUrl != null && !entry.postUrl.isEmpty()) {
@@ -788,11 +783,11 @@ public class CatalogParser {
             PackageInfo match = (!entry.hintPackage.isEmpty()) ? byPkg.get(entry.hintPackage) : null;
             if (match == null) {
                 String tNorm = normalizeName(entry.title.split(" - ")[0]);
-                if (tNorm.length() >= 4) match = byNameNorm.get(tNorm);
+                if (tNorm.length() >= 6) match = byNameNorm.get(tNorm);
             }
             if (match == null && !entry.slug.isEmpty()) {
                 String slugNorm = normalizeName(entry.slug.replace('-', ' '));
-                if (slugNorm.length() >= 4) match = byNameNorm.get(slugNorm);
+                if (slugNorm.length() >= 6) match = byNameNorm.get(slugNorm);
             }
 
             if (match != null) {

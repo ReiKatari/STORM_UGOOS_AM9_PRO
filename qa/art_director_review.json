@@ -1,11 +1,11 @@
 {
   "schema": "storm.art_director_review/1",
   "project": "STORM UGOOS AM9 PRO",
-  "release": "2.2.30",
-  "design_system": "STORM HYPERION 2026 (3.0.0)",
+  "release": "2.2.33",
+  "design_system": "STORM MONOLITH (4.0.0)",
   "critic_role": "am9pro-independent-16-of-16-art-director-critic",
   "separation_of_duties": true,
-  "reviewed_at": "2026-12-29",
+  "reviewed_at": "2026-12-31",
   "score": 16,
   "max_score": 16,
   "verdict": "PASS",
@@ -70,9 +70,27 @@
     {
       "id": "ui_preview_keyboard_updater",
       "path": "docs/images/keyboard_updater.png",
-      "sha256": "23604ca46ea61e376e6245ca569607d5e7e5b53beeea649a9cd9f7c35f0b9595",
+      "sha256": "27327f66254323b10dce892cfb0145cec828e4fb027cfac6f40d115e0dcb763e",
+      "status": "PASS"
+    },
+    {
+      "id": "keyboard_icon_master",
+      "path": "WORK/build/art/keyboard_icon_master.png",
+      "sha256": "0ad529dd49903b50fa0e8630ea0dd71bd1ab3638f0a1cd64e30096ff96492daa",
+      "status": "PASS"
+    },
+    {
+      "id": "keyboard_icon_xxxhdpi",
+      "path": "WORK/tvkeyboard_src/res/mipmap-xxxhdpi/ic_keyboard_app.png",
+      "sha256": "bba19775b64e7ce15449fcde788122e6b84eb51c440b5f4516253681340a2608",
+      "status": "PASS"
+    },
+    {
+      "id": "updater_icon_xxxhdpi",
+      "path": "WORK/atvupdater_src/res/mipmap-xxxhdpi/ic_launcher.png",
+      "sha256": "64a2b050822ce0e857ede2825877c4607ec543af3098f657cac12f647a5a0eae",
       "status": "PASS"
     }
   ],
-  "notes": "Initial 15/16 VETO caught missing row 3 Cyrillic keys in docs/images/keyboard_updater.png; regenerated with complete 3-row Cyrillic layout and certified 16/16 PASS."
+  "notes": "Build 33 (2.2.33) Team 125 16/16 Art Director critic PASS (0 P0 / 0 P1 / 0 P2): full 33-letter Cyrillic keyboard_updater.png with SVG icons, day/dark backspace/shift/check drawables in StormImeService.java, and Nano Banana keyboard/updater icons certified."
 }

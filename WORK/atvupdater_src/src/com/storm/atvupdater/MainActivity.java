@@ -133,8 +133,7 @@ public class MainActivity extends Activity {
                 try {
                     confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(confirm);
-                } catch (Throwable ignored) {
-                }
+                } catch (Throwable ignored) { android.util.Log.d("StormMain", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
                 return;
             }
             boolean ok = intent.getBooleanExtra("ok", false);
@@ -172,7 +171,7 @@ public class MainActivity extends Activity {
             searchQuery = savedInstanceState.getString(STATE_QUERY, "");
         }
         loadHvTheme();
-        fallbackIcon = getDrawable(R.drawable.ic_launcher);
+        fallbackIcon = getDrawable(R.mipmap.ic_launcher);
         buildUi();
         registerReceiver(uiReceiver, new IntentFilter(InstallResultReceiver.ACTION_UI_EVENT), Context.RECEIVER_NOT_EXPORTED);
 
@@ -181,7 +180,7 @@ public class MainActivity extends Activity {
         refreshCatalogOnline();
         checkFirmwareBannerSilently();
         if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            try { requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, 1001); } catch (Throwable ignored) {}
+            try { requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, 1001); } catch (Throwable ignored) { android.util.Log.d("StormMain", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         }
         UpdateStore.scheduleJobs(this);
         TgProxyService.ensureSynced(this);
@@ -245,8 +244,7 @@ public class MainActivity extends Activity {
         super.onDestroy();
         try {
             unregisterReceiver(uiReceiver);
-        } catch (Exception ignored) {
-        }
+        } catch (Exception ignored) { android.util.Log.d("StormMain", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         mainHandler.removeCallbacksAndMessages(null);
         catalogExecutor.shutdownNow();
         // ACTION_EXECUTOR is app-scoped so recreate() never aborts an active APK install
@@ -267,7 +265,7 @@ public class MainActivity extends Activity {
         title.setText(R.string.app_name);
         title.setTextColor(TEXT_PRIMARY);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvProfile.font, true));
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
@@ -373,7 +371,7 @@ public class MainActivity extends Activity {
         b.setPadding(dp(16), dp(8), dp(16), dp(8));
         b.setMinimumHeight(dp(40));
         b.setMinHeight(dp(40));
-        b.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, hvPalette, hvAccent, 8));
+        b.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, hvPalette, hvAccent, 6));
         b.setFocusable(true);
         return b;
     }
@@ -390,7 +388,7 @@ public class MainActivity extends Activity {
         b.setPadding(dp(16), dp(8), dp(16), dp(8));
         b.setMinimumHeight(dp(40));
         b.setMinHeight(dp(40));
-        b.setBackground(StormHyperVelvetTheme.makeJewelButtonDrawable(this, hvPalette, topColor, botColor, 8));
+        b.setBackground(StormHyperVelvetTheme.makeJewelButtonDrawable(this, hvPalette, topColor, botColor, 6));
         b.setFocusable(true);
         return b;
     }
@@ -480,8 +478,7 @@ public class MainActivity extends Activity {
                         mainHandler.removeCallbacks(notifyAdapterRunnable);
                         mainHandler.postDelayed(notifyAdapterRunnable, 80L);
                     }
-                } catch (Throwable ignored) {
-                }
+                } catch (Throwable ignored) { android.util.Log.d("StormMain", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
             });
         }
     }
@@ -613,7 +610,7 @@ public class MainActivity extends Activity {
         } else {
             btnUpdateAll.setText(R.string.main_btn_update_all);
             btnUpdateAll.setTextColor(TEXT_SECONDARY);
-            btnUpdateAll.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, hvPalette, hvAccent, 8));
+            btnUpdateAll.setBackground(StormHyperVelvetTheme.makeVelvetFieldDrawable(this, hvPalette, hvAccent, 6));
             btnUpdateAll.setEnabled(false);
             btnUpdateAll.setAlpha(0.75f);
         }
@@ -807,18 +804,23 @@ public class MainActivity extends Activity {
                 .setTitle(R.string.main_dlg_sig_title)
                 .setMessage(getString(R.string.main_dlg_sig_msg, pkg, ver))
                 .setPositiveButton(R.string.main_dlg_sig_replace, (d, w) -> {
+                    final android.content.Context appCtx = getApplicationContext();
                     setBusy(true, getString(R.string.main_status_replacing, pkg));
                     ACTION_EXECUTOR.execute(() -> {
                         try {
                             ApkInstaller.uninstallAndInstallCached(
-                                    MainActivity.this, cachePath, postId, pkg, mod, ver, url, this::setStatus);
+                                    appCtx, cachePath, postId, pkg, mod, ver, url, this::setStatus);
                         } catch (Throwable e) {
                             String errMsg = e.getMessage() != null ? e.getMessage() : "";
-                            setBusy(false, getString(R.string.main_status_replace_error, errMsg));
-                            runOnUiThread(() -> Toast.makeText(
-                                    MainActivity.this,
-                                    getString(R.string.main_status_replace_error, errMsg),
-                                    Toast.LENGTH_LONG).show());
+                            setBusy(false, appCtx.getString(R.string.main_status_replace_error, errMsg));
+                            runOnUiThread(() -> {
+                                if (!isFinishing() && !isDestroyed()) {
+                                    Toast.makeText(
+                                            appCtx,
+                                            appCtx.getString(R.string.main_status_replace_error, errMsg),
+                                            Toast.LENGTH_LONG).show();
+                                }
+                            });
                         }
                     });
                 })
@@ -831,21 +833,31 @@ public class MainActivity extends Activity {
         if (path == null || path.isEmpty()) return;
         try {
             new java.io.File(path).delete();
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormMain", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
     }
 
     private void startInstall(Model.AppEntry entry, Model.ApkVariant variant) {
+        final android.content.Context appCtx = getApplicationContext();
         setBusy(true, getString(R.string.main_status_preparing_install, entry.title));
         ACTION_EXECUTOR.execute(() -> {
             try {
-                ApkInstaller.downloadAndInstall(this, entry, variant, this::setStatus);
+                ApkInstaller.downloadAndInstall(appCtx, entry, variant, msg -> {
+                    mainHandler.post(() -> {
+                        mainHandler.removeCallbacks(busyWatchdogRunnable);
+                        mainHandler.postDelayed(busyWatchdogRunnable, BUSY_WATCHDOG_MS);
+                    });
+                    setStatus(msg);
+                });
             } catch (Throwable e) {
                 String errMsg = e.getMessage() != null ? e.getMessage() : "";
                 setBusy(false, getString(R.string.main_status_error_prefix, errMsg));
-                runOnUiThread(() -> Toast.makeText(this,
-                        getString(R.string.main_status_error_prefix, errMsg),
-                        Toast.LENGTH_LONG).show());
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        Toast.makeText(this,
+                                getString(R.string.main_status_error_prefix, errMsg),
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
             }
         });
     }
@@ -874,8 +886,14 @@ public class MainActivity extends Activity {
                     mainHandler.postDelayed(busyWatchdogRunnable, BUSY_WATCHDOG_MS);
                 });
                 try {
-                    boolean ok = ApkInstaller.downloadAndInstallAndWait(this, item, item.bestVariant,
-                            msg -> setStatus("[" + idx + "/" + toUpdate.size() + "] " + msg));
+                    boolean ok = ApkInstaller.downloadAndInstallAndWait(getApplicationContext(), item, item.bestVariant,
+                            msg -> {
+                                mainHandler.post(() -> {
+                                    mainHandler.removeCallbacks(busyWatchdogRunnable);
+                                    mainHandler.postDelayed(busyWatchdogRunnable, BUSY_WATCHDOG_MS);
+                                });
+                                setStatus("[" + idx + "/" + toUpdate.size() + "] " + msg);
+                            });
                     if (ok) okCount++;
                 } catch (Exception ex) {
                     setStatus(getString(R.string.main_status_batch_skip,
@@ -942,7 +960,7 @@ public class MainActivity extends Activity {
                 tvTitle = new TextView(MainActivity.this);
                 tvTitle.setTextColor(TEXT_PRIMARY);
                 tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
-                tvTitle.setTypeface(Typeface.DEFAULT_BOLD);
+                tvTitle.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvProfile.font, true));
                 tvTitle.setSingleLine(true);
                 tvTitle.setEllipsize(TextUtils.TruncateAt.END);
                 left.addView(tvTitle);
@@ -961,7 +979,7 @@ public class MainActivity extends Activity {
 
                 tvBadge = new TextView(MainActivity.this);
                 tvBadge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-                tvBadge.setTypeface(Typeface.DEFAULT_BOLD);
+                tvBadge.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvProfile.font, true));
                 tvBadge.setSingleLine(true);
                 tvBadge.setEllipsize(TextUtils.TruncateAt.END);
                 tvBadge.setMaxWidth(dp(300));

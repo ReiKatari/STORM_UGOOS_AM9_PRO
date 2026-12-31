@@ -134,14 +134,24 @@ public final class TimeRegionSync {
             ConnectivityManager cm = (ConnectivityManager) ctx.getApplicationContext()
                     .getSystemService(Context.CONNECTIVITY_SERVICE);
             if (cm == null) return false;
-            Network net = cm.getActiveNetwork();
-            if (net != null) {
-                NetworkCapabilities caps = cm.getNetworkCapabilities(net);
+            Network[] all = cm.getAllNetworks();
+            if (all != null) {
+                for (Network net : all) {
+                    NetworkCapabilities caps = cm.getNetworkCapabilities(net);
+                    if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+                        return true;
+                    }
+                }
+            }
+            Network active = cm.getActiveNetwork();
+            if (active != null) {
+                NetworkCapabilities caps = cm.getNetworkCapabilities(active);
                 if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
                     return true;
                 }
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable err) {
+            android.util.Log.w(TAG, "isVpnActive check failed: " + err.getMessage());
         }
         return false;
     }
@@ -238,8 +248,7 @@ public final class TimeRegionSync {
                         .build();
                 js.schedule(periodic);
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormTimeSync", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
     }
 
     public static void scheduleJobs(Context ctx, boolean needOneshot) {
@@ -491,8 +500,7 @@ public final class TimeRegionSync {
                             }
                         }
                     }
-                } catch (Throwable ignored) {
-                }
+                } catch (Throwable ignored) { android.util.Log.d("StormTimeSync", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
             }
             // Only apply SNTP bootstrap on cold boot when >=2 independent hosts agree within 5 seconds
             if (autoTime && !timeApplied && coldBootClock && sntpSamplesMs.size() >= 2) {
@@ -569,8 +577,7 @@ public final class TimeRegionSync {
                                 }
                             }
                         }
-                    } catch (Throwable ignored) {
-                    }
+                    } catch (Throwable ignored) { android.util.Log.d("StormTimeSync", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
                 }
                 cancelAll(futs2);
             }
@@ -642,8 +649,7 @@ public final class TimeRegionSync {
                 ed.putString(PREF_LAST_TZ_SOURCE, tzSource);
             }
             ed.apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormTimeSync", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
     }
 
     private static long querySntp(String host) {
@@ -790,8 +796,7 @@ public final class TimeRegionSync {
             JSONObject obj = new JSONObject(res.body);
             long t = obj.optLong("time", -1L);
             if (isValidEpochMs(t)) return t;
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormTimeSync", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         return isValidEpochMs(res.dateMs) ? res.dateMs : -1L;
     }
 

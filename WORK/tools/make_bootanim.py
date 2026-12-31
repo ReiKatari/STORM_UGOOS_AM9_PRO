@@ -346,7 +346,7 @@ def main():
     d_scale_loop = layers["dither_scale_map"]
     d_scale_fade = np.full((H, W, 1), 3.6, dtype=np.float32)
 
-    # Restrained STORM HYPERION 2026 obsidian + subtle cyan/violet ambient backdrop
+    # Restrained STORM MONOLITH obsidian + subtle cyan/violet ambient backdrop
     bg_base = np.full((H, W, 3), np.array([1.5, 3.0, 8.0], dtype=np.float32))
     bg_base += make_radial_glow(W, H, W * 0.42, H * 0.46, 520.0 * SCALE, 280.0 * SCALE, (0.0, 38.0, 74.0))
     bg_base += make_radial_glow(W, H, W * 0.62, H * 0.52, 440.0 * SCALE, 260.0 * SCALE, (42.0, 16.0, 88.0))

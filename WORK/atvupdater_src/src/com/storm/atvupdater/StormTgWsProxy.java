@@ -264,8 +264,7 @@ public final class StormTgWsProxy {
         if (serverSocket != null) {
             try {
                 serverSocket.close();
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable ignored) { android.util.Log.d("StormTgWs", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
             serverSocket = null;
         }
         for (Socket s : new ArrayList<>(ACTIVE_SOCKETS)) {
@@ -275,8 +274,7 @@ public final class StormTgWsProxy {
         if (workerPool != null) {
             try {
                 workerPool.shutdownNow();
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable ignored) { android.util.Log.d("StormTgWs", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
             workerPool = null;
         }
         acceptThread = null;
@@ -319,8 +317,7 @@ public final class StormTgWsProxy {
             s.setReceiveBufferSize(SOCK_BUF_SIZE);
             s.setSendBufferSize(SOCK_BUF_SIZE);
             s.setKeepAlive(true);
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormTgWs", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
     }
 
     private static void handleClient(Socket client, byte[] secret) {
@@ -551,8 +548,7 @@ public final class StormTgWsProxy {
             String host = (targetIp != null) ? targetIp : domain;
             try {
                 return RawWs.connect(host, domain, path, true, CONNECT_TIMEOUT_MS);
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable ignored) { android.util.Log.d("StormTgWs", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         }
         return null;
     }
@@ -597,8 +593,7 @@ public final class StormTgWsProxy {
                         }
                     }
                 }
-            } catch (Throwable ignored) {
-            } finally {
+            } catch (Throwable ignored) { android.util.Log.d("StormTgWs", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); } finally {
                 done.set(true);
                 ws.close();
                 safeClose(clientSock);
@@ -626,15 +621,13 @@ public final class StormTgWsProxy {
             if (tail != null && tail.length > 0) {
                 ws.sendBinary(tail);
             }
-        } catch (Throwable ignored) {
-        } finally {
+        } catch (Throwable ignored) { android.util.Log.d("StormTgWs", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); } finally {
             done.set(true);
             ws.close();
             safeClose(clientSock);
             try {
                 down.join(2000L);
-            } catch (InterruptedException ignored) {
-            }
+            } catch (InterruptedException ignored) { android.util.Log.d("StormTgWs", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         }
     }
 
@@ -657,8 +650,7 @@ public final class StormTgWsProxy {
                         }
                     }
                 }
-            } catch (Throwable ignored) {
-            } finally {
+            } catch (Throwable ignored) { android.util.Log.d("StormTgWs", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); } finally {
                 done.set(true);
                 safeClose(tgSock);
                 safeClose(clientSock);
@@ -681,15 +673,13 @@ public final class StormTgWsProxy {
                     }
                 }
             }
-        } catch (Throwable ignored) {
-        } finally {
+        } catch (Throwable ignored) { android.util.Log.d("StormTgWs", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); } finally {
             done.set(true);
             safeClose(tgSock);
             safeClose(clientSock);
             try {
                 down.join(2000L);
-            } catch (InterruptedException ignored) {
-            }
+            } catch (InterruptedException ignored) { android.util.Log.d("StormTgWs", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         }
     }
 
@@ -969,16 +959,14 @@ public final class StormTgWsProxy {
                 if (opcode == OP_CLOSE) {
                     try {
                         sendFrame(OP_CLOSE, payload.length >= 2 ? Arrays.copyOf(payload, 2) : new byte[0]);
-                    } catch (Throwable ignored) {
-                    }
+                    } catch (Throwable ignored) { android.util.Log.d("StormTgWs", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
                     close();
                     return null;
                 }
                 if (opcode == OP_PING) {
                     try {
                         sendFrame(OP_PONG, payload);
-                    } catch (Throwable ignored) {
-                    }
+                    } catch (Throwable ignored) { android.util.Log.d("StormTgWs", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
                     continue;
                 }
                 if (opcode == OP_PONG) {
@@ -1066,8 +1054,7 @@ public final class StormTgWsProxy {
         if (s != null) {
             try {
                 s.close();
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable ignored) { android.util.Log.d("StormTgWs", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         }
     }
 }

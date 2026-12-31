@@ -47,13 +47,11 @@ public class ApkInstaller {
                     if (name.startsWith("dl_") && name.endsWith(".apk") && f.lastModified() < cutoff) {
                         try {
                             f.delete();
-                        } catch (Throwable ignored) {
-                        }
+                        } catch (Throwable ignored) { android.util.Log.d("StormApkInst", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
                     }
                 }
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormApkInst", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
     }
 
     public static void downloadAndInstall(Context ctx, Model.AppEntry entry, Model.ApkVariant variant, Listener listener) throws Exception {
@@ -115,8 +113,7 @@ public class ApkInstaller {
             if (!success && cacheApk.exists()) {
                 try {
                     cacheApk.delete();
-                } catch (Throwable ignored) {
-                }
+                } catch (Throwable ignored) { android.util.Log.d("StormApkInst", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
             }
         }
     }
@@ -159,8 +156,7 @@ public class ApkInstaller {
             PackageInfo curInfo = null;
             try {
                 curInfo = pm.getPackageInfo(arch.packageName, PackageManager.GET_SIGNING_CERTIFICATES);
-            } catch (PackageManager.NameNotFoundException ignored) {
-            }
+            } catch (PackageManager.NameNotFoundException ignored) { android.util.Log.d("StormApkInst", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
 
             String verRaw = arch.versionName != null ? arch.versionName : (variant.version != null ? variant.version : "");
             String verStr = CatalogParser.stripVersionPrefix(verRaw);
@@ -235,8 +231,7 @@ public class ApkInstaller {
             if (!committed && !keepCacheForReplace && cacheApk.exists()) {
                 try {
                     cacheApk.delete();
-                } catch (Throwable ignored) {
-                }
+                } catch (Throwable ignored) { android.util.Log.d("StormApkInst", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
             }
         }
     }
@@ -338,8 +333,7 @@ public class ApkInstaller {
             if (pi != null && sessionId >= 0 && !sessionCommitted) {
                 try {
                     pi.abandonSession(sessionId);
-                } catch (Throwable ignored) {
-                }
+                } catch (Throwable ignored) { android.util.Log.d("StormApkInst", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
             }
             if (sessionId >= 0 && await) {
                 InstallResultReceiver.clearBatchWaiter(sessionId);
@@ -368,10 +362,34 @@ public class ApkInstaller {
     private static boolean isAllowedApkHost(String host, String originHost) {
         if (host == null || host.isEmpty()) return false;
         String h = host.toLowerCase(Locale.ROOT);
-        if (h.equals("localhost") || h.startsWith("127.") || h.startsWith("10.")
-                || h.startsWith("192.168.") || h.startsWith("169.254.") || h.equals("::1")
-                || h.equals("[::1]") || h.startsWith("[fe80:") || h.startsWith("[fc") || h.startsWith("[fd")
-                || h.matches("^172\\.(1[6-9]|2[0-9]|3[01])\\..*")) {
+        String clean = (h.startsWith("[") && h.endsWith("]")) ? h.substring(1, h.length() - 1) : h;
+        boolean isIpv6 = clean.contains(":");
+        if (clean.equals("localhost") || clean.equals("0.0.0.0") || clean.startsWith("127.") || clean.startsWith("10.")
+                || clean.startsWith("192.168.") || clean.startsWith("169.254.") || clean.equals("::1")
+                || clean.startsWith("::ffff:127.") || clean.startsWith("fe80:")
+                || (isIpv6 && (clean.startsWith("fc") || clean.startsWith("fd")))
+                || clean.matches("^172\\.(1[6-9]|2[0-9]|3[01])\\..*")
+                || clean.matches("^100\\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\..*")) {
+            return false;
+        }
+        try {
+            java.net.InetAddress[] addrs = java.net.InetAddress.getAllByName(clean);
+            for (java.net.InetAddress a : addrs) {
+                if (a.isAnyLocalAddress() || a.isLoopbackAddress() || a.isLinkLocalAddress()
+                        || a.isSiteLocalAddress() || a.isMulticastAddress()) {
+                    return false;
+                }
+                byte[] b = a.getAddress();
+                if (b.length == 4) {
+                    int b0 = b[0] & 0xFF;
+                    int b1 = b[1] & 0xFF;
+                    if (b0 == 100 && b1 >= 64 && b1 <= 127) return false;
+                } else if (b.length == 16 && (b[0] & 0xFE) == 0xFC) {
+                    return false;
+                }
+            }
+        } catch (Throwable err) {
+            android.util.Log.w("StormApkInst", "APK host resolution blocked for " + clean + ": " + err.getMessage());
             return false;
         }
         if (originHost != null && !originHost.isEmpty() && h.equals(originHost.toLowerCase(Locale.ROOT))) {
@@ -474,8 +492,7 @@ public class ApkInstaller {
                 if (!ok && dst.exists()) {
                     try {
                         dst.delete();
-                    } catch (Throwable ignored) {
-                    }
+                    } catch (Throwable ignored) { android.util.Log.d("StormApkInst", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
                 }
             }
             return;

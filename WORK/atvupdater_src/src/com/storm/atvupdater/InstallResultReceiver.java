@@ -105,8 +105,7 @@ public class InstallResultReceiver extends BroadcastReceiver {
                         confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         context.startActivity(confirm);
                         return;
-                    } catch (Throwable ignored) {
-                    }
+                    } catch (Throwable ignored) { android.util.Log.d("StormInstallRx", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
                 }
             }
             String pkg = intent.getStringExtra("pkg");
@@ -132,8 +131,7 @@ public class InstallResultReceiver extends BroadcastReceiver {
                 try {
                     context.startActivity(confirm);
                     launched = true;
-                } catch (Throwable ignored) {
-                }
+                } catch (Throwable ignored) { android.util.Log.d("StormInstallRx", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
             }
             if (!launched) {
                 if (confirm != null) {
@@ -175,8 +173,7 @@ public class InstallResultReceiver extends BroadcastReceiver {
         if (!canOfferReplace && cachePath != null && !cachePath.isEmpty()) {
             try {
                 new File(cachePath).delete();
-            } catch (Exception ignored) {
-            }
+            } catch (Exception ignored) { android.util.Log.d("StormInstallRx", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         }
 
         String installedVer = downgrade ? getInstalledVersionName(context, pkg) : "";

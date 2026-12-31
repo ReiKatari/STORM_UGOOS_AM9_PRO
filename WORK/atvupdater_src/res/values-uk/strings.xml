@@ -308,17 +308,17 @@
     <string name="main_empty_search">Не знайдено застосунків за запитом «%1$s». Натисніть Назад, щоб скинути пошук.</string>
     <string name="main_empty_generic">Список каталогу порожній. Натисніть Оновити для синхронізації.</string>
     <string name="qs_sec_appearance">Зовнішній вигляд STORM</string>
-    <string name="qs_card_theme">Тема (STORM HYPERION 2026)</string>
+    <string name="qs_card_theme">Тема (STORM MONOLITH)</string>
     <string name="qs_card_accent">Колір акценту</string>
     <string name="qs_card_about">Про прошивку та ліцензії відкритого коду</string>
-    <string name="qs_card_about_sub">STORM HYPERION 2026 (3.0.0), профіль екосистеми та відомості про авторів</string>
+    <string name="qs_card_about_sub">STORM MONOLITH (4.0.0), профіль екосистеми та відомості про авторів</string>
     <string name="qs_dlg_theme_title">Тема STORM (13 тем)</string>
     <string name="qs_dlg_accent_title">Колір акценту STORM (13 кольорів)</string>
     <string name="qs_toast_theme_set">Тему застосовано: %1$s</string>
     <string name="qs_toast_accent_set">Акцент застосовано: %1$s</string>
     <string name="qs_theme_val_fmt">%1$s (синхронізовано зі STORM TV Keyboard)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
-    <string name="qs_about_body">Прошивка: STORM UGOOS AM9 PRO %1$s (збірка %2$d, слот %3$s)\nДизайн-система: STORM HYPERION 2026 (3.0.0 - 13 тем, 13 акцентів, 16 мов і RTL)\nМережа: Zapret 2 (nfqws2 + Lua, MIT), проксі Telegram WS (tg-ws-proxy, MIT)\nВідкриті компоненти: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk і JNA (Apache-2.0 / LGPL-2.1).\nПовний перелік ліцензій: THIRD_PARTY_NOTICES.md.</string>
+    <string name="qs_about_body">Прошивка: STORM UGOOS AM9 PRO %1$s (збірка %2$d, слот %3$s)\nДизайн-система: STORM MONOLITH (4.0.0 - 13 тем, 13 акцентів, 16 мов і RTL)\nМережа: Zapret 2 (nfqws2 + Lua, MIT), проксі Telegram WS (tg-ws-proxy, MIT)\nВідкриті компоненти: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk і JNA (Apache-2.0 / LGPL-2.1).\nПовний перелік ліцензій: THIRD_PARTY_NOTICES.md.</string>
 
     <string name="fw_btn_local_ota">Встановити з USB або пам\'яті</string>
     <string name="fw_btn_mirror">Дзеркало і власний URL</string>

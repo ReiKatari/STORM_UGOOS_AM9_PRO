@@ -308,17 +308,17 @@
     <string name="main_empty_search">Ninguna aplicación coincide con \"%1$s\". Pulsa Atrás para restablecer la búsqueda.</string>
     <string name="main_empty_generic">La lista del catálogo está vacía. Pulsa Actualizar para sincronizar.</string>
     <string name="qs_sec_appearance">Apariencia de STORM</string>
-    <string name="qs_card_theme">Tema (STORM HYPERION 2026)</string>
+    <string name="qs_card_theme">Tema (STORM MONOLITH)</string>
     <string name="qs_card_accent">Color de acento</string>
     <string name="qs_card_about">Acerca del firmware y licencias de código abierto</string>
-    <string name="qs_card_about_sub">STORM HYPERION 2026 (3.0.0), perfil del ecosistema y atribuciones</string>
+    <string name="qs_card_about_sub">STORM MONOLITH (4.0.0), perfil del ecosistema y atribuciones</string>
     <string name="qs_dlg_theme_title">Tema de STORM (13 temas)</string>
     <string name="qs_dlg_accent_title">Color de acento de STORM (13 colores)</string>
     <string name="qs_toast_theme_set">Tema aplicado: %1$s</string>
     <string name="qs_toast_accent_set">Acento aplicado: %1$s</string>
     <string name="qs_theme_val_fmt">%1$s (sincronizado con STORM TV Keyboard)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
-    <string name="qs_about_body">Firmware: STORM UGOOS AM9 PRO %1$s (compilación %2$d, ranura %3$s)\nSistema de diseño: STORM HYPERION 2026 (3.0.0 - 13 temas, 13 acentos, 16 idiomas + RTL)\nRed: Zapret 2 (nfqws2 + Lua, MIT), Proxy Telegram WS (tg-ws-proxy, MIT)\nComponentes de código abierto: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk y JNA (Apache-2.0 / LGPL-2.1).\nManifiesto completo de licencias: THIRD_PARTY_NOTICES.md.</string>
+    <string name="qs_about_body">Firmware: STORM UGOOS AM9 PRO %1$s (compilación %2$d, ranura %3$s)\nSistema de diseño: STORM MONOLITH (4.0.0 - 13 temas, 13 acentos, 16 idiomas + RTL)\nRed: Zapret 2 (nfqws2 + Lua, MIT), Proxy Telegram WS (tg-ws-proxy, MIT)\nComponentes de código abierto: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk y JNA (Apache-2.0 / LGPL-2.1).\nManifiesto completo de licencias: THIRD_PARTY_NOTICES.md.</string>
 
     <string name="fw_btn_local_ota">Instalar desde USB o almacenamiento</string>
     <string name="fw_btn_mirror">Espejos y URL personalizada</string>

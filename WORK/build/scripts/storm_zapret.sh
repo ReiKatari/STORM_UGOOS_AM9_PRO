@@ -107,7 +107,8 @@ read_req_file() {
 }
 
 sleep_short() {
-    /system/bin/sleep 0.1 2>/dev/null || /system/bin/sleep 1
+    dur="${1:-0.1}"
+    /system/bin/sleep "$dur" 2>/dev/null || /system/bin/sleep 1
 }
 
 tune_usb_net_interfaces() {
@@ -698,7 +699,7 @@ handle_adb_wifi_request() {
         on|1)
             /system/bin/settings put global adb_enabled 1 2>/dev/null
             /system/bin/settings put global adb_wifi_enabled 1 2>/dev/null
-            /system/bin/setprop persist.adb.tls_server.enable 1 2>/dev/null
+            /system/bin/setprop persist.adb.tls_server.enable 0 2>/dev/null
             /system/bin/setprop service.adb.tcp.port 5555 2>/dev/null
             /system/bin/setprop persist.adb.tcp.port "" 2>/dev/null
             /system/bin/stop adbd 2>/dev/null

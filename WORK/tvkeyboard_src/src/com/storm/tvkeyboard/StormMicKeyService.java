@@ -74,6 +74,12 @@ public class StormMicKeyService extends AccessibilityService {
         }
 
         if (StormImeService.isKeyboardVisible()) {
+            InputDevice dev = event.getDevice();
+            boolean isFullKeyboard = (dev != null
+                    && dev.getKeyboardType() == InputDevice.KEYBOARD_TYPE_ALPHABETIC);
+            if (keyCode == KeyEvent.KEYCODE_SEARCH && isFullKeyboard) {
+                return false;
+            }
             consumedDownKeyCode = keyCode;
             if (event.getRepeatCount() == 0) {
                 Log.i(TAG, "Intercepted remote Mic keyCode=" + keyCode + " while IME visible");
@@ -147,8 +153,7 @@ public class StormMicKeyService extends AccessibilityService {
         if (node != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             try {
                 node.recycle();
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable ignored) { android.util.Log.d("StormMicKey", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         }
     }
 

@@ -287,7 +287,7 @@ if [ "$IS_CLEAN" = "1" ]; then
     /system/bin/settings put global ntp_server ntp1.vniiftri.ru
     /system/bin/settings put system time_12_24 24
     /system/bin/settings put global captive_portal_mode 0
-    /system/bin/settings put global captive_portal_use_https 0
+    /system/bin/settings put global captive_portal_use_https 1
     /system/bin/settings put global private_dns_mode off
 
     /system/bin/settings put global window_animation_scale 0.5
@@ -442,7 +442,7 @@ if [ -n "$ATV_UID" ]; then
                 awk '{ if (index($0, "</map>")) { print "    <boolean name=\"assistant_prompt_shown\" value=\"true\" />"; } print; }' "$ATV_TMP" > "${ATV_TMP}.2" 2>/dev/null && mv -f "${ATV_TMP}.2" "$ATV_TMP"
                 ATV_MOD=1
             fi
-            if [ "$ATV_MOD" = "1" ] && [ -s "$ATV_TMP" ] && [ ! -L "$ATV_SET" ]; then
+            if [ "$ATV_MOD" = "1" ] && [ -s "$ATV_TMP" ] && grep -q '</map>' "$ATV_TMP" && [ ! -L "$ATV_SET" ]; then
                 /system/bin/chown "${ATV_UID}:${ATV_UID}" "$ATV_TMP" 2>/dev/null
                 /system/bin/chmod 660 "$ATV_TMP" 2>/dev/null
                 fix_app_ctx com.tvvoicesearch.app "$ATV_TMP"

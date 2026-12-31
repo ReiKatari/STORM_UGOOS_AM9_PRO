@@ -198,12 +198,10 @@ public class StormOfflineVoice {
                     try {
                         toClose.close();
                         Log.i(TAG, "Unloaded idle Vosk model to free RAM");
-                    } catch (Throwable ignored) {
-                    }
+                    } catch (Throwable ignored) { android.util.Log.d("StormVoice", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
                 }
             });
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormVoice", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
     }
 
     public void release() {
@@ -229,8 +227,7 @@ public class StormOfflineVoice {
                 if (toClose != null) {
                     try {
                         toClose.close();
-                    } catch (Throwable ignored) {
-                    }
+                    } catch (Throwable ignored) { android.util.Log.d("StormVoice", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
                 }
             });
             asrExecutor.shutdown();
@@ -246,7 +243,7 @@ public class StormOfflineVoice {
             }
             modelLoading = true;
         }
-        Thread loader = new Thread(() -> {
+        asrExecutor.execute(() -> {
             try {
                 String nativeDir = appContext.getApplicationInfo().nativeLibraryDir;
                 if (!TextUtils.isEmpty(nativeDir)) {
@@ -256,11 +253,13 @@ public class StormOfflineVoice {
                 // With extractNativeLibs=false, preload APK-mapped .so libraries via ClassLoader.
                 try {
                     System.loadLibrary("jnidispatch");
-                } catch (Throwable ignored) {
+                } catch (Throwable err) {
+                    Log.w(TAG, "preload jnidispatch skipped: " + err.getMessage());
                 }
                 try {
                     System.loadLibrary("vosk");
-                } catch (Throwable ignored) {
+                } catch (Throwable err) {
+                    Log.w(TAG, "preload vosk skipped: " + err.getMessage());
                 }
                 LibVosk.setLogLevel(LogLevel.WARNINGS);
                 String foundPath = findModelDir();
@@ -305,9 +304,7 @@ public class StormOfflineVoice {
                 }
                 postUnavailableForGen(failGen, appContext.getString(R.string.kbd_err_engine_unavail));
             }
-        }, "StormVoskLoader");
-        loader.setDaemon(true);
-        loader.start();
+        });
     }
 
     private void enqueueDictationWorker(final int myGen) {
@@ -442,8 +439,7 @@ public class StormOfflineVoice {
                 AudioDeviceInfo routed = null;
                 try {
                     routed = rec.getRoutedDevice();
-                } catch (Throwable ignored) {
-                }
+                } catch (Throwable ignored) { android.util.Log.d("StormVoice", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
                 int routedType = (routed != null) ? routed.getType() : AudioDeviceInfo.TYPE_UNKNOWN;
 
                 long chunkMs = (read * 1000L) / SAMPLE_RATE;
@@ -468,8 +464,7 @@ public class StormOfflineVoice {
                 AudioRecordingConfiguration cfg = null;
                 try {
                     cfg = rec.getActiveRecordingConfiguration();
-                } catch (Throwable ignored) {
-                }
+                } catch (Throwable ignored) { android.util.Log.d("StormVoice", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
                 if (cfg != null && cfg.isClientSilenced()) {
                     anySilenced = true;
                 }
@@ -721,8 +716,7 @@ public class StormOfflineVoice {
                     }
                 }
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormVoice", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         return null;
     }
 
@@ -745,8 +739,7 @@ public class StormOfflineVoice {
             if (preferredDevice != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 try {
                     rec.setPreferredDevice(preferredDevice);
-                } catch (Throwable ignored) {
-                }
+                } catch (Throwable ignored) { android.util.Log.d("StormVoice", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
             }
             rec.startRecording();
             if (rec.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) {
@@ -773,8 +766,7 @@ public class StormOfflineVoice {
         if (rec == null) return;
         try {
             rec.setEndpointerDelays(5.0f, endPauseSec, maxPhraseSec);
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormVoice", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
     }
 
     private String findModelDir() {
@@ -802,8 +794,7 @@ public class StormOfflineVoice {
         if (rec == null) return;
         try {
             rec.stop();
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormVoice", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
     }
 
     private void releaseRecorder(AudioRecord rec) {
@@ -812,12 +803,10 @@ public class StormOfflineVoice {
             if (rec.getRecordingState() == AudioRecord.RECORDSTATE_RECORDING) {
                 rec.stop();
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormVoice", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
         try {
             rec.release();
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormVoice", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
     }
 
     private boolean sleepInterruptibly(int myGen, long ms) {
@@ -842,7 +831,6 @@ public class StormOfflineVoice {
         if (c == null) return;
         try {
             c.close();
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable ignored) { android.util.Log.d("StormVoice", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
     }
 }

@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none';" />
   <meta name="color-scheme" content="only light" id="metaColorScheme" />
   <meta name="theme-color" content="#f8fafd" id="metaThemeColor" />
-  <title>STORM UGOOS AM9 PRO - STORM HYPERION 2026</title>
+  <title>STORM UGOOS AM9 PRO - STORM MONOLITH</title>
   <link rel="icon" type="image/png" href="images/icon.png" />
   <link rel="stylesheet" href="../WORK/design/storm_hyper_velvet.css" />
   <style>
@@ -17,82 +18,115 @@
       overflow-x: hidden;
       background: var(--bg);
       color: var(--text);
-      font-family: var(--font-family);
+      font-family: var(--font-family, "Century Gothic", "Segoe UI", system-ui, sans-serif);
       font-size: 13px;
       line-height: 1.48;
     }
     ::-webkit-scrollbar { width: 9px; height: 9px; }
-    ::-webkit-scrollbar-track { background: var(--bg); }
-    ::-webkit-scrollbar-thumb { background: var(--hover); border-radius: 5px; border: 1px solid var(--s-border); }
+    ::-webkit-scrollbar-track { background: var(--scroll-track, var(--bg)); }
+    ::-webkit-scrollbar-thumb { background: var(--scroll-thumb, var(--hover)); border-radius: 5px; border: 1px solid var(--s-border); }
     ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
     ::-webkit-scrollbar-corner { background: var(--bg-2); }
 
+    /* STORM MONOLITH Atmospheric Backdrop + 22x22 px Optical Dot-Field (STORM TORRENT 1:1) */
     .guide-shell {
       display: flex;
       min-height: 100vh;
       width: 100%;
       position: relative;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 58% 42% at 24% 38%, rgba(var(--accent-rgb), 0.13), transparent 68%),
+        radial-gradient(ellipse 52% 40% at 80% 18%, rgba(56, 189, 248, 0.10), transparent 66%),
+        radial-gradient(ellipse 46% 36% at 68% 82%, rgba(var(--accent-rgb), 0.09), transparent 68%),
+        radial-gradient(var(--st-stage-dot, rgba(255, 255, 255, 0.048)) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+    }
+    body.theme-day .guide-shell {
+      background-color: #eaf3fd;
+      background-image:
+        radial-gradient(ellipse 68% 58% at 18% 24%, rgba(186, 224, 255, 0.85), transparent 68%),
+        radial-gradient(ellipse 56% 52% at 86% 78%, rgba(165, 214, 255, 0.65), transparent 68%),
+        radial-gradient(rgba(30, 64, 175, 0.085) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 22px 22px;
+    }
+    body.theme-dream .guide-shell {
+      background-image:
+        radial-gradient(ellipse 68% 54% at 22% 28%, rgba(196, 165, 255, 0.68), transparent 68%),
+        radial-gradient(ellipse 52% 46% at 84% 76%, rgba(244, 114, 182, 0.24), transparent 68%),
+        radial-gradient(rgba(88, 28, 135, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 22px 22px;
+    }
+    body.theme-elements .guide-shell {
+      background-image:
+        radial-gradient(ellipse 65% 52% at 20% 25%, rgba(231, 226, 208, 0.88), transparent 68%),
+        radial-gradient(ellipse 54% 44% at 82% 78%, rgba(187, 212, 185, 0.45), transparent 68%),
+        radial-gradient(rgba(45, 62, 48, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 22px 22px;
+    }
+    body.theme-city .guide-shell {
+      background-image:
+        radial-gradient(ellipse 65% 52% at 22% 24%, rgba(212, 224, 238, 0.78), transparent 68%),
+        radial-gradient(ellipse 55% 48% at 80% 78%, rgba(148, 163, 184, 0.50), transparent 68%),
+        radial-gradient(rgba(15, 23, 42, 0.09) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 22px 22px;
+    }
+    body.st-no-dots .guide-shell {
+      background-image:
+        radial-gradient(ellipse 58% 42% at 24% 38%, rgba(var(--accent-rgb), 0.13), transparent 68%),
+        radial-gradient(ellipse 52% 40% at 80% 18%, rgba(56, 189, 248, 0.10), transparent 66%);
+      background-size: 100% 100%, 100% 100%;
+    }
+    body.st-no-glass { --st-glass-blur: 0px; }
+    body.st-no-glass :is(.sidebar, .guide-topbar, .hv-panel, .modal-card, .storm-ctx-menu) {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: var(--surface-solid) !important;
     }
 
-    /* Layout Structure Variants (s1..s5) */
+    /* Layout Structures (s1..s5) */
     body[data-structure="s2"] .guide-shell { flex-direction: column; }
     body[data-structure="s2"] .sidebar {
-      width: 100% !important;
-      flex: 0 0 auto !important;
-      flex-direction: row;
-      align-items: center;
-      border-right: none;
-      border-bottom: 1px solid var(--s-border);
-      padding: 8px 14px;
+      width: 100% !important; flex: 0 0 auto !important; flex-direction: row; align-items: center;
+      border-inline-end: none; border-bottom: 1px solid var(--st-line-hi); padding: 8px 14px;
     }
     body[data-structure="s2"] .guide-nav { flex-direction: row; flex-wrap: wrap; }
-    body[data-structure="s2"] .sidebar-resizer,
-    body[data-structure="s2"] .sidebar-footer { display: none; }
+    body[data-structure="s2"] :is(.sidebar-resizer, .sidebar-footer) { display: none; }
 
     body[data-structure="s3"] .guide-shell { flex-direction: column-reverse; }
     body[data-structure="s3"] .sidebar {
-      width: 100% !important;
-      flex: 0 0 auto !important;
-      flex-direction: row;
-      align-items: center;
-      justify-content: center;
-      border-right: none;
-      border-top: 1px solid var(--s-border);
-      padding: 8px 14px;
+      width: 100% !important; flex: 0 0 auto !important; flex-direction: row; align-items: center;
+      justify-content: center; border-inline-end: none; border-top: 1px solid var(--st-line-hi); padding: 8px 14px;
     }
     body[data-structure="s3"] .guide-nav { flex-direction: row; flex-wrap: wrap; }
-    body[data-structure="s3"] .sidebar-resizer,
-    body[data-structure="s3"] .sidebar-footer { display: none; }
+    body[data-structure="s3"] :is(.sidebar-resizer, .sidebar-footer) { display: none; }
 
     body[data-structure="s4"] .guide-main-wrap { border-top: 2px solid var(--accent); }
     body[data-structure="s5"] .sidebar {
-      margin: 12px 0 12px 12px;
-      border: 1px solid var(--s-border);
-      border-radius: 8px;
-      min-height: calc(100vh - 24px);
+      margin: 12px 0 12px 12px; border: 1px solid var(--st-line-hi); border-radius: 8px; min-height: calc(100vh - 24px);
     }
 
-    /* View Modes (flagship / compact / minimal / cybergrid) */
     body[data-view="compact"] .guide-main { padding: 12px 16px 18px; gap: 10px; }
     body[data-view="compact"] .guide-section { padding: 10px 12px; gap: 8px; }
+    body[data-view="minimal"] { --st-glass-blur: 6px; }
     body[data-view="minimal"] .guide-main { max-width: 960px; padding: 24px 28px 32px; gap: 18px; }
-    body[data-view="cybergrid"] .hv-panel,
-    body[data-view="cybergrid"] .hv-facet-field { border-radius: 3px; border-width: 1.5px; }
+    body[data-view="cybergrid"] :is(.hv-panel, .hv-facet-field, .btn-3d, .nav-item) { border-radius: 3px !important; }
 
-    /* Icon Pack Visual Treatments (5 packs) */
     body[data-icon-pack="minimal"] .hv-ico-well { background: transparent; }
-    body[data-icon-pack="neon_prism"] .hv-ico-well { box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.45); }
+    body[data-icon-pack="neon_prism"] .hv-ico-well { box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.48); }
     body[data-icon-pack="jewel_craft"] .hv-ico-well { background: var(--hover); border-color: var(--s-border-hi); }
-    body[data-icon-pack="aurora_glass"] .hv-ico-well { background: rgba(var(--accent-rgb), 0.12); border-color: var(--accent); }
+    body[data-icon-pack="aurora_glass"] .hv-ico-well { background: rgba(var(--accent-rgb), 0.14); border-color: var(--accent); }
 
-    /* Resizable Left Sidebar + Collapsed Containment (DEF-005, DEF-007, DEF-022) */
+    /* Frosted Glass Resizable Sidebar (DEF-005, DEF-007, DEF-022) */
     .sidebar {
-      width: var(--sb-w, 248px);
-      flex: 0 0 var(--sb-w, 248px);
+      width: var(--sb-w, 252px);
+      flex: 0 0 var(--sb-w, 252px);
       min-width: 58px;
       max-width: 420px;
-      background: var(--bg-2);
-      border-right: 1px solid var(--s-border);
+      background: var(--st-pane-grad);
+      backdrop-filter: blur(var(--st-glass-blur, 18px)) saturate(145%);
+      -webkit-backdrop-filter: blur(var(--st-glass-blur, 18px)) saturate(145%);
+      border-inline-end: 1px solid var(--st-line-hi);
       padding: 10px;
       display: flex;
       flex-direction: column;
@@ -101,586 +135,309 @@
       overflow-x: hidden;
       transition: width 0.16s ease, flex-basis 0.16s ease;
     }
-    .sidebar.collapsed,
-    body[data-icon-only="1"] .sidebar {
-      width: 58px;
-      flex: 0 0 58px;
-      padding: 10px 7px;
-      align-items: center;
+    .sidebar.collapsed, body[data-icon-only="1"] .sidebar {
+      width: 58px; flex: 0 0 58px; padding: 10px 7px; align-items: center;
     }
-    .sidebar.collapsed .nav-text,
-    .sidebar.collapsed .brand-meta,
-    .sidebar.collapsed .sidebar-status-card,
-    body[data-icon-only="1"] .sidebar .nav-text,
-    body[data-icon-only="1"] .sidebar .brand-meta,
-    body[data-icon-only="1"] .sidebar .sidebar-status-card {
-      display: none;
-    }
-    .sidebar.collapsed .brand-row,
-    body[data-icon-only="1"] .sidebar .brand-row {
-      justify-content: center;
-      padding: 2px 0;
-    }
-    .sidebar.collapsed .nav-item,
-    .sidebar.collapsed #btnToggleSidebar,
-    body[data-icon-only="1"] .sidebar .nav-item,
-    body[data-icon-only="1"] .sidebar #btnToggleSidebar {
-      width: 42px;
-      min-width: 42px;
-      padding: 0;
-      justify-content: center;
+    .sidebar.collapsed :is(.nav-text, .brand-meta, .sidebar-status-card),
+    body[data-icon-only="1"] .sidebar :is(.nav-text, .brand-meta, .sidebar-status-card) { display: none; }
+    .sidebar.collapsed .brand-row, body[data-icon-only="1"] .sidebar .brand-row { justify-content: center; padding: 2px 0; }
+    .sidebar.collapsed :is(.nav-item, #btnToggleSidebar),
+    body[data-icon-only="1"] .sidebar :is(.nav-item, #btnToggleSidebar) {
+      width: 42px; min-width: 42px; padding: 0; justify-content: center;
     }
     .sidebar-resizer {
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: 5px;
-      height: 100%;
-      cursor: col-resize;
-      background: transparent;
-      z-index: 4;
+      position: absolute; top: 0; inset-inline-end: 0; width: 5px; height: 100%; cursor: col-resize; z-index: 4;
     }
-    .sidebar-resizer:hover,
-    .sidebar-resizer.dragging {
-      background: rgba(var(--accent-rgb), 0.45);
-    }
+    .sidebar-resizer:hover, .sidebar-resizer.dragging { background: rgba(var(--accent-rgb), 0.45); }
     .sidebar.collapsed .sidebar-resizer { display: none; }
 
-    .brand-row {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 4px 2px;
-      min-width: 0;
-    }
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 6px;
-      flex: 0 0 34px;
-      display: block;
-      object-fit: cover;
-    }
-    .brand-meta {
-      min-width: 0;
-      overflow: hidden;
-    }
-    .brand-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .brand-sub {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      opacity: 0.78;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .brand-row { display: flex; align-items: center; gap: 9px; padding: 4px 2px; min-width: 0; }
+    .brand-icon { width: 34px; height: 34px; border-radius: 6px; flex: 0 0 34px; display: block; object-fit: cover; border: 1px solid var(--st-line-hi); }
+    .brand-meta { min-width: 0; overflow: hidden; }
+    .brand-title { font-size: 13.5px; font-weight: 700; color: var(--text); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; font-weight: 600; color: var(--text); opacity: 0.78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .guide-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      width: 100%;
-    }
+    .guide-nav { display: flex; flex-direction: column; gap: 6px; width: 100%; }
     .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      height: 34px;
-      width: 100%;
-      padding: 0 10px;
-      border-radius: 6px;
-      color: var(--text);
-      background: var(--surface-solid);
-      border: 1px solid var(--s-border);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: left;
-      text-decoration: none;
+      display: flex; align-items: center; gap: 9px; height: 34px; width: 100%; min-width: 0; max-width: 100%;
+      padding: 0 10px; border-radius: 6px; overflow: hidden; color: var(--text);
+      background: var(--st-control-bg); border: 1px solid var(--st-line-hi);
+      box-shadow: inset 0 1px 0 var(--st-rim-top);
+      font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: start;
+      transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
     }
-    .nav-item:hover {
-      background: var(--hover);
-      border-color: var(--s-border-hi);
-    }
-    .nav-item.active,
-    .nav-item[aria-selected="true"] {
-      background: rgba(var(--accent-rgb), 0.13);
-      border: 1.5px solid var(--accent);
-      color: var(--text);
+    .nav-item:hover { border-color: rgba(var(--accent-rgb), 0.72); background: var(--hover); }
+    .nav-item.active, .nav-item[aria-selected="true"] {
+      background: rgba(var(--accent-rgb), 0.14); border: 1.5px solid var(--accent); color: var(--text);
+      box-shadow: 0 0 14px -6px rgba(var(--accent-rgb), 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.20);
     }
     .nav-item svg { flex: 0 0 18px; }
-    .nav-text {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    .nav-text { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .sidebar-footer { margin-top: auto; display: flex; flex-direction: column; gap: 6px; width: 100%; }
+    .sidebar-status-card { padding: 9px 10px; display: flex; flex-direction: column; gap: 5px; background: var(--st-control-bg); border-radius: 6px; border: 1px solid var(--st-line-hi); }
+    .sidebar-status-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11.5px; }
+    .tabular { font-variant-numeric: tabular-nums; color: var(--text); font-weight: 600; }
+
+    /* Frosted Glass Buttons (STORM TORRENT 1:1, DEF-010 <=6px radius, #ffffff semantic fg) */
+    .btn-3d, .hv-btn {
+      position: relative;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      height: 30px; min-height: 30px; padding: 0 12px;
+      border-radius: 6px; border: 1px solid var(--st-line-hi);
+      background-color: var(--st-control-bg);
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.01) 52%, rgba(0, 0, 0, 0.14) 100%);
+      box-shadow: inset 0 1px 0 var(--st-rim-top), 0 3px 10px -6px rgba(0, 0, 0, 0.62);
+      color: var(--text); font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1;
+      white-space: nowrap; text-decoration: none; cursor: pointer;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    :is(body.theme-day, body.theme-dream, body.theme-elements, body.theme-city) :is(.btn-3d, .hv-btn):not(.btn-primary):not(.btn-emerald):not(.btn-amber):not(.btn-danger) {
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(232, 240, 250, 0.80) 100%);
+      box-shadow: inset 0 1px 0 #ffffff, 0 2px 8px -5px rgba(15, 23, 42, 0.25);
+    }
+    :is(.btn-3d, .hv-btn):hover {
+      border-color: rgba(var(--accent-rgb), 0.78);
+      transform: translateY(-1px);
+      box-shadow: 0 0 0 1.5px rgba(var(--accent-rgb), 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    :is(.btn-3d, .hv-btn):active { transform: translateY(0) scale(0.985); }
+    .btn-primary, .hv-btn-primary {
+      background: linear-gradient(180deg, var(--s-btn-top, #7c3aed) 0%, var(--s-btn-bot, #6d28d9) 100%) !important;
+      color: #ffffff !important; border-color: rgba(255, 255, 255, 0.28) !important;
+      box-shadow: var(--st-shadow-cta);
+    }
+    .btn-emerald, .hv-btn-emerald {
+      background: linear-gradient(145deg, #047857, #065f46) !important;
+      color: #ffffff !important; border-color: rgba(255, 255, 255, 0.22) !important;
+      box-shadow: 0 3px 12px -4px rgba(4, 120, 87, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+    .btn-amber, .hv-btn-amber {
+      background: linear-gradient(145deg, #b45309, #92400e) !important;
+      color: #ffffff !important; border-color: rgba(255, 255, 255, 0.22) !important;
+      box-shadow: 0 3px 12px -4px rgba(180, 83, 9, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+    .btn-danger {
+      background: linear-gradient(145deg, #dc2626, #b91c1c) !important;
+      color: #ffffff !important; border-color: rgba(255, 255, 255, 0.24) !important;
+    }
+    .st-btn-reset:hover {
+      border-color: rgba(244, 63, 94, 0.78) !important;
+      background: rgba(244, 63, 94, 0.14) !important;
+      color: var(--text) !important;
+    }
+    kbd {
+      display: inline-block; padding: 1px 5px; font-size: 10.5px; font-weight: 700;
+      border-radius: 4px; border: 1px solid var(--st-line-hi); background: rgba(148, 163, 184, 0.16); color: var(--text);
     }
 
-    .sidebar-footer {
-      margin-top: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      width: 100%;
-    }
-    .sidebar-status-card {
-      padding: 9px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .sidebar-status-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      font-size: 11.5px;
-    }
-    .tabular {
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    /* Main Workspace */
-    .guide-main-wrap {
-      flex: 1 1 auto;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-    }
+    /* Main Workspace & Topbar */
+    .guide-main-wrap { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
     .guide-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 18px;
-      background: var(--bg-2);
-      border-bottom: 1px solid var(--s-border);
-      min-height: 48px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 18px;
+      background: var(--st-pane-grad);
+      backdrop-filter: blur(var(--st-glass-blur, 18px)) saturate(145%);
+      -webkit-backdrop-filter: blur(var(--st-glass-blur, 18px)) saturate(145%);
+      border-bottom: 1px solid var(--st-line-hi); min-height: 48px;
     }
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
+    .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .mobile-menu-btn { display: none; }
-    .topbar-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .topbar-title { font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
     .guide-main {
-      flex: 1 1 auto;
-      padding: 16px 20px 24px;
-      max-width: 1200px;
-      width: 100%;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      flex: 1 1 auto; padding: 16px 20px 24px; max-width: 1220px; width: 100%;
+      margin: 0 auto; display: flex; flex-direction: column; gap: 14px;
     }
     .tab-panel { display: none; flex-direction: column; gap: 14px; }
     .tab-panel.active { display: flex; }
 
-    .guide-section {
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .hv-panel, .guide-section {
+      background: var(--st-chassis-grad);
+      backdrop-filter: blur(var(--st-glass-blur, 18px)) saturate(135%);
+      -webkit-backdrop-filter: blur(var(--st-glass-blur, 18px)) saturate(135%);
+      border: 1px solid var(--st-line-hi); border-radius: 8px;
+      box-shadow: var(--st-shadow-module);
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 12px;
     }
-    .guide-section h2 {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .section-lead {
-      margin: 0;
-      font-size: 12.5px;
-      color: var(--text);
-      opacity: 0.85;
-    }
+    .guide-section h2 { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
+    .section-lead { margin: 0; font-size: 12.5px; color: var(--text); opacity: 0.88; }
 
-    /* Hero Banner Strip */
-    .hero-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-      gap: 14px;
-      align-items: center;
-    }
-    .hero-media {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 8px;
-      border: 1px solid var(--s-border);
-      overflow: hidden;
-      background: #06070a;
-    }
-    .hero-media img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .hero-copy {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .hero-copy h1 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.22;
-    }
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    /* Structured Equal-Column Option Grids (DEF-012) */
-    .hyp-option-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
-      gap: 8px;
-    }
-    .hyp-option-grid-accents {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
-      gap: 8px;
-    }
-    .hyp-opt-btn {
-      min-height: 34px;
-      padding: 6px 10px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 8px;
-      cursor: pointer;
-      width: 100%;
-      text-align: left;
-      border-radius: 6px;
-    }
-    .hyp-swatch {
-      width: 12px;
-      height: 12px;
-      border-radius: 3px;
-      flex: 0 0 12px;
-      border: 1px solid var(--s-border-hi);
-      display: inline-block;
-    }
-
-    /* Isolated Switch Cards (DEF-012) */
-    .hyp-switch-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 10px;
-    }
-    .hyp-switch-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--s-border);
-      background: var(--surface-solid);
-    }
-    .hyp-switch-card input[type="checkbox"] {
-      flex: 0 0 16px;
-    }
-
-    .hv-controls-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-    }
-    .hv-field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .hv-select-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .hv-select-wrap::after {
-      content: "";
-      position: absolute;
-      right: 11px;
-      width: 7px;
-      height: 7px;
-      border-right: 2px solid var(--ico-violet);
-      border-bottom: 2px solid var(--ico-cyan);
-      transform: rotate(45deg);
-      pointer-events: none;
-    }
-    .hv-select {
-      width: 100%;
-      height: 34px;
-      padding: 0 28px 0 10px;
-      appearance: none;
-      -webkit-appearance: none;
-      color: var(--text);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      outline: none;
-      cursor: pointer;
-      border-radius: 6px;
-    }
-    .hv-select option {
-      background: var(--surface-solid);
-      color: var(--text);
-    }
-
-    .hv-ico-well {
-      width: 36px;
-      height: 36px;
-      border-radius: 6px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--surface-2);
-      border: 1px solid var(--s-border);
-      flex: 0 0 36px;
-    }
-
-    /* Cards & Tables (Zero Mobile Horizontal Overflow - DEF-011) */
-    .cards-2col {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 10px;
-    }
-    .info-card {
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      border-radius: 8px;
-    }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 8px;
-    }
-    .kpi-card {
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      border-radius: 8px;
-    }
-    .kpi-val {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--accent);
-    }
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-    }
-    .data-table th,
-    .data-table td {
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--s-border);
-      text-align: left;
-      vertical-align: top;
-    }
-    .data-table th {
-      font-weight: 700;
-      background: var(--surface-2);
-      color: var(--text);
-    }
-
-    code {
-      padding: 1px 5px;
-      border-radius: 4px;
-      background: var(--surface-2);
-      border: 1px solid var(--s-border);
-      font-family: "JetBrains Mono", "Fira Code", monospace;
-      font-size: 11.5px;
-      word-break: break-word;
-    }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: center; }
+    .hero-media { width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; border: 1px solid var(--st-line-hi); overflow: hidden; background: #06070a; }
+    .hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-copy { display: flex; flex-direction: column; gap: 10px; }
+    .hero-copy h1 { margin: 0; font-size: 22px; font-weight: 700; color: var(--text); line-height: 1.2; }
     .badge-tag {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 7px;
-      border-radius: 5px;
-      font-size: 11px;
-      font-weight: 700;
-      background: rgba(var(--accent-rgb), 0.14);
-      border: 1px solid var(--accent);
+      display: inline-flex; align-items: center; align-self: flex-start; padding: 3px 9px;
+      border-radius: 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+      background: rgba(var(--accent-rgb), 0.14); border: 1px solid rgba(var(--accent-rgb), 0.48); color: var(--text);
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+
+    /* Cards & Grids */
+    .hv-facet-field {
+      border: 1px solid var(--st-line-hi); border-radius: 6px;
+      background: var(--st-control-bg); box-shadow: inset 0 1px 0 var(--st-rim-top);
       color: var(--text);
+    }
+    .hv-field-label { font-weight: 700; font-size: 12px; color: var(--text); }
+    .cards-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .info-card { padding: 11px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .kpi-card { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .kpi-val { font-size: 13.5px; font-weight: 700; color: var(--text); }
+
+    /* Uniform Auto-Sizing 3-Line Icon Tile Grid */
+    .hv-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 8px; width: 100%; align-items: stretch; }
+    .hv-icon-tile {
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+      gap: 7px; padding: 10px 8px 8px; cursor: pointer; text-align: center;
+      transition: transform 0.12s ease, border-color 0.14s ease;
+    }
+    .hv-icon-tile:hover, .hv-icon-tile:focus-visible { border-color: rgba(var(--accent-rgb), 0.72); transform: translateY(-1px); outline: none; }
+    .hv-ico-well {
+      width: 34px; height: 34px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(var(--accent-rgb), 0.08); border: 1px solid var(--st-line-hi); flex-shrink: 0;
+    }
+    .hv-icon-label-slot { flex: 1 1 auto; width: 100%; display: flex; align-items: center; justify-content: center; }
+    .hv-icon-label {
+      display: block; width: 100%; font-size: 11.5px; font-weight: 700; line-height: 1.24; color: var(--text);
+      text-align: center; white-space: normal; word-break: normal; overflow-wrap: normal; hyphens: none;
     }
 
-    /* Modals (Quick Search Ctrl+K & Hotkey Map F1 - Law 77, DEF-009) */
-    .hyp-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.56);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 1200;
+    /* Law 81 (DEF-031) Tables: Theme-synced, visible V+H dividers, centered headers (normal case), centered data except Name */
+    .table-wrap { width: 100%; overflow-x: auto; border-radius: 6px; }
+    .data-table {
+      width: 100%; border-collapse: collapse; table-layout: auto;
+      border: 1px solid var(--table-border-strong, var(--st-line-hi));
+      background: var(--st-control-bg); color: var(--text); font-size: 12.2px;
     }
-    .hyp-modal-backdrop.open { display: flex; }
-    .hyp-modal {
-      width: 100%;
-      max-width: 560px;
-      max-height: 82vh;
-      overflow-y: auto;
-      padding: 16px;
-      border-radius: 8px;
-      background: var(--surface-solid);
-      border: 1.5px solid var(--accent);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      z-index: 1201;
+    .data-table thead th {
+      text-align: center !important;
+      text-transform: none !important;
+      font-weight: 700; padding: 9px 11px;
+      background: var(--table-head-bg, rgba(var(--accent-rgb), 0.14)) !important;
+      color: var(--text) !important;
+      border: 1px solid var(--table-border-strong, var(--st-line-hi)) !important;
     }
-    .hyp-modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+    .data-table tbody td {
+      text-align: center !important;
+      padding: 9px 11px; color: var(--text);
+      border: 1px solid var(--table-border, var(--st-line-hi)) !important;
+      vertical-align: middle;
     }
-    .hyp-input {
-      width: 100%;
-      height: 36px;
-      padding: 0 10px;
-      border-radius: 6px;
-      border: 1px solid var(--s-border-hi);
-      background: var(--bg);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 13px;
+    .data-table tbody td.col-name, .data-table tbody td[data-col="name"] { text-align: start !important; }
+    .data-table tbody tr:nth-child(even) td { background: var(--table-stripe, rgba(148, 163, 184, 0.05)); }
+    .data-table code { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11.4px; padding: 1px 4px; border-radius: 4px; background: rgba(var(--accent-rgb), 0.12); color: var(--text); }
+
+    /* Controls, Beveled Fields, Option Grids, Switch Cards & Fader Sliders */
+    .hv-controls-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .hv-field-group { display: flex; flex-direction: column; gap: 6px; }
+    .hv-select-wrap { position: relative; }
+    .hv-select, .hyp-input {
+      width: 100%; height: 32px; padding: 0 10px; border-radius: 6px;
+      border: 1px solid var(--st-line-hi); background: var(--st-control-bg); color: var(--text);
+      font-family: inherit; font-size: 12.2px; font-weight: 600;
+      box-shadow: inset 0 1px 0 var(--st-rim-top);
     }
-    .cmd-results {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+    .hv-select:focus, .hyp-input:focus { outline: 2px solid rgba(var(--accent-rgb), 0.55); outline-offset: 1px; }
+    .hyp-option-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+    .hyp-option-grid-accents { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
+    .hyp-opt-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      height: 30px; padding: 0 9px; border-radius: 6px; cursor: pointer;
+      font-family: inherit; font-size: 11.6px; font-weight: 700; color: var(--text);
+      border: 1px solid var(--st-line-hi); background: var(--st-control-bg);
     }
+    .hyp-opt-btn:hover { border-color: rgba(var(--accent-rgb), 0.72); }
+    .hyp-opt-btn.selected {
+      background: rgba(var(--accent-rgb), 0.16); border: 1.5px solid var(--accent);
+      box-shadow: 0 0 12px -5px rgba(var(--accent-rgb), 0.75);
+    }
+    .hyp-swatch { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(128, 128, 128, 0.45); flex-shrink: 0; }
+
+    .hyp-switch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .hyp-switch-card, .st-toggle-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 12px; border-radius: 6px; cursor: pointer;
+      border: 1px solid var(--st-line-hi);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.10) 100%), var(--st-control-bg);
+      box-shadow: inset 0 1px 0 var(--st-rim-top);
+    }
+    .hyp-switch-card:hover, .st-toggle-card:hover { border-color: rgba(var(--accent-rgb), 0.68); }
+
+    .st-slider-card {
+      display: flex; flex-direction: column; gap: 6px; padding: 9px 11px 8px; border-radius: 6px;
+      border: 1px solid var(--st-line-hi);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.12) 100%), var(--st-control-bg);
+      box-shadow: inset 0 1px 0 var(--st-rim-top);
+    }
+    .st-slider-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text); }
+    .st-slider-val {
+      padding: 1px 7px; border-radius: 4px; border: 1px solid var(--st-line-hi);
+      background: var(--st-well-bg); color: var(--text); font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700;
+    }
+
+    /* Law 80 (DEF-030) Proportional 90% x 90% Modals with Lush Blurred Backdrop */
+    .modal-backdrop, .hyp-modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 9000; align-items: center; justify-content: center;
+      padding: 0 !important;
+      background: radial-gradient(ellipse 85% 85% at 50% 50%, rgba(10, 13, 24, 0.40) 0%, rgba(4, 6, 12, 0.72) 100%) !important;
+      backdrop-filter: blur(22px) saturate(165%) brightness(0.88) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(165%) brightness(0.88) !important;
+    }
+    :is(body.theme-day, body.theme-dream, body.theme-elements, body.theme-city) :is(.modal-backdrop, .hyp-modal-backdrop) {
+      background: radial-gradient(ellipse 85% 85% at 50% 50%, rgba(236, 243, 252, 0.34) 0%, rgba(15, 23, 42, 0.30) 100%) !important;
+      backdrop-filter: blur(22px) saturate(160%) brightness(0.97) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(160%) brightness(0.97) !important;
+    }
+    .modal-backdrop.open, .hyp-modal-backdrop.open { display: flex; }
+    .modal-card, .hyp-modal {
+      width: 90% !important; height: 90% !important;
+      max-width: calc(100% - 16px) !important; max-height: calc(100% - 16px) !important;
+      display: flex; flex-direction: column; gap: 12px; padding: 16px;
+      border-radius: 8px; border: 1px solid var(--st-line-hi);
+      background: var(--st-chassis-grad); color: var(--text);
+      box-shadow: 0 32px 96px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(var(--accent-rgb), 0.24), inset 0 1px 0 var(--st-rim-top) !important;
+      overflow: hidden;
+    }
+    .hyp-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--st-line-hi); }
+    .hyp-modal-body { flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .cmd-results { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; flex: 1 1 auto; }
     .cmd-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--s-border);
-      background: var(--surface-2);
-      color: var(--text);
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      text-align: left;
+      width: 100%; text-align: start; padding: 9px 12px; border-radius: 6px; cursor: pointer;
+      border: 1px solid var(--st-line-hi); background: var(--st-control-bg); color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
     }
-    .cmd-item:hover {
-      background: var(--hover);
-      border-color: var(--accent);
-    }
-    kbd {
-      padding: 2px 6px;
-      border-radius: 4px;
-      border: 1px solid var(--s-border-hi);
-      background: var(--bg-2);
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text);
-    }
+    .cmd-item:hover, .cmd-item:focus-visible { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.14); outline: none; }
 
-    /* Mobile Drawer Backdrop */
-    .drawer-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.48);
-      z-index: 900;
-    }
+    /* Mobile Drawer */
+    .drawer-backdrop { display: none; position: fixed; inset: 0; z-index: 8000; background: rgba(0, 0, 0, 0.45); }
     .drawer-backdrop.open { display: block; }
 
-    /* Responsive Mobile Layout (390x844 & 430x932 - DEF-011, DEF-017) */
-    @media (max-width: 820px) {
-      .hero-grid { grid-template-columns: 1fr; }
-      .sidebar {
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        z-index: 950;
-        width: 260px !important;
-        flex: none !important;
-      }
-      [dir="rtl"] .sidebar {
-        left: auto;
-        right: 0;
-      }
-      .sidebar.mobile-open {
-        display: flex;
-      }
-      .sidebar-resizer { display: none; }
+    @media (max-width: 900px) {
+      .hero-grid, .cards-2col, .kpi-grid, .hv-controls-grid, .hyp-switch-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
       .mobile-menu-btn { display: inline-flex; }
-      .guide-topbar { padding: 6px 10px; min-height: 44px; }
-      .topbar-actions .hide-mobile { display: none; }
-      .guide-main { padding: 10px 10px 18px; gap: 10px; }
-      .guide-section { padding: 11px 12px; }
-      .hyp-option-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .hyp-option-grid-accents { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .data-table, .data-table thead, .data-table tbody, .data-table tr, .data-table td {
-        display: block;
-        width: 100%;
+      .hide-mobile { display: none !important; }
+      .guide-topbar { padding: 8px 10px; gap: 6px; }
+      .topbar-title { font-size: 12.5px; }
+      .topbar-actions { flex-wrap: nowrap; gap: 5px; flex-shrink: 0; }
+      .topbar-actions .btn-3d { padding: 0 8px; height: 28px; min-height: 28px; }
+      .sidebar {
+        position: fixed; top: 0; bottom: 0; inset-inline-start: 0; z-index: 8500;
+        width: 268px !important; flex: none !important;
+        transform: translateX(-110%); transition: transform 0.2s ease;
       }
-      .data-table thead { display: none; }
-      .data-table tr {
-        border: 1px solid var(--s-border);
-        border-radius: 6px;
-        padding: 8px 10px;
-        margin-bottom: 8px;
-        background: var(--surface-solid);
-      }
-      .data-table td {
-        border: none;
-        padding: 3px 0;
-      }
-      .data-table td::before {
-        content: attr(data-label) ": ";
-        font-weight: 700;
-        color: var(--accent);
-      }
+      html[dir="rtl"] .sidebar { transform: translateX(110%); }
+      .sidebar.mobile-open { transform: translateX(0) !important; }
+      .guide-main { padding: 12px 12px 24px; }
+      .data-table th, .data-table td { padding: 7px 6px; font-size: 11.4px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
   </style>
 </head>
@@ -692,11 +449,11 @@
         <img src="images/icon.png" alt="STORM UGOOS AM9 PRO" class="brand-icon" />
         <div class="brand-meta">
           <div class="brand-title">STORM AM9 PRO</div>
-          <div class="brand-sub">HYPERION 2026 | v3.0.0</div>
+          <div class="brand-sub">MONOLITH | 4.0.0</div>
         </div>
       </div>
 
-      <button type="button" id="btnToggleSidebar" class="hv-btn" title="Свернуть или развернуть панель (Ctrl+B)" aria-label="Переключить боковую панель">
+      <button type="button" id="btnToggleSidebar" class="btn-3d" title="Свернуть или развернуть панель (Ctrl+B)" aria-label="Переключить боковую панель">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="4" width="18" height="16" rx="2" fill="var(--ico-violet)" fill-opacity="0.18" stroke="var(--ico-violet)"/>
           <path d="M9 4v16" stroke="var(--ico-cyan)"/>
@@ -746,18 +503,18 @@
       </nav>
 
       <div class="sidebar-footer">
-        <div class="hv-facet-field sidebar-status-card">
+        <div class="sidebar-status-card">
+          <div class="sidebar-status-row"><span class="hv-field-label" data-i18n="st_soc">Платформа</span><span class="tabular">S905X5-J</span></div>
+          <div class="sidebar-status-row"><span class="hv-field-label" data-i18n="st_os">Система</span><span class="tabular">Android 14</span></div>
+          <div class="sidebar-status-row"><span class="hv-field-label" data-i18n="st_profile">Профиль</span><span class="tabular" id="statusProfile">DAY / #8b5cf6</span></div>
           <div class="sidebar-status-row">
-            <span class="hv-field-label" data-i18n="st_soc">Платформа</span>
-            <span class="tabular">S905X5-J</span>
-          </div>
-          <div class="sidebar-status-row">
-            <span class="hv-field-label" data-i18n="st_os">Система</span>
-            <span class="tabular">Android 14</span>
-          </div>
-          <div class="sidebar-status-row">
-            <span class="hv-field-label" data-i18n="st_profile">Профиль</span>
-            <span class="tabular" id="statusProfile">DAY / #8b5cf6</span>
+            <span class="hv-field-label" data-i18n="st_activity">Пульс</span>
+            <div class="st-meter" id="stMeter" aria-hidden="true">
+              <span class="st-meter-seg is-on"></span><span class="st-meter-seg is-on"></span><span class="st-meter-seg is-on"></span>
+              <span class="st-meter-seg is-on"></span><span class="st-meter-seg is-mid is-on"></span><span class="st-meter-seg is-mid is-on"></span>
+              <span class="st-meter-seg is-mid is-on"></span><span class="st-meter-seg is-mid"></span><span class="st-meter-seg is-peak"></span>
+              <span class="st-meter-seg is-peak"></span><span class="st-meter-seg is-peak"></span><span class="st-meter-seg is-peak"></span>
+            </div>
           </div>
         </div>
       </div>
@@ -767,39 +524,38 @@
     <div class="guide-main-wrap">
       <header class="guide-topbar">
         <div class="topbar-left">
-          <button type="button" class="hv-btn mobile-menu-btn" id="btnMobileMenu" aria-label="Меню">
+          <button type="button" class="btn-3d mobile-menu-btn" id="btnMobileMenu" aria-label="Меню">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16" stroke="var(--ico-violet)"/></svg>
           </button>
-          <span class="topbar-title" id="topbarTitle">STORM UGOOS AM9 PRO - Руководство</span>
+          <span class="topbar-title" id="topbarTitle" data-i18n="topbar_title">STORM UGOOS AM9 PRO - Руководство</span>
         </div>
         <div class="topbar-actions">
-          <button type="button" class="hv-btn" id="btnOpenCmd" title="Поиск и команды (Ctrl+K)">
+          <button type="button" class="btn-3d" id="btnOpenCmd" title="Ctrl+K">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" fill="var(--ico-cyan)" fill-opacity="0.16" stroke="var(--ico-cyan)"/><path d="M20 20l-3.5-3.5" stroke="var(--ico-violet)"/></svg>
             <span class="hide-mobile" data-i18n="btn_search">Поиск</span>
             <kbd class="hide-mobile">Ctrl+K</kbd>
           </button>
-          <button type="button" class="hv-btn" id="btnOpenHotkeys" title="Горячие клавиши (F1)">
+          <button type="button" class="btn-3d" id="btnOpenHotkeys" title="F1">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2" fill="var(--ico-amber)" fill-opacity="0.18" stroke="var(--ico-amber)"/><path d="M7 10h2M11 10h2M15 10h2M8 14h8" stroke="var(--ico-orange)"/></svg>
             <span class="hide-mobile">F1</span>
           </button>
-          <button type="button" class="hv-btn hide-mobile" id="btnFullscreen" title="Полный экран (F11)">F11</button>
-          <a class="hv-btn hv-btn-primary hide-mobile" href="https://stormgamesworld.ru/programs?repo=STORM_UGOOS_AM9_PRO" target="_blank" rel="noopener">STORM GAMES WORLD</a>
+          <button type="button" class="btn-3d hide-mobile" id="btnFullscreen" title="F11">F11</button>
+          <a class="btn-3d btn-primary hide-mobile" href="https://stormgamesworld.ru/programs?repo=STORM_UGOOS_AM9_PRO" target="_blank" rel="noopener">STORM GAMES WORLD</a>
         </div>
       </header>
 
       <main class="guide-main" id="guideMain">
-        <!-- TAB 1: OVERVIEW & SUBSYSTEMS -->
         <div class="tab-panel active" id="panel-overview" role="tabpanel">
           <section class="hv-panel guide-section">
             <div class="hero-grid">
               <div class="hero-copy">
-                <span class="badge-tag">STORM HYPERION 2026 | Android 14 | S905X5-J</span>
+                <span class="badge-tag">STORM MONOLITH | Android 14 | S905X5-J</span>
                 <h1 data-i18n="hero_title">STORM UGOOS AM9 PRO</h1>
-                <p class="section-lead" data-i18n="hero_desc">Кастомная прошивка Android 14 для Ugoos AM9 Pro с единой дизайн-системой STORM HYPERION 2026 (13 тем, 13 акцентов, 16 языков + RTL), Virtual A/B OTA, Zapret 2 (nfqws2 + Lua), встроенным Telegram WS прокси и чистой медиаэкосистемой.</p>
-                <div class="hero-actions">
-                  <a class="hv-btn hv-btn-primary" href="https://stormgamesworld.ru/programs?repo=STORM_UGOOS_AM9_PRO" target="_blank" rel="noopener">STORM GAMES WORLD</a>
-                  <a class="hv-btn hv-btn-emerald" href="https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases" target="_blank" rel="noopener">GitHub Releases</a>
-                  <button type="button" class="hv-btn hv-btn-amber" id="btnJumpAppearance" data-i18n="btn_customize">Настроить интерфейс</button>
+                <p class="section-lead" data-i18n="hero_desc">Кастомная прошивка Android 14 для Ugoos AM9 Pro с единой дизайн-системой STORM MONOLITH (13 тем, 13 акцентов, 16 языков + RTL), Virtual A/B OTA, Zapret 2 (nfqws2 + Lua), встроенным Telegram WS прокси и чистой медиаэкосистемой.</p>
+                <div class="storm-action-bar hero-actions">
+                  <a class="btn-3d btn-primary" href="https://stormgamesworld.ru/programs?repo=STORM_UGOOS_AM9_PRO" target="_blank" rel="noopener">STORM GAMES WORLD</a>
+                  <a class="btn-3d btn-emerald" href="https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases" target="_blank" rel="noopener">GitHub Releases</a>
+                  <button type="button" class="btn-3d btn-amber" id="btnJumpAppearance" data-i18n="btn_customize">Настроить интерфейс</button>
                 </div>
               </div>
               <div class="hero-media">
@@ -812,124 +568,123 @@
             <h2 data-i18n="sec_subsystems">Ключевые подсистемы прошивки</h2>
             <div class="hv-icon-grid" id="featureTileGrid">
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
-                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2" fill="var(--ico-sky)" fill-opacity="0.22" stroke="var(--ico-sky)"/><path d="M8 20h8M12 16v4" stroke="var(--ico-cyan)"/></svg></span>
-                <span class="hv-icon-label-slot"><span class="hv-icon-label">Плавный экран HDMI 2.1 QMS и AFR</span></span>
+                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="4,5 20,5 22,15 2,15" fill="var(--ico-sky)" fill-opacity="0.22" stroke="var(--ico-sky)"/><path d="M7 19h10M12 15v4" stroke="var(--ico-emerald)"/></svg></span>
+                <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_hdmi">Плавный экран HDMI 2.1 QMS и AFR</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
-                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico-violet)" fill-opacity="0.20" stroke="var(--ico-violet)"/><circle cx="9" cy="10" r="1.5" fill="var(--ico-pink)" stroke="none"/><circle cx="15" cy="10" r="1.5" fill="var(--ico-cyan)" stroke="none"/><circle cx="12" cy="15" r="1.5" fill="var(--ico-amber)" stroke="none"/></svg></span>
-                <span class="hv-icon-label-slot"><span class="hv-icon-label">Дизайн STORM HYPERION 2026</span></span>
+                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12,3 21,8 21,16 12,21 3,16 3,8" fill="var(--ico-violet)" fill-opacity="0.22" stroke="var(--ico-violet)"/><path d="M12 3v9l9 4M12 12l-9 4" stroke="var(--ico-cyan)"/></svg></span>
+                <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_design">Дизайн STORM MONOLITH</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
-                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z" fill="var(--ico-emerald)" fill-opacity="0.22" stroke="var(--ico-emerald)"/><path d="M9 12l2 2 4-4" stroke="var(--ico-teal)"/></svg></span>
-                <span class="hv-icon-label-slot"><span class="hv-icon-label">Обновление Virtual A/B OTA</span></span>
+                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8" stroke="var(--ico-emerald)"/><path d="M21 3v5h-5" stroke="var(--ico-teal)"/><path d="M12 8v5l3 2" stroke="var(--ico-cyan)"/></svg></span>
+                <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_ota">Обновление Virtual A/B OTA</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
-                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--ico-cyan)" fill-opacity="0.20" stroke="var(--ico-cyan)"/><path d="M3 12h18" stroke="var(--ico-sky)"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" stroke="var(--ico-indigo)"/></svg></span>
-                <span class="hv-icon-label-slot"><span class="hv-icon-label">Zapret 2, Telegram WS и VPN</span></span>
+                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14l-2-5H7l-2 5z" fill="var(--ico-cyan)" fill-opacity="0.20" stroke="var(--ico-cyan)"/><path d="M12 3v9M8 7l4-4 4 4" stroke="var(--ico-indigo)"/></svg></span>
+                <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_net">Zapret 2, Telegram WS и VPN</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
                 <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="10" rx="4" fill="var(--ico-amber)" fill-opacity="0.22" stroke="var(--ico-amber)"/><path d="M7 13h4M9 11v4" stroke="var(--ico-orange)"/><circle cx="15.5" cy="12" r="1" fill="var(--ico-rose)" stroke="none"/><circle cx="17.5" cy="14" r="1" fill="var(--ico-emerald)" stroke="none"/></svg></span>
-                <span class="hv-icon-label-slot"><span class="hv-icon-label">Игровой режим PS1 PS2 Wii</span></span>
+                <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_game">Игровой режим PS1 PS2 Wii</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
                 <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10v4h4l5 4V6l-5 4H5z" fill="var(--ico-orange)" fill-opacity="0.24" stroke="var(--ico-orange)"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a7.5 7.5 0 0 1 0 11" stroke="var(--ico-amber)"/></svg></span>
-                <span class="hv-icon-label-slot"><span class="hv-icon-label">Аудиостек Dolby MAT и DTS-UHD</span></span>
+                <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_audio">Аудиостек Dolby MAT и DTS-UHD</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
                 <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="var(--ico-teal)" fill-opacity="0.24" stroke="var(--ico-teal)"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" stroke="var(--ico-violet)"/></svg></span>
-                <span class="hv-icon-label-slot"><span class="hv-icon-label">Офлайн-голос Vosk и пульт UR02</span></span>
+                <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_voice">Офлайн-голос Vosk и пульт UR02</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
                 <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4-8 4-8-4z" fill="var(--ico-indigo)" fill-opacity="0.24" stroke="var(--ico-indigo)"/><path d="M4 12l8 4 8-4" stroke="var(--ico-violet)"/><path d="M4 16l8 4 8-4" stroke="var(--ico-sky)"/></svg></span>
-                <span class="hv-icon-label-slot"><span class="hv-icon-label">Единый профиль экосистемы</span></span>
+                <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_profile">Единый профиль экосистемы</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
-                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.2-2.2 1.4-3z" fill="var(--ico-rose)" fill-opacity="0.22" stroke="var(--ico-rose)"/><circle cx="6.5" cy="17.5" r="1.1" fill="var(--ico-amber)" stroke="none"/></svg></span>
-                <span class="hv-icon-label-slot"><span class="hv-icon-label">Диагностика и защита RMA</span></span>
+                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3" fill="var(--ico-rose)" fill-opacity="0.18" stroke="var(--ico-rose)"/><path d="M8 12l3 3 5-6" stroke="var(--ico-emerald)"/></svg></span>
+                <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_rma">Диагностика и защита RMA</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
                 <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2" fill="var(--ico-lime)" fill-opacity="0.22" stroke="var(--ico-lime)"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="var(--ico-emerald)"/></svg></span>
-                <span class="hv-icon-label-slot"><span class="hv-icon-label">Оптимизация SoC и ZRAM AMFC</span></span>
+                <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_soc">Оптимизация SoC и ZRAM AMFC</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
                 <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h10M9 3v2M6 5c0 4 2 7 6 9M12 5c-1 4-4 7-8 9" stroke="var(--ico-pink)"/><path d="M13 19l3.5-9 3.5 9M14.2 16h4.6" stroke="var(--ico-violet)"/></svg></span>
-                <span class="hv-icon-label-slot"><span class="hv-icon-label">Локализация 16 языков и RTL</span></span>
+                <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_l10n">Локализация 16 языков и RTL</span></span>
               </div>
             </div>
           </section>
         </div>
 
-        <!-- TAB 2: FLASH & OTA -->
         <div class="tab-panel" id="panel-flash" role="tabpanel">
           <section class="hv-panel guide-section">
             <h2 data-i18n="sec_flash">Способы установки и обновления прошивки</h2>
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Способ</th>
-                  <th>Сохранение данных</th>
-                  <th>Файлы и действия</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td data-label="Способ"><strong>1. Virtual A/B OTA (по воздуху)</strong></td>
-                  <td data-label="Сохранение данных">Да (100% данных)</td>
-                  <td data-label="Файлы и действия"><code>STORM Обновления -&gt; Быстрые настройки -&gt; Обновление прошивки</code>. 3 зеркала (STORM GAMES WORLD, GitHub, jsDelivr CDN), смена приоритета, свой HTTPS URL и кнопка <code>Диагностика OTA</code>.</td>
-                </tr>
-                <tr>
-                  <td data-label="Способ"><strong>2. Автономное OTA с USB / памяти</strong></td>
-                  <td data-label="Сохранение данных">Да (без интернета)</td>
-                  <td data-label="Файлы и действия">Скопируйте <code>STORM_AM9PRO_OTA_*.bin.001..004</code> (или целый <code>.bin</code>) на флешку USB либо в <code>Download</code> / <code>STORM_OTA</code> через LocalSend и нажмите <code>Установить с USB или памяти</code>.</td>
-                </tr>
-                <tr>
-                  <td data-label="Способ"><strong>3. Virtual A/B OTA по ADB / Wi-Fi</strong></td>
-                  <td data-label="Сохранение данных">Да</td>
-                  <td data-label="Файлы и действия"><code>python push_ota_adb.py --input STORM_AM9PRO_OTA_&lt;версия&gt;.bin.001 --serial IP:5555 --reboot</code> (требуется сборка с ключом STORM в <code>otacerts.zip</code>).</td>
-                </tr>
-                <tr>
-                  <td data-label="Способ"><strong>4. USB Burning Tool 3.3.4+ / microSD</strong></td>
-                  <td data-label="Сохранение данных">Опционально</td>
-                  <td data-label="Файлы и действия">Распакуйте <code>AM9PRO_2.2.0_STORM_CUSTOM_*.7z.001..004</code>, сверьте <code>SHA256SUMS.txt</code>. Со стока: <code>Normal Erase</code> + <code>Reset After Burn</code>. Поверх STORM без сброса: снимите <code>Erase flash</code> и <code>Erase bootloader</code>. Если не работает физическая кнопка recovery: откройте <code>Быстрые настройки -&gt; Сервисная перезагрузка -&gt; Режим прошивки USB</code> либо выполните <code>adb reboot update</code>.</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="table-wrap">
+              <table class="data-table storm-table">
+                <thead>
+                  <tr>
+                    <th data-col-id="name" data-i18n="th_method">Способ</th>
+                    <th data-i18n="th_data">Сохранение данных</th>
+                    <th data-i18n="th_steps">Файлы и действия</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="col-name" data-col="name"><strong>1. Virtual A/B OTA (14/14)</strong></td>
+                    <td>Да (100% данных)</td>
+                    <td><code>STORM Обновления -&gt; Быстрые настройки -&gt; Обновление прошивки</code>. 3 зеркала (SGW, GitHub, jsDelivr CDN), свой HTTPS URL и <code>Диагностика OTA</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-name" data-col="name"><strong>2. Локальное OTA с USB</strong></td>
+                    <td>Да (без сети)</td>
+                    <td><code>STORM_AM9PRO_OTA_*.bin.001..004</code> на USB-флешку либо в <code>Download</code> / <code>STORM_OTA</code>, затем <code>Установить с USB или памяти</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-name" data-col="name"><strong>3. Virtual A/B OTA по ADB</strong></td>
+                    <td>Да</td>
+                    <td><code>python push_ota_adb.py --input STORM_AM9PRO_OTA_&lt;ver&gt;.bin.001 --serial IP:5555 --reboot</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-name" data-col="name"><strong>4. USB Burning Tool 3.3.4+</strong></td>
+                    <td>Опционально</td>
+                    <td>Распакуйте <code>AM9PRO_2.2.0_STORM_CUSTOM_*.7z.001..004</code>, сверьте <code>SHA256SUMS.txt</code>. Без кнопки recovery: <code>Сервисная перезагрузка -&gt; Режим прошивки USB</code>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </section>
         </div>
 
-        <!-- TAB 3: NETWORK & ZAPRET 2 -->
         <div class="tab-panel" id="panel-network" role="tabpanel">
           <section class="hv-panel guide-section">
             <h2 data-i18n="sec_network">Сеть: Zapret 2 (nfqws2 + Lua), VPN и Telegram WS прокси</h2>
             <div class="cards-2col">
               <div class="hv-facet-field info-card">
                 <span class="hv-field-label">Zapret 2 (nfqws2 + Lua, 5 профилей)</span>
-                <div>Работает из коробки на уровне netfilter, исключает российские сайты и UID всех установленных VPN-клиентов, а при активации внешнего VPN (<code>AmneziaWG</code>, <code>WireGuard</code>, <code>V2Ray</code>, <code>Hiddify</code>, <code>AdGuard VPN</code>) автоматически переходит в режим паузы <code>paused_vpn</code> и возобновляется после отключения VPN.</div>
+                <div>Работает из коробки на уровне netfilter, исключает российские сайты и UID всех установленных VPN-клиентов; при активации VPN автоматически переходит в паузу <code>paused_vpn</code> и возобновляется после отключения.</div>
               </div>
               <div class="hv-facet-field info-card">
                 <span class="hv-field-label">Встроенный Telegram WS прокси (127.0.0.1:1443)</span>
-                <div>Локальный SOCKS5 / MTProto-over-WebSocket мост с уникальным 16-байтным ключом на устройство (<code>SecureRandom</code>). Включается одной кнопкой в <code>Быстрых настройках</code> с автонастройкой официального клиента Telegram.</div>
+                <div>Локальный SOCKS5 / MTProto-over-WebSocket мост с уникальным 16-байтным ключом на устройство (<code>SecureRandom</code>). Включается одной кнопкой в <code>Быстрых настройках</code>.</div>
               </div>
               <div class="hv-facet-field info-card">
                 <span class="hv-field-label">Projectivy Launcher (TryRoom Mod)</span>
-                <div>Предустановлен оригинальный немодифицированный APK <code>Projectivy TryRoom Mod</code> с полностью рабочим Premium-функционалом, сохранением подписи и автоматическим обновлением через каталог <code>STORM Обновления</code>.</div>
+                <div>Предустановлен оригинальный немодифицированный APK <code>Projectivy TryRoom Mod</code> с автообновлением через каталог <code>STORM Обновления</code>.</div>
               </div>
               <div class="hv-facet-field info-card">
                 <span class="hv-field-label">Защита сети и ADB</span>
-                <div>Сетевой ADB (<code>service.adb.tcp.port 5555</code>) действует строго в текущей сессии и автоматически отключается после перезагрузки; OTA и загрузки APK принимают только HTTPS с проверкой allowlist-доменов и RSA-2048 подписи STORM.</div>
+                <div>Сетевой ADB (<code>5555</code>) действует строго в текущей сессии и отключается при перезагрузке; OTA и APK принимают только HTTPS с проверкой allowlist-доменов, IP и подписи STORM.</div>
               </div>
             </div>
           </section>
         </div>
 
-        <!-- TAB 4: RMA & ABOUT -->
         <div class="tab-panel" id="panel-rma" role="tabpanel">
           <section class="hv-panel guide-section">
             <h2 data-i18n="sec_rma">Аппаратная граница безопасности и RMA</h2>
             <div class="cards-2col">
               <div class="hv-facet-field info-card">
                 <span class="hv-field-label">Неприкосновенные шифрованные разделы Ugoos</span>
-                <div><code>boot_a</code>, <code>vendor_boot_a</code>, все <code>179/179</code> шифрованных модулей <code>.ko</code> (<code>*_dlkm_a</code>), <code>bootloader*</code>, <code>factory</code>, <code>param</code>, <code>tee</code>, <code>cri_data</code> остаются побайтово стоковыми (контролируется SHA-256 при сборке). Драйвер <code>r8152.ko</code> (v1.12.13) и RTL8157 (<code>0bda:8157</code>) заданы прошивкой ядра производителя.</div>
+                <div><code>boot_a</code>, <code>vendor_boot_a</code>, все <code>179/179</code> модулей <code>.ko</code>, стоковый <code>bootloader*</code>, <code>factory</code>, <code>param</code>, <code>tee</code>, <code>cri_data</code> остаются побайтово стоковыми (SHA-256). Драйвер <code>r8152.ko</code> (1.12.13) и RTL8157 (<code>0bda:8157</code>) заданы ядром производителя.</div>
               </div>
               <div class="hv-facet-field info-card">
                 <span class="hv-field-label">Диагностика по ADB перед обращением</span>
@@ -941,20 +696,19 @@
           <section class="hv-panel guide-section" id="sec-about">
             <h2 data-i18n="sec_about">О системе</h2>
             <div class="kpi-grid">
-              <div class="hv-facet-field kpi-card"><span class="hv-field-label">Дизайн-система</span><span class="kpi-val">STORM HYPERION 2026 (3.0.0)</span></div>
+              <div class="hv-facet-field kpi-card"><span class="hv-field-label">Дизайн-система</span><span class="kpi-val">STORM MONOLITH (4.0.0)</span></div>
               <div class="hv-facet-field kpi-card"><span class="hv-field-label">Палитра</span><span class="kpi-val">13 тем / 13 акцентов</span></div>
               <div class="hv-facet-field kpi-card"><span class="hv-field-label">Матрица UI</span><span class="kpi-val">5 структур / 5 иконок / 4 вида</span></div>
               <div class="hv-facet-field kpi-card"><span class="hv-field-label">Локализация</span><span class="kpi-val">16 языков + RTL</span></div>
-              <div class="hv-facet-field kpi-card"><span class="hv-field-label">Безопасность OTA</span><span class="kpi-val">RSA-2048 STORM Only</span></div>
+              <div class="hv-facet-field kpi-card"><span class="hv-field-label">Безопасность OTA</span><span class="kpi-val">14/14 RSA-2048 STORM Only</span></div>
               <div class="hv-facet-field kpi-card"><span class="hv-field-label">Термозащита</span><span class="kpi-val">Автооткат от 85 C</span></div>
             </div>
           </section>
         </div>
 
-        <!-- TAB 5: APPEARANCE & ECOSYSTEM PROFILE -->
         <div class="tab-panel" id="panel-appearance" role="tabpanel">
           <section class="hv-panel guide-section" id="sec-appearance">
-            <h2 data-i18n="sec_appearance">Оформление STORM HYPERION 2026 (3.0.0)</h2>
+            <h2 data-i18n="sec_appearance">Оформление STORM MONOLITH (4.0.0)</h2>
             <div class="hv-controls-grid">
               <div class="hv-field-group">
                 <label class="hv-field-label" for="setLang" data-i18n="lbl_lang">Язык интерфейса (16 языков и RTL)</label>
@@ -1000,95 +754,120 @@
               </div>
             </div>
 
+            <div class="hv-controls-grid">
+              <div class="st-slider-card">
+                <div class="st-slider-head">
+                  <label for="rngBlur" data-i18n="lbl_blur">Размытие стекла</label>
+                  <span class="st-slider-val" id="valBlur">18px</span>
+                </div>
+                <input type="range" id="rngBlur" class="st-range" min="0" max="32" step="1" value="18" />
+              </div>
+              <div class="st-slider-card">
+                <div class="st-slider-head">
+                  <label for="rngScale" data-i18n="lbl_scale">Масштаб интерфейса</label>
+                  <span class="st-slider-val" id="valScale">100%</span>
+                </div>
+                <input type="range" id="rngScale" class="st-range" min="85" max="125" step="5" value="100" />
+              </div>
+            </div>
+
             <div class="hv-field-group">
-              <span class="hv-field-label" data-i18n="lbl_themes">Темы оформления (13 тем STORM HYPERION 2026)</span>
+              <span class="hv-field-label" data-i18n="lbl_themes">Темы оформления (13 тем STORM MONOLITH)</span>
               <div class="hyp-option-grid" id="themeRow">
-              <button type="button" class="hv-facet-field hyp-opt-btn selected" data-pick-theme="day" aria-pressed="true"><span class="hyp-swatch" style="background:#f8fafd"></span><span>DAY</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="night" aria-pressed="false"><span class="hyp-swatch" style="background:#06070a"></span><span>NIGHT</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="midnight" aria-pressed="false"><span class="hyp-swatch" style="background:#0a091c"></span><span>MIDNIGHT</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="dream" aria-pressed="false"><span class="hyp-swatch" style="background:#e4d2fc"></span><span>DREAM</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="elements" aria-pressed="false"><span class="hyp-swatch" style="background:#efede4"></span><span>ELEMENTS</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="gothic" aria-pressed="false"><span class="hyp-swatch" style="background:#100b14"></span><span>GOTHIC</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="energy" aria-pressed="false"><span class="hyp-swatch" style="background:#09121e"></span><span>ENERGY</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="blade" aria-pressed="false"><span class="hyp-swatch" style="background:#0f1216"></span><span>BLADE</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="electro" aria-pressed="false"><span class="hyp-swatch" style="background:#061522"></span><span>ELECTRO</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="fantasy" aria-pressed="false"><span class="hyp-swatch" style="background:#130e24"></span><span>FANTASY</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="cyberpunk_2077" aria-pressed="false"><span class="hyp-swatch" style="background:#08070c"></span><span>CYBERPUNK 2077</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="warhammer_40k" aria-pressed="false"><span class="hyp-swatch" style="background:#0b0908"></span><span>WARHAMMER 40K</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="city" aria-pressed="false"><span class="hyp-swatch" style="background:#b9c3d1"></span><span>CITY</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn selected" data-pick-theme="day" aria-pressed="true"><span class="hyp-swatch" style="background:#f8fafd"></span><span>DAY</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="night" aria-pressed="false"><span class="hyp-swatch" style="background:#06070a"></span><span>NIGHT</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="midnight" aria-pressed="false"><span class="hyp-swatch" style="background:#0a091c"></span><span>MIDNIGHT</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="dream" aria-pressed="false"><span class="hyp-swatch" style="background:#e4d2fc"></span><span>DREAM</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="elements" aria-pressed="false"><span class="hyp-swatch" style="background:#efede4"></span><span>ELEMENTS</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="gothic" aria-pressed="false"><span class="hyp-swatch" style="background:#100b14"></span><span>GOTHIC</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="energy" aria-pressed="false"><span class="hyp-swatch" style="background:#09121e"></span><span>ENERGY</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="blade" aria-pressed="false"><span class="hyp-swatch" style="background:#0f1216"></span><span>BLADE</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="electro" aria-pressed="false"><span class="hyp-swatch" style="background:#061522"></span><span>ELECTRO</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="fantasy" aria-pressed="false"><span class="hyp-swatch" style="background:#130e24"></span><span>FANTASY</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="cyberpunk_2077" aria-pressed="false"><span class="hyp-swatch" style="background:#08070c"></span><span>CYBERPUNK 2077</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="warhammer_40k" aria-pressed="false"><span class="hyp-swatch" style="background:#0b0908"></span><span>WARHAMMER 40K</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-theme="city" aria-pressed="false"><span class="hyp-swatch" style="background:#b9c3d1"></span><span>CITY</span></button>
               </div>
             </div>
 
             <div class="hv-field-group">
               <span class="hv-field-label" data-i18n="lbl_accents">Акцентный цвет (13 акцентов WCAG AA)</span>
               <div class="hyp-option-grid-accents" id="accentRow">
-              <button type="button" class="hv-facet-field hyp-opt-btn selected" data-pick-accent="#8b5cf6" data-top="#7c3aed" data-bot="#6d28d9" aria-pressed="true"><span class="hyp-swatch" style="background:#8b5cf6"></span><span>Violet</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#06b6d4" data-top="#0e7490" data-bot="#155e75" aria-pressed="false"><span class="hyp-swatch" style="background:#06b6d4"></span><span>Cyan</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#3b82f6" data-top="#2563eb" data-bot="#1d4ed8" aria-pressed="false"><span class="hyp-swatch" style="background:#3b82f6"></span><span>Blue</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#6366f1" data-top="#4f46e5" data-bot="#4338ca" aria-pressed="false"><span class="hyp-swatch" style="background:#6366f1"></span><span>Indigo</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#14b8a6" data-top="#0f766e" data-bot="#115e59" aria-pressed="false"><span class="hyp-swatch" style="background:#14b8a6"></span><span>Teal</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#10b981" data-top="#047857" data-bot="#065f46" aria-pressed="false"><span class="hyp-swatch" style="background:#10b981"></span><span>Emerald</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#84cc16" data-top="#4d7c0f" data-bot="#3f6212" aria-pressed="false"><span class="hyp-swatch" style="background:#84cc16"></span><span>Lime</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#f59e0b" data-top="#b45309" data-bot="#92400e" aria-pressed="false"><span class="hyp-swatch" style="background:#f59e0b"></span><span>Amber</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#f97316" data-top="#c2410c" data-bot="#9a3412" aria-pressed="false"><span class="hyp-swatch" style="background:#f97316"></span><span>Orange</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#ef4444" data-top="#dc2626" data-bot="#b91c1c" aria-pressed="false"><span class="hyp-swatch" style="background:#ef4444"></span><span>Crimson</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#f43f5e" data-top="#e11d48" data-bot="#be123c" aria-pressed="false"><span class="hyp-swatch" style="background:#f43f5e"></span><span>Rose</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#ec4899" data-top="#db2777" data-bot="#be185d" aria-pressed="false"><span class="hyp-swatch" style="background:#ec4899"></span><span>Pink</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#e2e8f0" data-top="#475569" data-bot="#334155" aria-pressed="false"><span class="hyp-swatch" style="background:#e2e8f0"></span><span>Platinum</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn selected" data-pick-accent="#8b5cf6" data-top="#7c3aed" data-bot="#6d28d9" aria-pressed="true"><span class="hyp-swatch" style="background:#8b5cf6"></span><span>Violet</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#06b6d4" data-top="#0e7490" data-bot="#155e75" aria-pressed="false"><span class="hyp-swatch" style="background:#06b6d4"></span><span>Cyan</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#3b82f6" data-top="#2563eb" data-bot="#1d4ed8" aria-pressed="false"><span class="hyp-swatch" style="background:#3b82f6"></span><span>Blue</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#6366f1" data-top="#4f46e5" data-bot="#4338ca" aria-pressed="false"><span class="hyp-swatch" style="background:#6366f1"></span><span>Indigo</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#14b8a6" data-top="#0f766e" data-bot="#115e59" aria-pressed="false"><span class="hyp-swatch" style="background:#14b8a6"></span><span>Teal</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#10b981" data-top="#047857" data-bot="#065f46" aria-pressed="false"><span class="hyp-swatch" style="background:#10b981"></span><span>Emerald</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#84cc16" data-top="#4d7c0f" data-bot="#3f6212" aria-pressed="false"><span class="hyp-swatch" style="background:#84cc16"></span><span>Lime</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#f59e0b" data-top="#b45309" data-bot="#92400e" aria-pressed="false"><span class="hyp-swatch" style="background:#f59e0b"></span><span>Amber</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#f97316" data-top="#c2410c" data-bot="#9a3412" aria-pressed="false"><span class="hyp-swatch" style="background:#f97316"></span><span>Orange</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#ef4444" data-top="#dc2626" data-bot="#b91c1c" aria-pressed="false"><span class="hyp-swatch" style="background:#ef4444"></span><span>Crimson</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#f43f5e" data-top="#e11d48" data-bot="#be123c" aria-pressed="false"><span class="hyp-swatch" style="background:#f43f5e"></span><span>Rose</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#ec4899" data-top="#db2777" data-bot="#be185d" aria-pressed="false"><span class="hyp-swatch" style="background:#ec4899"></span><span>Pink</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-accent="#e2e8f0" data-top="#475569" data-bot="#334155" aria-pressed="false"><span class="hyp-swatch" style="background:#e2e8f0"></span><span>Platinum</span></button>
               </div>
             </div>
 
             <div class="hv-field-group">
               <span class="hv-field-label" data-i18n="lbl_structures">Структура навигации (5 вариантов)</span>
               <div class="hyp-option-grid" id="structureRow">
-              <button type="button" class="hv-facet-field hyp-opt-btn selected" data-pick-structure="s1" aria-pressed="true"><span>1. Левый сайдбар (Ресайз)</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-structure="s2" aria-pressed="false"><span>2. Верхний хидер</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-structure="s3" aria-pressed="false"><span>3. Нижний док (Футер)</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-structure="s4" aria-pressed="false"><span>4. Двойная (Рельс + Хидер)</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-structure="s5" aria-pressed="false"><span>5. Плавающий остров</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn selected" data-pick-structure="s1" aria-pressed="true"><span>1. Левый сайдбар</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-structure="s2" aria-pressed="false"><span>2. Верхний хидер</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-structure="s3" aria-pressed="false"><span>3. Нижний док</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-structure="s4" aria-pressed="false"><span>4. Двойная</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-structure="s5" aria-pressed="false"><span>5. Плавающий остров</span></button>
               </div>
             </div>
 
             <div class="hv-field-group">
               <span class="hv-field-label" data-i18n="lbl_packs">Набор иконок (5 пакетов)</span>
               <div class="hyp-option-grid" id="iconPackRow">
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-pack="minimal" aria-pressed="false"><span>1. Простой минимал</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn selected" data-pick-pack="studio_3d" aria-pressed="true"><span>2. Цветной объем (Деталь 3D)</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-pack="neon_prism" aria-pressed="false"><span>3. Неон-призма (Кибер)</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-pack="jewel_craft" aria-pressed="false"><span>4. Самоцветы (Эмаль)</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-pack="aurora_glass" aria-pressed="false"><span>5. Аврора-стекло (Свет)</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-pack="minimal" aria-pressed="false"><span>1. Простой минимал</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn selected" data-pick-pack="studio_3d" aria-pressed="true"><span>2. Цветной объем</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-pack="neon_prism" aria-pressed="false"><span>3. Неон-призма</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-pack="jewel_craft" aria-pressed="false"><span>4. Самоцветы</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-pack="aurora_glass" aria-pressed="false"><span>5. Аврора-стекло</span></button>
               </div>
             </div>
 
             <div class="hv-field-group">
               <span class="hv-field-label" data-i18n="lbl_views">Режим отображения (4 вида)</span>
               <div class="hyp-option-grid" id="viewRow">
-              <button type="button" class="hv-facet-field hyp-opt-btn selected" data-pick-view="flagship" aria-pressed="true"><span>Флагман 2026</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-view="compact" aria-pressed="false"><span>Компакт Pro</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-view="minimal" aria-pressed="false"><span>Гиперминимал</span></button>
-              <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-view="cybergrid" aria-pressed="false"><span>Киберсетка</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn selected" data-pick-view="flagship" aria-pressed="true"><span>Флагман Монолит</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-view="compact" aria-pressed="false"><span>Компакт Pro</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-view="minimal" aria-pressed="false"><span>Гиперминимал</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-view="cybergrid" aria-pressed="false"><span>Киберсетка</span></button>
               </div>
             </div>
 
             <div class="hyp-switch-grid">
-              <label class="hyp-switch-card" for="chkIconOnly">
+              <label class="st-toggle-card" for="chkIconOnly">
                 <span class="hv-field-label" data-i18n="lbl_icon_only">Компактная панель (только иконки)</span>
-                <input type="checkbox" id="chkIconOnly" />
+                <input type="checkbox" id="chkIconOnly" class="storm-switch" />
               </label>
-              <label class="hyp-switch-card" for="chkReducedMotion">
+              <label class="st-toggle-card" for="chkReducedMotion">
                 <span class="hv-field-label" data-i18n="lbl_reduced_motion">Уменьшить анимации</span>
-                <input type="checkbox" id="chkReducedMotion" />
+                <input type="checkbox" id="chkReducedMotion" class="storm-switch" />
+              </label>
+              <label class="st-toggle-card" for="chkGlass">
+                <span class="hv-field-label" data-i18n="lbl_glass">Матовое стекло (backdrop-filter)</span>
+                <input type="checkbox" id="chkGlass" class="storm-switch" checked />
+              </label>
+              <label class="st-toggle-card" for="chkDots">
+                <span class="hv-field-label" data-i18n="lbl_dots">Оптическая сетка 22px</span>
+                <input type="checkbox" id="chkDots" class="storm-switch" checked />
               </label>
             </div>
 
             <div id="appearancePreview" class="hv-facet-field" style="padding:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
               <div>
-                <div class="hv-field-label">Профиль синхронизации ecosystem_profile.json (v3)</div>
-                <div style="opacity:0.82">Явная синхронизация (change_source=user_appearance, DEF-013) между STORM Обновления и STORM TV Keyboard</div>
+                <div class="hv-field-label">Профиль синхронизации ecosystem_profile.json (4.0.0)</div>
+                <div style="opacity:0.84">Явная синхронизация (change_source=user_appearance, DEF-013) между STORM Обновления и STORM TV Keyboard</div>
               </div>
-              <div style="display:flex;flex-wrap:wrap;gap:8px">
-                <button type="button" class="hv-btn hv-btn-primary" id="btnExportProfile">Экспорт ecosystem_profile.json</button>
-                <button type="button" class="hv-btn hv-btn-emerald" id="btnResetAppearance">Сбросить (STORM DAY)</button>
+              <div class="storm-action-bar">
+                <button type="button" class="btn-3d btn-primary" id="btnExportProfile" data-i18n="btn_export">Экспорт профиля</button>
+                <button type="button" class="btn-3d st-btn-reset" id="btnResetAppearance" data-i18n="btn_reset">Сбросить (STORM DAY)</button>
               </div>
             </div>
           </section>
@@ -1097,40 +876,55 @@
     </div>
   </div>
 
-  <!-- Quick Command & Search Modal (Ctrl+K / Ctrl+F) -->
-  <div class="hyp-modal-backdrop" id="cmdModal" role="dialog" aria-modal="true" aria-labelledby="cmdModalTitle">
-    <div class="hyp-modal">
+  <!-- Law 80 Proportional 90% x 90% Blurred Modals -->
+  <div class="modal-backdrop hyp-modal-backdrop" id="cmdModal" role="dialog" aria-modal="true" aria-labelledby="cmdModalTitle">
+    <div class="modal-card hyp-modal">
       <div class="hyp-modal-head">
         <strong id="cmdModalTitle" data-i18n="cmd_title">Быстрый поиск и команды</strong>
-        <button type="button" class="hv-btn" data-close-modal="cmdModal">Esc</button>
+        <button type="button" class="btn-3d" data-close-modal="cmdModal">Esc</button>
       </div>
       <input type="search" id="cmdInput" class="hyp-input" placeholder="Поиск раздела, темы, команды..." autocomplete="off" />
       <div class="cmd-results" id="cmdResults"></div>
     </div>
   </div>
 
-  <!-- Hotkey Map Modal (F1 / ?) -->
-  <div class="hyp-modal-backdrop" id="hotkeyModal" role="dialog" aria-modal="true" aria-labelledby="hotkeyModalTitle">
-    <div class="hyp-modal">
+  <div class="modal-backdrop hyp-modal-backdrop" id="hotkeyModal" role="dialog" aria-modal="true" aria-labelledby="hotkeyModalTitle">
+    <div class="modal-card hyp-modal">
       <div class="hyp-modal-head">
-        <strong id="hotkeyModalTitle" data-i18n="hk_title">Горячие клавиши STORM HYPERION 2026</strong>
-        <button type="button" class="hv-btn" data-close-modal="hotkeyModal">Esc</button>
+        <strong id="hotkeyModalTitle" data-i18n="hk_title">Горячие клавиши STORM MONOLITH</strong>
+        <button type="button" class="btn-3d" data-close-modal="hotkeyModal">Esc</button>
       </div>
-      <table class="data-table">
-        <tbody>
-          <tr><td data-label="Клавиша"><kbd>F11</kbd></td><td data-label="Действие">Полный экран / возврат к прежнему размеру</td></tr>
-          <tr><td data-label="Клавиша"><kbd>Esc</kbd></td><td data-label="Действие">Закрыть окно / выйти из полного экрана</td></tr>
-          <tr><td data-label="Клавиша"><kbd>Ctrl+K</kbd> / <kbd>Ctrl+F</kbd></td><td data-label="Действие">Быстрый поиск и переходы</td></tr>
-          <tr><td data-label="Клавиша"><kbd>Ctrl+B</kbd></td><td data-label="Действие">Свернуть / развернуть боковую панель</td></tr>
-          <tr><td data-label="Клавиша"><kbd>Ctrl+,</kbd></td><td data-label="Действие">Открыть настройки оформления</td></tr>
-          <tr><td data-label="Клавиша"><kbd>Ctrl+1..5</kbd></td><td data-label="Действие">Переключение разделов руководства</td></tr>
-          <tr><td data-label="Клавиша"><kbd>Alt+1..5</kbd></td><td data-label="Действие">Переключение 5 структур навигации</td></tr>
-          <tr><td data-label="Клавиша"><kbd>Ctrl++</kbd> / <kbd>-</kbd> / <kbd>0</kbd></td><td data-label="Действие">Масштаб интерфейса</td></tr>
-          <tr><td data-label="Клавиша"><kbd>F1</kbd> / <kbd>?</kbd></td><td data-label="Действие">Справка по горячим клавишам</td></tr>
-        </tbody>
-      </table>
+      <div class="hyp-modal-body">
+        <div class="table-wrap">
+          <table class="data-table storm-table">
+            <thead>
+              <tr>
+                <th data-col-id="name" data-i18n="th_key">Клавиша</th>
+                <th data-i18n="th_action">Действие</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="col-name" data-col="name"><kbd>F11</kbd></td><td>Полный экран / возврат к прежнему состоянию</td></tr>
+              <tr><td class="col-name" data-col="name"><kbd>Esc</kbd></td><td>Закрыть меню или окно / выйти из полного экрана</td></tr>
+              <tr><td class="col-name" data-col="name"><kbd>Ctrl+K</kbd> / <kbd>Ctrl+F</kbd></td><td>Быстрый поиск и команды</td></tr>
+              <tr><td class="col-name" data-col="name"><kbd>Ctrl+B</kbd></td><td>Свернуть / развернуть боковую панель</td></tr>
+              <tr><td class="col-name" data-col="name"><kbd>Ctrl+,</kbd></td><td>Открыть настройки оформления</td></tr>
+              <tr><td class="col-name" data-col="name"><kbd>Ctrl+S</kbd></td><td>Экспортировать ecosystem_profile.json</td></tr>
+              <tr><td class="col-name" data-col="name"><kbd>F5</kbd> / <kbd>Ctrl+R</kbd></td><td>Обновить состояние интерфейса</td></tr>
+              <tr><td class="col-name" data-col="name"><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Отмена / повтор выбора темы</td></tr>
+              <tr><td class="col-name" data-col="name"><kbd>Ctrl+1..5</kbd></td><td>Переключение разделов руководства</td></tr>
+              <tr><td class="col-name" data-col="name"><kbd>Alt+1..5</kbd></td><td>Переключение 5 структур навигации</td></tr>
+              <tr><td class="col-name" data-col="name"><kbd>Ctrl++</kbd> / <kbd>-</kbd> / <kbd>0</kbd></td><td>Масштаб интерфейса</td></tr>
+              <tr><td class="col-name" data-col="name"><kbd>F1</kbd> / <kbd>?</kbd></td><td>Справка по горячим клавишам</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
+
+  <!-- Law 82 Universal 13-Theme Context Menu -->
+  <div id="stormCtxMenu" class="storm-ctx-menu" role="menu" aria-label="Context menu" hidden></div>
 
   <script src="../WORK/design/storm_uniform_icon_grid.js"></script>
   <script>
@@ -1138,20 +932,19 @@
       "use strict";
       var RTL_LANGS = { ar: true, ur: true };
       var LIGHT_THEMES = { day: true, dream: true, elements: true, city: true };
+      var ALLOWED_FONTS = [
+        "Century Gothic", "Inter Variable", "Plus Jakarta Sans", "Geist Sans", "Manrope",
+        "Outfit", "Montserrat", "Rubik", "Orbitron", "JetBrains Mono", "Fira Code"
+      ];
+      var ALLOWED_STRUCTURES = { s1: true, s2: true, s3: true, s4: true, s5: true };
+      var ALLOWED_PACKS = { minimal: true, studio_3d: true, neon_prism: true, jewel_craft: true, aurora_glass: true };
+      var ALLOWED_VIEWS = { flagship: true, compact: true, minimal: true, cybergrid: true };
+      var ALLOWED_LANGS = { auto: true, de: true, en: true, es: true, fr: true, it: true, "pt-BR": true, vi: true, be: true, ru: true, uk: true, ur: true, ar: true, hi: true, bn: true, ja: true, zh: true };
       var THEME_CLASS = {
-        day: "theme-day",
-        night: "theme-night",
-        midnight: "theme-midnight",
-        dream: "theme-dream",
-        elements: "theme-elements",
-        gothic: "theme-gothic",
-        energy: "theme-energy",
-        blade: "theme-blade",
-        electro: "theme-electro",
-        fantasy: "theme-fantasy",
-        cyberpunk_2077: "theme-cyberpunk-2077",
-        warhammer_40k: "theme-warhammer-40k",
-        city: "theme-city"
+        day: "theme-day", night: "theme-night", midnight: "theme-midnight", dream: "theme-dream",
+        elements: "theme-elements", gothic: "theme-gothic", energy: "theme-energy", blade: "theme-blade",
+        electro: "theme-electro", fantasy: "theme-fantasy", cyberpunk_2077: "theme-cyberpunk-2077",
+        warhammer_40k: "theme-warhammer-40k", city: "theme-city"
       };
       var THEME_BG = {
         day: "#f8fafd", night: "#06070a", midnight: "#0a091c", dream: "#e4d2fc",
@@ -1159,32 +952,79 @@
         electro: "#061522", fantasy: "#130e24", cyberpunk_2077: "#08070c",
         warhammer_40k: "#0b0908", city: "#b9c3d1"
       };
+
       var I18N = {
         ru: {
-          nav_collapse: "Свернуть панель", tab_overview: "Обзор и система", tab_flash: "Прошивка и OTA",
-          tab_network: "Сеть и Zapret 2", tab_rma: "RMA и о системе", tab_appearance: "Оформление",
-          btn_search: "Поиск", btn_customize: "Настроить интерфейс", sec_subsystems: "Ключевые подсистемы прошивки",
-          sec_flash: "Способы установки и обновления прошивки", sec_network: "Сеть: Zapret 2 (nfqws2 + Lua), VPN и Telegram WS прокси",
-          sec_rma: "Аппаратная граница безопасности и RMA", sec_about: "О системе",
-          sec_appearance: "Оформление STORM HYPERION 2026 (3.0.0)",
-          hero_desc: "Кастомная прошивка Android 14 для Ugoos AM9 Pro с единой дизайн-системой STORM HYPERION 2026 (13 тем, 13 акцентов, 16 языков + RTL), Virtual A/B OTA, Zapret 2 (nfqws2 + Lua), встроенным Telegram WS прокси и чистой медиаэкосистемой."
+          topbar_title: "STORM UGOOS AM9 PRO - Руководство", nav_collapse: "Свернуть панель",
+          tab_overview: "Обзор и система", tab_flash: "Прошивка и OTA", tab_network: "Сеть и Zapret 2",
+          tab_rma: "RMA и о системе", tab_appearance: "Оформление", st_soc: "Платформа", st_os: "Система",
+          st_profile: "Профиль", st_activity: "Пульс", btn_search: "Поиск", btn_customize: "Настроить интерфейс",
+          hero_title: "STORM UGOOS AM9 PRO",
+          hero_desc: "Кастомная прошивка Android 14 для Ugoos AM9 Pro с единой дизайн-системой STORM MONOLITH (13 тем, 13 акцентов, 16 языков + RTL), Virtual A/B OTA, Zapret 2 (nfqws2 + Lua), встроенным Telegram WS прокси и чистой медиаэкосистемой.",
+          sec_subsystems: "Ключевые подсистемы прошивки", sec_flash: "Способы установки и обновления прошивки",
+          sec_network: "Сеть: Zapret 2 (nfqws2 + Lua), VPN и Telegram WS прокси", sec_rma: "Аппаратная граница безопасности и RMA",
+          sec_about: "О системе", sec_appearance: "Оформление STORM MONOLITH (4.0.0)",
+          lbl_lang: "Язык интерфейса (16 языков и RTL)", lbl_font: "Шрифт экосистемы (11 шрифтов)",
+          lbl_blur: "Размытие стекла", lbl_scale: "Масштаб интерфейса",
+          lbl_themes: "Темы оформления (13 тем STORM MONOLITH)", lbl_accents: "Акцентный цвет (13 акцентов WCAG AA)",
+          lbl_structures: "Структура навигации (5 вариантов)", lbl_packs: "Набор иконок (5 пакетов)",
+          lbl_views: "Режим отображения (4 вида)", lbl_icon_only: "Компактная панель (только иконки)",
+          lbl_reduced_motion: "Уменьшить анимации", lbl_glass: "Матовое стекло (backdrop-filter)", lbl_dots: "Оптическая сетка 22px",
+          btn_export: "Экспорт профиля", btn_reset: "Сбросить (STORM DAY)",
+          cmd_title: "Быстрый поиск и команды", hk_title: "Горячие клавиши STORM MONOLITH",
+          th_method: "Способ", th_data: "Сохранение данных", th_steps: "Файлы и действия", th_key: "Клавиша", th_action: "Действие",
+          ctx_header: "STORM MONOLITH - Быстрые действия", ctx_copy: "Копировать текст", ctx_search: "Поиск и команды",
+          ctx_hotkeys: "Горячие клавиши", ctx_theme: "Переключить день/ночь", ctx_appearance: "Оформление", ctx_reset: "Сбросить макет"
         },
         en: {
-          nav_collapse: "Collapse panel", tab_overview: "Overview & OS", tab_flash: "Flashing & OTA",
-          tab_network: "Network & Zapret 2", tab_rma: "RMA & About", tab_appearance: "Appearance",
-          btn_search: "Search", btn_customize: "Customize UI", sec_subsystems: "Core Firmware Subsystems",
-          sec_flash: "Flashing & Update Methods", sec_network: "Network: Zapret 2 (nfqws2 + Lua), VPN & Telegram WS Proxy",
-          sec_rma: "Hardware Security Boundary & RMA", sec_about: "About System",
-          sec_appearance: "STORM HYPERION 2026 (3.0.0) Appearance",
-          hero_desc: "Custom Android 14 firmware for Ugoos AM9 Pro featuring STORM HYPERION 2026 (13 themes, 13 accents, 16 languages + RTL), Virtual A/B OTA, Zapret 2 (nfqws2 + Lua), built-in Telegram WS proxy, and clean media ecosystem."
+          topbar_title: "STORM UGOOS AM9 PRO - Guide", nav_collapse: "Collapse panel",
+          tab_overview: "Overview & OS", tab_flash: "Flashing & OTA", tab_network: "Network & Zapret 2",
+          tab_rma: "RMA & About", tab_appearance: "Appearance", st_soc: "Platform", st_os: "System",
+          st_profile: "Profile", st_activity: "Pulse", btn_search: "Search", btn_customize: "Customize UI",
+          hero_title: "STORM UGOOS AM9 PRO",
+          hero_desc: "Custom Android 14 firmware for Ugoos AM9 Pro featuring STORM MONOLITH (13 themes, 13 accents, 16 languages + RTL), Virtual A/B OTA, Zapret 2 (nfqws2 + Lua), built-in Telegram WS proxy, and clean media ecosystem.",
+          sec_subsystems: "Core Firmware Subsystems", sec_flash: "Flashing & Update Methods",
+          sec_network: "Network: Zapret 2 (nfqws2 + Lua), VPN & Telegram WS Proxy", sec_rma: "Hardware Security Boundary & RMA",
+          sec_about: "About System", sec_appearance: "STORM MONOLITH (4.0.0) Appearance",
+          lbl_lang: "Interface language (16 languages + RTL)", lbl_font: "Ecosystem font (11 fonts)",
+          lbl_blur: "Glass blur", lbl_scale: "Interface scale",
+          lbl_themes: "Themes (13 STORM MONOLITH themes)", lbl_accents: "Accent color (13 WCAG AA accents)",
+          lbl_structures: "Navigation structure (5 layouts)", lbl_packs: "Icon pack (5 sets)",
+          lbl_views: "Display mode (4 views)", lbl_icon_only: "Compact sidebar (icons only)",
+          lbl_reduced_motion: "Reduce motion", lbl_glass: "Frosted glass (backdrop-filter)", lbl_dots: "Optical 22px dot grid",
+          btn_export: "Export profile", btn_reset: "Reset (STORM DAY)",
+          cmd_title: "Quick Search & Commands", hk_title: "STORM MONOLITH Hotkeys",
+          th_method: "Method", th_data: "Data retention", th_steps: "Files & steps", th_key: "Key", th_action: "Action",
+          ctx_header: "STORM MONOLITH - Quick Actions", ctx_copy: "Copy text", ctx_search: "Search & Commands",
+          ctx_hotkeys: "Keyboard shortcuts", ctx_theme: "Toggle Day/Night", ctx_appearance: "Appearance", ctx_reset: "Reset layout"
         }
       };
+      var EXTRA_I18N = {
+        de: { tab_overview: "Ubersicht", tab_flash: "Flashen & OTA", tab_network: "Netz & Zapret 2", tab_rma: "RMA & Info", tab_appearance: "Darstellung", btn_search: "Suche", btn_customize: "Oberflache anpassen", ctx_copy: "Text kopieren", ctx_hotkeys: "Tastenkurzel", ctx_theme: "Tag/Nacht wechseln" },
+        es: { tab_overview: "Resumen", tab_flash: "Flasheo y OTA", tab_network: "Red y Zapret 2", tab_rma: "RMA e Info", tab_appearance: "Apariencia", btn_search: "Buscar", btn_customize: "Personalizar UI", ctx_copy: "Copiar texto", ctx_hotkeys: "Atajos de teclado", ctx_theme: "Cambiar Dia/Noche" },
+        fr: { tab_overview: "Apercu", tab_flash: "Flash & OTA", tab_network: "Reseau & Zapret 2", tab_rma: "RMA & Infos", tab_appearance: "Apparence", btn_search: "Recherche", btn_customize: "Personnaliser", ctx_copy: "Copier le texte", ctx_hotkeys: "Raccourcis clavier", ctx_theme: "Basculer Jour/Nuit" },
+        it: { tab_overview: "Panoramica", tab_flash: "Flash e OTA", tab_network: "Rete e Zapret 2", tab_rma: "RMA e Info", tab_appearance: "Aspetto", btn_search: "Cerca", btn_customize: "Personalizza UI", ctx_copy: "Copia testo", ctx_hotkeys: "Scorciatoie", ctx_theme: "Cambia Giorno/Notte" },
+        "pt-BR": { tab_overview: "Visao geral", tab_flash: "Flash e OTA", tab_network: "Rede e Zapret 2", tab_rma: "RMA e Sobre", tab_appearance: "Aparencia", btn_search: "Buscar", btn_customize: "Personalizar UI", ctx_copy: "Copiar texto", ctx_hotkeys: "Atalhos", ctx_theme: "Alternar Dia/Noite" },
+        vi: { tab_overview: "Tong quan", tab_flash: "Nap & OTA", tab_network: "Mang & Zapret 2", tab_rma: "RMA & Thong tin", tab_appearance: "Giao dien", btn_search: "Tim kiem", btn_customize: "Tuy chinh", ctx_copy: "Sao chep", ctx_hotkeys: "Phim tat", ctx_theme: "Chuyen Ngay/Dem" },
+        be: { tab_overview: "Агляд і сістэма", tab_flash: "Прашыўка і OTA", tab_network: "Сетка і Zapret 2", tab_rma: "RMA і аб сістэме", tab_appearance: "Афармленне", btn_search: "Пошук", btn_customize: "Наладзіць інтэрфейс", ctx_copy: "Капіраваць тэкст", ctx_hotkeys: "Гарачыя клавішы", ctx_theme: "Пераключыць дзень/ноч" },
+        uk: { tab_overview: "Огляд і система", tab_flash: "Прошивка та OTA", tab_network: "Мережа і Zapret 2", tab_rma: "RMA і про систему", tab_appearance: "Оформлення", btn_search: "Пошук", btn_customize: "Налаштувати інтерфейс", ctx_copy: "Копіювати текст", ctx_hotkeys: "Гарячі клавіші", ctx_theme: "Перемкнути день/ніч" },
+        ur: { tab_overview: "جائزہ", tab_flash: "فلیش اور OTA", tab_network: "نیٹ ورک اور Zapret 2", tab_rma: "RMA اور معلومات", tab_appearance: "ظاہری شکل", btn_search: "تلاش", btn_customize: "انٹرفیس ترتیب دیں", ctx_copy: "متن کاپی کریں", ctx_hotkeys: "شارٹ کٹس", ctx_theme: "دن/رات تبدیل کریں" },
+        ar: { tab_overview: "نظرة عامة", tab_flash: "التثبيت و OTA", tab_network: "الشبكة و Zapret 2", tab_rma: "RMA ومعلومات", tab_appearance: "المظهر", btn_search: "بحث", btn_customize: "تخصيص الواجهة", ctx_copy: "نسخ النص", ctx_hotkeys: "اختصارات لوحة المفاتيح", ctx_theme: "تبديل النهار/الليل" },
+        hi: { tab_overview: "अवलोकन", tab_flash: "फ्लैश और OTA", tab_network: "नेटवर्क और Zapret 2", tab_rma: "RMA और जानकारी", tab_appearance: "रूप-रंग", btn_search: "खोजें", btn_customize: "इंटरफेस अनुकूलित करें", ctx_copy: "पाठ कॉपी करें", ctx_hotkeys: "शॉर्टकट", ctx_theme: "दिन/रात बदलें" },
+        bn: { tab_overview: "সারসংক্ষেপ", tab_flash: "ফ্ল্যাশ ও OTA", tab_network: "নেটওয়ার্ক ও Zapret 2", tab_rma: "RMA ও তথ্য", tab_appearance: "চেহারা", btn_search: "অনুসন্ধান", btn_customize: "ইন্টারফেস সাজান", ctx_copy: "পাঠ্য কপি", ctx_hotkeys: "শর্টকাট", ctx_theme: "দিন/রাত পরিবর্তন" },
+        ja: { tab_overview: "概要とシステム", tab_flash: "フラッシュとOTA", tab_network: "ネットワークとZapret 2", tab_rma: "RMAと情報", tab_appearance: "外観", btn_search: "検索", btn_customize: "UI設定", ctx_copy: "テキストをコピー", ctx_hotkeys: "ショートカット", ctx_theme: "昼/夜切替" },
+        zh: { tab_overview: "概览与系统", tab_flash: "刷机与OTA", tab_network: "网络与Zapret 2", tab_rma: "RMA与关于", tab_appearance: "外观设置", btn_search: "搜索", btn_customize: "自定义界面", ctx_copy: "复制文本", ctx_hotkeys: "快捷键", ctx_theme: "切换日夜主题" }
+      };
+      Object.keys(EXTRA_I18N).forEach(function (k) {
+        I18N[k] = Object.assign({}, I18N.en, EXTRA_I18N[k]);
+      });
 
-      var STORAGE_KEY = "storm_am9pro_hyperion_v3";
+      var STORAGE_KEY = "storm_am9pro_monolith_v4";
+      var HEX_RE = /^#[0-9a-fA-F]{6}$/;
       var state = {
-        schema: "storm.ecosystem.profile/3",
-        design_system_version: "3.0.0",
-        preset: "STORM HYPERION 2026",
+        schema: "storm.ecosystem.profile/4",
+        design_system_version: "4.0.0",
+        preset: "STORM MONOLITH",
         theme: "day",
         accent: "#8b5cf6",
         accent_top: "#7c3aed",
@@ -1196,33 +1036,76 @@
         language: "auto",
         icon_only_nav: false,
         sidebar_collapsed: false,
-        sidebar_width: 248,
+        sidebar_width: 252,
         reduced_motion: false,
+        glass_enabled: true,
+        dots_enabled: true,
+        glass_blur: 18,
         ui_scale: 100,
         appearance_rev: 1,
         change_source: "user_appearance"
       };
+      var themeUndoStack = [];
+      var themeRedoStack = [];
 
+      /* Hardened allowlisted localStorage hydrate (prevents prototype pollution & CSS injection) */
       try {
-        var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        if (saved && typeof saved === "object") {
-          Object.assign(state, saved);
-          if (!THEME_CLASS[state.theme]) state.theme = "day";
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          var s = JSON.parse(raw);
+          if (s && typeof s === "object" && !Array.isArray(s)) {
+            if (THEME_CLASS[s.theme]) state.theme = s.theme;
+            if (HEX_RE.test(String(s.accent || ""))) state.accent = s.accent;
+            if (HEX_RE.test(String(s.accent_top || ""))) state.accent_top = s.accent_top;
+            if (HEX_RE.test(String(s.accent_bot || ""))) state.accent_bot = s.accent_bot;
+            if (ALLOWED_STRUCTURES[s.structure]) state.structure = s.structure;
+            if (ALLOWED_PACKS[s.icon_pack]) state.icon_pack = s.icon_pack;
+            if (ALLOWED_VIEWS[s.view_mode]) state.view_mode = s.view_mode;
+            if (ALLOWED_FONTS.indexOf(s.font) >= 0) state.font = s.font;
+            if (ALLOWED_LANGS[s.language]) state.language = s.language;
+            if (typeof s.icon_only_nav === "boolean") state.icon_only_nav = s.icon_only_nav;
+            if (typeof s.sidebar_collapsed === "boolean") state.sidebar_collapsed = s.sidebar_collapsed;
+            if (typeof s.sidebar_width === "number") state.sidebar_width = Math.max(224, Math.min(420, Math.round(s.sidebar_width)));
+            if (typeof s.reduced_motion === "boolean") state.reduced_motion = s.reduced_motion;
+            if (typeof s.glass_enabled === "boolean") state.glass_enabled = s.glass_enabled;
+            if (typeof s.dots_enabled === "boolean") state.dots_enabled = s.dots_enabled;
+            if (typeof s.glass_blur === "number") state.glass_blur = Math.max(0, Math.min(32, Math.round(s.glass_blur)));
+            if (typeof s.ui_scale === "number") state.ui_scale = Math.max(85, Math.min(125, Math.round(s.ui_scale)));
+            if (typeof s.appearance_rev === "number" && s.appearance_rev >= 1) state.appearance_rev = Math.floor(s.appearance_rev);
+          }
         }
-      } catch (e) {}
+      } catch (err) {
+        if (window.console) console.warn("Failed to hydrate state", err);
+      }
 
       var sidebarEl = document.getElementById("guideSidebar");
       var drawerBackdrop = document.getElementById("drawerBackdrop");
       var chkIconOnly = document.getElementById("chkIconOnly");
       var chkReducedMotion = document.getElementById("chkReducedMotion");
+      var chkGlass = document.getElementById("chkGlass");
+      var chkDots = document.getElementById("chkDots");
+      var rngBlur = document.getElementById("rngBlur");
+      var rngScale = document.getElementById("rngScale");
+      var ctxMenu = document.getElementById("stormCtxMenu");
       var modalStack = [];
+      var preFsState = null;
+
+      function currentDict() {
+        var r = state.language === "auto" ? (navigator.language || "ru").slice(0, 2).toLowerCase() : state.language;
+        if (I18N[r]) return I18N[r];
+        return (r === "ru" || r === "uk" || r === "be") ? I18N.ru : I18N.en;
+      }
 
       function saveState(userAppearance) {
         if (userAppearance) {
           state.appearance_rev = (state.appearance_rev || 0) + 1;
           state.change_source = "user_appearance";
         }
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          if (window.console) console.warn("Failed to persist state", err);
+        }
       }
 
       function hexToRgb(hex) {
@@ -1230,16 +1113,42 @@
         return parseInt(h.slice(0, 2), 16) + ", " + parseInt(h.slice(2, 4), 16) + ", " + parseInt(h.slice(4, 6), 16);
       }
 
+      function syncBodyClasses() {
+        var cls = THEME_CLASS[state.theme] || "theme-day";
+        var parts = [cls];
+        if (!state.glass_enabled) parts.push("st-no-glass");
+        if (!state.dots_enabled) parts.push("st-no-dots");
+        document.body.className = parts.join(" ");
+        document.body.setAttribute("data-theme", state.theme);
+        document.body.setAttribute("data-structure", state.structure);
+        document.body.setAttribute("data-icon-pack", state.icon_pack);
+        document.body.setAttribute("data-view", state.view_mode);
+      }
+
+      function syncRangeFill(el, labelId, suffix) {
+        if (!el) return;
+        var mn = parseFloat(el.min || "0");
+        var mx = parseFloat(el.max || "100");
+        var val = parseFloat(el.value || "0");
+        var pct = mx > mn ? ((val - mn) / (mx - mn)) * 100 : 0;
+        el.style.setProperty("--st-pct", pct.toFixed(1) + "%");
+        var lbl = document.getElementById(labelId);
+        if (lbl) lbl.textContent = val + suffix;
+      }
+
       function updateStatus() {
         var el = document.getElementById("statusProfile");
         if (el) el.textContent = state.theme.toUpperCase() + " / " + state.accent;
       }
 
-      function applyTheme(tkey, persist) {
+      function applyTheme(tkey, persist, skipUndo) {
         if (!THEME_CLASS[tkey]) tkey = "day";
+        if (!skipUndo && tkey !== state.theme) {
+          themeUndoStack.push(state.theme);
+          themeRedoStack = [];
+        }
         state.theme = tkey;
-        document.body.className = THEME_CLASS[tkey];
-        document.body.setAttribute("data-theme", tkey);
+        syncBodyClasses();
         var isLight = !!LIGHT_THEMES[tkey];
         var mcs = document.getElementById("metaColorScheme");
         var mtc = document.getElementById("metaThemeColor");
@@ -1255,9 +1164,10 @@
       }
 
       function applyAccent(hex, top, bot, persist) {
+        if (!HEX_RE.test(String(hex || ""))) return;
         state.accent = hex;
-        state.accent_top = top || "#7c3aed";
-        state.accent_bot = bot || "#6d28d9";
+        state.accent_top = HEX_RE.test(String(top || "")) ? top : "#7c3aed";
+        state.accent_bot = HEX_RE.test(String(bot || "")) ? bot : "#6d28d9";
         document.documentElement.style.setProperty("--accent", hex);
         document.documentElement.style.setProperty("--accent-rgb", hexToRgb(hex));
         document.documentElement.style.setProperty("--s-btn-top", state.accent_top);
@@ -1272,8 +1182,9 @@
       }
 
       function applyStructure(sid, persist) {
+        if (!ALLOWED_STRUCTURES[sid]) sid = "s1";
         state.structure = sid;
-        document.body.setAttribute("data-structure", sid);
+        syncBodyClasses();
         document.querySelectorAll("[data-pick-structure]").forEach(function (b) {
           var on = b.getAttribute("data-pick-structure") === sid;
           b.classList.toggle("selected", on);
@@ -1283,8 +1194,9 @@
       }
 
       function applyIconPack(pid, persist) {
+        if (!ALLOWED_PACKS[pid]) pid = "studio_3d";
         state.icon_pack = pid;
-        document.body.setAttribute("data-icon-pack", pid);
+        syncBodyClasses();
         document.querySelectorAll("[data-pick-pack]").forEach(function (b) {
           var on = b.getAttribute("data-pick-pack") === pid;
           b.classList.toggle("selected", on);
@@ -1294,8 +1206,9 @@
       }
 
       function applyView(vid, persist) {
+        if (!ALLOWED_VIEWS[vid]) vid = "flagship";
         state.view_mode = vid;
-        document.body.setAttribute("data-view", vid);
+        syncBodyClasses();
         document.querySelectorAll("[data-pick-view]").forEach(function (b) {
           var on = b.getAttribute("data-pick-view") === vid;
           b.classList.toggle("selected", on);
@@ -1304,24 +1217,8 @@
         if (persist) saveState(true);
       }
 
-      function applySidebarState(collapsed, persist) {
-        state.sidebar_collapsed = !!collapsed;
-        // DEF-022: expanding ALWAYS clears icon_only_nav so sidebar never gets trapped narrow
-        if (!collapsed) {
-          state.icon_only_nav = false;
-        }
-        sidebarEl.classList.toggle("collapsed", state.sidebar_collapsed);
-        document.body.setAttribute("data-icon-only", state.icon_only_nav ? "1" : "0");
-        if (chkIconOnly) chkIconOnly.checked = !!state.icon_only_nav;
-        var w = Math.max(224, Math.min(420, state.sidebar_width || 248));
-        document.documentElement.style.setProperty("--sb-w", w + "px");
-        if (window.StormUniformIconGrid) {
-          window.StormUniformIconGrid.sync(document.getElementById("featureTileGrid"));
-        }
-        if (persist) saveState(false);
-      }
-
       function applyFont(fontName, persist) {
+        if (ALLOWED_FONTS.indexOf(fontName) < 0) fontName = "Century Gothic";
         state.font = fontName;
         document.documentElement.style.setProperty("--font-family", '"' + fontName + '", "Segoe UI", system-ui, sans-serif');
         var sel = document.getElementById("setFont");
@@ -1330,17 +1227,46 @@
       }
 
       function applyLang(code, persist) {
+        if (!ALLOWED_LANGS[code]) code = "auto";
         state.language = code;
         var resolved = code === "auto" ? (navigator.language || "ru").slice(0, 2).toLowerCase() : code;
         document.documentElement.lang = resolved;
         document.documentElement.dir = RTL_LANGS[resolved] ? "rtl" : "ltr";
-        var dict = I18N[resolved] || (resolved === "ru" || resolved === "uk" || resolved === "be" ? I18N.ru : I18N.en);
+        var dict = currentDict();
         document.querySelectorAll("[data-i18n]").forEach(function (el) {
           var k = el.getAttribute("data-i18n");
           if (dict[k]) el.textContent = dict[k];
         });
         var sel = document.getElementById("setLang");
         if (sel) sel.value = code;
+        if (persist) saveState(true);
+      }
+
+      function applySidebarState(collapsed, persist) {
+        state.sidebar_collapsed = !!collapsed;
+        if (!collapsed) state.icon_only_nav = false;
+        sidebarEl.classList.toggle("collapsed", state.sidebar_collapsed);
+        document.body.setAttribute("data-icon-only", state.icon_only_nav ? "1" : "0");
+        if (chkIconOnly) chkIconOnly.checked = !!state.icon_only_nav;
+        var w = Math.max(224, Math.min(420, state.sidebar_width || 252));
+        document.documentElement.style.setProperty("--sb-w", w + "px");
+        if (window.StormUniformIconGrid) window.StormUniformIconGrid.sync(document.getElementById("featureTileGrid"));
+        if (persist) saveState(false);
+      }
+
+      function applyBlur(px, persist) {
+        state.glass_blur = Math.max(0, Math.min(32, parseInt(px, 10) || 0));
+        if (rngBlur) rngBlur.value = String(state.glass_blur);
+        document.documentElement.style.setProperty("--st-glass-blur", state.glass_blur + "px");
+        syncRangeFill(rngBlur, "valBlur", "px");
+        if (persist) saveState(true);
+      }
+
+      function applyScale(pct, persist) {
+        state.ui_scale = Math.max(85, Math.min(125, parseInt(pct, 10) || 100));
+        if (rngScale) rngScale.value = String(state.ui_scale);
+        document.documentElement.style.fontSize = state.ui_scale === 100 ? "" : (state.ui_scale + "%");
+        syncRangeFill(rngScale, "valScale", "%");
         if (persist) saveState(true);
       }
 
@@ -1359,18 +1285,13 @@
         }
       }
 
-      function openMobileDrawer() {
-        sidebarEl.classList.add("mobile-open");
-        drawerBackdrop.classList.add("open");
-      }
-      function closeMobileDrawer() {
-        sidebarEl.classList.remove("mobile-open");
-        drawerBackdrop.classList.remove("open");
-      }
+      function openMobileDrawer() { sidebarEl.classList.add("mobile-open"); drawerBackdrop.classList.add("open"); }
+      function closeMobileDrawer() { sidebarEl.classList.remove("mobile-open"); drawerBackdrop.classList.remove("open"); }
 
       function openModal(id) {
         var el = document.getElementById(id);
         if (!el) return;
+        closeCtxMenu();
         el.classList.add("open");
         modalStack = modalStack.filter(function (x) { return x !== id; });
         modalStack.push(id);
@@ -1387,10 +1308,10 @@
 
       var CMD_LIST = [
         { title: "Обзор и подсистемы", action: function () { switchTab("overview"); } },
-        { title: "Прошивка и Virtual A/B OTA", action: function () { switchTab("flash"); } },
+        { title: "Прошивка и Virtual A/B OTA (14/14)", action: function () { switchTab("flash"); } },
         { title: "Сеть, Zapret 2 и Telegram WS прокси", action: function () { switchTab("network"); } },
         { title: "RMA, диагностика и О системе", action: function () { switchTab("rma"); } },
-        { title: "Оформление STORM HYPERION 2026", action: function () { switchTab("appearance"); } },
+        { title: "Оформление STORM MONOLITH", action: function () { switchTab("appearance"); } },
         { title: "Тема: STORM DAY", action: function () { applyTheme("day", true); } },
         { title: "Тема: STORM NIGHT", action: function () { applyTheme("night", true); } },
         { title: "Тема: STORM MIDNIGHT", action: function () { applyTheme("midnight", true); } },
@@ -1404,7 +1325,7 @@
         if (!box) return;
         var ql = (q || "").trim().toLowerCase();
         var items = CMD_LIST.filter(function (c) { return !ql || c.title.toLowerCase().indexOf(ql) >= 0; });
-        box.innerHTML = "";
+        box.replaceChildren();
         items.forEach(function (c) {
           var btn = document.createElement("button");
           btn.type = "button";
@@ -1417,31 +1338,55 @@
 
       function exportProfile() {
         var payload = {
-          schema: "storm.ecosystem.profile/3",
-          design_system_version: "3.0.0",
-          preset: "STORM HYPERION 2026",
-          theme: state.theme,
-          accent: state.accent,
-          structure: state.structure,
-          icon_pack: state.icon_pack,
-          view_mode: state.view_mode,
-          font: state.font,
-          language: state.language,
-          appearance_rev: state.appearance_rev,
-          change_source: "user_appearance"
+          schema: "storm.ecosystem.profile/4",
+          design_system_version: "4.0.0",
+          preset: "STORM MONOLITH",
+          theme: state.theme, accent: state.accent, structure: state.structure,
+          icon_pack: state.icon_pack, view_mode: state.view_mode, font: state.font,
+          language: state.language, glass_blur: state.glass_blur, ui_scale: state.ui_scale,
+          appearance_rev: state.appearance_rev, change_source: "user_appearance"
         };
         var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
         var a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
+        a.href = url;
         a.download = "ecosystem_profile.json";
         a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function resetAllAppearance() {
+        applyTheme("day", true);
+        applyAccent("#8b5cf6", "#7c3aed", "#6d28d9", true);
+        applyStructure("s1", true);
+        applyIconPack("studio_3d", true);
+        applyView("flagship", true);
+        applyFont("Century Gothic", true);
+        applyBlur(18, true);
+        applyScale(100, true);
+        state.glass_enabled = true;
+        state.dots_enabled = true;
+        if (chkGlass) chkGlass.checked = true;
+        if (chkDots) chkDots.checked = true;
+        syncBodyClasses();
+        applySidebarState(false, true);
       }
 
       function toggleFullscreen() {
         if (!document.fullscreenElement) {
-          if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+          preFsState = { w: window.innerWidth, h: window.innerHeight, scrollY: window.scrollY };
+          if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(function (err) {
+              if (window.console) console.warn("Fullscreen denied", err);
+            });
+          }
         } else if (document.exitFullscreen) {
-          document.exitFullscreen().catch(function () {});
+          document.exitFullscreen().then(function () {
+            if (preFsState) window.scrollTo(0, preFsState.scrollY || 0);
+            preFsState = null;
+          }).catch(function (err) {
+            if (window.console) console.warn("Exit fullscreen error", err);
+          });
         }
       }
 
@@ -1451,10 +1396,93 @@
         return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
       }
 
-      /* Wire events */
+      /* Law 82 (DEF-034) Universal 13-Theme Context Menu */
+      function closeCtxMenu() {
+        if (ctxMenu) ctxMenu.hidden = true;
+      }
+      function openCtxMenu(x, y, target) {
+        if (!ctxMenu) return;
+        var dict = currentDict();
+        var selText = "";
+        try { selText = (window.getSelection() || "").toString().trim(); } catch (err) { selText = ""; }
+        var rowText = "";
+        if (!selText && target && target.closest) {
+          var row = target.closest("tr, .hv-icon-tile, .info-card, .kpi-card");
+          if (row) rowText = (row.textContent || "").trim().slice(0, 220);
+        }
+        var items = [
+          { lbl: dict.ctx_search || "Search", kbd: "Ctrl+K", fn: function () { openModal("cmdModal"); } },
+          { lbl: dict.ctx_appearance || "Appearance", kbd: "Ctrl+,", fn: function () { switchTab("appearance"); } },
+          { lbl: dict.ctx_theme || "Toggle Day/Night", kbd: "", fn: function () { applyTheme(LIGHT_THEMES[state.theme] ? "night" : "day", true); } },
+          { sep: true },
+          {
+            lbl: dict.ctx_copy || "Copy text", kbd: "Ctrl+C", disabled: !(selText || rowText),
+            fn: function () {
+              var txt = selText || rowText;
+              if (txt && navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(txt).catch(function (err) {
+                  if (window.console) console.warn("Clipboard write failed", err);
+                });
+              }
+            }
+          },
+          { lbl: dict.ctx_hotkeys || "Hotkeys", kbd: "F1", fn: function () { openModal("hotkeyModal"); } },
+          { sep: true },
+          { lbl: dict.ctx_reset || "Reset layout", kbd: "", danger: true, fn: resetAllAppearance }
+        ];
+        ctxMenu.replaceChildren();
+        var hdr = document.createElement("div");
+        hdr.className = "storm-ctx-header";
+        hdr.textContent = dict.ctx_header || "STORM MONOLITH";
+        ctxMenu.appendChild(hdr);
+        items.forEach(function (it) {
+          if (it.sep) {
+            var sep = document.createElement("div");
+            sep.className = "storm-ctx-sep";
+            ctxMenu.appendChild(sep);
+            return;
+          }
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "storm-ctx-item" + (it.danger ? " is-danger" : "");
+          btn.setAttribute("role", "menuitem");
+          if (it.disabled) btn.disabled = true;
+          var lbl = document.createElement("span");
+          lbl.className = "storm-ctx-lbl";
+          lbl.textContent = it.lbl;
+          btn.appendChild(lbl);
+          if (it.kbd) {
+            var kb = document.createElement("span");
+            kb.className = "storm-ctx-kbd";
+            kb.textContent = it.kbd;
+            btn.appendChild(kb);
+          }
+          btn.addEventListener("click", function () {
+            closeCtxMenu();
+            it.fn();
+          });
+          ctxMenu.appendChild(btn);
+        });
+        ctxMenu.hidden = false;
+        var mw = ctxMenu.offsetWidth || 228;
+        var mh = ctxMenu.offsetHeight || 220;
+        var lx = Math.max(8, Math.min(window.innerWidth - mw - 8, x));
+        var ly = Math.max(8, Math.min(window.innerHeight - mh - 8, y));
+        ctxMenu.style.left = lx + "px";
+        ctxMenu.style.top = ly + "px";
+      }
+
+      document.addEventListener("contextmenu", function (e) {
+        e.preventDefault();
+        openCtxMenu(e.clientX, e.clientY, e.target);
+      });
+      document.addEventListener("click", function (e) {
+        if (ctxMenu && !ctxMenu.hidden && !ctxMenu.contains(e.target)) closeCtxMenu();
+      });
+
+      /* Wire UI events */
       document.getElementById("btnToggleSidebar").addEventListener("click", function () {
-        var isCurrentlyNarrow = sidebarEl.classList.contains("collapsed") || state.icon_only_nav;
-        applySidebarState(!isCurrentlyNarrow, true);
+        applySidebarState(!(sidebarEl.classList.contains("collapsed") || state.icon_only_nav), true);
       });
       document.getElementById("btnMobileMenu").addEventListener("click", openMobileDrawer);
       drawerBackdrop.addEventListener("click", closeMobileDrawer);
@@ -1463,21 +1491,12 @@
       document.getElementById("btnFullscreen").addEventListener("click", toggleFullscreen);
       document.getElementById("btnJumpAppearance").addEventListener("click", function () { switchTab("appearance"); });
       document.getElementById("btnExportProfile").addEventListener("click", exportProfile);
-      document.getElementById("btnResetAppearance").addEventListener("click", function () {
-        applyTheme("day", true);
-        applyAccent("#8b5cf6", "#7c3aed", "#6d28d9", true);
-        applyStructure("s1", true);
-        applyIconPack("studio_3d", true);
-        applyView("flagship", true);
-        applyFont("Century Gothic", true);
-        applySidebarState(false, true);
-      });
+      document.getElementById("btnResetAppearance").addEventListener("click", resetAllAppearance);
       document.getElementById("cmdInput").addEventListener("input", function (e) { renderCmdResults(e.target.value); });
-
       document.querySelectorAll("[data-close-modal]").forEach(function (b) {
         b.addEventListener("click", function () { closeModal(b.getAttribute("data-close-modal")); });
       });
-      document.querySelectorAll(".hyp-modal-backdrop").forEach(function (bg) {
+      document.querySelectorAll(".modal-backdrop").forEach(function (bg) {
         bg.addEventListener("click", function (e) { if (e.target === bg) closeModal(bg.id); });
       });
       document.querySelectorAll(".nav-item[data-tab]").forEach(function (b) {
@@ -1502,135 +1521,96 @@
       });
       document.getElementById("setFont").addEventListener("change", function (e) { applyFont(e.target.value, true); });
       document.getElementById("setLang").addEventListener("change", function (e) { applyLang(e.target.value, true); });
-      chkIconOnly.addEventListener("change", function (e) {
-        state.icon_only_nav = !!e.target.checked;
-        applySidebarState(state.icon_only_nav, true);
-      });
-      chkReducedMotion.addEventListener("change", function (e) {
-        state.reduced_motion = !!e.target.checked;
-        document.documentElement.style.scrollBehavior = state.reduced_motion ? "auto" : "";
-        saveState(true);
-      });
+      chkIconOnly.addEventListener("change", function (e) { state.icon_only_nav = !!e.target.checked; applySidebarState(state.icon_only_nav, true); });
+      chkReducedMotion.addEventListener("change", function (e) { state.reduced_motion = !!e.target.checked; document.documentElement.style.scrollBehavior = state.reduced_motion ? "auto" : ""; saveState(true); });
+      chkGlass.addEventListener("change", function (e) { state.glass_enabled = !!e.target.checked; syncBodyClasses(); saveState(true); });
+      chkDots.addEventListener("change", function (e) { state.dots_enabled = !!e.target.checked; syncBodyClasses(); saveState(true); });
+      rngBlur.addEventListener("input", function (e) { applyBlur(e.target.value, true); });
+      rngScale.addEventListener("input", function (e) { applyScale(e.target.value, true); });
 
-      /* Resizable Sidebar Drag Handle (224..420px, dblclick resets to 248px) */
+      /* Sidebar drag resizer */
       var resizer = document.getElementById("sbResizer");
       if (resizer) {
         var dragging = false;
-        resizer.addEventListener("mousedown", function (e) {
-          dragging = true;
-          resizer.classList.add("dragging");
-          e.preventDefault();
-        });
+        resizer.addEventListener("mousedown", function (e) { dragging = true; resizer.classList.add("dragging"); e.preventDefault(); });
         window.addEventListener("mousemove", function (e) {
           if (!dragging) return;
           var isRtl = document.documentElement.dir === "rtl";
           var raw = isRtl ? (window.innerWidth - e.clientX) : e.clientX;
-          var clamped = Math.max(224, Math.min(420, Math.round(raw)));
-          state.sidebar_width = clamped;
-          document.documentElement.style.setProperty("--sb-w", clamped + "px");
+          state.sidebar_width = Math.max(224, Math.min(420, Math.round(raw)));
+          document.documentElement.style.setProperty("--sb-w", state.sidebar_width + "px");
         });
-        window.addEventListener("mouseup", function () {
-          if (!dragging) return;
-          dragging = false;
-          resizer.classList.remove("dragging");
-          saveState(false);
-        });
-        resizer.addEventListener("dblclick", function () {
-          state.sidebar_width = 248;
-          document.documentElement.style.setProperty("--sb-w", "248px");
-          saveState(false);
-        });
+        window.addEventListener("mouseup", function () { if (dragging) { dragging = false; resizer.classList.remove("dragging"); saveState(false); } });
+        resizer.addEventListener("dblclick", function () { state.sidebar_width = 252; document.documentElement.style.setProperty("--sb-w", "252px"); saveState(false); });
       }
 
-      /* Law 77 Full Keyboard Hotkeys (RU+EN e.code parity + isTypingTarget guard) */
+      /* Law 77 Full Keyboard Hotkeys (RU/EN e.code + isTypingTarget guard + LIFO Esc) */
       var TABS_ORDER = ["overview", "flash", "network", "rma", "appearance"];
       var STRUCT_ORDER = ["s1", "s2", "s3", "s4", "s5"];
       document.addEventListener("keydown", function (e) {
         if (e.code === "Escape") {
-          if (modalStack.length) {
-            closeModal(modalStack[modalStack.length - 1]);
+          if (ctxMenu && !ctxMenu.hidden) { closeCtxMenu(); e.preventDefault(); }
+          else if (modalStack.length) { closeModal(modalStack[modalStack.length - 1]); e.preventDefault(); }
+          else if (sidebarEl.classList.contains("mobile-open")) { closeMobileDrawer(); e.preventDefault(); }
+          else if (document.fullscreenElement && document.exitFullscreen) { toggleFullscreen(); e.preventDefault(); }
+          return;
+        }
+        if (ctxMenu && !ctxMenu.hidden && (e.code === "ArrowDown" || e.code === "ArrowUp")) {
+          var btns = Array.prototype.slice.call(ctxMenu.querySelectorAll(".storm-ctx-item:not(:disabled)"));
+          if (btns.length) {
             e.preventDefault();
-          } else if (sidebarEl.classList.contains("mobile-open")) {
-            closeMobileDrawer();
-            e.preventDefault();
-          } else if (document.fullscreenElement && document.exitFullscreen) {
-            document.exitFullscreen().catch(function () {});
+            var idx = btns.indexOf(document.activeElement);
+            var next = e.code === "ArrowDown" ? (idx + 1) % btns.length : (idx - 1 + btns.length) % btns.length;
+            btns[next].focus();
           }
           return;
         }
-        if (e.code === "F11") {
-          e.preventDefault();
-          toggleFullscreen();
-          return;
-        }
-        if (e.code === "F1") {
-          e.preventDefault();
-          openModal("hotkeyModal");
-          return;
-        }
+        if (e.code === "F11") { e.preventDefault(); toggleFullscreen(); return; }
+        var typing = isTypingTarget(document.activeElement);
+        if (e.code === "F1" && !typing) { e.preventDefault(); openModal("hotkeyModal"); return; }
+        if (e.code === "F5" && !typing) { e.preventDefault(); applyLang(state.language, false); updateStatus(); return; }
         var ctrl = e.ctrlKey || e.metaKey;
-        if (ctrl && (e.code === "KeyK" || e.code === "KeyF")) {
+        if (ctrl && (e.code === "KeyK" || e.code === "KeyF")) { e.preventDefault(); openModal("cmdModal"); return; }
+        if (ctrl && e.code === "KeyB" && !typing) { e.preventDefault(); applySidebarState(!(sidebarEl.classList.contains("collapsed") || state.icon_only_nav), true); return; }
+        if (ctrl && e.code === "KeyS") { e.preventDefault(); exportProfile(); return; }
+        if (ctrl && e.code === "KeyR") { e.preventDefault(); applyLang(state.language, false); updateStatus(); return; }
+        if (ctrl && e.code === "KeyZ" && !typing && themeUndoStack.length) {
           e.preventDefault();
-          openModal("cmdModal");
+          var prevT = themeUndoStack.pop();
+          themeRedoStack.push(state.theme);
+          applyTheme(prevT, true, true);
           return;
         }
-        if (ctrl && e.code === "KeyB") {
+        if (ctrl && e.code === "KeyY" && !typing && themeRedoStack.length) {
           e.preventDefault();
-          var narrow = sidebarEl.classList.contains("collapsed") || state.icon_only_nav;
-          applySidebarState(!narrow, true);
+          var nextT = themeRedoStack.pop();
+          themeUndoStack.push(state.theme);
+          applyTheme(nextT, true, true);
           return;
         }
-        if (ctrl && e.code === "Comma") {
-          e.preventDefault();
-          switchTab("appearance");
-          return;
-        }
-        if (ctrl && (e.code === "Equal" || e.code === "NumpadAdd")) {
-          e.preventDefault();
-          state.ui_scale = Math.min(125, (state.ui_scale || 100) + 5);
-          document.documentElement.style.fontSize = state.ui_scale + "%";
-          return;
-        }
-        if (ctrl && (e.code === "Minus" || e.code === "NumpadSubtract")) {
-          e.preventDefault();
-          state.ui_scale = Math.max(85, (state.ui_scale || 100) - 5);
-          document.documentElement.style.fontSize = state.ui_scale + "%";
-          return;
-        }
-        if (ctrl && (e.code === "Digit0" || e.code === "Numpad0")) {
-          e.preventDefault();
-          state.ui_scale = 100;
-          document.documentElement.style.fontSize = "";
-          return;
-        }
-        if (ctrl && /^Digit[1-5]$/.test(e.code)) {
-          e.preventDefault();
-          switchTab(TABS_ORDER[parseInt(e.code.slice(5), 10) - 1]);
-          return;
-        }
-        if (e.altKey && /^Digit[1-5]$/.test(e.code)) {
-          e.preventDefault();
-          applyStructure(STRUCT_ORDER[parseInt(e.code.slice(5), 10) - 1], true);
-          return;
-        }
-        if (!isTypingTarget(document.activeElement) && e.key === "?") {
-          e.preventDefault();
-          openModal("hotkeyModal");
-        }
+        if (ctrl && e.code === "Comma") { e.preventDefault(); switchTab("appearance"); return; }
+        if (ctrl && (e.code === "Equal" || e.code === "NumpadAdd")) { e.preventDefault(); applyScale(state.ui_scale + 5, true); return; }
+        if (ctrl && (e.code === "Minus" || e.code === "NumpadSubtract")) { e.preventDefault(); applyScale(state.ui_scale - 5, true); return; }
+        if (ctrl && (e.code === "Digit0" || e.code === "Numpad0")) { e.preventDefault(); applyScale(100, true); return; }
+        if (ctrl && !typing && /^Digit[1-5]$/.test(e.code)) { e.preventDefault(); switchTab(TABS_ORDER[parseInt(e.code.slice(5), 10) - 1]); return; }
+        if (e.altKey && !typing && /^Digit[1-5]$/.test(e.code)) { e.preventDefault(); applyStructure(STRUCT_ORDER[parseInt(e.code.slice(5), 10) - 1], true); return; }
+        if (!typing && e.key === "?") { e.preventDefault(); openModal("hotkeyModal"); }
       });
 
       /* Initial hydrate */
-      applyTheme(state.theme, false);
+      applyTheme(state.theme, false, true);
       applyAccent(state.accent, state.accent_top, state.accent_bot, false);
       applyStructure(state.structure, false);
       applyIconPack(state.icon_pack, false);
       applyView(state.view_mode, false);
       applyFont(state.font, false);
       applyLang(state.language, false);
+      applyBlur(state.glass_blur, false);
+      applyScale(state.ui_scale, false);
+      if (chkGlass) chkGlass.checked = state.glass_enabled;
+      if (chkDots) chkDots.checked = state.dots_enabled;
       applySidebarState(state.sidebar_collapsed, false);
-      if (window.StormUniformIconGrid) {
-        window.StormUniformIconGrid.observe(document.getElementById("featureTileGrid"));
-      }
+      if (window.StormUniformIconGrid) window.StormUniformIconGrid.observe(document.getElementById("featureTileGrid"));
     })();
   </script>
 </body>

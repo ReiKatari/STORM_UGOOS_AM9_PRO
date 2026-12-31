@@ -16,7 +16,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Native hardware AI-Color control dialog styled with STORM HYPER VELVET 2.0.0.
+ * Native hardware AI-Color control dialog styled with STORM MONOLITH (4.0.0).
  * Launched from TvSettings -> Picture -> Expert or STORM Quick Settings.
  */
 public class AiColorActivity extends Activity {
@@ -77,7 +77,9 @@ public class AiColorActivity extends Activity {
         for (int i = 0; i < modeLabels.length; i++) {
             final int mode = i;
             Button b = new Button(this);
-            b.setText("○  " + modeLabels[i]);
+            b.setText(modeLabels[i]);
+            b.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_radio_off, 0, 0, 0);
+            b.setCompoundDrawablePadding(dp(12));
             b.setAllCaps(false);
             b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
@@ -170,7 +172,9 @@ public class AiColorActivity extends Activity {
         for (int i = 0; i < modeButtons.length; i++) {
             boolean active = (i == currentMode);
             modeButtons[i].setSelected(active);
-            modeButtons[i].setText((active ? "●  " : "○  ") + modeLabels[i]);
+            modeButtons[i].setText(modeLabels[i]);
+            modeButtons[i].setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    active ? R.drawable.ic_radio_on : R.drawable.ic_radio_off, 0, 0, 0);
             modeButtons[i].setTextColor(active ? activeTextColor : palette.text);
         }
         if (moveFocus && currentMode >= 0 && currentMode < modeButtons.length) {

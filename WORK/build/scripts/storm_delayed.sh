@@ -236,8 +236,7 @@ fi
 
 # One-time per build accessibility verification (merge, preserve user choices on later reboots)
 if [ "$(/system/bin/getprop persist.storm.a11y_ver 2>/dev/null)" != "__STORM_BUILD_NUM__" ]; then
-    ATV_A11Y="com.tvvoicesearch.app/com.tvvoicesearch.app.SearchKeyAccessibilityService"
-    PROJ_A11Y="com.spocky.projengmenu/com.spocky.projengmenu.services.ProjectivyAccessibilityService"
+    # Accessibility services defined in storm_common.sh
     storm_merge_a11y
     /system/bin/setprop persist.storm.a11y_ver __STORM_BUILD_NUM__
 fi

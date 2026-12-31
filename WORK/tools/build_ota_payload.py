@@ -26,6 +26,7 @@ import io
 import json
 import lzma
 import os
+import shlex
 import shutil
 import struct
 import subprocess
@@ -280,27 +281,32 @@ def encode_manifest(
 
 
 # ---------------------------------------------------------------- openssl / docker helpers
-def run_docker_sh(cmd_str: str) -> bytes:
+def run_docker_sh(cmd_str: str, mount_keys: bool = False) -> bytes:
     if cfg.IN_DOCKER:
         p = subprocess.run(["sh", "-c", cmd_str], capture_output=True)
     else:
-        p = subprocess.run(
-            [
-                "docker", "run", "--rm", *cfg.docker_limits(),
-                "-v", f"{cfg.HOST_WORK}:/work",
-                cfg.DOCKER_IMAGE,
-                "sh", "-c", cmd_str,
-            ],
-            capture_output=True,
-        )
+        cmd = [
+            "docker", "run", "--rm", *cfg.docker_limits(),
+            "-v", f"{cfg.HOST_WORK}:/work",
+        ]
+        if mount_keys:
+            cmd.extend(["-v", f"{cfg.resolve_keys_dir()}:/keys:rw"])
+        cmd.extend([cfg.DOCKER_IMAGE, "sh", "-c", cmd_str])
+        p = subprocess.run(cmd, capture_output=True, **cfg.silent_subprocess_kwargs())
     if p.returncode != 0:
         raise RuntimeError(f"Docker cmd failed rc={p.returncode}: {p.stderr.decode('utf-8', 'replace')}")
     return p.stdout
 
 
 def work_to_container(p: Path) -> str:
-    rel = p.resolve().relative_to(cfg.WORK.resolve()).as_posix()
-    return f"/work/{rel}"
+    resolved = p.resolve()
+    try:
+        rel = resolved.relative_to(cfg.WORK.resolve()).as_posix()
+        return f"/work/{rel}"
+    except ValueError:
+        keys_root = cfg.resolve_keys_dir().resolve()
+        rel = resolved.relative_to(keys_root).as_posix()
+        return f"/keys/{rel}"
 
 
 def openssl_sign_digest_rsa(digest32: bytes, key_path: Path) -> bytes:
@@ -312,8 +318,9 @@ def openssl_sign_digest_rsa(digest32: bytes, key_path: Path) -> bytes:
     try:
         in_p.write_bytes(digest32)
         run_docker_sh(
-            f"openssl pkeyutl -sign -inkey '{work_to_container(key_path)}' "
-            f"-pkeyopt digest:sha256 -in '{work_to_container(in_p)}' -out '{work_to_container(out_p)}'"
+            f"openssl pkeyutl -sign -inkey {shlex.quote(work_to_container(key_path))} "
+            f"-pkeyopt digest:sha256 -in {shlex.quote(work_to_container(in_p))} -out {shlex.quote(work_to_container(out_p))}",
+            mount_keys=True,
         )
         sig = out_p.read_bytes()
         if len(sig) != 256:
@@ -337,9 +344,9 @@ def openssl_verify_digest_cert(digest32: bytes, sig256: bytes, cert_pem: bytes) 
         sig_p.write_bytes(sig256)
         crt_p.write_bytes(cert_pem)
         run_docker_sh(
-            f"openssl x509 -in '{work_to_container(crt_p)}' -pubkey -noout > '{work_to_container(pub_p)}' && "
-            f"openssl pkeyutl -verify -pubin -inkey '{work_to_container(pub_p)}' "
-            f"-pkeyopt digest:sha256 -in '{work_to_container(dgst_p)}' -sigfile '{work_to_container(sig_p)}'"
+            f"openssl x509 -in {shlex.quote(work_to_container(crt_p))} -pubkey -noout > {shlex.quote(work_to_container(pub_p))} && "
+            f"openssl pkeyutl -verify -pubin -inkey {shlex.quote(work_to_container(pub_p))} "
+            f"-pkeyopt digest:sha256 -in {shlex.quote(work_to_container(dgst_p))} -sigfile {shlex.quote(work_to_container(sig_p))}"
         )
     finally:
         for fp in (dgst_p, sig_p, crt_p, pub_p):
@@ -389,8 +396,9 @@ def _iter_padded_chunks(src_path: Path, state: dict):
 # ---------------------------------------------------------------- subcommand: init-cert
 def cmd_init_cert() -> None:
     cfg.set_low_priority()
-    key_p = cfg.WORK / cfg.OTA_KEY_REL
-    cert_p = cfg.WORK / cfg.OTA_CERT_REL
+    keys_dir = cfg.resolve_keys_dir()
+    key_p = keys_dir / "storm_ota.pem"
+    cert_p = keys_dir / "storm_ota.x509.pem"
     key_p.parent.mkdir(parents=True, exist_ok=True)
 
     if not key_p.is_file() or not cert_p.is_file():
@@ -398,7 +406,8 @@ def cmd_init_cert() -> None:
         run_docker_sh(
             f"openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 10950 "
             f"-subj '/C=RU/O=STORM TEAM/CN=STORM AM9PRO OTA' "
-            f"-keyout '{work_to_container(key_p)}' -out '{work_to_container(cert_p)}'"
+            f"-keyout {shlex.quote(work_to_container(key_p))} -out {shlex.quote(work_to_container(cert_p))}",
+            mount_keys=True,
         )
         print(f"Created {key_p} and {cert_p}", flush=True)
     else:
@@ -612,10 +621,19 @@ def verify_payload(
 # ---------------------------------------------------------------- subcommand: build
 def cmd_build() -> None:
     cfg.set_low_priority()
-    key_p = cfg.WORK / cfg.OTA_KEY_REL
+    key_p = cfg.resolve_keys_dir() / "storm_ota.pem"
     otacerts_zip = cfg.WORK / "build" / "otacerts.zip"
     if not key_p.is_file() or not otacerts_zip.is_file():
         raise FileNotFoundError("Missing OTA key or otacerts.zip; run 'init-cert' first")
+
+    # Enforce Virtual A/B dynamic Group A headroom >= VAB_MIN_HEADROOM_BYTES
+    dyn_sizes = [(cfg.WORK / r).stat().st_size for _, r in DYNAMIC_PARTS]
+    dyn_aligned = cfg.aligned_group_bytes(dyn_sizes)
+    headroom = cfg.GROUP_MAX_SIZE - dyn_aligned
+    if headroom < cfg.VAB_MIN_HEADROOM_BYTES:
+        raise RuntimeError(
+            f"Dynamic Group A headroom too low: {headroom:,} B < {cfg.VAB_MIN_HEADROOM_BYTES:,} B"
+        )
 
     fw_ver = cfg.FW_VERSION
     rel_dir = cfg.WORK / "output" / f"release_{fw_ver}"
