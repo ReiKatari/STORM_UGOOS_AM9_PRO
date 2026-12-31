@@ -5,24 +5,13 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path android:pathData="M6,1.5H18A4.5,4.5 0 0,1 22.5,6V18A4.5,4.5 0 0,1 18,22.5H6A4.5,4.5 0 0,1 1.5,18V6A4.5,4.5 0 0,1 6,1.5Z"
-        android:fillAlpha="0.22" android:strokeWidth="0.8" android:strokeAlpha="0.55">
+    <path android:pathData="M3.5,3.5H9.2V5.6H5.6V9.2H3.5Z M14.8,3.5H20.5V9.2H18.4V5.6H14.8Z M3.5,14.8H5.6V18.4H9.2V20.5H3.5Z M18.4,14.8H20.5V20.5H14.8V18.4H18.4Z">
         <aapt:attr name="android:fillColor">
-            <gradient android:type="linear" android:startX="2" android:startY="1.5" android:endX="22" android:endY="22.5">
-            <item android:color="#818CF8" android:offset="0.0"/>
-            <item android:color="#06B6D4" android:offset="1.0"/>
-            </gradient>
-        </aapt:attr>
-        <aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="2" android:startY="1" android:endX="22" android:endY="23"><item android:color="#66FFFFFF" android:offset="0.0"/><item android:color="#06B6D4" android:offset="1.0"/></gradient></aapt:attr>
-    </path>
-    <path android:pathData="M6,2.3H18" android:strokeColor="#80FFFFFF" android:strokeWidth="0.7" android:strokeLineCap="round" android:fillColor="#00000000"/>
-    <path android:pathData="M4.5,4.5h6v2H6.5v4h-2zM13.5,4.5h6v6h-2v-4h-4zM4.5,13.5h2v4h4v2h-6zM17.5,13.5h2v6h-6v-2h4z">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="linear" android:startX="4" android:startY="4" android:endX="20" android:endY="20">
+            <gradient android:type="linear" android:startX="3" android:startY="3" android:endX="21" android:endY="21">
             <item android:color="#A5B4FC" android:offset="0.0"/>
             <item android:color="#22D3EE" android:offset="1.0"/>
             </gradient>
         </aapt:attr>
     </path>
-    <path android:pathData="M9.5,9.5h5v5h-5z" android:fillColor="#EEFFFFFF"/>
+    <path android:pathData="M10.1,9H13.9A1.1,1.1 0 0,1 15,10.1V13.9A1.1,1.1 0 0,1 13.9,15H10.1A1.1,1.1 0 0,1 9,13.9V10.1A1.1,1.1 0 0,1 10.1,9Z" android:fillColor="#F0FFFFFF"/>
 </vector>

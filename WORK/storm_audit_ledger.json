@@ -1451,6 +1451,66 @@
       "verified_by": "am9pro-independent-redteam-defect-hunter",
       "verifier_status": "PASS",
       "verification_evidence": "VERDICT: PASS (0 P0/0 P1/0 P2): Team 108 verified P2-005 fixed; audit-matrix 11/11 confirmed zero radius or dragging issues."
+    },
+    {
+      "id": "P1-044",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 117,
+      "summary": "Build 36 (2.2.36): Cropped uneven dark opaque backgrounds from pbr_miniature_3d icon masters (am9pro: 845x851, keyboard: 823x822), centered 940x940 on 1024x1024 transparent RGBA, applied STORM TORRENT alpha mask to keyboard (L=R=T=B=42) and exact R=102.0 SDF mask to am9pro (L=R=T=B=43, zero black corner halo), K59_bleed=0, synced 13 PNG targets.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-master-logo-emblem-nanobanana-artist",
+      "changed_files": [
+        "WORK/build/art/icon_master.png",
+        "WORK/build/art/keyboard_icon_master.png",
+        "docs/images/icon.png",
+        "assets/icon.png",
+        "assets/icon_128.png",
+        "WORK/tools/gen_icon.py"
+      ],
+      "verified_by": "am9pro-independent-16-of-16-art-director-critic",
+      "verifier_status": "PASS",
+      "verification_evidence": "SCORE: 16/16 | VERDICT: PASS (0 P0 / 0 P1 / 0 P2): Team 125 verified pbr_icons_verify.png (#FFFFFF & #0A091C), pbr_corners_zoom_v2.png (3x zoom, zero black halo), and qa/*.json parity across all 13 targets; suite_unit_tests.py test_build36_icon_symmetry_and_clean_vectors passed."
+    },
+    {
+      "id": "P1-045",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 118,
+      "summary": "Build 36 (2.2.36): Mathematically redesigned all 34 Android VectorDrawables (23 StormUpdater 1.0.26 + 11 StormTvKeyboard 1.0.18), removed nested double-box plate() inside 40x40dp stylePrismIconWell, centered on (12, 12) in [2.5, 21.5], upgraded ic_radio_off/on to 24x24, refined tangent arrowheads on ic_qs_ota/reboot, removed double border/crop on docs/guide.html .brand-icon, fixed 6 skewed static SVGs, and re-rendered quick_settings.png & keyboard_updater.png.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-master-modern-fullcolor-iconographer",
+      "changed_files": [
+        "WORK/atvupdater_src/res/drawable/ic_qs_about.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_accent.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_adb.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_afr.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_aicolor.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_display.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_dns.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_dpi.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_font.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_game.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_hdr.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_iconpack.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_lang.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_ota.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_reboot.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_structure.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_tg.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_theme.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_time.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_zapret.xml",
+        "WORK/atvupdater_src/res/drawable/ic_radio_off.xml",
+        "WORK/atvupdater_src/res/drawable/ic_radio_on.xml",
+        "WORK/atvupdater_src/res/drawable/ic_stat_storm.xml",
+        "docs/guide.html",
+        "docs/images/quick_settings.png",
+        "docs/images/keyboard_updater.png"
+      ],
+      "verified_by": "am9pro-live-visual-matrix-geometry-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (0 P0 / 0 P1 / 0 P2): Team 106 UI Matrix verified .brand-icon, 6 redesigned SVGs, DEF-045..047, and audit-matrix (states=11/11, shots=10, sha256=53f8a7c03a70); Team 125 Art Director Critic also certified 16/16 PASS on android_icons_sheet_v2.png and Build 36 previews."
     }
   ]
 }

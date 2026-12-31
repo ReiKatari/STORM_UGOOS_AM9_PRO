@@ -686,6 +686,46 @@ class TestLocalizationAndStandards(unittest.TestCase):
             xml_txt = (WORK_DIR / "atvupdater_src" / "res" / "drawable" / icon_name).read_text(encoding="utf-8")
             self.assertIn("aapt:attr", xml_txt)
 
+    def test_build36_icon_symmetry_and_clean_vectors(self):
+        import numpy as np
+        from PIL import Image
+
+        for rel in (
+            "WORK/build/art/icon_master.png",
+            "WORK/build/art/keyboard_icon_master.png",
+            "docs/images/icon.png",
+            "assets/icon.png",
+        ):
+            im = Image.open(REPO_ROOT / rel).convert("RGBA")
+            arr = np.array(im)
+            a = arr[..., 3]
+            self.assertEqual(int(a.min()), 0, f"{rel} must have transparent exterior")
+            self.assertEqual(int(a.max()), 255, f"{rel} must have opaque chassis")
+            ys, xs = np.where(a > 128)
+            left, right = int(xs.min()), int(1023 - xs.max())
+            top, bottom = int(ys.min()), int(1023 - ys.max())
+            self.assertLessEqual(abs(left - right), 1, f"{rel} X asymmetric: L={left} R={right}")
+            self.assertLessEqual(abs(top - bottom), 1, f"{rel} Y asymmetric: T={top} B={bottom}")
+            self.assertIn(left, (42, 43), f"{rel} margin L={left} outside TORRENT spec")
+            bleed = int(np.sum((a == 0) & (arr[..., :3].max(axis=2) > 0)))
+            self.assertEqual(bleed, 0, f"{rel} K59 RGB bleed={bleed}")
+
+        upd_dir = WORK_DIR / "atvupdater_src" / "res" / "drawable"
+        qs_files = sorted(upd_dir.glob("ic_qs_*.xml"))
+        self.assertEqual(len(qs_files), 20)
+        for xf in qs_files:
+            txt = xf.read_text(encoding="utf-8")
+            self.assertNotIn("M6,1.5H18", txt, f"{xf.name} must not have nested double-box plate()")
+
+        for rf in ("ic_radio_off.xml", "ic_radio_on.xml"):
+            rtxt = (upd_dir / rf).read_text(encoding="utf-8")
+            self.assertIn('android:width="24dp"', rtxt)
+
+        guide = (REPO_ROOT / "docs" / "guide.html").read_text(encoding="utf-8")
+        self.assertIn("object-fit: contain; border: none; background: transparent;", guide)
+        self.assertNotIn('points="4,5 20,5 22,15 2,15"', guide)
+        self.assertNotIn('points="12,3 21,8 21,16 12,21 3,16 3,8"', guide)
+
 
 if __name__ == "__main__":
     cfg.set_low_priority()

@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 # ---------------------------------------------------------------- build identity
-BUILD_NUM = 35
+BUILD_NUM = 36
 FW_BASE = "AM9PRO_2.2.0"
 FW_VERSION = f"2.2.{BUILD_NUM}"
 ORIG_IMG_NAME = f"{FW_BASE}.img"
@@ -27,19 +27,17 @@ OTA_MAX_TIMESTAMP = STOCK_BUILD_DATE_UTC + BUILD_NUM * 3600
 VAB_MIN_HEADROOM_BYTES = 256 * 1024 * 1024
 
 OTA_CHANGELOG_RU = (
-    "Сборка 35 (2.2.35):\n"
-    "- Новые внешние иконки приложений и репозиториев pbr_miniature_3d (Вар. 3, Nano Banana 1024x1024, #080c17, 4 винта, 0 текста) для StormUpdater и StormTvKeyboard (10 mipmap + docs/images/icon.png + assets/icon.png + assets/icon_128.png) и 32 объемные многослойные VectorDrawable-иконки STORM PRISM внутри приложений (5 отдельных иконок для новых плиток и адаптация ячеек под 8 наборов)\n"
-    "- Полное соответствие STORM PRISM (5.0.0, epoch=48, DEF-045..DEF-047): синхронизированы storm_prism.css/js (302 КБ), добавлен живой предпросмотр StormLivePreview при наведении/фокусе, LIFO-стек Escape StormModalStack (вкл. выпадающий список языков), двухслойное сохранение Cookies (localStorage + document.cookie SameSite=Lax, [x]=essential), реальный режим снижения анимации data-reduced-motion=1, версия 2.2.35 справа от заголовка и бейдж STORM PRISM строго в Настройках\n"
-    "- Критические исправления ОС, Zapret 2 и OTA (аудит STORM TEAM 13): порог epoch 1790000000 -> 1735689600 (убран спам ACTION_SYNC_TIME, пауза загрузки 15с и блокировка fstrim), исправлен awk END в is_external_vpn_up() (AdGuard TV больше не ставит Zapret на паузу), 64-битный подсчет размеров USB OTA через awk, неблокирующий FIFO read-write (exec 3<>) с EOF-сентинелом в storm_ota.sh, сохранение STAGE_BIN при ошибке для Retry без повторного скачивания 1.4 ГБ, сброс persist.storm.run_aot перед 1 и рабочий проход storm_merge_a11y в storm_delayed.sh\n"
-    "- Приложения Android TV (StormUpdater 1.0.25, StormTvKeyboard 1.0.17): применение выбранной локали через wrapLocaleContext() в attachBaseContext() во всех 4 Activity, кастомное HTTPS-зеркало в getCachedManifest(), перезапуск TgProxyService после 6ч таймаута DATA_SYNC и ожидание порта 1443 перед запуском tg://proxy, клонирование pillDrawableCache через ConstantState, порядок ACTIVE_SOCKETS.add в StormTgWsProxy, отмена предыдущей focus-анимации и статический интерполятор, защита clipChildren/clipToPadding для 1.035x клавиш и карточек, проверка isFullKeyboard для KEYCODE_SEARCH и обновление быстрого ряда символов при смене RU<->EN"
+    "Сборка 36 (2.2.36):\n"
+    "- Полное исправление геометрии и симметрии внешних иконок приложений и репозиториев pbr_miniature_3d (Вар. 3): обрезка неравномерного темного фона и субпиксельная альфа-маска 1:1 по шаблону STORM TORRENT (940x940, поля L=42..43/R=42..43/T=42..43/B=42..43, dX=0/dY=0, прозрачный фон, K59_bleed=0) для StormUpdater, StormTvKeyboard и всех 13 целевых PNG (вкл. mipmap mdpi..xxxhdpi и assets/)\n"
+    "- Математический редизайн всех 34 внутренних Android VectorDrawable (23 в StormUpdater 1.0.26 + 11 в StormTvKeyboard 1.0.18): убраны вложенные двойные рамки plate() внутри 40x40dp ячеек, точная центровка по (12, 12) в безопасном поле [2.5, 21.5], тригонометрические кривые/стрелки (ic_qs_ota, ic_qs_reboot, ic_qs_iconpack, ic_qs_hdr, ic_qs_aicolor, ic_qs_font, ic_qs_afr), обновленные 24x24 ic_radio_off/on\n"
+    "- Полировка docs/guide.html и превью 2.2.36: убрана двойная рамка/обрезка вокруг прозрачного .brand-icon, исправлены неровные статические SVG в сетке подсистем (HDMI, дизайн, сеть, игровой режим, локализация, RMA), пересобраны docs/images/quick_settings.png и docs/images/keyboard_updater.png с точными векторными копиями Android-иконок"
 )
 
 OTA_CHANGELOG_EN = (
-    "Build 35 (2.2.35):\n"
-    "- New pbr_miniature_3d (Var 3, Nano Banana 1024x1024, #080c17, 4 screws, 0 text) app and repo icons for StormUpdater and StormTvKeyboard (10 mipmaps + docs/images/icon.png + assets/icon.png + assets/icon_128.png) plus 32 volumetric multi-layer STORM PRISM VectorDrawable in-app icons (5 dedicated tile icons and 8-pack icon well styling)\n"
-    "- Full STORM PRISM (5.0.0, epoch=48, DEF-045..DEF-047) parity: synced storm_prism.css/js (302 KB), live hover/focus StormLivePreview, LIFO Escape StormModalStack (incl. language dropdown), dual-layer Cookie persistence (localStorage + document.cookie SameSite=Lax, [x]=essential), hydrated data-reduced-motion=1 CSS control, version 2.2.35 beside title, and Settings-only STORM PRISM badge\n"
-    "- Critical OS, Zapret 2, and OTA fixes (STORM TEAM 13 audit): epoch guard 1790000000 -> 1735689600 (eliminates ACTION_SYNC_TIME spam, 15s boot stall, and disabled weekly fstrim), fixed awk END in is_external_vpn_up() (AdGuard TV no longer falsely pauses Zapret), 64-bit awk size summing for >=2 GiB USB OTA, non-blocking read-write FIFO (exec 3<>) with EOF sentinel in storm_ota.sh, STAGE_BIN preservation on retryable errors, reset persist.storm.run_aot before 1, and working delayed storm_merge_a11y pass\n"
-    "- Android TV apps (StormUpdater 1.0.25, StormTvKeyboard 1.0.17): applied saved locale via wrapLocaleContext() in attachBaseContext() across all 4 Activities, custom HTTPS mirror in getCachedManifest(), TgProxyService 6h DATA_SYNC timeout restart + port 1443 wait before tg://proxy, ConstantState cloning in pillDrawableCache, ACTIVE_SOCKETS.add order fix in StormTgWsProxy, view.animate().cancel() + static interpolator, unclipped 1.035x focus scaling on QuickSettings and keyboard modeHost, isFullKeyboard guard on KEYCODE_SEARCH, and refreshed quick-row on RU<->EN switch"
+    "Build 36 (2.2.36):\n"
+    "- Full geometry and symmetry fix for pbr_miniature_3d (Var 3) app and repo icons: cropped uneven dark backdrop and applied subpixel rounded-square alpha masks matching STORM TORRENT 1:1 (940x940 chassis, exact L=R=T=B margins, dX=0/dY=0, clean transparent exterior, K59_bleed=0) across StormUpdater, StormTvKeyboard, and all 13 target PNGs (mdpi..xxxhdpi mipmaps + assets/)\n"
+    "- Mathematical redesign of all 34 Android VectorDrawables (23 in StormUpdater 1.0.26 + 11 in StormTvKeyboard 1.0.18): removed nested double-box plate() layers inside 40x40dp icon wells, strict (12, 12) centering inside [2.5, 21.5], trigonometric curves and tangent arrowheads (ic_qs_ota, ic_qs_reboot, ic_qs_iconpack, ic_qs_hdr, ic_qs_aicolor, ic_qs_font, ic_qs_afr), upgraded 24x24 ic_radio_off/on\n"
+    "- Polished docs/guide.html and 2.2.36 previews: removed double border/crop on transparent .brand-icon, replaced skewed static overview SVGs (HDMI, design, net, game, l10n, RMA), and re-rendered docs/images/quick_settings.png and docs/images/keyboard_updater.png using exact converted Android vector SVGs"
 )
 _WORK_FALLBACK = Path(__file__).resolve().parent.parent
 _mirror_env = os.environ.get("STORM_MIRROR_DIR", "").strip()

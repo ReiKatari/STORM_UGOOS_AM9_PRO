@@ -1,7 +1,7 @@
 {
   "schema": "storm.preview_approvals/1",
   "project": "STORM UGOOS AM9 PRO",
-  "release": "2.2.35",
+  "release": "2.2.36",
   "approved_at": "2026-12-31",
   "approved_by_role": "am9pro-chief-unified-design-ecosystem-architect",
   "items": [
@@ -40,8 +40,8 @@
       "width": 1024,
       "height": 1024,
       "mode": "RGBA",
-      "bytes": 1147115,
-      "sha256": "8c9c68dc4d548a65a7d6db95b3a5705de564064e94e9a978cc85fcaf2a1c7d1a",
+      "bytes": 1179514,
+      "sha256": "9eabadf25bf15268ee376784dec3bc3c7cfa6b00cbe3211c01a28e1e5d8157bb",
       "id": "brand_icon_master",
       "status": "PASS"
     },
@@ -50,8 +50,8 @@
       "width": 1024,
       "height": 1024,
       "mode": "RGBA",
-      "bytes": 1147115,
-      "sha256": "8c9c68dc4d548a65a7d6db95b3a5705de564064e94e9a978cc85fcaf2a1c7d1a",
+      "bytes": 1179514,
+      "sha256": "9eabadf25bf15268ee376784dec3bc3c7cfa6b00cbe3211c01a28e1e5d8157bb",
       "id": "brand_icon_docs",
       "status": "PASS"
     },
@@ -90,8 +90,8 @@
       "width": 1280,
       "height": 720,
       "mode": "RGB",
-      "bytes": 210320,
-      "sha256": "f8df01b1a95086fc8e27b80234d60e7f01705a190962cf2dcaa95ee70d026788",
+      "bytes": 222741,
+      "sha256": "c2635d4b0ea58e5d309df18c1a798a68fdf92764b9834ccd737c94580c71b979",
       "id": "ui_preview_quick_settings",
       "status": "PASS"
     },
@@ -100,8 +100,8 @@
       "width": 1280,
       "height": 720,
       "mode": "RGB",
-      "bytes": 213861,
-      "sha256": "894c5f6130246dda058bc0ea12830e5d6a23f70f8f0e7cddabc89bf0da8cd51b",
+      "bytes": 219453,
+      "sha256": "d14465a805efceb66998d833ab3e968fd798d5e4bd7fa82c3cb40c25aebc49e4",
       "id": "ui_preview_keyboard_updater",
       "status": "PASS"
     },
@@ -110,8 +110,8 @@
       "width": 1024,
       "height": 1024,
       "mode": "RGBA",
-      "bytes": 1144329,
-      "sha256": "bf76d06f2a709b09591091b4a45da09e81090b5935a2c73af47fb7f92ebb3872",
+      "bytes": 1192950,
+      "sha256": "7d554998b7c2371853a4c853ec810a4a94a35d85d7c079adee24f4019f227e64",
       "id": "keyboard_icon_master",
       "status": "PASS"
     },
@@ -120,8 +120,8 @@
       "width": 192,
       "height": 192,
       "mode": "RGBA",
-      "bytes": 52401,
-      "sha256": "3fd904a1e5373c294029439f5e13cb80047838acb717481a44e3e08ffb160e85",
+      "bytes": 54973,
+      "sha256": "b59e290f5070538be0fe052e59fd51501f9b190eb96f4447ea88a1ece3db85e8",
       "id": "keyboard_icon_xxxhdpi",
       "status": "PASS"
     },
@@ -130,28 +130,28 @@
       "width": 192,
       "height": 192,
       "mode": "RGBA",
-      "bytes": 46202,
-      "sha256": "325197dc6d4bd43e1338359f1a3f774187504d45ead6605019a89bc422afae89",
+      "bytes": 47841,
+      "sha256": "3311c766669102635d1134e26bcffdd28dc8c456eee1b6557a39eb2ee291b9e4",
       "id": "updater_icon_xxxhdpi",
       "status": "PASS"
     },
     {
       "path": "assets/icon.png",
-      "bytes": 1147115,
+      "bytes": 1179514,
       "width": 1024,
       "height": 1024,
       "mode": "RGBA",
-      "sha256": "8c9c68dc4d548a65a7d6db95b3a5705de564064e94e9a978cc85fcaf2a1c7d1a",
+      "sha256": "9eabadf25bf15268ee376784dec3bc3c7cfa6b00cbe3211c01a28e1e5d8157bb",
       "id": "repo_icon_1024",
       "status": "PASS"
     },
     {
       "path": "assets/icon_128.png",
-      "bytes": 21007,
+      "bytes": 22364,
       "width": 128,
       "height": 128,
       "mode": "RGBA",
-      "sha256": "15ec85b0b6771f7432ebe5cc6032b62eab02a04da7b750d18ecb7a199549f9d8",
+      "sha256": "60b33408a9da4d46ee811664db34e274522bbae21eaf1f1380ce6582beffb7e7",
       "id": "repo_icon_128",
       "status": "PASS"
     }
