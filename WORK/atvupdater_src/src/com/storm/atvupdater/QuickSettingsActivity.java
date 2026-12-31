@@ -94,6 +94,12 @@ public class QuickSettingsActivity extends Activity {
         t.setDaemon(true);
         return t;
     });
+    private final ExecutorService snapshotExecutor = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "StormQsSnapshot");
+        t.setDaemon(true);
+        return t;
+    });
+    private boolean reducedMotionCached = false;
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
 
     private final AtomicBoolean zapretBusy = new AtomicBoolean(false);
@@ -111,7 +117,7 @@ public class QuickSettingsActivity extends Activity {
     private SettingCard cardResolution, cardAfr, cardHdr, cardHdmiAwake, cardCecVol, cardDpi, cardAiColor;
     private SettingCard cardZapret, cardTgProxy;
     private SettingCard cardGameMode, cardTorrServe;
-    private SettingCard cardTheme, cardAccent, cardAbout;
+    private SettingCard cardTheme, cardAccent, cardIconPack, cardLanguage, cardFont, cardStructure, cardAdGuard, cardAbout;
     private SettingCard cardFirmware, cardSyncTime, cardAdbWifi, cardBtPair, cardServiceReboot, cardBack;
 
     private String[] getDpiLabels() {
@@ -238,6 +244,7 @@ public class QuickSettingsActivity extends Activity {
         super.onDestroy();
         uiHandler.removeCallbacksAndMessages(null);
         executor.shutdownNow();
+        snapshotExecutor.shutdownNow();
     }
 
     private void buildUi() {
@@ -265,7 +272,8 @@ public class QuickSettingsActivity extends Activity {
 
         String loading = getString(R.string.common_loading);
 
-        // Section 1: STORM MONOLITH 4.0.0 Appearance
+        // Section 1: STORM PRISM 5.0.0 Appearance
+        reducedMotionCached = StormHyperVelvetTheme.isReducedMotion(this);
         addSectionHeader(root, getString(R.string.qs_sec_appearance));
         cardTheme = addCard(root, StormHyperVelvetTheme.ICO_VIOLET, R.drawable.ic_qs_theme,
                 getString(R.string.qs_card_theme),
@@ -273,6 +281,14 @@ public class QuickSettingsActivity extends Activity {
         cardAccent = addCard(root, StormHyperVelvetTheme.ICO_PINK, R.drawable.ic_qs_accent,
                 getString(R.string.qs_card_accent),
                 getString(R.string.qs_accent_val_fmt, hvAccent.name, hvAccent.hex.toUpperCase(Locale.ROOT)), v -> showAccentDialog());
+        cardIconPack = addCard(root, StormHyperVelvetTheme.ICO_CYAN, R.drawable.ic_qs_theme,
+                getString(R.string.qs_card_icon_pack), hvProfile.iconPack, v -> showIconPackDialog());
+        cardLanguage = addCard(root, StormHyperVelvetTheme.ICO_SKY, R.drawable.ic_qs_lang,
+                getString(R.string.qs_card_language), hvProfile.language, v -> showLanguageDialog());
+        cardFont = addCard(root, StormHyperVelvetTheme.ICO_INDIGO, R.drawable.ic_qs_about,
+                getString(R.string.qs_card_font), hvProfile.font, v -> showFontDialog());
+        cardStructure = addCard(root, StormHyperVelvetTheme.ICO_TEAL, R.drawable.ic_qs_display,
+                getString(R.string.qs_card_structure), hvProfile.structure.toUpperCase(Locale.ROOT), v -> showStructureDialog());
 
         // Section 2: Video & Display
         addSectionHeader(root, getString(R.string.qs_sec_video));
@@ -298,6 +314,8 @@ public class QuickSettingsActivity extends Activity {
                 getString(R.string.qs_card_zapret), loading, v -> showZapretDialog());
         cardTgProxy = addCard(root, StormHyperVelvetTheme.ICO_SKY, R.drawable.ic_qs_tg,
                 getString(R.string.qs_card_tg_proxy), loading, v -> showTgProxyDialog());
+        cardAdGuard = addCard(root, StormHyperVelvetTheme.ICO_EMERALD, R.drawable.ic_qs_dns,
+                getString(R.string.qs_card_adguard), getString(R.string.qs_card_adguard_sub), v -> openAdGuardOrDns());
 
         // Section 4: Games & Torrents
         addSectionHeader(root, getString(R.string.qs_sec_games));
@@ -395,6 +413,7 @@ public class QuickSettingsActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.bottomMargin = dp(8);
         parent.addView(card, lp);
+        StormHyperVelvetTheme.attachFocusMotion(card, reducedMotionCached);
         return new SettingCard(card, tvTitle, tvVal);
     }
 
@@ -408,11 +427,12 @@ public class QuickSettingsActivity extends Activity {
                 getString(R.string.qs_reboot_usb_burn),
                 getString(R.string.qs_reboot_recovery)
         };
-        darkDialog()
+        AlertDialog dlg = darkDialog()
                 .setTitle(R.string.qs_dlg_reboot_title)
                 .setItems(labels, (dialog, which) -> confirmServiceReboot(which))
                 .setNegativeButton(R.string.common_cancel, null)
                 .show();
+        StormHyperVelvetTheme.stylePrismDialog(dlg, hvPalette);
     }
 
     private void confirmServiceReboot(final int mode) {
@@ -422,24 +442,33 @@ public class QuickSettingsActivity extends Activity {
         }
         int msgRes = mode == 1 ? R.string.qs_reboot_confirm_usb
                 : (mode == 2 ? R.string.qs_reboot_confirm_recovery : R.string.qs_reboot_confirm_normal);
-        darkDialog()
+        AlertDialog dlg = darkDialog()
                 .setTitle(R.string.qs_dlg_reboot_title)
                 .setMessage(msgRes)
                 .setPositiveButton(R.string.qs_btn_reboot_go, (dialog, which) -> {
-                    boolean sent;
-                    if (mode == 1) sent = FirmwareOtaManager.requestRebootToFlashMode(getApplicationContext());
-                    else if (mode == 2) sent = FirmwareOtaManager.requestRebootToRecovery(getApplicationContext());
-                    else sent = FirmwareOtaManager.requestReboot(getApplicationContext());
-                    Toast.makeText(this, sent ? R.string.qs_toast_rebooting : R.string.ota_err_ipc, Toast.LENGTH_SHORT).show();
+                    final Context appCtx = getApplicationContext();
+                    executor.execute(() -> {
+                        boolean sent;
+                        if (mode == 1) sent = FirmwareOtaManager.requestRebootToFlashMode(appCtx);
+                        else if (mode == 2) sent = FirmwareOtaManager.requestRebootToRecovery(appCtx);
+                        else sent = FirmwareOtaManager.requestReboot(appCtx);
+                        final boolean ok = sent;
+                        runOnUiThread(() -> {
+                            if (!isFinishing() && !isDestroyed()) {
+                                Toast.makeText(appCtx, ok ? R.string.qs_toast_rebooting : R.string.ota_err_ipc, Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                    });
                 })
                 .setNegativeButton(R.string.common_cancel, null)
                 .show();
+        StormHyperVelvetTheme.stylePrismDialog(dlg, hvPalette);
     }
 
     private void showThemeDialog() {
         final String[] names = StormHyperVelvetTheme.getThemeDisplayNames();
         int checked = StormHyperVelvetTheme.getThemeIndex(hvPalette.key);
-        darkDialog()
+        AlertDialog dlg = darkDialog()
                 .setTitle(R.string.qs_dlg_theme_title)
                 .setSingleChoiceItems(names, checked, (dialog, which) -> {
                     dialog.dismiss();
@@ -450,12 +479,13 @@ public class QuickSettingsActivity extends Activity {
                 })
                 .setNegativeButton(R.string.common_cancel, null)
                 .show();
+        StormHyperVelvetTheme.stylePrismDialog(dlg, hvPalette);
     }
 
     private void showAccentDialog() {
         final String[] names = StormHyperVelvetTheme.getAccentDisplayNames();
         int checked = StormHyperVelvetTheme.getAccentIndex(hvAccent.hex);
-        darkDialog()
+        AlertDialog dlg = darkDialog()
                 .setTitle(R.string.qs_dlg_accent_title)
                 .setSingleChoiceItems(names, checked, (dialog, which) -> {
                     dialog.dismiss();
@@ -466,6 +496,105 @@ public class QuickSettingsActivity extends Activity {
                 })
                 .setNegativeButton(R.string.common_cancel, null)
                 .show();
+        StormHyperVelvetTheme.stylePrismDialog(dlg, hvPalette);
+    }
+
+    private void showIconPackDialog() {
+        final String[] ids = StormHyperVelvetTheme.ICON_PACK_IDS;
+        final String[] labels = StormHyperVelvetTheme.ICON_PACK_LABELS;
+        int checked = 0;
+        for (int i = 0; i < ids.length; i++) {
+            if (ids[i].equals(hvProfile.iconPack)) { checked = i; break; }
+        }
+        AlertDialog dlg = darkDialog()
+                .setTitle(R.string.qs_card_icon_pack)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    EcosystemProfileStore.setIconPack(getApplicationContext(), ids[which]);
+                    recreate();
+                })
+                .setNegativeButton(R.string.common_cancel, null)
+                .show();
+        StormHyperVelvetTheme.stylePrismDialog(dlg, hvPalette);
+    }
+
+    private void showLanguageDialog() {
+        final String[] codes = {
+                "auto", "de", "en", "es", "fr", "it", "pt-BR", "vi",
+                "be", "ru", "uk", "ur", "ar", "hi", "bn", "ja", "zh"
+        };
+        final String[] labels = {
+                "Auto (OS)", "Deutsch", "English", "Espanol", "Francais", "Italiano", "Portugues (Brasil)", "Tieng Viet",
+                "Belaruskaya", "Russkiy", "Ukrainska", "Urdu (RTL)", "Arabic (RTL)", "Hindi", "Bengali", "Japanese", "Chinese"
+        };
+        int checked = 0;
+        for (int i = 0; i < codes.length; i++) {
+            if (codes[i].equalsIgnoreCase(hvProfile.language)) { checked = i; break; }
+        }
+        AlertDialog dlg = darkDialog()
+                .setTitle(R.string.qs_card_language)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    EcosystemProfileStore.setLanguage(getApplicationContext(), codes[which]);
+                    recreate();
+                })
+                .setNegativeButton(R.string.common_cancel, null)
+                .show();
+        StormHyperVelvetTheme.stylePrismDialog(dlg, hvPalette);
+    }
+
+    private void showFontDialog() {
+        final String[] fonts = StormHyperVelvetTheme.FONT_FAMILIES;
+        int checked = 0;
+        for (int i = 0; i < fonts.length; i++) {
+            if (fonts[i].equalsIgnoreCase(hvProfile.font)) { checked = i; break; }
+        }
+        AlertDialog dlg = darkDialog()
+                .setTitle(R.string.qs_card_font)
+                .setSingleChoiceItems(fonts, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    EcosystemProfileStore.setFont(getApplicationContext(), fonts[which]);
+                    recreate();
+                })
+                .setNegativeButton(R.string.common_cancel, null)
+                .show();
+        StormHyperVelvetTheme.stylePrismDialog(dlg, hvPalette);
+    }
+
+    private void showStructureDialog() {
+        final String[] ids = { "s1", "s2", "s3", "s4", "s5" };
+        final String[] labels = { "S1 Sidebar", "S2 Header", "S3 Dock", "S4 Dual", "S5 Island" };
+        int checked = 0;
+        for (int i = 0; i < ids.length; i++) {
+            if (ids[i].equalsIgnoreCase(hvProfile.structure)) { checked = i; break; }
+        }
+        AlertDialog dlg = darkDialog()
+                .setTitle(R.string.qs_card_structure)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    EcosystemProfileStore.setStructure(getApplicationContext(), ids[which]);
+                    recreate();
+                })
+                .setNegativeButton(R.string.common_cancel, null)
+                .show();
+        StormHyperVelvetTheme.stylePrismDialog(dlg, hvPalette);
+    }
+
+    private void openAdGuardOrDns() {
+        try {
+            Intent launch = getPackageManager().getLaunchIntentForPackage("com.adguard.android");
+            if (launch != null) {
+                startActivity(launch);
+                return;
+            }
+        } catch (Throwable err) {
+            android.util.Log.d("StormQs", "AdGuard launch: " + err.getMessage());
+        }
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS));
+        } catch (Throwable err) {
+            android.util.Log.w("StormQs", "DNS settings launch failed: " + err.getMessage());
+        }
     }
 
     private void showAboutDialog() {
@@ -473,16 +602,17 @@ public class QuickSettingsActivity extends Activity {
                 FirmwareOtaManager.getCurrentVersion(),
                 FirmwareOtaManager.getCurrentBuildNum(),
                 FirmwareOtaManager.getCurrentSlot());
-        darkDialog()
+        AlertDialog dlg = darkDialog()
                 .setTitle(R.string.qs_card_about)
                 .setMessage(body)
                 .setPositiveButton(R.string.common_ok, null)
                 .show();
+        StormHyperVelvetTheme.stylePrismDialog(dlg, hvPalette);
     }
 
     private void refreshStateAsync() {
         final Context appCtx = getApplicationContext();
-        executor.execute(() -> {
+        snapshotExecutor.execute(() -> {
             final StateSnapshot snap = collectSnapshot(appCtx);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
@@ -640,23 +770,29 @@ public class QuickSettingsActivity extends Activity {
             Toast.makeText(this, R.string.qs_toast_zapret_busy, Toast.LENGTH_SHORT).show();
             return;
         }
-        String cur = readZapretProfile();
-        int checked = 0;
-        for (int i = 0; i < ZAPRET_KEYS.length; i++) {
-            if (ZAPRET_KEYS[i].equals(cur)) {
-                checked = i;
-                break;
-            }
-        }
-        darkDialog()
-                .setTitle(R.string.qs_dlg_zapret_title)
-                .setSingleChoiceItems(getZapretLabels(), checked, (dialog, which) -> {
-                    final String key = ZAPRET_KEYS[which];
-                    dialog.dismiss();
-                    applyZapretProfileAsync(key);
-                })
-                .setNegativeButton(R.string.common_cancel, null)
-                .show();
+        snapshotExecutor.execute(() -> {
+            final String cur = readZapretProfile();
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                int checked = 0;
+                for (int i = 0; i < ZAPRET_KEYS.length; i++) {
+                    if (ZAPRET_KEYS[i].equals(cur)) {
+                        checked = i;
+                        break;
+                    }
+                }
+                AlertDialog dlg = darkDialog()
+                        .setTitle(R.string.qs_dlg_zapret_title)
+                        .setSingleChoiceItems(getZapretLabels(), checked, (dialog, which) -> {
+                            final String key = ZAPRET_KEYS[which];
+                            dialog.dismiss();
+                            applyZapretProfileAsync(key);
+                        })
+                        .setNegativeButton(R.string.common_cancel, null)
+                        .show();
+                StormHyperVelvetTheme.stylePrismDialog(dlg, hvPalette);
+            });
+        });
     }
 
     private void applyZapretProfileAsync(final String key) {
@@ -723,7 +859,7 @@ public class QuickSettingsActivity extends Activity {
                 StormTgWsProxy.LISTEN_PORT,
                 secret,
                 StormTgWsProxy.getLastRoute());
-        darkDialog()
+        AlertDialog dlg = darkDialog()
                 .setTitle(R.string.qs_card_tg_proxy)
                 .setMessage(msg)
                 .setPositiveButton(R.string.qs_tg_btn_connect, (d, w) -> {
@@ -749,6 +885,7 @@ public class QuickSettingsActivity extends Activity {
                 })
                 .setNegativeButton(R.string.common_close, null)
                 .show();
+        StormHyperVelvetTheme.stylePrismDialog(dlg, hvPalette);
     }
 
     private void showAfrDialog() {
@@ -766,7 +903,7 @@ public class QuickSettingsActivity extends Activity {
             }
         }
         String[] labels = getAfrLabels();
-        darkDialog()
+        AlertDialog dlg = darkDialog()
                 .setTitle(R.string.qs_card_afr)
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                     final String target = AFR_KEYS[which];
@@ -778,6 +915,7 @@ public class QuickSettingsActivity extends Activity {
                         (d, w) -> openDisplaySoundSettings(getString(R.string.qs_toast_open_afr_hint)))
                 .setNegativeButton(R.string.common_cancel, null)
                 .show();
+        StormHyperVelvetTheme.stylePrismDialog(dlg, hvPalette);
     }
 
     private void applyAfrAsync(final String targetKey, final String label) {
@@ -819,7 +957,7 @@ public class QuickSettingsActivity extends Activity {
         String cur = SystemControlHal.getSysProp("persist.storm.hdr_mode", "adaptive");
         int checked = "always_hdr".equals(cur) ? 1 : 0;
         String[] labels = getHdrLabels();
-        darkDialog()
+        AlertDialog dlg = darkDialog()
                 .setTitle(R.string.qs_dlg_hdr_title)
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                     final String key = HDR_KEYS[which];
@@ -829,6 +967,7 @@ public class QuickSettingsActivity extends Activity {
                 })
                 .setNegativeButton(R.string.common_cancel, null)
                 .show();
+        StormHyperVelvetTheme.stylePrismDialog(dlg, hvPalette);
     }
 
     private void applyHdrAsync(final String key, final String label) {
@@ -970,12 +1109,15 @@ public class QuickSettingsActivity extends Activity {
             Toast.makeText(this, R.string.qs_toast_gm_busy, Toast.LENGTH_SHORT).show();
             return;
         }
-        final boolean targetOn = !isGameModeActive();
-        final String reqVal = targetOn ? "on" : "off";
-        final String expectToken = targetOn ? "state=on" : "state=off";
-        cardGameMode.setValue(getString(targetOn ? R.string.qs_gm_enabling : R.string.qs_gm_disabling), WARNING);
-
         executor.execute(() -> {
+            final boolean targetOn = !isGameModeActive();
+            final String reqVal = targetOn ? "on" : "off";
+            final String expectToken = targetOn ? "state=on" : "state=off";
+            runOnUiThread(() -> {
+                if (!isFinishing() && !isDestroyed()) {
+                    cardGameMode.setValue(getString(targetOn ? R.string.qs_gm_enabling : R.string.qs_gm_disabling), WARNING);
+                }
+            });
             try {
             if (!writeInternalText(FILE_GAME_REQ, reqVal)) {
                 runOnUiThread(() -> {
@@ -1027,7 +1169,7 @@ public class QuickSettingsActivity extends Activity {
             }
         }
         String[] labels = getDpiLabels();
-        darkDialog()
+        AlertDialog dlg = darkDialog()
                 .setTitle(getString(R.string.qs_dlg_dpi_title, curDpi))
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                     final String key = DPI_KEYS[which];
@@ -1037,6 +1179,7 @@ public class QuickSettingsActivity extends Activity {
                 })
                 .setNegativeButton(R.string.common_cancel, null)
                 .show();
+        StormHyperVelvetTheme.stylePrismDialog(dlg, hvPalette);
     }
 
     private void applyDpiAsync(final String key, final String label) {

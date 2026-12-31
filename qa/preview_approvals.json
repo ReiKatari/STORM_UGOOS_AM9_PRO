@@ -1,7 +1,7 @@
 {
   "schema": "storm.preview_approvals/1",
   "project": "STORM UGOOS AM9 PRO",
-  "release": "2.2.33",
+  "release": "2.2.34",
   "approved_at": "2026-12-29",
   "approved_by_role": "am9pro-chief-unified-design-ecosystem-architect",
   "items": [
@@ -90,20 +90,20 @@
       "width": 1280,
       "height": 720,
       "mode": "RGB",
-      "bytes": 149734,
-      "sha256": "e694f1cd96f26560387bcd2b51505ed856daff034eb3717b95c50bf2a0a73ebb",
+      "bytes": 208000,
+      "sha256": "6c4367d9282bae2a80d9322f8128e17b92f5e1f6e450a3a4006f10fa3ad513fb",
       "id": "ui_preview_quick_settings",
-      "status": "APPROVED_FOR_CRITIC_REVIEW"
+      "status": "PASS"
     },
     {
       "path": "docs/images/keyboard_updater.png",
       "width": 1280,
       "height": 720,
       "mode": "RGB",
-      "bytes": 260594,
-      "sha256": "27327f66254323b10dce892cfb0145cec828e4fb027cfac6f40d115e0dcb763e",
+      "bytes": 213742,
+      "sha256": "560f645661d998aec2fcc978e3ae21c37e0dd86396604bd398c0ad683e0d3717",
       "id": "ui_preview_keyboard_updater",
-      "status": "APPROVED_FOR_CRITIC_REVIEW"
+      "status": "PASS"
     },
     {
       "path": "WORK/build/art/keyboard_icon_master.png",

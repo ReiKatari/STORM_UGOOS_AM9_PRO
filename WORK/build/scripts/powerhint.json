@@ -18,7 +18,7 @@
         "performance"
       ],
       "DefaultIndex": 0,
-      "ResetOnInit": true
+      "ResetOnInit": false
     },
     {
       "Name": "GPUScalingGovernor",
@@ -28,7 +28,7 @@
         "performance"
       ],
       "DefaultIndex": 0,
-      "ResetOnInit": true
+      "ResetOnInit": false
     },
     {
       "Name": "CPUCmd",

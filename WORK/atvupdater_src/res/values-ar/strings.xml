@@ -308,17 +308,17 @@
     <string name="main_empty_search">لم تطابق أي تطبيقات \"%1$s\". اضغط على رجوع لإعادة ضبط البحث.</string>
     <string name="main_empty_generic">قائمة الدليل فارغة. اضغط على تحديث القائمة للمزامنة.</string>
     <string name="qs_sec_appearance">مظهر STORM</string>
-    <string name="qs_card_theme">السمة (STORM MONOLITH)</string>
+    <string name="qs_card_theme">السمة (STORM PRISM)</string>
     <string name="qs_card_accent">لون التمييز</string>
     <string name="qs_card_about">حول النظام وتراخيص المصادر المفتوحة</string>
-    <string name="qs_card_about_sub">STORM MONOLITH (4.0.0)، وملف تعريف المنظومة، والإشعارات</string>
+    <string name="qs_card_about_sub">STORM PRISM (5.0.0)، وملف تعريف المنظومة، والإشعارات</string>
     <string name="qs_dlg_theme_title">سمة STORM (13 سمات)</string>
     <string name="qs_dlg_accent_title">لون تمييز STORM (13 لوناً)</string>
     <string name="qs_toast_theme_set">تم تطبيق السمة: %1$s</string>
     <string name="qs_toast_accent_set">تم تطبيق لون التمييز: %1$s</string>
     <string name="qs_theme_val_fmt">%1$s (متزامن مع STORM TV Keyboard)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
-    <string name="qs_about_body">النظام: STORM UGOOS AM9 PRO %1$s (البناء %2$d، الفتحة %3$s)\nنظام التصميم: STORM MONOLITH (4.0.0 - 13 سمة، 13 لونا، 16 لغة مع RTL)\nالشبكة: Zapret 2 (nfqws2 + Lua، MIT)، وكيل Telegram WS (tg-ws-proxy، MIT)\nالمكونات مفتوحة المصدر: SmartTube (GPL-3.0)، TorrServe MatriX (GPL-3.0)، AmneziaWG (GPL-3.0)، Lampa (MIT)، LocalSend (Apache-2.0)، Vosk و JNA.\nقائمة التراخيص الكاملة: THIRD_PARTY_NOTICES.md.</string>
+    <string name="qs_about_body">النظام: STORM UGOOS AM9 PRO %1$s (البناء %2$d، الفتحة %3$s)\nنظام التصميم: STORM PRISM (5.0.0 - 13 سمة، 13 لونا، 16 لغة مع RTL)\nالشبكة: Zapret 2 (nfqws2 + Lua، MIT)، وكيل Telegram WS (tg-ws-proxy، MIT)\nالمكونات مفتوحة المصدر: SmartTube (GPL-3.0)، TorrServe MatriX (GPL-3.0)، AmneziaWG (GPL-3.0)، Lampa (MIT)، LocalSend (Apache-2.0)، Vosk و JNA.\nقائمة التراخيص الكاملة: THIRD_PARTY_NOTICES.md.</string>
 
     <string name="fw_btn_local_ota">التثبيت من USB أو الذاكرة</string>
     <string name="fw_btn_mirror">الخادم البديل والرابط المخصص</string>
@@ -375,4 +375,10 @@
     <string name="qs_reboot_confirm_recovery">إعادة التشغيل إلى وضع Android Recovery دون زر فعلي؟</string>
     <string name="qs_btn_reboot_go">إعادة التشغيل الآن</string>
     <string name="qs_toast_rebooting">جار إعادة تشغيل الجهاز...</string>
+    <string name="qs_card_icon_pack">حزمة الأيقونات (STORM PRISM)</string>
+    <string name="qs_card_language">لغة الواجهة</string>
+    <string name="qs_card_font">الخط</string>
+    <string name="qs_card_structure">هيكل التنقل</string>
+    <string name="qs_card_adguard">AdGuard TV / DNS</string>
+    <string name="qs_card_adguard_sub">حظر الإعلانات وإعدادات DNS</string>
 </resources>

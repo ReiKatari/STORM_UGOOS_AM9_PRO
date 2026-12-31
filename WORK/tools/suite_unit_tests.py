@@ -207,7 +207,9 @@ class TestScriptsThermalOtaAndSecurity(unittest.TestCase):
         # Build 29: Native Telegram MTProto-over-WebSocket proxy (Flowseal/tg-ws-proxy 1.12.0 protocol)
         tg = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "StormTgWsProxy.java").read_text(encoding="utf-8")
         self.assertIn("149.154.167.220", tg)
-        self.assertIn("7a17f11b912edf7d603c2d9fa53c92f6", tg)
+        self.assertNotIn("7a17f11b912edf7d603c2d9fa53c92f6", tg)
+        self.assertIn("LEGACY_SECRET_SHA256", tg)
+        self.assertIn("isLegacySecret", tg)
         self.assertIn("LISTEN_PORT = 1443", tg)
         self.assertIn("decodeCfDomain", tg)
         self.assertIn("Sec-WebSocket-Accept", tg)
@@ -277,7 +279,7 @@ class TestScriptsThermalOtaAndSecurity(unittest.TestCase):
         self.assertIn("WORK/keys/", gi)
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         self.assertNotRegex(readme, r"\b2\.2\.\d{2}\+?\b", "README.md must not hardcode firmware release versions")
-        self.assertIn("STORM MONOLITH (4.0.0)", readme)
+        self.assertIn("STORM PRISM (5.0.0)", readme)
         secret_pat = re.compile(r"(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN " + r"RSA PRIVATE KEY-----)")
         for fp in list(TOOLS_DIR.glob("*.py")) + list((WORK_DIR / "build" / "scripts").glob("storm_*.sh")):
             if fp.resolve() == Path(__file__).resolve():
@@ -515,14 +517,17 @@ class TestLocalizationAndStandards(unittest.TestCase):
         self.assertIn('tail -c 8192 "$UE_LOG"', ota_sh)
 
     def test_build33_storm_monolith_400_and_q31_shield(self):
-        # 1. SSOT constants in generated Java theme engines
+        # 1. SSOT constants in generated Java theme engines (upgraded to STORM PRISM 5.0.0 in Build 34)
         for rel in (
             "atvupdater_src/src/com/storm/atvupdater/StormHyperVelvetTheme.java",
             "tvkeyboard_src/src/com/storm/tvkeyboard/StormHyperVelvetTheme.java",
         ):
             txt = (WORK_DIR / rel).read_text(encoding="utf-8")
-            self.assertIn('DESIGN_SYSTEM_VERSION = "4.0.0"', txt)
-            self.assertIn('APPROVED_PRESET = "STORM MONOLITH"', txt)
+            self.assertIn('DESIGN_SYSTEM_VERSION = "5.0.0"', txt)
+            self.assertIn('APPROVED_PRESET = "STORM PRISM"', txt)
+            self.assertIn('DEFAULT_THEME_KEY = "midnight"', txt)
+            self.assertIn('DEFAULT_ICON_PACK = "prism_crystal_3d"', txt)
+            self.assertIn("stylePrismDialog", txt)
             self.assertIn("styleMonolithDialog", txt)
 
         # 2. External signing keys vault (Q31 Shield)
@@ -531,10 +536,19 @@ class TestLocalizationAndStandards(unittest.TestCase):
         self.assertTrue((kdir / "storm_am9pro.p12").is_file())
         self.assertTrue((kdir / "storm_ota.pem").is_file())
 
-        # 3. STORM MONOLITH Laws 79-82 parity in docs/guide.html & CSS
+        # 3. STORM PRISM Laws 79-89 parity in docs/guide.html & CSS
         guide = (REPO_ROOT / "docs" / "guide.html").read_text(encoding="utf-8")
-        self.assertIn("STORM MONOLITH", guide)
+        self.assertIn("STORM PRISM", guide)
+        self.assertIn("theme-midnight", guide)
+        self.assertIn("prism_crystal_3d", guide)
+        self.assertIn("storm-skip-link", guide)
+        self.assertIn("storm-design-badge", guide)
+        self.assertIn("storm-version-badge", guide)
+        self.assertIn('data-storm-shield="active"', guide)
+        self.assertIn("./assets/storm_prism.css", guide)
+        self.assertIn("./assets/storm_prism_runtime.js", guide)
         self.assertNotIn("STORM HYPERION 2026", guide)
+        self.assertNotIn("studio_3d", guide)
         self.assertIn("storm-ctx-menu", guide)
         self.assertIn("width: 90% !important", guide)
         self.assertIn("storm-switch", guide)
@@ -542,9 +556,12 @@ class TestLocalizationAndStandards(unittest.TestCase):
         self.assertIn("Content-Security-Policy", guide)
 
         hv_css = (WORK_DIR / "design" / "storm_hyper_velvet.css").read_text(encoding="utf-8")
-        self.assertIn("STORM MONOLITH", hv_css)
+        self.assertIn("STORM PRISM", hv_css)
         self.assertIn("--st-glass-blur", hv_css)
         self.assertIn(".storm-ctx-menu", hv_css)
+        self.assertTrue((WORK_DIR / "design" / "storm_prism.css").is_file())
+        self.assertTrue((WORK_DIR / "design" / "storm_prism_runtime.js").is_file())
+        self.assertTrue((REPO_ROOT / "docs" / "assets" / "storm_prism_runtime.js").is_file())
 
         # 4. Q31 Shield CLI strict check
         r = subprocess.run(
@@ -571,6 +588,46 @@ class TestLocalizationAndStandards(unittest.TestCase):
         self.assertIn("getAllNetworks()", trs)
         ota_j = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "FirmwareOtaManager.java").read_text(encoding="utf-8")
         self.assertIn("isPublicRoutableIp", ota_j)
+
+    def test_build34_storm_prism_500_stability_and_perf(self):
+        zp_sh = (WORK_DIR / "build" / "scripts" / "storm_zapret.sh").read_text(encoding="utf-8")
+        self.assertIn("read_state_file()", zp_sh)
+        self.assertIn('RAW=$(read_state_file "$PROFILE_FILE")', zp_sh)
+        self.assertIn('if [ "$TUN_SIG" = "$PREV_TUN_SIG" ]', zp_sh)
+        self.assertIn('( /system/bin/sh /product/bin/storm_ota.sh "$O_VAL"', zp_sh)
+
+        ota_sh = (WORK_DIR / "build" / "scripts" / "storm_ota.sh").read_text(encoding="utf-8")
+        self.assertIn("merge_pid", ota_sh)
+        self.assertIn("START_PCT=18", ota_sh)
+        self.assertIn("pidof update_engine_client", ota_sh)
+
+        push_py = (TOOLS_DIR / "push_ota_adb.py").read_text(encoding="utf-8")
+        self.assertIn("/dev/storm_ota_adb.lock", push_py)
+        self.assertIn("/dev/storm_ota_adb.lock", ota_sh)
+
+        common_sh = (WORK_DIR / "build" / "scripts" / "storm_common.sh").read_text(encoding="utf-8")
+        self.assertIn("echo c > \"$rps\"", common_sh)
+        self.assertNotIn("disable_ipv6", common_sh)
+
+        prof_j = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "EcosystemProfileStore.java").read_text(encoding="utf-8")
+        self.assertIn("PROFILE_IO_EXECUTOR", prof_j)
+        self.assertIn("storm.ecosystem.profile/5", prof_j)
+
+        main_j = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "MainActivity.java").read_text(encoding="utf-8")
+        self.assertIn("APP_INSTALL_BUSY", main_j)
+        self.assertIn("int fwAdd = FirmwareOtaManager.hasPendingFirmwareUpdate", main_j)
+        self.assertIn("pillDrawableCache", main_j)
+
+        qs_j = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "QuickSettingsActivity.java").read_text(encoding="utf-8")
+        self.assertIn("snapshotExecutor", qs_j)
+        self.assertIn("showIconPackDialog()", qs_j)
+
+        ime_j = (WORK_DIR / "tvkeyboard_src" / "src" / "com" / "storm" / "tvkeyboard" / "StormImeService.java").read_text(encoding="utf-8")
+        self.assertIn("modeCache", ime_j)
+        self.assertIn("reducedMotionCached", ime_j)
+
+        voice_j = (WORK_DIR / "tvkeyboard_src" / "src" / "com" / "storm" / "tvkeyboard" / "StormOfflineVoice.java").read_text(encoding="utf-8")
+        self.assertIn("lastPermissionDenied", voice_j)
 
 
 if __name__ == "__main__":

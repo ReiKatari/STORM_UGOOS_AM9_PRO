@@ -308,17 +308,17 @@
     <string name="main_empty_search">Không có ứng dụng nào khớp với \"%1$s\". Nhấn Quay lại để đặt lại tìm kiếm.</string>
     <string name="main_empty_generic">Danh sách danh mục trống. Nhấn Làm mới để đồng bộ.</string>
     <string name="qs_sec_appearance">Giao diện STORM</string>
-    <string name="qs_card_theme">Chủ đề (STORM MONOLITH)</string>
+    <string name="qs_card_theme">Chủ đề (STORM PRISM)</string>
     <string name="qs_card_accent">Màu nhấn</string>
     <string name="qs_card_about">Thông tin firmware &amp; Giấy phép mã nguồn mở</string>
-    <string name="qs_card_about_sub">STORM MONOLITH (4.0.0), hồ sơ hệ sinh thái và ghi nhận nguồn</string>
+    <string name="qs_card_about_sub">STORM PRISM (5.0.0), hồ sơ hệ sinh thái và ghi nhận nguồn</string>
     <string name="qs_dlg_theme_title">Chủ đề STORM (13 chủ đề)</string>
     <string name="qs_dlg_accent_title">Màu nhấn STORM (13 màu)</string>
     <string name="qs_toast_theme_set">Đã áp dụng chủ đề: %1$s</string>
     <string name="qs_toast_accent_set">Đã áp dụng màu nhấn: %1$s</string>
     <string name="qs_theme_val_fmt">%1$s (đã đồng bộ với STORM TV Keyboard)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
-    <string name="qs_about_body">Firmware: STORM UGOOS AM9 PRO %1$s (bản dựng %2$d, khe %3$s)\nThiết kế: STORM MONOLITH (4.0.0 - 13 chủ đề, 13 màu nhấn, 16 ngôn ngữ + RTL)\nMạng: Zapret 2 (nfqws2 + Lua, MIT), Proxy Telegram WS (tg-ws-proxy, MIT)\nThành phần mã nguồn mở: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk và JNA (Apache-2.0 / LGPL-2.1).\nGiấy phép đầy đủ: THIRD_PARTY_NOTICES.md.</string>
+    <string name="qs_about_body">Firmware: STORM UGOOS AM9 PRO %1$s (bản dựng %2$d, khe %3$s)\nThiết kế: STORM PRISM (5.0.0 - 13 chủ đề, 13 màu nhấn, 16 ngôn ngữ + RTL)\nMạng: Zapret 2 (nfqws2 + Lua, MIT), Proxy Telegram WS (tg-ws-proxy, MIT)\nThành phần mã nguồn mở: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk và JNA (Apache-2.0 / LGPL-2.1).\nGiấy phép đầy đủ: THIRD_PARTY_NOTICES.md.</string>
 
     <string name="fw_btn_local_ota">Cài đặt từ USB hoặc bộ nhớ</string>
     <string name="fw_btn_mirror">Máy chủ gương và URL tùy chỉnh</string>
@@ -375,4 +375,10 @@
     <string name="qs_reboot_confirm_recovery">Khởi động lại vào chế độ Android Recovery (không cần nút vật lý)?</string>
     <string name="qs_btn_reboot_go">Khởi động lại ngay</string>
     <string name="qs_toast_rebooting">Đang khởi động lại thiết bị...</string>
+    <string name="qs_card_icon_pack">Bộ biểu tượng (STORM PRISM)</string>
+    <string name="qs_card_language">Ngôn ngữ giao diện</string>
+    <string name="qs_card_font">Phông chữ</string>
+    <string name="qs_card_structure">Cấu trúc điều hướng</string>
+    <string name="qs_card_adguard">AdGuard TV / DNS</string>
+    <string name="qs_card_adguard_sub">Chặn quảng cáo và cài đặt DNS</string>
 </resources>

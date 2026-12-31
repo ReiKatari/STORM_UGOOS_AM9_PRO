@@ -58,6 +58,10 @@ GAME_SYNCED=0
 TORR_STATUS_LAST=""
 NET_UP_PREV=0
 PREV_IFACE_SIG=""
+PREV_IFACE_STATE_SIG=""
+PREV_TUN_SIG=""
+CACHED_VPN_UP=1
+LAST_VPN_CHECK=-60
 LOOP_TICK=0
 LAST_NET_CHECK=-60
 LAST_TIME_TRIG=-60
@@ -89,6 +93,14 @@ write_ctl_file() {
     apply_app_ctx "$tmp"
     [ ! -L "$target" ] || rm -f "$target" 2>/dev/null
     mv -f "$tmp" "$target" 2>/dev/null
+}
+
+# Non-destructive state reader: regular file only, no symlink/FIFO, max 64 bytes
+read_state_file() {
+    f="$1"
+    [ -f "$f" ] && [ ! -L "$f" ] || return 1
+    head -c 64 "$f" 2>/dev/null | tr -d '\r\n '
+    return 0
 }
 
 # Safe IPC reader: regular file only, no symlink/FIFO, max 64 bytes
@@ -180,15 +192,27 @@ is_external_vpn_up() {
     done
 
     HAS_TUN=0
+    TUN_SIG=""
     for tp in /sys/class/net/tun*; do
         [ -d "$tp" ] || continue
         tstate=$(cat "$tp/operstate" 2>/dev/null | tr -d '\r\n ')
+        TUN_SIG="${TUN_SIG}${tp##*/}=${tstate};"
         if [ "$tstate" != "down" ]; then
             HAS_TUN=1
-            break
         fi
     done
-    [ "$HAS_TUN" = "1" ] || return 1
+    if [ "$HAS_TUN" != "1" ]; then
+        PREV_TUN_SIG=""
+        CACHED_VPN_UP=1
+        return 1
+    fi
+
+    # Cache dumpsys connectivity result while tun* signature is unchanged (TTL 24s) to avoid Binder/CPU storms
+    if [ "$TUN_SIG" = "$PREV_TUN_SIG" ] && [ $((LOOP_TICK - LAST_VPN_CHECK)) -lt 24 ] && [ $((LOOP_TICK - LAST_VPN_CHECK)) -ge 0 ]; then
+        return "$CACHED_VPN_UP"
+    fi
+    PREV_TUN_SIG="$TUN_SIG"
+    LAST_VPN_CHECK=$LOOP_TICK
 
     # tun* is UP: distinguish local AdGuard TV ad-blocker (keep Zapret active) from real VPN clients (auto-pause)
     ADG_UID=""
@@ -215,10 +239,11 @@ is_external_vpn_up() {
         }
     ')
     case "$VPN_CHECK" in
-        EXT_VPN) return 0 ;;
-        ADG_ONLY) return 1 ;;
+        EXT_VPN) CACHED_VPN_UP=0; return 0 ;;
+        ADG_ONLY) CACHED_VPN_UP=1; return 1 ;;
     esac
     # Any other tun* VPN (AmneziaWG, WireGuard, V2Ray, Hiddify, AdGuard VPN, OpenVPN, Outline, etc.)
+    CACHED_VPN_UP=0
     return 0
 }
 
@@ -728,7 +753,8 @@ handle_ota_request() {
                     tail -n 80 /dev/storm_ota_boot.err > /dev/storm_ota_boot.err.tmp 2>/dev/null && mv -f /dev/storm_ota_boot.err.tmp /dev/storm_ota_boot.err 2>/dev/null
                 fi
             fi
-            /system/bin/sh /product/bin/storm_ota.sh "$O_VAL" >/dev/null 2>>/dev/storm_ota_boot.err &
+            # Double-fork so mksh daemon never accumulates zombie (Z) children
+            ( /system/bin/sh /product/bin/storm_ota.sh "$O_VAL" >/dev/null 2>>/dev/storm_ota_boot.err & )
             ;;
     esac
 }
@@ -779,6 +805,14 @@ check_game_mode_thermal() {
         GM_THERMAL_THROTTLED=1
         for cpupol in /sys/devices/system/cpu/cpufreq/policy*; do
             [ -w "$cpupol/scaling_governor" ] && echo schedutil > "$cpupol/scaling_governor" 2>/dev/null
+        done
+        for gov in /sys/devices/system/cpu/cpufreq/schedutil /sys/devices/system/cpu/cpufreq/policy*/schedutil /sys/devices/system/cpu/cpu*/cpufreq/schedutil; do
+            if [ -w "$gov/up_rate_limit_us" ]; then
+                echo 500 > "$gov/up_rate_limit_us" 2>/dev/null
+                [ -w "$gov/down_rate_limit_us" ] && echo 20000 > "$gov/down_rate_limit_us" 2>/dev/null
+            elif [ -w "$gov/rate_limit_us" ]; then
+                echo 1000 > "$gov/rate_limit_us" 2>/dev/null
+            fi
         done
         [ -w /dev/cpuctl/top-app/cpu.uclamp.min ] && echo 35 > /dev/cpuctl/top-app/cpu.uclamp.min 2>/dev/null
         [ -w "$GPU_DIR/governor" ] && echo simple_ondemand > "$GPU_DIR/governor" 2>/dev/null
@@ -939,6 +973,18 @@ check_network_time_sync() {
     fi
     LAST_NET_CHECK=$LOOP_TICK
 
+    # Always monitor /sys/class/net operstate outside the 1.1.1.1 route check so LAN-only hotplug & Wi-Fi reconnect get tuned
+    CUR_IFACE_STATE_SIG=""
+    for np in /sys/class/net/eth* /sys/class/net/wlan* /sys/class/net/usb* /sys/class/net/enx*; do
+        [ -d "$np" ] || continue
+        nstate=$(cat "$np/operstate" 2>/dev/null | tr -d '\r\n ')
+        CUR_IFACE_STATE_SIG="${CUR_IFACE_STATE_SIG}${np##*/}=${nstate};"
+    done
+    if [ "$CUR_IFACE_STATE_SIG" != "$PREV_IFACE_STATE_SIG" ]; then
+        PREV_IFACE_STATE_SIG="$CUR_IFACE_STATE_SIG"
+        tune_usb_net_interfaces
+    fi
+
     if /system/bin/ip route get 1.1.1.1 >/dev/null 2>&1; then
         NOW_S=$(date +%s 2>/dev/null)
         DO_SYNC=0
@@ -962,7 +1008,7 @@ check_network_time_sync() {
 }
 
 read_desired_profile() {
-    RAW=$(read_req_file "$PROFILE_FILE") || { echo "1"; return 0; }
+    RAW=$(read_state_file "$PROFILE_FILE") || { echo "1"; return 0; }
     case "$RAW" in
         1|2|3|4|5|off)
             echo "$RAW"

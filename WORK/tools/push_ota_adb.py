@@ -222,7 +222,25 @@ def main(argv: list[str] | None = None) -> int:
             )
 
         pushed = False
+        locked = False
         try:
+            # Acquire dedicated non-clobbering ADB lock marker so storm_ota.sh status never race-deletes payload
+            # and an existing on-device /dev/storm_ota.lock is never clobbered
+            chk = run_adb(
+                args.adb,
+                args.serial,
+                [
+                    "shell",
+                    "if [ -e /dev/storm_ota.lock ]; then echo BUSY_ON_DEVICE; "
+                    "elif (set -C; : > /dev/storm_ota_adb.lock) 2>/dev/null; then echo ACQUIRED; "
+                    "else echo BUSY_ADB; fi",
+                ],
+            )
+            if "BUSY_ON_DEVICE" in chk:
+                raise RuntimeError("On-device OTA operation is already running (/dev/storm_ota.lock exists)")
+            if "ACQUIRED" not in chk:
+                raise RuntimeError(f"Another push_ota_adb session holds /dev/storm_ota_adb.lock (status={chk!r})")
+            locked = True
             print(f"Pushing {payload.name} ({int(headers['FILE_SIZE']):,} B) to {OTA_REMOTE_PATH}...", flush=True)
             run_adb(
                 args.adb,
@@ -268,6 +286,12 @@ def main(argv: list[str] | None = None) -> int:
             if pushed:
                 subprocess.run(
                     [args.adb, *(["-s", args.serial] if args.serial else []), "shell", f"rm -f {OTA_REMOTE_PATH}"],
+                    capture_output=True,
+                    check=False,
+                )
+            if locked:
+                subprocess.run(
+                    [args.adb, *(["-s", args.serial] if args.serial else []), "shell", "rm -f /dev/storm_ota_adb.lock"],
                     capture_output=True,
                     check=False,
                 )

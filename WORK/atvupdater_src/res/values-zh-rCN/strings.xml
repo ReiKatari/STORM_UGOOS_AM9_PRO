@@ -308,17 +308,17 @@
     <string name="main_empty_search">未找到匹配 \"%1$s\" 的应用。按返回键重置搜索。</string>
     <string name="main_empty_generic">应用目录为空。按刷新以同步列表。</string>
     <string name="qs_sec_appearance">STORM 外观</string>
-    <string name="qs_card_theme">主题 (STORM MONOLITH)</string>
+    <string name="qs_card_theme">主题 (STORM PRISM)</string>
     <string name="qs_card_accent">强调色</string>
     <string name="qs_card_about">关于固件与开源许可证</string>
-    <string name="qs_card_about_sub">STORM MONOLITH (4.0.0)、生态配置文件及第三方声明</string>
+    <string name="qs_card_about_sub">STORM PRISM (5.0.0)、生态配置文件及第三方声明</string>
     <string name="qs_dlg_theme_title">STORM 主题 (13 套主题)</string>
     <string name="qs_dlg_accent_title">STORM 强调色 (13 种配色)</string>
     <string name="qs_toast_theme_set">已应用主题: %1$s</string>
     <string name="qs_toast_accent_set">已应用强调色: %1$s</string>
     <string name="qs_theme_val_fmt">%1$s (已与 STORM TV Keyboard 同步)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
-    <string name="qs_about_body">固件：STORM UGOOS AM9 PRO %1$s（构建 %2$d，槽位 %3$s）\n设计系统：STORM MONOLITH（4.0.0 - 13 套主题、13 种强调色、16 种语言 + RTL）\n网络：Zapret 2（nfqws2 + Lua，MIT）、Telegram WS 代理（tg-ws-proxy，MIT）\n开源组件：SmartTube（GPL-3.0）、TorrServe MatriX（GPL-3.0）、AmneziaWG（GPL-3.0）、Lampa（MIT）、LocalSend（Apache-2.0）、Vosk 与 JNA。\n完整许可说明：THIRD_PARTY_NOTICES.md。</string>
+    <string name="qs_about_body">固件：STORM UGOOS AM9 PRO %1$s（构建 %2$d，槽位 %3$s）\n设计系统：STORM PRISM（5.0.0 - 13 套主题、13 种强调色、16 种语言 + RTL）\n网络：Zapret 2（nfqws2 + Lua，MIT）、Telegram WS 代理（tg-ws-proxy，MIT）\n开源组件：SmartTube（GPL-3.0）、TorrServe MatriX（GPL-3.0）、AmneziaWG（GPL-3.0）、Lampa（MIT）、LocalSend（Apache-2.0）、Vosk 与 JNA。\n完整许可说明：THIRD_PARTY_NOTICES.md。</string>
 
     <string name="fw_btn_local_ota">从USB或存储安装</string>
     <string name="fw_btn_mirror">镜像与自定义URL</string>
@@ -375,4 +375,10 @@
     <string name="qs_reboot_confirm_recovery">直接重启进入 Android Recovery 模式（无需实体按键）？</string>
     <string name="qs_btn_reboot_go">立即重启</string>
     <string name="qs_toast_rebooting">正在重启设备...</string>
+    <string name="qs_card_icon_pack">图标包 (STORM PRISM)</string>
+    <string name="qs_card_language">界面语言</string>
+    <string name="qs_card_font">字体</string>
+    <string name="qs_card_structure">导航结构</string>
+    <string name="qs_card_adguard">AdGuard TV / DNS</string>
+    <string name="qs_card_adguard_sub">广告拦截与 DNS 设置</string>
 </resources>

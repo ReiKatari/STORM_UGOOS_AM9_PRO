@@ -239,7 +239,8 @@ public class FirmwareUpdateActivity extends Activity {
         btnSecondary.setOnClickListener(v -> {
             StormHyperVelvetTheme.performHaptic(v, false);
             btnSecondary.setEnabled(false);
-            FirmwareOtaManager.requestCancel(getApplicationContext());
+            final android.content.Context appCtx = getApplicationContext();
+            bgExecutor.execute(() -> FirmwareOtaManager.requestCancel(appCtx));
         });
         btnSecondary.requestFocus();
         FirmwareOtaManager.attachActiveListener(makeProgressListener(cached, null));
@@ -413,15 +414,19 @@ public class FirmwareUpdateActivity extends Activity {
             final List<FirmwareOtaManager.LocalOtaCandidate> list =
                     FirmwareOtaManager.scanLocalOta(getApplicationContext());
             runOnUiThread(() -> {
-                if (scanning.isShowing()) scanning.dismiss();
-                if (isFinishing() || isDestroyed()) return;
+                if (isFinishing() || isDestroyed()) {
+                    try { if (scanning.isShowing()) scanning.dismiss(); } catch (Throwable err) { android.util.Log.d("StormFwUi", "dismiss: " + err.getMessage()); }
+                    return;
+                }
+                try { if (scanning.isShowing()) scanning.dismiss(); } catch (Throwable err) { android.util.Log.d("StormFwUi", "dismiss: " + err.getMessage()); }
                 if (list.isEmpty()) {
-                    StormHyperVelvetTheme.themedDialog(this, palette)
+                    AlertDialog emptyDlg = StormHyperVelvetTheme.themedDialog(this, palette)
                             .setTitle(R.string.fw_local_title)
                             .setMessage(R.string.fw_local_none)
                             .setPositiveButton(R.string.fw_local_btn_rescan, (d, w) -> openLocalOtaDialog())
                             .setNegativeButton(R.string.common_close, null)
                             .show();
+                    StormHyperVelvetTheme.stylePrismDialog(emptyDlg, palette);
                     return;
                 }
                 String[] labels = new String[list.size()];
@@ -429,12 +434,13 @@ public class FirmwareUpdateActivity extends Activity {
                     FirmwareOtaManager.LocalOtaCandidate c = list.get(i);
                     labels[i] = getString(R.string.fw_local_item, c.name, c.size / 1_048_576.0, c.parts);
                 }
-                StormHyperVelvetTheme.themedDialog(this, palette)
+                AlertDialog pickDlg = StormHyperVelvetTheme.themedDialog(this, palette)
                         .setTitle(R.string.fw_local_title)
                         .setItems(labels, (d, which) -> confirmLocalInstall(list.get(which)))
                         .setNeutralButton(R.string.fw_local_btn_rescan, (d, w) -> openLocalOtaDialog())
                         .setNegativeButton(R.string.common_cancel, null)
                         .show();
+                StormHyperVelvetTheme.stylePrismDialog(pickDlg, palette);
             });
         });
     }
@@ -466,7 +472,8 @@ public class FirmwareUpdateActivity extends Activity {
         btnSecondary.setOnClickListener(v -> {
             StormHyperVelvetTheme.performHaptic(v, false);
             btnSecondary.setEnabled(false);
-            FirmwareOtaManager.requestCancel(getApplicationContext());
+            final android.content.Context appCtx = getApplicationContext();
+            bgExecutor.execute(() -> FirmwareOtaManager.requestCancel(appCtx));
         });
         btnSecondary.requestFocus();
 
@@ -526,13 +533,36 @@ public class FirmwareUpdateActivity extends Activity {
     }
 
     private void openDiagnosticsDialog() {
-        String info = FirmwareOtaManager.getDiagnosticsText(getApplicationContext());
-        StormHyperVelvetTheme.themedDialog(this, palette)
+        final android.content.Context appCtx = getApplicationContext();
+        final AlertDialog loading = StormHyperVelvetTheme.themedDialog(this, palette)
                 .setTitle(R.string.fw_diag_title)
-                .setMessage(info)
-                .setNeutralButton(R.string.qs_card_service_reboot, (d, w) -> openServiceRebootDialog())
-                .setPositiveButton(R.string.common_close, null)
+                .setMessage(R.string.common_loading)
+                .setCancelable(true)
                 .show();
+        StormHyperVelvetTheme.stylePrismDialog(loading, palette);
+        bgExecutor.execute(() -> {
+            FirmwareOtaManager.requestDiagRefresh(appCtx);
+            try {
+                Thread.sleep(450L);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+            final String info = FirmwareOtaManager.getDiagnosticsText(appCtx);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    try { if (loading.isShowing()) loading.dismiss(); } catch (Throwable err) { android.util.Log.d("StormFwUi", "dismiss: " + err.getMessage()); }
+                    return;
+                }
+                try { if (loading.isShowing()) loading.dismiss(); } catch (Throwable err) { android.util.Log.d("StormFwUi", "dismiss: " + err.getMessage()); }
+                AlertDialog dlg = StormHyperVelvetTheme.themedDialog(this, palette)
+                        .setTitle(R.string.fw_diag_title)
+                        .setMessage(info)
+                        .setNeutralButton(R.string.qs_card_service_reboot, (d, w) -> openServiceRebootDialog())
+                        .setPositiveButton(R.string.common_close, null)
+                        .show();
+                StormHyperVelvetTheme.stylePrismDialog(dlg, palette);
+            });
+        });
     }
 
     private void openServiceRebootDialog() {
@@ -541,28 +571,38 @@ public class FirmwareUpdateActivity extends Activity {
                 getString(R.string.qs_reboot_usb_burn),
                 getString(R.string.qs_reboot_recovery)
         };
-        StormHyperVelvetTheme.themedDialog(this, palette)
+        AlertDialog dlg = StormHyperVelvetTheme.themedDialog(this, palette)
                 .setTitle(R.string.qs_dlg_reboot_title)
                 .setItems(labels, (d, which) -> confirmServiceReboot(which))
                 .setNegativeButton(R.string.common_cancel, null)
                 .show();
+        StormHyperVelvetTheme.stylePrismDialog(dlg, palette);
     }
 
     private void confirmServiceReboot(final int mode) {
         int msgRes = mode == 1 ? R.string.qs_reboot_confirm_usb
                 : (mode == 2 ? R.string.qs_reboot_confirm_recovery : R.string.qs_reboot_confirm_normal);
-        StormHyperVelvetTheme.themedDialog(this, palette)
+        AlertDialog dlg = StormHyperVelvetTheme.themedDialog(this, palette)
                 .setTitle(R.string.qs_dlg_reboot_title)
                 .setMessage(msgRes)
                 .setPositiveButton(R.string.qs_btn_reboot_go, (d, w) -> {
-                    boolean sent;
-                    if (mode == 1) sent = FirmwareOtaManager.requestRebootToFlashMode(getApplicationContext());
-                    else if (mode == 2) sent = FirmwareOtaManager.requestRebootToRecovery(getApplicationContext());
-                    else sent = FirmwareOtaManager.requestReboot(getApplicationContext());
-                    Toast.makeText(this, sent ? R.string.qs_toast_rebooting : R.string.ota_err_ipc, Toast.LENGTH_SHORT).show();
+                    final android.content.Context appCtx = getApplicationContext();
+                    bgExecutor.execute(() -> {
+                        boolean sent;
+                        if (mode == 1) sent = FirmwareOtaManager.requestRebootToFlashMode(appCtx);
+                        else if (mode == 2) sent = FirmwareOtaManager.requestRebootToRecovery(appCtx);
+                        else sent = FirmwareOtaManager.requestReboot(appCtx);
+                        final boolean ok = sent;
+                        runOnUiThread(() -> {
+                            if (!isFinishing() && !isDestroyed()) {
+                                Toast.makeText(appCtx, ok ? R.string.qs_toast_rebooting : R.string.ota_err_ipc, Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                    });
                 })
                 .setNegativeButton(R.string.common_cancel, null)
                 .show();
+        StormHyperVelvetTheme.stylePrismDialog(dlg, palette);
     }
 
     private FirmwareOtaManager.ProgressListener makeProgressListener(
@@ -621,7 +661,8 @@ public class FirmwareUpdateActivity extends Activity {
         btnSecondary.setOnClickListener(v -> {
             StormHyperVelvetTheme.performHaptic(v, false);
             btnSecondary.setEnabled(false);
-            FirmwareOtaManager.requestCancel(getApplicationContext());
+            final android.content.Context appCtx = getApplicationContext();
+            bgExecutor.execute(() -> FirmwareOtaManager.requestCancel(appCtx));
         });
         btnSecondary.requestFocus();
 
@@ -644,7 +685,16 @@ public class FirmwareUpdateActivity extends Activity {
             StormHyperVelvetTheme.performHaptic(v, true);
             btnPrimary.setEnabled(false);
             txtStatus.setText(getString(R.string.fw_status_rebooting, FirmwareOtaManager.getTargetSlot()));
-            FirmwareOtaManager.requestReboot(getApplicationContext());
+            final android.content.Context appCtx = getApplicationContext();
+            bgExecutor.execute(() -> {
+                final boolean sent = FirmwareOtaManager.requestReboot(appCtx);
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        if (!sent) btnPrimary.setEnabled(true);
+                        Toast.makeText(appCtx, sent ? R.string.qs_toast_rebooting : R.string.ota_err_ipc, Toast.LENGTH_SHORT).show();
+                    }
+                });
+            });
         });
 
         styleNeutralBtn(btnSecondary);

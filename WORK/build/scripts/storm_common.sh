@@ -64,21 +64,16 @@ storm_merge_a11y() {
 
 storm_tune_net_ifaces() {
     [ -w /proc/sys/net/core/rps_sock_flow_entries ] && echo 32768 > /proc/sys/net/core/rps_sock_flow_entries 2>/dev/null
-    [ -w /proc/sys/net/ipv6/conf/all/disable_ipv6 ] && echo 1 > /proc/sys/net/ipv6/conf/all/disable_ipv6 2>/dev/null
-    [ -w /proc/sys/net/ipv6/conf/default/disable_ipv6 ] && echo 1 > /proc/sys/net/ipv6/conf/default/disable_ipv6 2>/dev/null
     for iface_path in /sys/class/net/eth* /sys/class/net/wlan* /sys/class/net/usb* /sys/class/net/enx*; do
         [ -d "$iface_path" ] || continue
-        iface="${iface_path##*/}"
-        v6p="/proc/sys/net/ipv6/conf/${iface}/disable_ipv6"
-        [ -w "$v6p" ] && echo 1 > "$v6p" 2>/dev/null
         for rps in "$iface_path"/queues/rx-*/rps_cpus; do
-            [ -w "$rps" ] && echo f > "$rps" 2>/dev/null
+            [ -w "$rps" ] && echo c > "$rps" 2>/dev/null
         done
         for rfc in "$iface_path"/queues/rx-*/rps_flow_cnt; do
             [ -w "$rfc" ] && echo 32768 > "$rfc" 2>/dev/null
         done
         for xps in "$iface_path"/queues/tx-*/xps_cpus; do
-            [ -w "$xps" ] && echo f > "$xps" 2>/dev/null
+            [ -w "$xps" ] && echo c > "$xps" 2>/dev/null
         done
         if [ -f "$iface_path/device/../idVendor" ]; then
             [ -w "$iface_path/device/../power/autosuspend" ] && echo -1 > "$iface_path/device/../power/autosuspend" 2>/dev/null

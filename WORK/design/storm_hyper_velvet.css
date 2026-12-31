@@ -314,7 +314,7 @@ body.theme-storm, [data-theme="storm"] {
 .hv-panel {
   background: var(--bg-2);
   border: 1px solid var(--s-border);
-  border-radius: 9px;
+  border-radius: 8px;
   box-shadow:
     -3px -3px 8px var(--s-hi),
     4px 4px 12px var(--s-shadow-soft),
@@ -373,7 +373,7 @@ body.theme-day .hv-ico-well,
   border-left-color: var(--f-left);
   border-right-color: var(--f-right);
   border-bottom-color: var(--f-bot);
-  border-radius: 7px;
+  border-radius: 6px;
   box-shadow:
     inset 0 1px 0 var(--f-in-top),
     inset 1px 0 0 var(--f-in-top),
@@ -426,7 +426,7 @@ body.theme-day .hv-facet-field,
   gap: 6px;
   height: 30px;
   padding: 0 10px;
-  border-radius: 7px;
+  border-radius: 6px;
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
@@ -515,7 +515,7 @@ body.theme-day .hv-facet-field,
   width: 100%;
   height: 30px;
   padding: 0 8px;
-  border-radius: 7px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -555,7 +555,7 @@ body.theme-day .hv-facet-field,
   top: 6px;
   bottom: 6px;
   width: 3px;
-  border-radius: 99px;
+  border-radius: 6px;
   background: var(--accent);
   box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.85);
 }
@@ -814,7 +814,7 @@ textarea:not(.hv-raw) {
   border-left-color: var(--f-right);
   border-right-color: var(--f-left);
   border-bottom-color: var(--f-top);
-  border-radius: 7px;
+  border-radius: 6px;
   box-shadow:
     inset 2.5px 2.5px 6px var(--s-shadow-soft),
     inset -1.5px -1.5px 4px var(--s-hi),
@@ -908,7 +908,7 @@ select:not(.hv-raw) {
   border-left-color: var(--f-left);
   border-right-color: var(--f-right);
   border-bottom-color: var(--f-bot);
-  border-radius: 7px;
+  border-radius: 6px;
   box-shadow:
     inset 0 1px 0 var(--f-in-top),
     inset 0 -1px 0 var(--f-in-bot),
@@ -1277,7 +1277,7 @@ body.theme-day .hv-meter,
 .hv-table-wrap {
   width: 100%;
   overflow: auto;
-  border-radius: 7px;
+  border-radius: 6px;
   background: linear-gradient(160deg, var(--surface), var(--bg-2));
   border-style: solid;
   border-width: var(--f-width);
@@ -1568,7 +1568,7 @@ body.sidebar-collapsed .sidebar button,
 
 .hv-card-note {
   padding: 8px 10px;
-  border-radius: 7px;
+  border-radius: 6px;
   border: 1px solid var(--s-border);
   border-left: 3px solid var(--accent);
   background: rgba(var(--accent-rgb), 0.08);
@@ -1693,7 +1693,7 @@ body.theme-warhammer-40k, body.theme-warhammer_40k, [data-theme="warhammer_40k"]
   -webkit-backdrop-filter: blur(16px) saturate(150%);
   color: var(--text, #ffffff);
   box-shadow: 0 18px 44px -10px rgba(0, 0, 0, 0.56);
-  font-family: var(--font, "Century Gothic", sans-serif);
+  font-family: var(--font-family, var(--font, "Century Gothic", sans-serif));
   font-size: 12.2px;
   display: flex;
   flex-direction: column;
@@ -1729,7 +1729,7 @@ body.theme-warhammer-40k, body.theme-warhammer_40k, [data-theme="warhammer_40k"]
   border-radius: 6px;
   background: transparent;
   color: var(--text, #ffffff);
-  font: 600 12.2px/1.25 var(--font, "Century Gothic", sans-serif);
+  font: 600 12.2px/1.25 var(--font-family, var(--font, "Century Gothic", sans-serif));
   text-align: left;
   cursor: pointer;
   box-sizing: border-box;
@@ -1761,7 +1761,7 @@ body.theme-warhammer-40k, body.theme-warhammer_40k, [data-theme="warhammer_40k"]
 
 
 /* =========================================================================
-   STORM MONOLITH (4.0.0) - STORM TORRENT VISUAL PARITY LAYER
+   STORM PRISM (5.0.0) - STORM TORRENT VISUAL PARITY LAYER
    Laws 79-82 | DEF-029..DEF-034 | Frosted Glass + Machined Controls
    ========================================================================= */
 :root {
@@ -1996,7 +1996,7 @@ html[dir="rtl"] :is(.hv-switch.on, .storm-switch:checked, input[type="checkbox"]
   margin-top: 10px;
 }
 
-/* === AUTHORITATIVE 13-THEME STORM MONOLITH 4.0.0 TOKEN OVERRIDES === */
+/* === AUTHORITATIVE 13-THEME STORM PRISM 5.0.0 TOKEN OVERRIDES === */
 
 body.theme-day, body.theme-day, [data-theme="day"] {
   --bg: #f8fafd;
@@ -2531,4 +2531,75 @@ body.theme-city, body.theme-city, [data-theme="city"] {
   --table-border-strong: rgba(15, 23, 42, 0.28);
   --table-stripe: rgba(15, 23, 42, 0.03);
   color-scheme: only light;
+}
+
+/* === STORM PRISM (5.0.0) Laws 83-89 & DEF-035..DEF-043 === */
+.storm-skip-link {
+  position: absolute; left: -9999px; top: 8px; z-index: 9999;
+  padding: 8px 14px; border-radius: 6px;
+  background: var(--accent, #8b5cf6); color: #ffffff;
+  font: 700 13px/1.2 var(--font-family, "Century Gothic", sans-serif);
+  text-decoration: none;
+}
+.storm-skip-link:focus { left: 12px; outline: 2px solid #ffffff; }
+.storm-design-badge, .storm-version-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 8px; border-radius: 6px;
+  font: 700 11px/1.2 var(--font-family, "Century Gothic", sans-serif);
+  border: 1px solid rgba(139, 92, 246, 0.45);
+  background: rgba(139, 92, 246, 0.14);
+  color: var(--text, #ffffff);
+  white-space: normal; overflow-wrap: anywhere;
+}
+.storm-legal-footer {
+  margin-top: 14px; padding: 10px 14px; border-radius: 8px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.16));
+  background: var(--surface, rgba(16, 15, 38, 0.72));
+  color: var(--text, #ffffff);
+  font-size: 11.5px; display: flex; flex-wrap: wrap; gap: 10px;
+  align-items: center; justify-content: space-between;
+}
+.storm-legal-footer button, .storm-legal-footer a {
+  border-radius: 6px; font-size: 11.5px; color: inherit;
+  background: transparent; border: 1px solid var(--border, rgba(255, 255, 255, 0.2));
+  padding: 4px 8px; cursor: pointer; text-decoration: none;
+}
+.storm-cookie-banner {
+  position: fixed; right: 16px; bottom: 16px; z-index: 950;
+  max-width: 440px; padding: 12px 14px; border-radius: 8px;
+  border: 1px solid var(--accent, #8b5cf6);
+  background: var(--surface-solid, #12102c);
+  color: var(--text, #ffffff);
+  box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.65);
+  display: flex; flex-direction: column; gap: 8px; font-size: 12px;
+}
+.storm-cookie-banner[hidden] { display: none !important; }
+.storm-cookie-banner button { border-radius: 6px; padding: 5px 10px; font-weight: 700; cursor: pointer; }
+.storm-cookie-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.storm-ico { transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+.hv-nav-item:hover .storm-ico, .hv-card:hover .storm-ico, .pack-card:hover .storm-ico { transform: scale(1.1) translateY(-1px); }
+@media (prefers-reduced-motion: reduce) {
+  .storm-ico { transition: none !important; transform: none !important; }
+}
+.storm-tour-ring { outline: 2px solid var(--accent, #8b5cf6) !important; outline-offset: 2px; }
+.storm-modal-blur { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.storm-specular-rim { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 28px -18px rgba(0, 0, 0, 0.55); }
+.storm-flag-dd { position: relative; }
+.storm-flag-list {
+  position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 600;
+  max-height: 260px; overflow-y: auto; border-radius: 8px;
+  border: 1px solid var(--border, rgba(255,255,255,0.2));
+  background: var(--surface-solid, #12102c); padding: 4px;
+  display: flex; flex-direction: column; gap: 2px;
+  box-shadow: 0 16px 32px rgba(0,0,0,0.45);
+}
+.storm-flag-list[hidden] { display: none !important; }
+.storm-flag-opt {
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+  border-radius: 6px; border: 0; background: transparent;
+  color: var(--text, #ffffff); cursor: pointer; text-align: start;
+  font: 600 12.5px/1.2 var(--font-family, "Century Gothic", sans-serif);
+}
+.storm-flag-opt:hover, .storm-flag-opt[aria-selected="true"] {
+  background: rgba(139, 92, 246, 0.16);
 }

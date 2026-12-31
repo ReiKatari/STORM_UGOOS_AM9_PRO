@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Single-SSOT generator for native Android STORM MONOLITH (4.0.0) theme engine.
+"""Single-SSOT generator for native Android STORM PRISM (5.0.0) theme engine.
 Reads F:/STORM TEAM/standards/design_system_manifest.json (with embedded fallback) and
 generates identical StormHyperVelvetTheme.java for both StormUpdater and StormTvKeyboard."""
 import json
@@ -80,12 +80,12 @@ def load_spec():
         ico_dark = [m["icon_palette_dark"][k] for k in ICO_KEYS]
         ico_day = [m["icon_palette_day"][k] for k in ICO_KEYS]
         fonts = m["fonts"]
-        ver = m.get("design_system_version", "4.0.0")
-        preset = m.get("approved_preset", "STORM MONOLITH")
+        ver = m.get("design_system_version", "5.0.0")
+        preset = m.get("approved_preset", "STORM PRISM")
         return ver, preset, themes, ico_dark, ico_day, fonts
     return (
-        "4.0.0",
-        "STORM MONOLITH",
+        "5.0.0",
+        "STORM PRISM",
         FALLBACK_THEMES,
         FALLBACK_ICO_DARK,
         FALLBACK_ICO_DAY,
@@ -149,21 +149,50 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 
 /**
- * Native Android STORM MONOLITH (4.0.0) Design Engine (STORM TORRENT parity).
+ * Native Android STORM PRISM (5.0.0) Design Engine (STORM TORRENT parity).
  * Canonical Single-SSOT generated 1:1 from F:/STORM TEAM/standards/design_system_manifest.json:
- * - 13 canonical ALL CAPS themes (STORM DAY default, pure #000000 light / #ffffff dark contrast)
- * - Automatic legacy v2.0.0/v3.0.0 theme key migration (dark->night, elemental->elements, storm->day,
- *   cyberpunk->cyberpunk_2077, warhammer->warhammer_40k)
- * - 13 WCAG AA accents, <=6dp controls / <=8dp panels (DEF-010), soft 12% focus/selection fill
+ * - 13 canonical ALL CAPS themes (STORM MIDNIGHT default per DEF-038, pure #000000 light / #ffffff dark contrast)
+ * - Automatic legacy v2.0.0/v3.0.0/v4.0.0 theme key & icon pack migration
+ * - 13 WCAG AA accents, <=6dp controls / <=8dp panels (DEF-010/DEF-036), soft 12% focus/selection fill
+ * - 8 volumetric icon packs (prism_crystal_3d default, DEF-043 / Law 89)
  * - 11 Law-61 multi-color semantic --ico-* tokens (Dark + WCAG AA Light palettes)
  * - Machined angular switches (40x20dp, 5dp housing), 16x16dp 4dp checkboxes, fader SeekBars
- * - Law 80 90%x90% blurred/dimmed dialogs (API 34+ Window blur), zero silent catches (DEF-028).
+ * - Law 80 90%x90% blurred/dimmed dialogs (API 34+ Window blur), smooth GPU focus motion, zero silent catches.
  */
 public final class StormHyperVelvetTheme {{
-    private static final String TAG = "StormMonolith";
+    private static final String TAG = "StormPrism";
     public static final String DESIGN_SYSTEM_VERSION = "{version}";
     public static final String APPROVED_PRESET = "{preset}";
-    public static final String DEFAULT_THEME_KEY = "day";
+    public static final String DEFAULT_THEME_KEY = "midnight";
+    public static final String DEFAULT_ICON_PACK = "prism_crystal_3d";
+    public static final String[] ICON_PACK_IDS = new String[] {{
+        "prism_crystal_3d",
+        "isometric_diorama_3d",
+        "candy_lacquer_studio",
+        "stained_glass_facets",
+        "cyber_hologram_tube",
+        "tactile_clay_soft3d",
+        "horology_microgear",
+        "obsidian_plasma_core"
+    }};
+    public static final String[] ICON_PACK_LABELS = new String[] {{
+        "1. Кристальная призма 3D",
+        "2. Изометрическая 3D-диорама",
+        "3. Глянцевый 3D-лак",
+        "4. Витражные грани",
+        "5. Кибер-неон и плазма",
+        "6. Объемная 3D-керамика",
+        "7. Часовая механика",
+        "8. Обсидиан и плазменное ядро"
+    }};
+    public static String normalizeIconPack(String raw) {{
+        if (raw == null) return DEFAULT_ICON_PACK;
+        String k = raw.trim().toLowerCase();
+        for (String id : ICON_PACK_IDS) {{
+            if (id.equals(k)) return id;
+        }}
+        return DEFAULT_ICON_PACK;
+    }}
     public static final String DEFAULT_ACCENT_HEX = "#8b5cf6";
     public static final String DEFAULT_FONT = "Century Gothic";
     public static final int MAX_CONTROL_RADIUS_DP = 6;
@@ -386,9 +415,10 @@ public final class StormHyperVelvetTheme {{
     }}
 
     /**
-     * Law 80 (DEF-030): Apply 90% x 90% proportional sizing, dim behind, and API 31+/34+ blur.
+     * Law 80 (DEF-030) + Law 88 (DEF-042): Apply 90% x 90% proportional sizing, dim behind, specular rim,
+     * and API 31+/34+ blur (>= 10px floor).
      */
-    public static void styleMonolithDialog(AlertDialog dialog, ThemePalette p) {{
+    public static void stylePrismDialog(AlertDialog dialog, ThemePalette p) {{
         if (dialog == null) return;
         Window w = dialog.getWindow();
         if (w == null) return;
@@ -404,15 +434,21 @@ public final class StormHyperVelvetTheme {{
         lp.gravity = Gravity.CENTER;
         w.setAttributes(lp);
         if (p != null) {{
-            w.setBackgroundDrawable(makeFacetCardStatic(ctx, p, 8));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setShape(GradientDrawable.RECTANGLE);
+            bg.setCornerRadius(dp(ctx, MAX_PANEL_RADIUS_DP));
+            bg.setColor(withAlpha(p.surfaceSolid, p.isDay ? 236 : 226));
+            bg.setStroke(dp(ctx, 1), p.isDay ? withAlpha(Color.parseColor("#0F172A"), 46) : withAlpha(Color.WHITE, 56));
+            w.setBackgroundDrawable(bg);
         }} else {{
             w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         }}
         if (Build.VERSION.SDK_INT >= 31) {{
             try {{
-                w.setBackgroundBlurRadius(dp(ctx, 22));
+                int blurPx = Math.max(dp(ctx, 12), dp(ctx, 22));
+                w.setBackgroundBlurRadius(blurPx);
                 w.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
-                lp.setBlurBehindRadius(dp(ctx, 22));
+                lp.setBlurBehindRadius(blurPx);
                 w.setAttributes(lp);
             }} catch (Throwable err) {{
                 Log.w(TAG, "Dialog blur unavailable: " + err.getMessage());
@@ -422,6 +458,29 @@ public final class StormHyperVelvetTheme {{
         if (decor != null) {{
             decor.setMinimumHeight(Math.min(dp(ctx, 240), targetH));
         }}
+    }}
+
+    public static void styleMonolithDialog(AlertDialog dialog, ThemePalette p) {{
+        stylePrismDialog(dialog, p);
+    }}
+
+    /**
+     * Smooth GPU-only focus animation (120ms scale + elevation) for TV D-pad ergonomics (Law 85 / Law 88).
+     */
+    public static void attachFocusMotion(final View v, final boolean reducedMotion) {{
+        if (v == null || reducedMotion) return;
+        final View.OnFocusChangeListener prev = v.getOnFocusChangeListener();
+        final float liftPx = dp(v.getContext(), 4);
+        v.setOnFocusChangeListener((view, hasFocus) -> {{
+            if (prev != null) prev.onFocusChange(view, hasFocus);
+            view.animate()
+                    .scaleX(hasFocus ? 1.03f : 1.0f)
+                    .scaleY(hasFocus ? 1.03f : 1.0f)
+                    .translationZ(hasFocus ? liftPx : 0f)
+                    .setDuration(120L)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                    .start();
+        }});
     }}
 
     public static boolean isReducedMotion(Context ctx) {{
@@ -439,8 +498,7 @@ public final class StormHyperVelvetTheme {{
         if (v == null) return;
         try {{
             v.performHapticFeedback(
-                    confirm ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.VIRTUAL_KEY,
-                    HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+                    confirm ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.VIRTUAL_KEY);
         }} catch (Throwable err) {{
             Log.w(TAG, "performHaptic failed: " + err.getMessage());
         }}

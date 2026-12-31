@@ -439,7 +439,9 @@ public final class FirmwareOtaManager {
             if (json == null) {
                 return null;
             }
-            FirmwareManifest parsed = parseManifest(json);
+            String customUrl = getCustomManifestUrl(appCtx);
+            String customHost = (customUrl != null && !customUrl.isEmpty()) ? safeHost(customUrl) : null;
+            FirmwareManifest parsed = parseManifest(json, customHost);
             if (parsed == null) {
                 LAST_NET_ERROR = "Invalid OTA manifest JSON";
                 return null;
@@ -1290,7 +1292,7 @@ public final class FirmwareOtaManager {
                     }
                     if (bos == null) break;
                     String text = new String(bos.toByteArray(), StandardCharsets.UTF_8);
-                    if (parseManifest(text) != null) {
+                    if (parseManifest(text, host) != null) {
                         LAST_NET_ERROR = "";
                         return text;
                     }
@@ -1336,6 +1338,10 @@ public final class FirmwareOtaManager {
     }
 
     static FirmwareManifest parseManifest(String raw) {
+        return parseManifest(raw, null);
+    }
+
+    static FirmwareManifest parseManifest(String raw, String extraAllowedHost) {
         try {
             JSONObject obj = new JSONObject(raw);
             int schema = obj.optInt("schema", 0);
@@ -1376,7 +1382,7 @@ public final class FirmwareOtaManager {
                 List<String> urls = new ArrayList<>();
                 for (int j = 0; j < urlArr.length(); j++) {
                     String pu = urlArr.getString(j).trim();
-                    if (isValidOtaHttpsUrl(pu, null)) {
+                    if (isValidOtaHttpsUrl(pu, extraAllowedHost)) {
                         urls.add(pu);
                     }
                 }

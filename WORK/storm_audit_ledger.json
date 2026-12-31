@@ -805,6 +805,332 @@
       "verified_by": "am9pro-independent-security-appsec-verifier",
       "verifier_status": "PASS",
       "verification_evidence": "PASS (0 P0/0 P1/0 P2): Build 33 metadata synced, external key resolver verified, regression tests added."
+    },
+    {
+      "id": "P0-023",
+      "severity": "P0",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 74,
+      "summary": "Build 34 (2.2.34): Added non-destructive read_state_file() for read_desired_profile() in storm_zapret.sh so user-selected Zapret profile 2..5/off is never deleted or reset to 1.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-os-shell-runtime-engineer",
+      "changed_files": [
+        "WORK/build/scripts/storm_zapret.sh"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (0 P0/0 P1/0 P2): Team 108 verified non-destructive read_state_file() and profile persistence; suite_unit_tests.py asserts read_state_file() usage."
+    },
+    {
+      "id": "P0-024",
+      "severity": "P0",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 75,
+      "summary": "Build 34 (2.2.34): Added 24s TUN_SIG cache around dumpsys connectivity | awk in storm_zapret.sh is_external_vpn_up() and set CACHED_VPN_UP=0 on fallback return 0 (Team 108 P1-001).",
+      "status": "FIXED",
+      "fixed_by": "am9pro-network-resilience-loadbalance-engineer",
+      "changed_files": [
+        "WORK/build/scripts/storm_zapret.sh"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (0 P0/0 P1/0 P2): Team 108 confirmed CACHED_VPN_UP=0 at storm_zapret.sh:244 and TUN_SIG cache."
+    },
+    {
+      "id": "P0-025",
+      "severity": "P0",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 76,
+      "summary": "Build 34 (2.2.34): Migrated project SSOT, parity manifest (schema storm.design.parity/5), theme generator, both StormHyperVelvetTheme.java, docs/guide.html, and README.md to STORM PRISM (5.0.0) with default theme STORM MIDNIGHT (midnight/t03, DEF-038).",
+      "status": "FIXED",
+      "fixed_by": "am9pro-chief-unified-design-ecosystem-architect",
+      "changed_files": [
+        ".agents/storm_design_parity.json",
+        "WORK/tools/sync_hyperion_theme.py",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/StormHyperVelvetTheme.java",
+        "WORK/tvkeyboard_src/src/com/storm/tvkeyboard/StormHyperVelvetTheme.java",
+        "docs/guide.html",
+        "README.md"
+      ],
+      "verified_by": "am9pro-live-visual-matrix-geometry-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (11/11 states, sha256=f142509b23bd): audit-matrix --require-prism --require-site-cookies --strict verified STORM PRISM 5.0.0 and STORM MIDNIGHT default with zero issues."
+    },
+    {
+      "id": "P0-026",
+      "severity": "P0",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 77,
+      "summary": "Build 34 (2.2.34): Installed storm_prism.css and storm_prism_runtime.js into WORK/design/ and mirrored identically into docs/assets/, upgrading StormSafeHtml.sanitize() to inert DOMParser allowlist with internal storm-sovereign-parse TrustedTypes policy.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-design-systems-typography-motion-engineer",
+      "changed_files": [
+        "WORK/design/storm_prism.css",
+        "WORK/design/storm_prism_runtime.js",
+        "docs/assets/storm_prism.css",
+        "docs/assets/storm_prism_runtime.js",
+        "docs/guide.html"
+      ],
+      "verified_by": "am9pro-independent-security-appsec-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (0 P0/0 P1/0 P2): Team 106 AppSec verified identical mirror (MIRROR_MATCH=True), DOMParser allowlist, and storm-sovereign-parse policy; audit-q31-shield passed (91 files, 0 violations)."
+    },
+    {
+      "id": "P0-027",
+      "severity": "P0",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 78,
+      "summary": "Build 34 (2.2.34): Replaced legacy icon packs with the 8 canonical volumetric STORM PRISM packs (prism_crystal_3d default, DEF-043, Law 89, 32+ animated svg.storm-ico) in EcosystemProfileStore.java, StormHyperVelvetTheme.java, and docs/guide.html.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-master-modern-fullcolor-iconographer",
+      "changed_files": [
+        "WORK/atvupdater_src/src/com/storm/atvupdater/EcosystemProfileStore.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/StormHyperVelvetTheme.java",
+        "WORK/tvkeyboard_src/src/com/storm/tvkeyboard/StormHyperVelvetTheme.java",
+        "docs/guide.html"
+      ],
+      "verified_by": "am9pro-independent-16-of-16-art-director-critic",
+      "verifier_status": "PASS",
+      "verification_evidence": "SCORE: 16/16 | VERDICT: PASS (0 P0/0 P1/0 P2): Team 125 verified 8 volumetric STORM PRISM packs, prism_crystal_3d default, and zero legacy pack IDs."
+    },
+    {
+      "id": "P1-021",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 79,
+      "summary": "Build 34 (2.2.34): Double-forked storm_ota.sh in storm_zapret.sh, added atomic non-clobbering /dev/storm_ota_adb.lock in push_ota_adb.py (POSIX exit-0 noclobber probe, str check) and bidirectional guards in storm_ota.sh (status + TOCTOU-safe apply|apply_local), merge_pid cancel, lock-PID ownership, and START_PCT=18 floor.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-os-shell-runtime-engineer",
+      "changed_files": [
+        "WORK/build/scripts/storm_zapret.sh",
+        "WORK/build/scripts/storm_ota.sh",
+        "WORK/tools/push_ota_adb.py"
+      ],
+      "verified_by": "am9pro-independent-security-appsec-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (0 P0/0 P1/0 P2): Both Team 108 (P1-005) and Team 106 AppSec (P1-001/P1-002) independently verified push_ota_adb.py:227-244 and storm_ota.sh:534-578 TOCTOU-safe Dekker lock guards."
+    },
+    {
+      "id": "P1-022",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 80,
+      "summary": "Build 34 (2.2.34): Consolidated preinstall pm grant/appops/deviceidle into storm_delayed.sh, deduplicated storm_merge_a11y via persist.storm.a11y_ver, added nice -n 19 + <75C thermal guard to storm_aot.sh, moved USB NIC tuning outside 1.1.1.1 check, pinned RPS/XPS to c (CPUs 2-3), removed unconditional disable_ipv6=1, and kept ResetOnInit:false in powerhint.json.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-low-level-performance-engineer",
+      "changed_files": [
+        "WORK/build/scripts/storm_firstboot.sh",
+        "WORK/build/scripts/storm_delayed.sh",
+        "WORK/build/scripts/storm_tune.sh",
+        "WORK/build/scripts/storm_aot.sh",
+        "WORK/build/scripts/storm_common.sh",
+        "WORK/build/scripts/storm_zapret.sh",
+        "WORK/build/vendor/powerhint.json"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (0 P0/0 P1/0 P2): Team 108 verified boot/thermal/network hardening; suite_unit_tests.py asserts RPS/XPS c and no disable_ipv6."
+    },
+    {
+      "id": "P1-023",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 81,
+      "summary": "Build 34 (2.2.34): Added Law 83 (DEF-035) StormPlatformIcons, offline SVG StormLanguageFlags dropdown (16 languages + Auto), and DEF-045 STORM PRISM badge inside #sec-appearance in docs/guide.html.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-design-tokens-asset-consistency-auditor",
+      "changed_files": [
+        "docs/guide.html",
+        "docs/assets/guide_app.js"
+      ],
+      "verified_by": "am9pro-live-visual-matrix-geometry-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (11/11 states, sha256=f142509b23bd): audit-matrix --require-prism --require-site-cookies --strict verified Law 83 platform icons, 16 SVG flags, and DEF-045 badge placement."
+    },
+    {
+      "id": "P1-024",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 82,
+      "summary": "Build 34 (2.2.34): Clamped radii in storm_hyper_velvet.css (9px->8px, 7px->6px, DEF-036), fixed --font-family reference, and replaced probe.innerHTML with textContent nbsp in storm_uniform_icon_grid.js (DEF-041).",
+      "status": "FIXED",
+      "fixed_by": "am9pro-design-systems-typography-motion-engineer",
+      "changed_files": [
+        "WORK/design/storm_hyper_velvet.css",
+        "docs/assets/storm_hyper_velvet.css",
+        "WORK/design/storm_uniform_icon_grid.js",
+        "docs/assets/storm_uniform_icon_grid.js"
+      ],
+      "verified_by": "am9pro-live-visual-matrix-geometry-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "PASS (11/11 states, sha256=f142509b23bd): Zero radius/clipping/overflow violations in audit-matrix --strict; zero innerHTML in storm_uniform_icon_grid.js."
+    },
+    {
+      "id": "P1-025",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 83,
+      "summary": "Build 34 (2.2.34): Added .storm-skip-link, .storm-version-badge (2.2.34 right of title), compact StormLegalFooter, right-docked StormCookieConsent, StormSiteShield.enable, extracted inline script to docs/assets/guide_app.js, and tightened CSP with require-trusted-types-for 'script' (zero unsafe-inline).",
+      "status": "FIXED",
+      "fixed_by": "am9pro-appsec-devsecops-engineer",
+      "changed_files": [
+        "docs/guide.html",
+        "docs/assets/guide_app.js",
+        "WORK/design/storm_prism_runtime.js",
+        "docs/assets/storm_prism_runtime.js"
+      ],
+      "verified_by": "am9pro-independent-security-appsec-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (0 P0/0 P1/0 P2): Team 106 AppSec verified strict CSP, Trusted Types, zero inline script/eval/innerHTML, and DEF-045 badge placement; audit-q31-shield passed (91 files, 0 violations)."
+    },
+    {
+      "id": "P1-026",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 84,
+      "summary": "Build 34 (2.2.34): Guarded scanning.dismiss() against finishing/destroyed states and moved getDiagnosticsText(), requestCancel(), confirmServiceReboot(), and showReadyReboot() requestReboot() (Team 108 P1-002) onto bgExecutor in FirmwareUpdateActivity.java.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/atvupdater_src/src/com/storm/atvupdater/FirmwareUpdateActivity.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/FirmwareOtaManager.java"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (0 P0/0 P1/0 P2): Team 108 verified showReadyReboot() async requestReboot() at FirmwareUpdateActivity.java:685-695 with button re-enable and Toast on failure."
+    },
+    {
+      "id": "P1-027",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 85,
+      "summary": "Build 34 (2.2.34): Added static APP_INSTALL_BUSY/APP_INSTALL_STATUS/ACTIVE_MAIN_REF coordinator across recreate(), cleared setBusy(false, null) before runOnUiThread() (Team 108 P2-001), and cached pill drawables in MainActivity.java.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/atvupdater_src/src/com/storm/atvupdater/MainActivity.java"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (0 P0/0 P1/0 P2): Team 108 verified MainActivity.java:733-759 clears busy before runOnUiThread() and routes UI via appCtx and ACTIVE_MAIN_REF."
+    },
+    {
+      "id": "P1-028",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 86,
+      "summary": "Build 34 (2.2.34): Upgraded EcosystemProfileStore.java to storm.ecosystem.profile/5 with async PROFILE_IO_EXECUTOR, added dedicated snapshotExecutor + shutdownNow() in QuickSettingsActivity.java, and moved Zapret/Game Mode file reads off UI thread.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/atvupdater_src/src/com/storm/atvupdater/EcosystemProfileStore.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/QuickSettingsActivity.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/StormHyperVelvetTheme.java"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (0 P0/0 P1/0 P2): Team 108 verified non-blocking profile IO and clean executor lifecycle; suite_unit_tests.py asserts PROFILE_IO_EXECUTOR and schema /5."
+    },
+    {
+      "id": "P1-029",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 87,
+      "summary": "Build 34 (2.2.34): Removed postUnavailableDirect() in StormOfflineVoice.java openAudioRecord() SecurityException catch and cleared dictating=false/stopAndCommitRequested=false under stateLock (generation.get()==myGen) before postFinal/postUnavailableForGen, mapping permDenied to kbd_err_no_mic_perm (Team 108 P1-003).",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/tvkeyboard_src/src/com/storm/tvkeyboard/StormOfflineVoice.java"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (0 P0/0 P1/0 P2): Team 108 verified StormOfflineVoice.java:382-409 and 795-800 eliminate double-callback and stuck dictation state."
+    },
+    {
+      "id": "P1-030",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 88,
+      "summary": "Build 34 (2.2.34): Added 3-mode modeCache, reducedMotionCached, invalidateLayoutCache() inside onCreateInputView() (Team 108 P1-004), and removed FLAG_IGNORE_GLOBAL_SETTING from haptic feedback in StormImeService.java.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-input-haptics-peripherals-engineer",
+      "changed_files": [
+        "WORK/tvkeyboard_src/src/com/storm/tvkeyboard/StormImeService.java",
+        "WORK/tvkeyboard_src/src/com/storm/tvkeyboard/StormHyperVelvetTheme.java"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (0 P0/0 P1/0 P2): Team 108 verified invalidateLayoutCache() right after builtMode = -1 at StormImeService.java:363-364."
+    },
+    {
+      "id": "P1-031",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 89,
+      "summary": "Build 34 (2.2.34): Added Icon Pack/Language/Font/Structure/AdGuard+DNS tiles to QuickSettingsActivity.java, applied stylePrismDialog() to all 14/14 darkDialog() calls (Team 108 P2-003), removed plaintext DEFAULT_SECRET_HEX from StormTgWsProxy.java (AppSec P2-001), updated 16 strings.xml locales, and re-rendered quick_settings.png & keyboard_updater.png in STORM MIDNIGHT + STORM PRISM 5.0.0.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-master-logo-emblem-nanobanana-artist",
+      "changed_files": [
+        "WORK/atvupdater_src/src/com/storm/atvupdater/QuickSettingsActivity.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/StormTgWsProxy.java",
+        "WORK/atvupdater_src/res/values/strings.xml",
+        "WORK/tvkeyboard_src/res/values/strings.xml",
+        "docs/images/quick_settings.png",
+        "docs/images/keyboard_updater.png"
+      ],
+      "verified_by": "am9pro-independent-16-of-16-art-director-critic",
+      "verifier_status": "PASS",
+      "verification_evidence": "SCORE: 16/16 | VERDICT: PASS (0 P0/0 P1/0 P2): Team 125 verified both preview renders and all 4 qa/*.json manifests; Team 108 verified 14/14 stylePrismDialog() calls; Team 106 AppSec verified DEFAULT_SECRET_HEX removal."
+    },
+    {
+      "id": "P2-004",
+      "severity": "P2",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 90,
+      "summary": "Build 34 (2.2.34): Passed custom/origin mirror host as extraAllowedHost to isValidOtaHttpsUrl() inside FirmwareOtaManager.parseManifest().",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/atvupdater_src/src/com/storm/atvupdater/FirmwareOtaManager.java"
+      ],
+      "verified_by": "am9pro-independent-security-appsec-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (0 P0/0 P1/0 P2): Team 106 AppSec verified HTTPS, per-hop host allowlist, and public-IP/IPv6-ULA blocks in FirmwareOtaManager.java:1158-1237,1371."
+    },
+    {
+      "id": "P2-005",
+      "severity": "P2",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 91,
+      "summary": "Build 34 (2.2.34): Included hasPendingFirmwareUpdate() (fwAdd) in MainActivity.applyFilter() UpdateStore.publish() so the +1 firmware update badge is preserved when filtering apps.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/atvupdater_src/src/com/storm/atvupdater/MainActivity.java"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (0 P0/0 P1/0 P2): Team 108 verified MainActivity.java Build 34 updates with zero regressions."
+    },
+    {
+      "id": "P2-006",
+      "severity": "P2",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 92,
+      "summary": "Build 34 (2.2.34): Updated build_config.py (BUILD_NUM=34, FW_VERSION=2.2.34, PQ_EPOCH=34), APK manifests (StormUpdater 1.0.24/vc25, StormTvKeyboard 1.0.16/vc17), README.md, RELEASE_NOTES.md (16 languages), and suite_unit_tests.py (test_build34_storm_prism_500_stability_and_perf).",
+      "status": "FIXED",
+      "fixed_by": "am9pro-qa-automation-sdet",
+      "changed_files": [
+        "WORK/tools/build_config.py",
+        "WORK/tools/suite_unit_tests.py",
+        "WORK/atvupdater_src/AndroidManifest.xml",
+        "WORK/tvkeyboard_src/AndroidManifest.xml",
+        "README.md",
+        "RELEASE_NOTES.md"
+      ],
+      "verified_by": "am9pro-independent-security-appsec-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (0 P0/0 P1/0 P2): Metadata, manifests, docs, and unit tests aligned to Build 34 (2.2.34) and STORM PRISM 5.0.0 with zero v-prefixes or forbidden dashes."
     }
   ]
 }

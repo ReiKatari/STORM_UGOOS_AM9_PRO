@@ -308,17 +308,17 @@
     <string name="main_empty_search">\"%1$s\" سے کوئی ایپلیکیشن مماثل نہیں ہوئی۔ تلاش صاف کرنے کے لیے واپس دبائیں۔</string>
     <string name="main_empty_generic">فہرست خالی ہے۔ مطابقت پذیری کے لیے تازہ کریں دبائیں۔</string>
     <string name="qs_sec_appearance">STORM ظاہری شکل</string>
-    <string name="qs_card_theme">تھیم (STORM MONOLITH)</string>
+    <string name="qs_card_theme">تھیم (STORM PRISM)</string>
     <string name="qs_card_accent">نمایاں رنگ</string>
     <string name="qs_card_about">فرم ویئر اور اوپن سورس لائسنسز کے بارے میں</string>
-    <string name="qs_card_about_sub">STORM MONOLITH (4.0.0)، ایکوسسٹم پروفائل اور انتسابات</string>
+    <string name="qs_card_about_sub">STORM PRISM (5.0.0)، ایکوسسٹم پروفائل اور انتسابات</string>
     <string name="qs_dlg_theme_title">STORM تھیم (13 تھیمز)</string>
     <string name="qs_dlg_accent_title">STORM نمایاں رنگ (13 رنگ)</string>
     <string name="qs_toast_theme_set">تھیم لاگو ہو گئی: %1$s</string>
     <string name="qs_toast_accent_set">نمایاں رنگ لاگو ہو گیا: %1$s</string>
     <string name="qs_theme_val_fmt">%1$s (STORM TV Keyboard کے ساتھ مطابقت پذیر)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
-    <string name="qs_about_body">فرم ویئر: STORM UGOOS AM9 PRO %1$s (بلڈ %2$d، سلاٹ %3$s)\nڈیزائن سسٹم: STORM MONOLITH (4.0.0 - 13 تھیمز، 13 رنگ، 16 زبانیں + RTL)\nنیٹ ورک: Zapret 2 (nfqws2 + Lua، MIT)، Telegram WS پراکسی (tg-ws-proxy، MIT)\nاوپن سورس اجزاء: SmartTube (GPL-3.0)، TorrServe MatriX (GPL-3.0)، AmneziaWG (GPL-3.0)، Lampa (MIT)، LocalSend (Apache-2.0)، Vosk اور JNA۔\nمکمل لائسنس فہرست: THIRD_PARTY_NOTICES.md۔</string>
+    <string name="qs_about_body">فرم ویئر: STORM UGOOS AM9 PRO %1$s (بلڈ %2$d، سلاٹ %3$s)\nڈیزائن سسٹم: STORM PRISM (5.0.0 - 13 تھیمز، 13 رنگ، 16 زبانیں + RTL)\nنیٹ ورک: Zapret 2 (nfqws2 + Lua، MIT)، Telegram WS پراکسی (tg-ws-proxy، MIT)\nاوپن سورس اجزاء: SmartTube (GPL-3.0)، TorrServe MatriX (GPL-3.0)، AmneziaWG (GPL-3.0)، Lampa (MIT)، LocalSend (Apache-2.0)، Vosk اور JNA۔\nمکمل لائسنس فہرست: THIRD_PARTY_NOTICES.md۔</string>
 
     <string name="fw_btn_local_ota">USB یا اسٹوریج سے انسٹال کریں</string>
     <string name="fw_btn_mirror">مرر اور کسٹم URL</string>
@@ -375,4 +375,10 @@
     <string name="qs_reboot_confirm_recovery">فزیکل بٹن کے بغیر Android Recovery موڈ میں ریبوٹ کریں؟</string>
     <string name="qs_btn_reboot_go">ابھی ریبوٹ کریں</string>
     <string name="qs_toast_rebooting">ڈیوائس ریبوٹ ہو رہی ہے...</string>
+    <string name="qs_card_icon_pack">آئیکن پیک (STORM PRISM)</string>
+    <string name="qs_card_language">انٹرفیس کی زبان</string>
+    <string name="qs_card_font">فونٹ</string>
+    <string name="qs_card_structure">نیویگیشن ڈھانچہ</string>
+    <string name="qs_card_adguard">AdGuard TV / DNS</string>
+    <string name="qs_card_adguard_sub">اشتہارات کی روک تھام اور DNS</string>
 </resources>

@@ -171,18 +171,13 @@ esac
 # One-time per build accessibility bootstrap (do not clobber intentional user disables on subsequent reboots)
 if [ "$(/system/bin/getprop persist.storm.a11y_ver 2>/dev/null)" != "__STORM_BUILD_NUM__" ]; then
     storm_merge_a11y
+    /system/bin/setprop persist.storm.a11y_ver __STORM_BUILD_NUM__
 fi
 
 /system/bin/settings put secure tv_user_setup_complete 1 2>/dev/null
 /system/bin/pm grant --user 0 com.spocky.projengmenu android.permission.READ_TV_LISTINGS 2>/dev/null
 /system/bin/am start-foreground-service -n com.google.android.tv.remote.service/.RemoteService >/dev/null 2>&1
 
-# Trigger async AOT ONLY after setup_ver matches current build (never race against incomplete firstboot)
-if [ "$(/system/bin/getprop persist.storm.setup_ver 2>/dev/null)" = "__STORM_BUILD_NUM__" ] \
-   && [ "$(/system/bin/getprop persist.storm.aot_ver 2>/dev/null)" != "__STORM_BUILD_NUM__" ]; then
-    /system/bin/setprop persist.storm.run_aot 1
-fi
-
-# 3. Hand off delayed post-boot checks (perms, Screen Position 98%, a11y, Wi-Fi, fallback seeds, TorrServe BTSets, fstrim)
+# 3. Hand off delayed post-boot checks (perms, Screen Position 98%, Wi-Fi, fallback seeds, TorrServe BTSets, fstrim, then AOT)
 /system/bin/setprop sys.storm.run_delayed 0
 /system/bin/setprop sys.storm.run_delayed 1

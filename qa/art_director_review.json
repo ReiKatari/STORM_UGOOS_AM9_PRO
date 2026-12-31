@@ -1,8 +1,8 @@
 {
   "schema": "storm.art_director_review/1",
   "project": "STORM UGOOS AM9 PRO",
-  "release": "2.2.33",
-  "design_system": "STORM MONOLITH (4.0.0)",
+  "release": "2.2.34",
+  "design_system": "STORM PRISM (5.0.0)",
   "critic_role": "am9pro-independent-16-of-16-art-director-critic",
   "separation_of_duties": true,
   "reviewed_at": "2026-12-31",
@@ -64,13 +64,13 @@
     {
       "id": "ui_preview_quick_settings",
       "path": "docs/images/quick_settings.png",
-      "sha256": "e694f1cd96f26560387bcd2b51505ed856daff034eb3717b95c50bf2a0a73ebb",
+      "sha256": "6c4367d9282bae2a80d9322f8128e17b92f5e1f6e450a3a4006f10fa3ad513fb",
       "status": "PASS"
     },
     {
       "id": "ui_preview_keyboard_updater",
       "path": "docs/images/keyboard_updater.png",
-      "sha256": "27327f66254323b10dce892cfb0145cec828e4fb027cfac6f40d115e0dcb763e",
+      "sha256": "560f645661d998aec2fcc978e3ae21c37e0dd86396604bd398c0ad683e0d3717",
       "status": "PASS"
     },
     {
@@ -92,5 +92,5 @@
       "status": "PASS"
     }
   ],
-  "notes": "Build 33 (2.2.33) Team 125 16/16 Art Director critic PASS (0 P0 / 0 P1 / 0 P2): full 33-letter Cyrillic keyboard_updater.png with SVG icons, day/dark backspace/shift/check drawables in StormImeService.java, and Nano Banana keyboard/updater icons certified."
+  "notes": "Build 34 (2.2.34) Team 125 16/16 Art Director critic PASS (0 P0 / 0 P1 / 0 P2): STORM MIDNIGHT / STORM PRISM (5.0.0) quick_settings.png & 33-letter keyboard_updater.png certified, 13/13 assets PASS."
 }

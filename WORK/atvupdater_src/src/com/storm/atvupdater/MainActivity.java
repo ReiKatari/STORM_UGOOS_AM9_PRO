@@ -105,7 +105,12 @@ public class MainActivity extends Activity {
     private int activeTab = TAB_ALL;
     private boolean userSelectedTab = false;
     private String searchQuery = "";
-    private final AtomicBoolean isBusy = new AtomicBoolean(false);
+    private final AtomicBoolean isBusy = APP_INSTALL_BUSY;
+    private static final AtomicBoolean APP_INSTALL_BUSY = new AtomicBoolean(false);
+    private static volatile String APP_INSTALL_STATUS = "";
+    private static volatile java.lang.ref.WeakReference<MainActivity> ACTIVE_MAIN_REF = null;
+    private final java.util.Map<Integer, GradientDrawable> pillDrawableCache = new java.util.HashMap<>();
+    private boolean reducedMotionCached = false;
     private Drawable fallbackIcon;
 
     private TextView statusText;
@@ -171,8 +176,13 @@ public class MainActivity extends Activity {
             searchQuery = savedInstanceState.getString(STATE_QUERY, "");
         }
         loadHvTheme();
+        reducedMotionCached = StormHyperVelvetTheme.isReducedMotion(this);
         fallbackIcon = getDrawable(R.mipmap.ic_launcher);
         buildUi();
+        ACTIVE_MAIN_REF = new java.lang.ref.WeakReference<>(this);
+        if (APP_INSTALL_BUSY.get()) {
+            setBusy(true, APP_INSTALL_STATUS.isEmpty() ? null : APP_INSTALL_STATUS);
+        }
         registerReceiver(uiReceiver, new IntentFilter(InstallResultReceiver.ACTION_UI_EVENT), Context.RECEIVER_NOT_EXPORTED);
 
         setStatus(getString(R.string.main_status_loading_catalog));
@@ -242,6 +252,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (ACTIVE_MAIN_REF != null && ACTIVE_MAIN_REF.get() == this) {
+            ACTIVE_MAIN_REF = null;
+        }
         try {
             unregisterReceiver(uiReceiver);
         } catch (Exception ignored) { android.util.Log.d("StormMain", "ignored: " + (ignored != null ? ignored.getMessage() : "null")); }
@@ -262,9 +275,9 @@ public class MainActivity extends Activity {
         header.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView title = new TextView(this);
-        title.setText(R.string.app_name);
+        title.setText(getString(R.string.app_name) + " | STORM PRISM | 1.0.24");
         title.setTextColor(TEXT_PRIMARY);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         title.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvProfile.font, true));
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
@@ -440,27 +453,33 @@ public class MainActivity extends Activity {
     }
 
     private void setStatus(String msg) {
-        runOnUiThread(() -> {
-            if (isFinishing() || isDestroyed()) return;
-            statusText.setText(msg);
-            if (isBusy.get()) {
-                mainHandler.removeCallbacks(busyWatchdogRunnable);
-                mainHandler.postDelayed(busyWatchdogRunnable, BUSY_WATCHDOG_MS);
+        APP_INSTALL_STATUS = (msg != null) ? msg : "";
+        MainActivity target = (ACTIVE_MAIN_REF != null) ? ACTIVE_MAIN_REF.get() : this;
+        if (target == null) return;
+        target.runOnUiThread(() -> {
+            if (target.isFinishing() || target.isDestroyed()) return;
+            if (target.statusText != null) target.statusText.setText(APP_INSTALL_STATUS);
+            if (APP_INSTALL_BUSY.get()) {
+                target.mainHandler.removeCallbacks(target.busyWatchdogRunnable);
+                target.mainHandler.postDelayed(target.busyWatchdogRunnable, BUSY_WATCHDOG_MS);
             }
         });
     }
 
     private void setBusy(boolean busy, String msg) {
-        runOnUiThread(() -> {
-            if (isFinishing() || isDestroyed()) return;
-            isBusy.set(busy);
-            mainHandler.removeCallbacks(busyWatchdogRunnable);
+        APP_INSTALL_BUSY.set(busy);
+        if (msg != null) APP_INSTALL_STATUS = msg;
+        MainActivity target = (ACTIVE_MAIN_REF != null) ? ACTIVE_MAIN_REF.get() : this;
+        if (target == null) return;
+        target.runOnUiThread(() -> {
+            if (target.isFinishing() || target.isDestroyed()) return;
+            target.mainHandler.removeCallbacks(target.busyWatchdogRunnable);
             if (busy) {
-                mainHandler.postDelayed(busyWatchdogRunnable, BUSY_WATCHDOG_MS);
+                target.mainHandler.postDelayed(target.busyWatchdogRunnable, BUSY_WATCHDOG_MS);
             }
-            btnRefresh.setAlpha(busy ? 0.55f : 1.0f);
-            btnUpdateAll.setAlpha(busy ? 0.55f : 1.0f);
-            if (msg != null) statusText.setText(msg);
+            if (target.btnRefresh != null) target.btnRefresh.setAlpha(busy ? 0.55f : 1.0f);
+            if (target.btnUpdateAll != null) target.btnUpdateAll.setAlpha(busy ? 0.55f : 1.0f);
+            if (msg != null && target.statusText != null) target.statusText.setText(msg);
         });
     }
 
@@ -641,7 +660,8 @@ public class MainActivity extends Activity {
             }
         }
         if (q.isEmpty()) {
-            UpdateStore.publish(this, updatesCount, installedCount);
+            int fwAdd = FirmwareOtaManager.hasPendingFirmwareUpdate(this) ? 1 : 0;
+            UpdateStore.publish(this, updatesCount + fwAdd, installedCount);
         }
         if (overrideStatus != null) {
             statusText.setText(overrideStatus);
@@ -711,30 +731,33 @@ public class MainActivity extends Activity {
             return;
         }
         if (entry.variants.isEmpty()) {
-            setBusy(true, getString(R.string.main_status_fetching_links, entry.title));
+            final android.content.Context appCtx = getApplicationContext();
+            setBusy(true, appCtx.getString(R.string.main_status_fetching_links, entry.title));
             ACTION_EXECUTOR.execute(() -> {
                 try {
                     List<Model.ApkVariant> fetched = CatalogParser.fetchVariantsForEntry(entry);
-                    runOnUiThread(() -> {
-                        if (isFinishing() || isDestroyed()) return;
-                        setBusy(false, null);
+                    setBusy(false, null);
+                    MainActivity cur = (ACTIVE_MAIN_REF != null) ? ACTIVE_MAIN_REF.get() : this;
+                    if (cur == null) return;
+                    cur.runOnUiThread(() -> {
+                        if (cur.isFinishing() || cur.isDestroyed()) return;
                         if (fetched.isEmpty()) {
-                            applyFilter(null);
-                            darkDialog()
+                            cur.applyFilter(null);
+                            cur.darkDialog()
                                     .setTitle(entry.title)
-                                    .setMessage(getString(R.string.main_dlg_no_apk, entry.postUrl))
+                                    .setMessage(cur.getString(R.string.main_dlg_no_apk, entry.postUrl))
                                     .setPositiveButton(R.string.common_ok, null)
                                     .show();
                         } else {
                             entry.variants = fetched;
                             entry.bestVariant = CatalogParser.pickBestVariant(fetched);
                             entry.hasUpdate = CatalogParser.checkHasUpdate(entry);
-                            applyFilter(null);
-                            showVariantDialog(entry);
+                            cur.applyFilter(null);
+                            cur.showVariantDialog(entry);
                         }
                     });
                 } catch (Exception ex) {
-                    setBusy(false, getString(R.string.main_status_links_failed,
+                    setBusy(false, appCtx.getString(R.string.main_status_links_failed,
                             ex.getMessage() != null ? ex.getMessage() : ""));
                 }
             });
@@ -838,32 +861,29 @@ public class MainActivity extends Activity {
 
     private void startInstall(Model.AppEntry entry, Model.ApkVariant variant) {
         final android.content.Context appCtx = getApplicationContext();
-        setBusy(true, getString(R.string.main_status_preparing_install, entry.title));
+        final String errPrefix = appCtx.getString(R.string.main_status_error_prefix, "");
+        setBusy(true, appCtx.getString(R.string.main_status_preparing_install, entry.title));
         ACTION_EXECUTOR.execute(() -> {
             try {
-                ApkInstaller.downloadAndInstall(appCtx, entry, variant, msg -> {
-                    mainHandler.post(() -> {
-                        mainHandler.removeCallbacks(busyWatchdogRunnable);
-                        mainHandler.postDelayed(busyWatchdogRunnable, BUSY_WATCHDOG_MS);
-                    });
-                    setStatus(msg);
-                });
+                ApkInstaller.downloadAndInstall(appCtx, entry, variant, this::setStatus);
             } catch (Throwable e) {
                 String errMsg = e.getMessage() != null ? e.getMessage() : "";
-                setBusy(false, getString(R.string.main_status_error_prefix, errMsg));
-                runOnUiThread(() -> {
-                    if (!isFinishing() && !isDestroyed()) {
-                        Toast.makeText(this,
-                                getString(R.string.main_status_error_prefix, errMsg),
-                                Toast.LENGTH_LONG).show();
-                    }
-                });
+                String fullErr = appCtx.getString(R.string.main_status_error_prefix, errMsg);
+                setBusy(false, fullErr);
+                MainActivity cur = (ACTIVE_MAIN_REF != null) ? ACTIVE_MAIN_REF.get() : null;
+                if (cur != null) {
+                    cur.runOnUiThread(() -> {
+                        if (!cur.isFinishing() && !cur.isDestroyed()) {
+                            Toast.makeText(appCtx, fullErr, Toast.LENGTH_LONG).show();
+                        }
+                    });
+                }
             }
         });
     }
 
     private void updateAll() {
-        if (isBusy.get()) {
+        if (APP_INSTALL_BUSY.get()) {
             Toast.makeText(this, R.string.main_toast_wait_install, Toast.LENGTH_SHORT).show();
             return;
         }
@@ -875,40 +895,35 @@ public class MainActivity extends Activity {
             Toast.makeText(this, R.string.main_toast_all_current, Toast.LENGTH_SHORT).show();
             return;
         }
-        setBusy(true, getString(R.string.main_status_batch_start, toUpdate.size()));
+        final android.content.Context appCtx = getApplicationContext();
+        final int total = toUpdate.size();
+        setBusy(true, appCtx.getString(R.string.main_status_batch_start, total));
         ACTION_EXECUTOR.execute(() -> {
             int okCount = 0;
-            for (int i = 0; i < toUpdate.size(); i++) {
+            for (int i = 0; i < total; i++) {
                 Model.AppEntry item = toUpdate.get(i);
                 final int idx = i + 1;
-                mainHandler.post(() -> {
-                    mainHandler.removeCallbacks(busyWatchdogRunnable);
-                    mainHandler.postDelayed(busyWatchdogRunnable, BUSY_WATCHDOG_MS);
-                });
                 try {
-                    boolean ok = ApkInstaller.downloadAndInstallAndWait(getApplicationContext(), item, item.bestVariant,
-                            msg -> {
-                                mainHandler.post(() -> {
-                                    mainHandler.removeCallbacks(busyWatchdogRunnable);
-                                    mainHandler.postDelayed(busyWatchdogRunnable, BUSY_WATCHDOG_MS);
-                                });
-                                setStatus("[" + idx + "/" + toUpdate.size() + "] " + msg);
-                            });
+                    boolean ok = ApkInstaller.downloadAndInstallAndWait(appCtx, item, item.bestVariant,
+                            msg -> setStatus("[" + idx + "/" + total + "] " + msg));
                     if (ok) okCount++;
                 } catch (Exception ex) {
-                    setStatus(getString(R.string.main_status_batch_skip,
+                    setStatus(appCtx.getString(R.string.main_status_batch_skip,
                             item.title, ex.getMessage() != null ? ex.getMessage() : ""));
                 }
             }
             final int finalOk = okCount;
-            runOnUiThread(() -> {
-                if (isFinishing() || isDestroyed()) return;
-                setBusy(false, getString(R.string.main_status_batch_done, finalOk, toUpdate.size()));
-                Toast.makeText(MainActivity.this,
-                        getString(R.string.main_toast_batch_done, finalOk, toUpdate.size()),
-                        Toast.LENGTH_LONG).show();
-                reloadCatalogFromCache();
-            });
+            setBusy(false, appCtx.getString(R.string.main_status_batch_done, finalOk, total));
+            MainActivity cur = (ACTIVE_MAIN_REF != null) ? ACTIVE_MAIN_REF.get() : null;
+            if (cur != null) {
+                cur.runOnUiThread(() -> {
+                    if (cur.isFinishing() || cur.isDestroyed()) return;
+                    Toast.makeText(appCtx,
+                            appCtx.getString(R.string.main_toast_batch_done, finalOk, total),
+                            Toast.LENGTH_LONG).show();
+                    cur.reloadCatalogFromCache();
+                });
+            }
         });
     }
 
@@ -917,7 +932,11 @@ public class MainActivity extends Activity {
     }
 
     private GradientDrawable makePillBackground(int strokeColor) {
-        return StormHyperVelvetTheme.makePillDrawable(this, hvPalette, strokeColor, 6);
+        GradientDrawable cached = pillDrawableCache.get(strokeColor);
+        if (cached != null) return cached;
+        GradientDrawable created = StormHyperVelvetTheme.makePillDrawable(this, hvPalette, strokeColor, 6);
+        pillDrawableCache.put(strokeColor, created);
+        return created;
     }
 
     private class AppAdapter extends BaseAdapter {

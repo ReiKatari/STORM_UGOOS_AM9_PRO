@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 # ---------------------------------------------------------------- build identity
-BUILD_NUM = 33
+BUILD_NUM = 34
 FW_BASE = "AM9PRO_2.2.0"
 FW_VERSION = f"2.2.{BUILD_NUM}"
 ORIG_IMG_NAME = f"{FW_BASE}.img"
@@ -27,19 +27,19 @@ OTA_MAX_TIMESTAMP = STOCK_BUILD_DATE_UTC + BUILD_NUM * 3600
 VAB_MIN_HEADROOM_BYTES = 256 * 1024 * 1024
 
 OTA_CHANGELOG_RU = (
-    "Сборка 33 (2.2.33):\n"
-    "- Полный перевод на единую дизайн-систему STORM MONOLITH (4.0.0, Законы 79-82) в согласованности с STORM TORRENT: матовое стекло, сетка 22px, кнопки <=6dp, угловые тумблеры 40x20, ползунки без белых треков, окна 90%x90% с блюром, V+H таблицы и 13-темное контекстное меню .storm-ctx-menu\n"
-    "- Арт-контроль 16/16 (Команда 125): новая Nano Banana иконка StormTvKeyboard 1.0.15, mipmap-иконки обоих приложений, цветные векторные иконки в Быстрых настройках, AiColorActivity и на клавиатуре вместо ASCII/Unicode-заглушек, обновленные скриншоты\n"
-    "- Безопасность и надежность Q31 Shield: ключи подписи вынесены за пределы рабочей папки, ужесточены проверки редиректов/IP в OTA и ApkInstaller, VPN-проверка по getAllNetworks(), UpdateCheckReceiver переведен в exported=false, устранены утечка Activity, мигание темы клавиатуры и тихие catch-блоки\n"
-    "- Включает все исправления 2.2.32: Virtual A/B OTA 14/14 со стоковым bootloader_b, vendor.ota.allow_merge=1 и диагностику bootctl"
+    "Сборка 34 (2.2.34):\n"
+    "- Полный перевод на единую дизайн-систему STORM PRISM (5.0.0, Законы 1-90, DEF-001..DEF-044) и тему по умолчанию STORM MIDNIGHT (DEF-038): 8 объемных наборов иконок (prism_crystal_3d по умолчанию), 32+ анимированных GPU-иконки, флаги 16 языков + Auto (SVG), платформенные SVG-иконки, Cookies/правовой футер/защита копирования, отступы и радиусы <=6px/<=8px, полная синхронизация с STORM TORRENT\n"
+    "- Стабильность, скорость и плавность (аудит STORM TEAM 13): исправлен сброс профиля Zapret 2 на 1 каждые 2 с (read_state_file), добавлено кэширование проверки VPN на 24 с при активном AdGuard TV, двойной форк storm_ota.sh (0 зомби), защита от гонок cancel/status/apply_local и /dev/storm_ota.lock в push_ota_adb.py\n"
+    "- Оптимизация загрузки и сети: единый проход прав/AppOps в storm_delayed.sh (без ~150 дублей при старте), фоновая AOT-компиляция с nice -n 19 и термолимитом <75 C, тюнинг USB-Ethernet RTL8157 и Wi-Fi power_save при локальном hotplug, RPS/XPS на CPU 2-3, сохранение IPv6 и восстановление schedutil rate limits\n"
+    "- Приложения Android TV (StormUpdater 1.0.24, StormTvKeyboard 1.0.16): асинхронная запись профиля (0 fsync в UI-потоке), диагностика OTA и диалоги Закона 80 на фоновом потоке, координатор занятости MainActivity при смене темы, 5 новых плиток Быстрых настроек (Иконки PRISM, Язык, Шрифт, Структура, AdGuard/DNS), кэш 3 раскладок клавиатуры без задержек, фикс гонки Mic FGS и SecurityException в Vosk, GPU focus-анимации"
 )
 
 OTA_CHANGELOG_EN = (
-    "Build 33 (2.2.33):\n"
-    "- Full migration to STORM MONOLITH (4.0.0, Laws 79-82) aligned with STORM TORRENT: frosted glass, 22px dot-field, <=6dp beveled buttons, 40x20 angular switches, machined sliders, 90%x90% blurred modals, V+H centered tables, and 13-theme .storm-ctx-menu\n"
-    "- 16/16 Art Director compliance (Team 125): new Nano Banana StormTvKeyboard 1.0.15 icon master, K59-clean launcher mipmaps, multicolor vector drawables across Quick Settings, AiColorActivity and keyboard, refreshed STORM DAY screenshots\n"
-    "- Q31 Shield security & reliability: external signing keys vault, OTA/ApkInstaller redirect & resolved public IP checks, getAllNetworks() VPN detection, exported=false UpdateCheckReceiver, fixed Activity leak, keyboard theme flash, and DEF-028 silent catches\n"
-    "- Includes all 2.2.32 fixes: 14/14 Virtual A/B OTA with untouched stock bootloader_b, vendor.ota.allow_merge=1, and bootctl diagnostics"
+    "Build 34 (2.2.34):\n"
+    "- Full migration to STORM PRISM (5.0.0, Laws 1-90, DEF-001..DEF-044) with default theme STORM MIDNIGHT (DEF-038): 8 volumetric icon packs (prism_crystal_3d default), 32+ animated GPU icons, offline SVG flags for 16 languages + Auto, platform SVG icons, cookie notice/legal footer/site shield, strict <=6px/<=8px radii, aligned with STORM TORRENT\n"
+    "- Stability, speed and smoothness (STORM TEAM 13 audit): fixed Zapret 2 profile reverting to 1 every 2s (read_state_file), added 24s TUN signature cache for VPN checks with AdGuard TV, double-forked storm_ota.sh (zero zombies), hardened cancel/status/apply_local races and /dev/storm_ota.lock in push_ota_adb.py\n"
+    "- Boot and network optimization: consolidated preinstall perms/AppOps into storm_delayed.sh (~150 redundant calls removed), nice -n 19 thermal-paced AOT (<75 C), RTL8157 USB-NIC & Wi-Fi power_save tuning on LAN-only hotplug, RPS/XPS pinned to CPUs 2-3, preserved IPv6, and restored schedutil rate limits\n"
+    "- Android TV apps (StormUpdater 1.0.24, StormTvKeyboard 1.0.16): async profile persistence (zero UI-thread fsync), background OTA diagnostics & Law 80 dialogs, static MainActivity install coordinator across recreate(), 5 new Quick Settings tiles (PRISM Icon Pack, Language, Font, Structure, AdGuard/DNS), 3-mode keyboard layout cache, fixed Vosk Mic FGS race & permission error overwrite, GPU focus animations"
 )
 _WORK_FALLBACK = Path(__file__).resolve().parent.parent
 _mirror_env = os.environ.get("STORM_MIRROR_DIR", "").strip()

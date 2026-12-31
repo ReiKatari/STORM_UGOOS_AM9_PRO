@@ -322,22 +322,22 @@
     <string name="qs_applying_adb_wifi">Переключение сетевого ADB...</string>
     <string name="qs_toast_adb_wifi">Сетевой ADB (5555): %1$s</string>
     <string name="qs_toast_apply_err">Служба управления не применила настройку</string>
-    <!-- STORM MONOLITH (4.0.0) Appearance, About & Empty States -->
+    <!-- STORM PRISM (5.0.0) Appearance, About & Empty States -->
     <string name="main_empty_updates">Все установленные приложения уже обновлены до актуальных версий.</string>
     <string name="main_empty_search">По запросу «%1$s» ничего не найдено. Нажмите «Назад» для сброса поиска.</string>
     <string name="main_empty_generic">Список каталога пуст. Нажмите «Обновить» для синхронизации.</string>
     <string name="qs_sec_appearance">Оформление STORM</string>
-    <string name="qs_card_theme">Тема оформления (STORM MONOLITH)</string>
+    <string name="qs_card_theme">Тема оформления (STORM PRISM)</string>
     <string name="qs_card_accent">Акцентный цвет</string>
     <string name="qs_card_about">О прошивке и лицензиях ПО</string>
-    <string name="qs_card_about_sub">STORM MONOLITH (4.0.0), профиль экосистемы и атрибуция</string>
+    <string name="qs_card_about_sub">STORM PRISM (5.0.0), профиль экосистемы и атрибуция</string>
     <string name="qs_dlg_theme_title">Тема оформления STORM (13 тем)</string>
     <string name="qs_dlg_accent_title">Акцентный цвет STORM (13 цветов)</string>
     <string name="qs_toast_theme_set">Применена тема: %1$s</string>
     <string name="qs_toast_accent_set">Применен акцент: %1$s</string>
     <string name="qs_theme_val_fmt">%1$s (синхронизировано с STORM TV Keyboard)</string>
     <string name="qs_accent_val_fmt">%1$s (%2$s)</string>
-    <string name="qs_about_body">Прошивка: STORM UGOOS AM9 PRO %1$s (сборка %2$d, слот %3$s)\nДизайн-система: STORM MONOLITH (4.0.0 - 13 тем, 13 акцентов, 16 языков и RTL)\nСеть: Zapret 2 (nfqws2 + Lua, MIT), прокси Telegram WS (tg-ws-proxy, MIT)\nОткрытые компоненты: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk и JNA (Apache-2.0 / LGPL-2.1).\nПолный перечень лицензий и атрибуций: THIRD_PARTY_NOTICES.md.</string>
+    <string name="qs_about_body">Прошивка: STORM UGOOS AM9 PRO %1$s (сборка %2$d, слот %3$s)\nДизайн-система: STORM PRISM (5.0.0 - 13 тем, 13 акцентов, 16 языков и RTL)\nСеть: Zapret 2 (nfqws2 + Lua, MIT), прокси Telegram WS (tg-ws-proxy, MIT)\nОткрытые компоненты: SmartTube (GPL-3.0), TorrServe MatriX (GPL-3.0), AmneziaWG (GPL-3.0), Lampa (MIT), LocalSend (Apache-2.0), Vosk и JNA (Apache-2.0 / LGPL-2.1).\nПолный перечень лицензий и атрибуций: THIRD_PARTY_NOTICES.md.</string>
 
     <string name="fw_btn_local_ota">Установить с USB или памяти</string>
     <string name="fw_btn_mirror">Зеркало и свой URL</string>
@@ -394,4 +394,10 @@
     <string name="qs_reboot_confirm_recovery">Перезагрузить приставку в режим Android Recovery (без физической кнопки)?</string>
     <string name="qs_btn_reboot_go">Перезагрузить</string>
     <string name="qs_toast_rebooting">Перезагрузка устройства...</string>
+    <string name="qs_card_icon_pack">Набор иконок (STORM PRISM)</string>
+    <string name="qs_card_language">Язык интерфейса</string>
+    <string name="qs_card_font">Шрифт интерфейса</string>
+    <string name="qs_card_structure">Структура навигации</string>
+    <string name="qs_card_adguard">AdGuard TV / DNS</string>
+    <string name="qs_card_adguard_sub">Блокировка рекламы и настройки DNS</string>
 </resources>

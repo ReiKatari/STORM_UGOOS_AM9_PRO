@@ -80,6 +80,7 @@ public class StormOfflineVoice {
     private long pendingOpenDelayMs = 0L;
     private AudioRecord activeRecorder;
     private volatile boolean commDeviceSet = false;
+    private volatile boolean lastPermissionDenied = false;
 
     public StormOfflineVoice(Context context, Listener listener) {
         this.appContext = context.getApplicationContext();
@@ -378,6 +379,12 @@ public class StormOfflineVoice {
                 return;
             }
             if (isStopAndCommitRequested(myGen)) {
+                synchronized (stateLock) {
+                    if (generation.get() == myGen) {
+                        dictating = false;
+                        stopAndCommitRequested = false;
+                    }
+                }
                 terminalPosted = true;
                 postFinal(myGen, "", false, false);
                 return;
@@ -392,9 +399,18 @@ public class StormOfflineVoice {
             }
             rec = openCaptureRecorder(extMic, myGen);
             if (rec == null || !isRunActive(myGen)) {
+                final boolean permDenied = lastPermissionDenied;
+                lastPermissionDenied = false;
                 if (isRunActive(myGen)) {
+                    synchronized (stateLock) {
+                        if (generation.get() == myGen) {
+                            dictating = false;
+                            stopAndCommitRequested = false;
+                        }
+                    }
                     terminalPosted = true;
-                    postUnavailableForGen(myGen, appContext.getString(R.string.kbd_err_no_mic));
+                    postUnavailableForGen(myGen, appContext.getString(
+                            permDenied ? R.string.kbd_err_no_mic_perm : R.string.kbd_err_no_mic));
                 }
                 return;
             }
@@ -527,6 +543,12 @@ public class StormOfflineVoice {
                     String rawJson = finalized ? dictRec.getResult() : dictRec.getFinalResult();
                     String text = extractField(rawJson, "text");
                     Log.i(TAG, "Dictation final=\"" + text + "\" hadAudio=" + hadAudio + " silenced=" + anySilenced);
+                    synchronized (stateLock) {
+                        if (generation.get() == myGen) {
+                            dictating = false;
+                            stopAndCommitRequested = false;
+                        }
+                    }
                     terminalPosted = true;
                     postFinal(myGen, text, hadAudio, anySilenced);
                     return;
@@ -548,18 +570,36 @@ public class StormOfflineVoice {
             if (isStopAndCommitRequested(myGen) && dictRec != null) {
                 String text = extractField(dictRec.getFinalResult(), "text");
                 Log.i(TAG, "Dictation stopped by user, final=\"" + text + "\" hadAudio=" + hadAudio);
+                synchronized (stateLock) {
+                    if (generation.get() == myGen) {
+                        dictating = false;
+                        stopAndCommitRequested = false;
+                    }
+                }
                 terminalPosted = true;
                 postFinal(myGen, text, hadAudio, anySilenced);
             } else if (!terminalPosted && isRunActive(myGen)) {
                 // Early exit (AudioRecord.read <= 0 or failed retry): guarantee terminal callback so FGS/UI never strand
                 String text = (dictRec != null) ? extractField(dictRec.getFinalResult(), "text") : "";
                 Log.w(TAG, "Dictation exited early, final=\"" + text + "\" hadAudio=" + hadAudio);
+                synchronized (stateLock) {
+                    if (generation.get() == myGen) {
+                        dictating = false;
+                        stopAndCommitRequested = false;
+                    }
+                }
                 terminalPosted = true;
                 postFinal(myGen, text, hadAudio, anySilenced);
             }
         } catch (Throwable t) {
             Log.e(TAG, "Dictation failure", t);
             if (isRunActive(myGen)) {
+                synchronized (stateLock) {
+                    if (generation.get() == myGen) {
+                        dictating = false;
+                        stopAndCommitRequested = false;
+                    }
+                }
                 terminalPosted = true;
                 postUnavailableForGen(myGen, appContext.getString(R.string.kbd_err_voice_failed));
             }
@@ -754,7 +794,7 @@ public class StormOfflineVoice {
             return rec;
         } catch (SecurityException se) {
             Log.e(TAG, "Missing RECORD_AUDIO", se);
-            postUnavailableDirect(appContext.getString(R.string.kbd_err_no_mic_perm));
+            lastPermissionDenied = true;
             return null;
         } catch (Throwable t) {
             Log.e(TAG, "Failed opening AudioRecord", t);

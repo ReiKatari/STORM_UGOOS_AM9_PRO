@@ -55,7 +55,7 @@ public final class StormTgWsProxy {
     public static final String TAG = "StormTgWsProxy";
     public static final String LISTEN_HOST = "127.0.0.1";
     public static final int LISTEN_PORT = 1443;
-    public static final String DEFAULT_SECRET_HEX = "7a17f11b912edf7d603c2d9fa53c92f6";
+    private static final String LEGACY_SECRET_SHA256 = "0e9e2643a91d4d2b6d5bb6df3fb04d0efdef591a0abbe743509e6784dc173b27";
 
     private static final String PREFS_NAME = "storm_tg_proxy";
     private static final String KEY_ENABLED = "tg_proxy_enabled";
@@ -131,7 +131,7 @@ public final class StormTgWsProxy {
     private static ServerSocket serverSocket;
     private static Thread acceptThread;
     private static ExecutorService workerPool;
-    private static byte[] activeSecret = hexToBytes(DEFAULT_SECRET_HEX);
+    private static volatile byte[] activeSecret = null;
 
     private StormTgWsProxy() {
     }
@@ -174,12 +174,26 @@ public final class StormTgWsProxy {
                 .apply();
     }
 
+    private static boolean isLegacySecret(String hexLower) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] dig = md.digest(hexLower.getBytes(StandardCharsets.US_ASCII));
+            StringBuilder sb = new StringBuilder(64);
+            for (byte b : dig) sb.append(String.format(Locale.US, "%02x", b & 0xFF));
+            return LEGACY_SECRET_SHA256.equals(sb.toString());
+        } catch (Throwable err) {
+            return false;
+        }
+    }
+
     public static synchronized String getSecretHex(Context ctx) {
         SharedPreferences sp = ctx.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         String s = sp.getString(KEY_SECRET, null);
-        if (s != null && s.length() == 32 && s.matches("[0-9a-fA-F]{32}")
-                && !DEFAULT_SECRET_HEX.equalsIgnoreCase(s)) {
-            return s.toLowerCase(Locale.US);
+        if (s != null && s.length() == 32 && s.matches("[0-9a-fA-F]{32}")) {
+            String lower = s.toLowerCase(Locale.US);
+            if (!isLegacySecret(lower)) {
+                return lower;
+            }
         }
         byte[] raw = new byte[16];
         RNG.nextBytes(raw);
@@ -291,7 +305,12 @@ public final class StormTgWsProxy {
                 if (pool != null && !pool.isShutdown()) {
                     try {
                         ACTIVE_SOCKETS.add(client);
-                        pool.execute(() -> handleClient(client, activeSecret));
+                        byte[] sec = activeSecret;
+                        if (sec == null) {
+                            safeClose(client);
+                            continue;
+                        }
+                        pool.execute(() -> handleClient(client, sec));
                     } catch (RejectedExecutionException rej) {
                         ACTIVE_SOCKETS.remove(client);
                         safeClose(client);

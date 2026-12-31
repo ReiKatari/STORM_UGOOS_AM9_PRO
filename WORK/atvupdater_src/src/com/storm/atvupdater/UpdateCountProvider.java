@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * Exported read-only ContentProvider exposing:
  * - /updates: cached update count for the Projectivy statusbar badge
- * - /profile: STORM MONOLITH (4.0.0) ecosystem profile for cross-UID sync with StormTvKeyboard
+ * - /profile: STORM PRISM (5.0.0) ecosystem profile for cross-UID sync with StormTvKeyboard
  */
 public class UpdateCountProvider extends ContentProvider {
     public static final String AUTHORITY = "com.storm.atvupdater.provider";

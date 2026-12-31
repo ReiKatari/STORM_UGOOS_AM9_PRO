@@ -159,6 +159,37 @@ if [ "$(/system/bin/getprop persist.storm.perms_ver 2>/dev/null)" != "__STORM_BU
         /system/bin/appops set --uid "$pkg" MANAGE_EXTERNAL_STORAGE allow 2>/dev/null
     done
 
+    /system/bin/dumpsys deviceidle whitelist +com.tvvoicesearch.app >/dev/null 2>&1
+    for op in LEGACY_STORAGE REQUEST_INSTALL_PACKAGES; do
+        /system/bin/appops set ru.yourok.num "$op" allow 2>/dev/null
+    done
+    for perm in android.permission.READ_EXTERNAL_STORAGE android.permission.WRITE_EXTERNAL_STORAGE android.permission.POST_NOTIFICATIONS; do
+        /system/bin/pm grant --user 0 com.lonelycatgames.Xplore "$perm" 2>/dev/null
+    done
+    for op in REQUEST_INSTALL_PACKAGES START_FOREGROUND; do
+        /system/bin/appops set com.lonelycatgames.Xplore "$op" allow 2>/dev/null
+    done
+    for perm in android.permission.POST_NOTIFICATIONS android.permission.RECORD_AUDIO android.permission.CAMERA android.permission.ACCESS_COARSE_LOCATION android.permission.ACCESS_FINE_LOCATION android.permission.WRITE_EXTERNAL_STORAGE; do
+        /system/bin/pm grant --user 0 mark.via "$perm" 2>/dev/null
+    done
+    for op in REQUEST_INSTALL_PACKAGES START_FOREGROUND; do
+        /system/bin/appops set mark.via "$op" allow 2>/dev/null
+    done
+    for perm in android.permission.CAMERA android.permission.WRITE_EXTERNAL_STORAGE; do
+        /system/bin/pm grant --user 0 org.amnezia.awg "$perm" 2>/dev/null
+    done
+    for op in ACTIVATE_VPN SYSTEM_ALERT_WINDOW; do
+        /system/bin/appops set org.amnezia.awg "$op" allow 2>/dev/null
+    done
+    /system/bin/dumpsys deviceidle whitelist +org.amnezia.awg >/dev/null 2>&1
+    for perm in android.permission.POST_NOTIFICATIONS android.permission.READ_EXTERNAL_STORAGE android.permission.WRITE_EXTERNAL_STORAGE; do
+        /system/bin/pm grant --user 0 com.adguard.android "$perm" 2>/dev/null
+    done
+    for op in ACTIVATE_VPN GET_USAGE_STATS REQUEST_INSTALL_PACKAGES SCHEDULE_EXACT_ALARM START_FOREGROUND; do
+        /system/bin/appops set com.adguard.android "$op" allow 2>/dev/null
+    done
+    /system/bin/dumpsys deviceidle whitelist +com.adguard.android >/dev/null 2>&1
+
     /system/bin/setprop persist.storm.perms_ver __STORM_BUILD_NUM__
 fi
 
@@ -421,4 +452,10 @@ if [ -n "$NOW_TS" ] && [ "$NOW_TS" -gt 1790000000 ]; then
         echo "$NOW_TS" > "$TRIM_FILE" 2>/dev/null
         /system/bin/chmod 600 "$TRIM_FILE" 2>/dev/null
     fi
+fi
+
+# Trigger async AOT ONLY after delayed boot housekeeping finishes (prevents CPU/IO contention on boot)
+if [ "$(/system/bin/getprop persist.storm.setup_ver 2>/dev/null)" = "__STORM_BUILD_NUM__" ] \
+   && [ "$(/system/bin/getprop persist.storm.aot_ver 2>/dev/null)" != "__STORM_BUILD_NUM__" ]; then
+    /system/bin/setprop persist.storm.run_aot 1
 fi

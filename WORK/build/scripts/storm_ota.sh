@@ -449,7 +449,7 @@ dump_slot_diag() {
 CMD="$1"
 case "$CMD" in
     status)
-        if [ -f "$OTA_BIN" ] && [ ! -d "$LOCK_DIR" ]; then
+        if [ -f "$OTA_BIN" ] && [ ! -d "$LOCK_DIR" ] && [ ! -f /dev/storm_ota_adb.lock ] && ! /system/bin/pidof update_engine_client >/dev/null 2>&1; then
             rm -f "$OTA_BIN" 2>/dev/null
             log_ota "removed orphaned /data/ota_package/storm_ota.bin"
         fi
@@ -475,9 +475,13 @@ case "$CMD" in
         /system/bin/update_engine_client --cancel >/dev/null 2>&1 || true
         /system/bin/update_engine_client --reset_status >/dev/null 2>&1 || true
         UEP=$(read_pid_file "$LOCK_DIR/ue_pid" 2>/dev/null || true)
+        MRGP=$(read_pid_file "$LOCK_DIR/merge_pid" 2>/dev/null || true)
         APID=$(read_lock_pid 2>/dev/null || true)
         # Revoke lock ownership marker so an exiting apply process can never overwrite cancelled status
-        rm -f "$LOCK_DIR/pid" "$LOCK_DIR/ue_pid" 2>/dev/null
+        rm -f "$LOCK_DIR/pid" "$LOCK_DIR/ue_pid" "$LOCK_DIR/merge_pid" 2>/dev/null
+        if [ -n "$MRGP" ] && kill -0 "$MRGP" 2>/dev/null; then
+            kill "$MRGP" 2>/dev/null || true
+        fi
         if [ -n "$UEP" ] && kill -0 "$UEP" 2>/dev/null; then
             kill "$UEP" 2>/dev/null || true
         fi
@@ -495,6 +499,9 @@ case "$CMD" in
                 kill -9 "$APID" 2>/dev/null || true
                 sleep 1
             fi
+        fi
+        if [ -n "$MRGP" ] && kill -0 "$MRGP" 2>/dev/null; then
+            kill -9 "$MRGP" 2>/dev/null || true
         fi
         if [ -n "$UEP" ] && kill -0 "$UEP" 2>/dev/null; then
             kill -9 "$UEP" 2>/dev/null || true
@@ -525,6 +532,11 @@ case "$CMD" in
         exit 0
         ;;
     apply|apply_local)
+        if [ -e /dev/storm_ota_adb.lock ]; then
+            log_ota "apply rejected: ADB OTA push lock active"
+            write_status "error" "LOCKED" "0" "ADB OTA push is currently running"
+            exit 1
+        fi
         ;;
     *)
         exit 1
@@ -557,6 +569,12 @@ fi
 [ ! -L "$LOCK_DIR/pid" ] || rm -f "$LOCK_DIR/pid" 2>/dev/null
 echo "$$" > "$LOCK_DIR/pid" 2>/dev/null
 trap 'OWN_P=$(read_lock_pid 2>/dev/null || true); [ "$OWN_P" = "$$" ] && rm -rf "$LOCK_DIR" 2>/dev/null; rm -f "$RC_FILE" "$UE_FIFO" "$UE_OUT" 2>/dev/null' EXIT INT TERM
+
+if [ -e /dev/storm_ota_adb.lock ]; then
+    log_ota "apply rejected post-lock: ADB OTA push lock active"
+    write_status "error" "LOCKED" "0" "ADB OTA push is currently running"
+    exit 1
+fi
 
 if [ -f "$CANCEL_FLAG" ]; then
     finish_cancelled
@@ -744,18 +762,24 @@ if [ "$FREE_KB" -lt "$MIN_DATA_FREE_KB" ] 2>/dev/null; then
 fi
 
 /system/bin/setprop vendor.ota.allow_merge 1
-write_status "preparing" "WAIT_MERGE" "2" ""
+START_PCT=3
+MERGE_PCT=2
+[ "$CMD" = "apply_local" ] && { START_PCT=18; MERGE_PCT=18; }
+write_status "preparing" "WAIT_MERGE" "$MERGE_PCT" ""
 /system/bin/update_engine_client --merge >/dev/null 2>&1 &
 MERGE_PID=$!
+echo "$MERGE_PID" > "$LOCK_DIR/merge_pid" 2>/dev/null
 MERGE_ELAPSED=0
 while kill -0 "$MERGE_PID" 2>/dev/null; do
     if [ -f "$CANCEL_FLAG" ]; then
         kill "$MERGE_PID" 2>/dev/null || true
+        rm -f "$LOCK_DIR/merge_pid" 2>/dev/null
         finish_cancelled
     fi
     if [ "$MERGE_ELAPSED" -ge "$MERGE_TIMEOUT_S" ]; then
         kill "$MERGE_PID" 2>/dev/null || true
         wait "$MERGE_PID" 2>/dev/null || true
+        rm -f "$LOCK_DIR/merge_pid" 2>/dev/null
         cleanup_payload
         log_ota "update_engine_client --merge timed out after ${MERGE_TIMEOUT_S}s; aborting apply"
         write_status "error" "MERGE_TIMEOUT" "0" "Previous Virtual A/B snapshot merge timed out. Reboot and retry."
@@ -766,6 +790,7 @@ while kill -0 "$MERGE_PID" 2>/dev/null; do
 done
 wait "$MERGE_PID" 2>/dev/null
 MERGE_RC=$?
+rm -f "$LOCK_DIR/merge_pid" 2>/dev/null
 if [ "$MERGE_RC" -ne 0 ]; then
     log_ota "update_engine_client --merge exited with rc=$MERGE_RC (continuing if no pending merge)"
 fi
@@ -791,7 +816,7 @@ fi
 [ ! -L "$RC_FILE" ] || rm -f "$RC_FILE" 2>/dev/null
 echo "0|unknown" > "$RC_FILE"
 dump_slot_diag
-write_status "applying" "STARTING" "3" ""
+write_status "applying" "STARTING" "$START_PCT" ""
 log_ota "invoking update_engine_client --update size=$SZ"
 
 rm -f "$UE_FIFO" 2>/dev/null
@@ -806,7 +831,7 @@ if /system/bin/mknod "$UE_FIFO" p 2>/dev/null; then
     UE_PID=$!
     echo "$UE_PID" > "$LOCK_DIR/ue_pid" 2>/dev/null
     CUR_OP="STARTING"
-    LAST_PCT=3
+    LAST_PCT=$START_PCT
     OK=0
     ERR_LINE=""
     while IFS= read -r line; do
@@ -832,13 +857,14 @@ if /system/bin/mknod "$UE_FIFO" p 2>/dev/null; then
         elif [ "$CUR_OP" = "UPDATE_STATUS_UPDATED_NEED_REBOOT" ]; then NEW_PCT=100
         elif [ -n "$FRAC" ]; then
             RAW_PCT=$(frac_to_pct "$FRAC")
-            [ -n "$RAW_PCT" ] && NEW_PCT=$((3 + (RAW_PCT * 87) / 100))
+            [ -n "$RAW_PCT" ] && NEW_PCT=$((START_PCT + (RAW_PCT * (90 - START_PCT)) / 100))
         fi
         if [ -n "$NEW_PCT" ]; then
             [ "$NEW_PCT" -lt "$LAST_PCT" ] && NEW_PCT="$LAST_PCT"
             if [ "$NEW_PCT" != "$LAST_PCT" ] || [ "$CUR_OP" = "UPDATE_STATUS_VERIFYING" ] || [ "$CUR_OP" = "UPDATE_STATUS_FINALIZING" ]; then
                 LAST_PCT="$NEW_PCT"
-                [ -f "$CANCEL_FLAG" ] || write_status "applying" "$CUR_OP" "$NEW_PCT" ""
+                OWN_NOW=$(read_lock_pid 2>/dev/null || true)
+                [ ! -f "$CANCEL_FLAG" ] && [ "$OWN_NOW" = "$$" ] && write_status "applying" "$CUR_OP" "$NEW_PCT" ""
             fi
         fi
         case "$line" in
@@ -868,56 +894,60 @@ else
     echo "$UE_PID" > "$LOCK_DIR/ue_pid" 2>/dev/null
     wait "$UE_PID" 2>/dev/null
     rm -f "$LOCK_DIR/ue_pid" 2>/dev/null
-    cat "$UE_OUT" 2>/dev/null | {
-        CUR_OP="STARTING"
-        LAST_PCT=3
-        OK=0
-        ERR_LINE=""
-        while IFS= read -r line; do
-            debug_log "UE: $line"
-            case "$line" in
-                *"UPDATE_STATUS_DOWNLOADING"*) CUR_OP="UPDATE_STATUS_DOWNLOADING" ;;
-                *"UPDATE_STATUS_VERIFYING"*) CUR_OP="UPDATE_STATUS_VERIFYING" ;;
-                *"UPDATE_STATUS_FINALIZING"*) CUR_OP="UPDATE_STATUS_FINALIZING" ;;
-                *"UPDATE_STATUS_UPDATED_NEED_REBOOT"*) CUR_OP="UPDATE_STATUS_UPDATED_NEED_REBOOT" ;;
-                *"UPDATE_STATUS_CLEANUP_PREVIOUS_UPDATE"*) CUR_OP="UPDATE_STATUS_CLEANUP_PREVIOUS_UPDATE" ;;
-                *"UPDATE_STATUS_REPORTING_ERROR_EVENT"*) CUR_OP="UPDATE_STATUS_REPORTING_ERROR_EVENT" ;;
-                *"onPayloadApplicationComplete"*)
-                    case "$line" in
-                        *"kSuccess"*|*"(0)"*) OK=1; ERR_LINE="" ;;
-                        *) OK=0; ERR_LINE="$line" ;;
-                    esac
-                    ;;
-            esac
-            FRAC=$(printf '%s\n' "$line" | sed -n 's/.*onStatusUpdate([^,]*,[ ]*\([0-9][0-9.eE+-]*\)).*/\1/p; s/.*[Pp][Rr][Oo][Gg][Rr][Ee][Ss][Ss][^0-9]*\([0-9][0-9.eE+-]*\).*/\1/p' | head -n 1)
-            NEW_PCT=""
-            if [ "$CUR_OP" = "UPDATE_STATUS_VERIFYING" ]; then NEW_PCT=94
-            elif [ "$CUR_OP" = "UPDATE_STATUS_FINALIZING" ]; then NEW_PCT=98
-            elif [ "$CUR_OP" = "UPDATE_STATUS_UPDATED_NEED_REBOOT" ]; then NEW_PCT=100
-            elif [ -n "$FRAC" ]; then
-                RAW_PCT=$(frac_to_pct "$FRAC")
-                [ -n "$RAW_PCT" ] && NEW_PCT=$((3 + (RAW_PCT * 87) / 100))
-            fi
-            if [ -n "$NEW_PCT" ]; then
-                [ "$NEW_PCT" -lt "$LAST_PCT" ] && NEW_PCT="$LAST_PCT"
-                if [ "$NEW_PCT" != "$LAST_PCT" ] || [ "$CUR_OP" = "UPDATE_STATUS_VERIFYING" ] || [ "$CUR_OP" = "UPDATE_STATUS_FINALIZING" ]; then
-                    LAST_PCT="$NEW_PCT"
-                    [ -f "$CANCEL_FLAG" ] || write_status "applying" "$CUR_OP" "$NEW_PCT" ""
+    OWN_POST=$(read_lock_pid 2>/dev/null || true)
+    if [ "$OWN_POST" = "$$" ] && [ ! -f "$CANCEL_FLAG" ]; then
+        cat "$UE_OUT" 2>/dev/null | {
+            CUR_OP="STARTING"
+            LAST_PCT=$START_PCT
+            OK=0
+            ERR_LINE=""
+            while IFS= read -r line; do
+                debug_log "UE: $line"
+                case "$line" in
+                    *"UPDATE_STATUS_DOWNLOADING"*) CUR_OP="UPDATE_STATUS_DOWNLOADING" ;;
+                    *"UPDATE_STATUS_VERIFYING"*) CUR_OP="UPDATE_STATUS_VERIFYING" ;;
+                    *"UPDATE_STATUS_FINALIZING"*) CUR_OP="UPDATE_STATUS_FINALIZING" ;;
+                    *"UPDATE_STATUS_UPDATED_NEED_REBOOT"*) CUR_OP="UPDATE_STATUS_UPDATED_NEED_REBOOT" ;;
+                    *"UPDATE_STATUS_CLEANUP_PREVIOUS_UPDATE"*) CUR_OP="UPDATE_STATUS_CLEANUP_PREVIOUS_UPDATE" ;;
+                    *"UPDATE_STATUS_REPORTING_ERROR_EVENT"*) CUR_OP="UPDATE_STATUS_REPORTING_ERROR_EVENT" ;;
+                    *"onPayloadApplicationComplete"*)
+                        case "$line" in
+                            *"kSuccess"*|*"(0)"*) OK=1; ERR_LINE="" ;;
+                            *) OK=0; ERR_LINE="$line" ;;
+                        esac
+                        ;;
+                esac
+                FRAC=$(printf '%s\n' "$line" | sed -n 's/.*onStatusUpdate([^,]*,[ ]*\([0-9][0-9.eE+-]*\)).*/\1/p; s/.*[Pp][Rr][Oo][Gg][Rr][Ee][Ss][Ss][^0-9]*\([0-9][0-9.eE+-]*\).*/\1/p' | head -n 1)
+                NEW_PCT=""
+                if [ "$CUR_OP" = "UPDATE_STATUS_VERIFYING" ]; then NEW_PCT=94
+                elif [ "$CUR_OP" = "UPDATE_STATUS_FINALIZING" ]; then NEW_PCT=98
+                elif [ "$CUR_OP" = "UPDATE_STATUS_UPDATED_NEED_REBOOT" ]; then NEW_PCT=100
+                elif [ -n "$FRAC" ]; then
+                    RAW_PCT=$(frac_to_pct "$FRAC")
+                    [ -n "$RAW_PCT" ] && NEW_PCT=$((START_PCT + (RAW_PCT * (90 - START_PCT)) / 100))
                 fi
+                if [ -n "$NEW_PCT" ]; then
+                    [ "$NEW_PCT" -lt "$LAST_PCT" ] && NEW_PCT="$LAST_PCT"
+                    if [ "$NEW_PCT" != "$LAST_PCT" ] || [ "$CUR_OP" = "UPDATE_STATUS_VERIFYING" ] || [ "$CUR_OP" = "UPDATE_STATUS_FINALIZING" ]; then
+                        LAST_PCT="$NEW_PCT"
+                        OWN_LOOP=$(read_lock_pid 2>/dev/null || true)
+                        [ ! -f "$CANCEL_FLAG" ] && [ "$OWN_LOOP" = "$$" ] && write_status "applying" "$CUR_OP" "$NEW_PCT" ""
+                    fi
+                fi
+                case "$line" in
+                    *"ErrorCode::"*|*"Error"*|*"ERROR"*|*"Failed"*|*"failed"*)
+                        [ "$OK" != "1" ] && [ -z "$ERR_LINE" ] && ERR_LINE="$line"
+                        ;;
+                esac
+            done
+            if [ "$OK" = "1" ]; then
+                echo "1|" > "$RC_FILE"
+            else
+                [ -z "$ERR_LINE" ] && ERR_LINE="update_engine finished without success code"
+                printf '0|%s\n' "$ERR_LINE" > "$RC_FILE"
             fi
-            case "$line" in
-                *"ErrorCode::"*|*"Error"*|*"ERROR"*|*"Failed"*|*"failed"*)
-                    [ "$OK" != "1" ] && [ -z "$ERR_LINE" ] && ERR_LINE="$line"
-                    ;;
-            esac
-        done
-        if [ "$OK" = "1" ]; then
-            echo "1|" > "$RC_FILE"
-        else
-            [ -z "$ERR_LINE" ] && ERR_LINE="update_engine finished without success code"
-            printf '0|%s\n' "$ERR_LINE" > "$RC_FILE"
-        fi
-    }
+        }
+    fi
     rm -f "$UE_OUT" 2>/dev/null
 fi
 

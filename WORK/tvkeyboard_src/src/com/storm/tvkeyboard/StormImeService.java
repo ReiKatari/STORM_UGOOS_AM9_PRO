@@ -227,6 +227,28 @@ public class StormImeService extends InputMethodService {
     private int shiftState = SHIFT_LOWER;
     private boolean numericInput = false;
 
+    private static final class CachedLayout {
+        final LinearLayout container;
+        final List<List<Button>> rows;
+        final List<Button> letters;
+        final Button btnShift, btnSym, btnLang, btnVoice, btnSubmit;
+        CachedLayout(LinearLayout container, List<List<Button>> rows, List<Button> letters,
+                     Button btnShift, Button btnSym, Button btnLang, Button btnVoice, Button btnSubmit) {
+            this.container = container;
+            this.rows = rows;
+            this.letters = letters;
+            this.btnShift = btnShift;
+            this.btnSym = btnSym;
+            this.btnLang = btnLang;
+            this.btnVoice = btnVoice;
+            this.btnSubmit = btnSubmit;
+        }
+    }
+
+    private final CachedLayout[] modeCache = new CachedLayout[3];
+    private String cachedThemeSig = "";
+    private boolean reducedMotionCached = false;
+
     private LinearLayout rootView;
     private LinearLayout keysContainer;
     private Button btnShift;
@@ -331,6 +353,7 @@ public class StormImeService extends InputMethodService {
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
         builtMode = -1;
+        invalidateLayoutCache();
         return rootView;
     }
 
@@ -356,7 +379,11 @@ public class StormImeService extends InputMethodService {
             }
         }
         boolean themeChanged = syncEcosystemTheme();
+        reducedMotionCached = StormHyperVelvetTheme.isReducedMotion(this);
         if (keysContainer != null) {
+            if (themeChanged) {
+                invalidateLayoutCache();
+            }
             if (themeChanged || builtMode != currentMode || keyRows.isEmpty()) {
                 rebuildKeyboard(false);
             } else {
@@ -495,7 +522,7 @@ public class StormImeService extends InputMethodService {
         if (b == null) return;
         b.setTranslationZ(active ? dp(4) : 0f);
         b.animate().cancel();
-        if (StormHyperVelvetTheme.isReducedMotion(this)) {
+        if (reducedMotionCached) {
             b.setScaleX(1.0f);
             b.setScaleY(1.0f);
             return;
@@ -582,36 +609,76 @@ public class StormImeService extends InputMethodService {
         setCursor(targetRow, bestCol, false);
     }
 
+    private void invalidateLayoutCache() {
+        for (int i = 0; i < modeCache.length; i++) modeCache[i] = null;
+        if (keysContainer != null) keysContainer.removeAllViews();
+        cachedThemeSig = hvPalette.key + "|" + hvAccent.hex + "|" + hvFont;
+    }
+
     private void rebuildKeyboard(boolean preserveFocusTag) {
         if (keysContainer == null) return;
+        String curSig = hvPalette.key + "|" + hvAccent.hex + "|" + hvFont;
+        if (!curSig.equals(cachedThemeSig)) {
+            invalidateLayoutCache();
+        }
         String prevTag = null;
         if (preserveFocusTag && activeKey != null && activeKey.getTag() != null) {
             prevTag = String.valueOf(activeKey.getTag());
         }
-
+        if (activeKey != null) {
+            activeKey.setActivated(false);
+            animateKeyScale(activeKey, false);
+        }
         activeKey = null;
-        keysContainer.removeAllViews();
-        letterButtons.clear();
-        keyRows.clear();
 
-        // Row 0: Quick domains & TV search phrases
-        keyRows.add(addQuickRow());
+        int slot = Math.max(0, Math.min(2, currentMode));
+        CachedLayout cached = modeCache[slot];
+        for (int i = 0; i < modeCache.length; i++) {
+            if (modeCache[i] != null && modeCache[i].container != null) {
+                modeCache[i].container.setVisibility(View.GONE);
+            }
+        }
+        if (cached != null) {
+            cached.container.setVisibility(View.VISIBLE);
+            letterButtons.clear();
+            letterButtons.addAll(cached.letters);
+            keyRows.clear();
+            keyRows.addAll(cached.rows);
+            btnShift = cached.btnShift;
+            btnSym = cached.btnSym;
+            btnLang = cached.btnLang;
+            btnVoice = cached.btnVoice;
+            btnSubmit = cached.btnSubmit;
+        } else {
+            LinearLayout savedHost = keysContainer;
+            LinearLayout modeHost = new LinearLayout(this);
+            modeHost.setOrientation(LinearLayout.VERTICAL);
+            savedHost.addView(modeHost, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            keysContainer = modeHost;
+            letterButtons.clear();
+            keyRows.clear();
 
-        // Row 1: Dedicated digits + Backspace
-        keyRows.add(addKeyRow(DIGITS_ROW, true, false));
+            keyRows.add(addQuickRow());
+            keyRows.add(addKeyRow(DIGITS_ROW, true, false));
+            String[][] grid = (currentMode == MODE_SYM)
+                    ? SYM_ROWS
+                    : (currentMode == MODE_EN ? EN_ROWS : RU_ROWS);
+            for (int r = 0; r < grid.length; r++) {
+                keyRows.add(addKeyRow(grid[r], false, currentMode != MODE_SYM));
+            }
+            keyRows.add(addActionRow());
+            keysContainer = savedHost;
 
-        // Rows 2..4: Language or Symbols
-        String[][] grid = (currentMode == MODE_SYM)
-                ? SYM_ROWS
-                : (currentMode == MODE_EN ? EN_ROWS : RU_ROWS);
-        for (int r = 0; r < grid.length; r++) {
-            keyRows.add(addKeyRow(grid[r], false, currentMode != MODE_SYM));
+            modeCache[slot] = new CachedLayout(
+                    modeHost,
+                    new ArrayList<>(keyRows),
+                    new ArrayList<>(letterButtons),
+                    btnShift, btnSym, btnLang, btnVoice, btnSubmit);
         }
 
-        // Row 5: Action bar
-        keyRows.add(addActionRow());
-
         builtMode = currentMode;
+        refreshLetterLabels();
         updateActionStates();
         updateSubmitLabel(getCurrentInputEditorInfo());
 
@@ -746,6 +813,7 @@ public class StormImeService extends InputMethodService {
         }
         btnShift.setContentDescription(getString(R.string.kbd_desc_shift));
         btnShift.setOnClickListener(v -> {
+            StormHyperVelvetTheme.performHaptic(v, false);
             syncCursorToView(v);
             cycleShift();
         });
@@ -755,6 +823,7 @@ public class StormImeService extends InputMethodService {
         btnSym = makeKeyButton("123", KEY_STYLE_ACTION, 1.1f, "ACTION_SYM", dp(42), 15, true);
         btnSym.setContentDescription(getString(R.string.kbd_desc_sym));
         btnSym.setOnClickListener(v -> {
+            StormHyperVelvetTheme.performHaptic(v, false);
             syncCursorToView(v);
             toggleSymbolsMode();
         });
@@ -764,6 +833,7 @@ public class StormImeService extends InputMethodService {
         btnLang = makeKeyButton("RU", KEY_STYLE_ACTION, 1.0f, "ACTION_LANG", dp(42), 15, true);
         btnLang.setContentDescription(getString(R.string.kbd_desc_lang));
         btnLang.setOnClickListener(v -> {
+            StormHyperVelvetTheme.performHaptic(v, false);
             syncCursorToView(v);
             toggleLanguage();
         });

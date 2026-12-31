@@ -13,9 +13,26 @@ fi
 # Wait briefly for package manager stability after boot_completed
 /system/bin/sleep 3
 
+storm_aot_thermal_wait() {
+    waited=0
+    while [ "$waited" -lt 6 ]; do
+        max_t=0
+        for tz in /sys/class/thermal/thermal_zone*/temp; do
+            [ -r "$tz" ] || continue
+            t=$(tr -d '\r\n ' < "$tz" 2>/dev/null)
+            case "$t" in ""|*[!0-9]*) continue ;; esac
+            [ "$t" -gt "$max_t" ] && max_t="$t"
+        done
+        [ "$max_t" -lt 75000 ] && return 0
+        /system/bin/sleep 5
+        waited=$((waited + 1))
+    done
+}
+
 PROJ_OK=0
 if /system/bin/cmd package path com.spocky.projengmenu >/dev/null 2>&1; then
-    if /system/bin/cmd package compile -m speed -f com.spocky.projengmenu >/dev/null 2>&1; then
+    storm_aot_thermal_wait
+    if nice -n 19 /system/bin/cmd package compile -m speed -f com.spocky.projengmenu >/dev/null 2>&1; then
         PROJ_OK=1
     fi
 else
@@ -23,7 +40,7 @@ else
 fi
 
 # Compile core STORM shell/input apps with speed, then preinstalled media apps with speed-profile
-/system/bin/sleep 25
+/system/bin/sleep 20
 
 TARGET_CNT=0
 COMPILED_OK=0
@@ -32,10 +49,12 @@ for pkg in \
     com.storm.tvkeyboard \
     com.tvvoicesearch.app; do
     if /system/bin/cmd package path "$pkg" >/dev/null 2>&1; then
+        storm_aot_thermal_wait
         TARGET_CNT=$((TARGET_CNT + 1))
-        if /system/bin/cmd package compile -m speed -f "$pkg" >/dev/null 2>&1; then
+        if nice -n 19 /system/bin/cmd package compile -m speed -f "$pkg" >/dev/null 2>&1; then
             COMPILED_OK=$((COMPILED_OK + 1))
         fi
+        /system/bin/sleep 1
     fi
 done
 
@@ -54,10 +73,12 @@ for pkg in \
     org.localsend.localsend_app \
     org.amnezia.awg; do
     if /system/bin/cmd package path "$pkg" >/dev/null 2>&1; then
+        storm_aot_thermal_wait
         TARGET_CNT=$((TARGET_CNT + 1))
-        if /system/bin/cmd package compile -m speed-profile "$pkg" >/dev/null 2>&1; then
+        if nice -n 19 /system/bin/cmd package compile -m speed-profile "$pkg" >/dev/null 2>&1; then
             COMPILED_OK=$((COMPILED_OK + 1))
         fi
+        /system/bin/sleep 1
     fi
 done
 

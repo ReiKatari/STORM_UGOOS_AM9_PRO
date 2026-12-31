@@ -1,8 +1,8 @@
 {
   "schema": "storm.asset_routing_manifest/1",
   "project": "STORM UGOOS AM9 PRO",
-  "release": "2.2.33",
-  "design_system": "STORM MONOLITH (4.0.0)",
+  "release": "2.2.34",
+  "design_system": "STORM PRISM (5.0.0)",
   "procedural_pil_ttf_logos_allowed": false,
   "assets": [
     {
@@ -90,7 +90,7 @@
       "bytes": 645274,
       "sha256": "3c7ccb2e3b1c68ff5342e5be6e63bb75f2321eeb341a59c778cb9d3919f15b71",
       "id": "wallpaper_master",
-      "pipeline": "STORM MONOLITH Liquid Glass architectural 1920x1080",
+      "pipeline": "STORM PRISM Liquid Glass architectural 1920x1080",
       "author_role": "am9pro-master-surface-ui-pbr-texture-artist"
     },
     {
@@ -98,10 +98,10 @@
       "width": 1280,
       "height": 720,
       "mode": "RGB",
-      "bytes": 149734,
-      "sha256": "e694f1cd96f26560387bcd2b51505ed856daff034eb3717b95c50bf2a0a73ebb",
+      "bytes": 208000,
+      "sha256": "6c4367d9282bae2a80d9322f8128e17b92f5e1f6e450a3a4006f10fa3ad513fb",
       "id": "ui_preview_quick_settings",
-      "pipeline": "Headless Chromium STORM MONOLITH TV UI capture",
+      "pipeline": "Headless Chromium STORM PRISM TV UI capture",
       "author_role": "am9pro-product-ux-ui-xr-designer"
     },
     {
@@ -109,10 +109,10 @@
       "width": 1280,
       "height": 720,
       "mode": "RGB",
-      "bytes": 260594,
-      "sha256": "27327f66254323b10dce892cfb0145cec828e4fb027cfac6f40d115e0dcb763e",
+      "bytes": 213742,
+      "sha256": "560f645661d998aec2fcc978e3ae21c37e0dd86396604bd398c0ad683e0d3717",
       "id": "ui_preview_keyboard_updater",
-      "pipeline": "Headless Chromium STORM MONOLITH TV UI capture",
+      "pipeline": "Headless Chromium STORM PRISM TV UI capture",
       "author_role": "am9pro-product-ux-ui-xr-designer"
     },
     {

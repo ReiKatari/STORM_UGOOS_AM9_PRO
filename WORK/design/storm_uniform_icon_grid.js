@@ -71,7 +71,7 @@
       wordCache.set(w, width);
       return width;
     };
-    probe.innerHTML = "&nbsp;";
+    probe.textContent = "\u00A0";
     const spaceW = Math.max(3, Math.ceil(probe.getBoundingClientRect().width));
 
     const labelWordLists = tiles.map(function (t) {
