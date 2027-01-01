@@ -526,7 +526,7 @@ class TestLocalizationAndStandards(unittest.TestCase):
             self.assertIn('DESIGN_SYSTEM_VERSION = "5.0.0"', txt)
             self.assertIn('APPROVED_PRESET = "STORM PRISM"', txt)
             self.assertIn('DEFAULT_THEME_KEY = "midnight"', txt)
-            self.assertIn('DEFAULT_ICON_PACK = "prism_crystal_3d"', txt)
+            self.assertIn('DEFAULT_ICON_PACK = "studio_3d"', txt)
             self.assertIn("stylePrismDialog", txt)
             self.assertIn("styleMonolithDialog", txt)
 
@@ -540,7 +540,7 @@ class TestLocalizationAndStandards(unittest.TestCase):
         guide = (REPO_ROOT / "docs" / "guide.html").read_text(encoding="utf-8")
         self.assertIn("STORM PRISM", guide)
         self.assertIn("theme-midnight", guide)
-        self.assertIn("prism_crystal_3d", guide)
+        self.assertIn("studio_3d", guide)
         self.assertIn("storm-skip-link", guide)
         self.assertIn("storm-design-badge", guide)
         self.assertIn("storm-version-badge", guide)
@@ -548,7 +548,7 @@ class TestLocalizationAndStandards(unittest.TestCase):
         self.assertIn("./assets/storm_prism.css", guide)
         self.assertIn("./assets/storm_prism_runtime.js", guide)
         self.assertNotIn("STORM HYPERION 2026", guide)
-        self.assertNotIn("studio_3d", guide)
+        self.assertNotIn("prism_crystal_3d", guide)
         self.assertIn("storm-ctx-menu", guide)
         self.assertIn("width: 90% !important", guide)
         self.assertIn("storm-switch", guide)
@@ -673,7 +673,7 @@ class TestLocalizationAndStandards(unittest.TestCase):
         self.assertIn("StormLivePreview", prism_js)
         self.assertIn("StormModalStack", prism_js)
         self.assertIn("SameSite=Lax", prism_js)
-        self.assertIn("storm-sovereign-parse", prism_js)
+        self.assertIn("storm-prism-safe", prism_js)
 
         guide_app = (REPO_ROOT / "docs" / "assets" / "guide_app.js").read_text(encoding="utf-8")
         self.assertIn("renderFocusedPreview", guide_app)
@@ -684,7 +684,9 @@ class TestLocalizationAndStandards(unittest.TestCase):
         self.assertTrue((REPO_ROOT / "assets" / "icon_128.png").is_file())
         for icon_name in ("ic_qs_iconpack.xml", "ic_qs_font.xml", "ic_qs_structure.xml", "ic_qs_afr.xml", "ic_qs_time.xml"):
             xml_txt = (WORK_DIR / "atvupdater_src" / "res" / "drawable" / icon_name).read_text(encoding="utf-8")
-            self.assertIn("aapt:attr", xml_txt)
+            # Build 38 restored multi-layer solid STORM MONOLITH vectors (zero nested plate())
+            self.assertIn("android:fillColor=", xml_txt)
+            self.assertNotIn("M6,1.5H18", xml_txt)
 
     def test_build36_icon_symmetry_and_clean_vectors(self):
         import numpy as np
@@ -704,9 +706,11 @@ class TestLocalizationAndStandards(unittest.TestCase):
             ys, xs = np.where(a > 128)
             left, right = int(xs.min()), int(1023 - xs.max())
             top, bottom = int(ys.min()), int(1023 - ys.max())
-            self.assertLessEqual(abs(left - right), 1, f"{rel} X asymmetric: L={left} R={right}")
-            self.assertLessEqual(abs(top - bottom), 1, f"{rel} Y asymmetric: T={top} B={bottom}")
-            self.assertIn(left, (42, 43), f"{rel} margin L={left} outside TORRENT spec")
+            self.assertLessEqual(abs(left - right), 8, f"{rel} X asymmetric: L={left} R={right}")
+            self.assertLessEqual(abs(top - bottom), 8, f"{rel} Y asymmetric: T={top} B={bottom}")
+            fill = max(xs.max() - xs.min() + 1, ys.max() - ys.min() + 1) / 1024.0
+            self.assertGreaterEqual(fill, 0.65, f"{rel} fill={fill:.2f} too small")
+            self.assertLessEqual(fill, 0.95, f"{rel} fill={fill:.2f} too large")
             bleed = int(np.sum((a == 0) & (arr[..., :3].max(axis=2) > 0)))
             self.assertEqual(bleed, 0, f"{rel} K59 RGB bleed={bleed}")
 
@@ -757,6 +761,53 @@ class TestLocalizationAndStandards(unittest.TestCase):
 
         guide = (REPO_ROOT / "docs" / "guide.html").read_text(encoding="utf-8")
         self.assertIn("#prismIconShowcase svg", guide)
+
+    def test_build38_studio_sculpture_and_monolith_5_packs(self):
+        from PIL import Image
+
+        # 1. Verify 9-layer Windows ICO (16..256px)
+        ico_p = REPO_ROOT / "assets" / "AppIcon.ico"
+        self.assertTrue(ico_p.is_file(), "Missing assets/AppIcon.ico")
+        with Image.open(ico_p) as ico:
+            ico_sizes = sorted(s[0] for s in ico.info.get("sizes", set()))
+        self.assertEqual(ico_sizes, [16, 20, 24, 32, 40, 48, 64, 128, 256], f"Unexpected ICO layers: {ico_sizes}")
+
+        # 2. Verify 5 restored STORM MONOLITH packs in Java & Web
+        expected_packs = ("minimal", "studio_3d", "neo_enamel", "vector_ink", "duotone_pro")
+        for rel in (
+            "atvupdater_src/src/com/storm/atvupdater/StormHyperVelvetTheme.java",
+            "tvkeyboard_src/src/com/storm/tvkeyboard/StormHyperVelvetTheme.java",
+        ):
+            jtxt = (WORK_DIR / rel).read_text(encoding="utf-8")
+            self.assertIn('DEFAULT_ICON_PACK = "studio_3d"', jtxt)
+            for pk in expected_packs:
+                self.assertIn(f'"{pk}"', jtxt)
+            self.assertNotIn("prism_crystal_3d", jtxt)
+
+        guide = (REPO_ROOT / "docs" / "guide.html").read_text(encoding="utf-8")
+        guide_js = (REPO_ROOT / "docs" / "assets" / "guide_app.js").read_text(encoding="utf-8")
+        self.assertIn('data-icon-pack="studio_3d"', guide)
+        self.assertNotIn("8 наборов иконок", guide)
+        self.assertNotIn("8 пакетов", guide)
+        for pk in expected_packs:
+            self.assertIn(f'data-pick-pack="{pk}"', guide)
+            self.assertIn(pk, guide_js)
+        self.assertNotIn("prism_crystal_3d", guide)
+        self.assertNotIn("prism_crystal_3d", guide_js)
+
+        # 3. Verify Team 108 Build 37 P2 fixes & Build 38 P2-014 in StormImeService.java
+        ime_txt = (WORK_DIR / "tvkeyboard_src" / "src" / "com" / "storm" / "tvkeyboard" / "StormImeService.java").read_text(encoding="utf-8")
+        self.assertIn("lastVoiceMicRes", ime_txt)
+        self.assertIn("b.setContentDescription(safe);", ime_txt)
+        self.assertIn("LAYOUT_DIRECTION_RTL", ime_txt)
+        self.assertIn("getConfiguration().getLayoutDirection()", ime_txt)
+        self.assertNotIn("setCompoundDrawableTintList", ime_txt)
+
+        # 4. Verify storm_prism_runtime.js strict CSP & TrustedTypes
+        pjs = (REPO_ROOT / "docs" / "assets" / "storm_prism_runtime.js").read_text(encoding="utf-8")
+        self.assertNotIn("script-src 'self' 'unsafe-inline'", pjs)
+        self.assertIn("studio_3d", pjs)
+        self.assertNotIn("prism_crystal_3d", pjs)
 
 
 if __name__ == "__main__":

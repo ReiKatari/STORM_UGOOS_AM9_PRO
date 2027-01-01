@@ -7,7 +7,7 @@
         "Outfit", "Montserrat", "Rubik", "Orbitron", "JetBrains Mono", "Fira Code"
       ];
       var ALLOWED_STRUCTURES = { s1: true, s2: true, s3: true, s4: true, s5: true };
-      var ALLOWED_PACKS = { prism_crystal_3d: true, isometric_diorama_3d: true, candy_lacquer_studio: true, stained_glass_facets: true, cyber_hologram_tube: true, tactile_clay_soft3d: true, horology_microgear: true, obsidian_plasma_core: true };
+      var ALLOWED_PACKS = { minimal: true, studio_3d: true, neo_enamel: true, vector_ink: true, duotone_pro: true };
       var ALLOWED_VIEWS = { flagship: true, compact: true, minimal: true, cybergrid: true };
       var ALLOWED_LANGS = { auto: true, de: true, en: true, es: true, fr: true, it: true, "pt-BR": true, vi: true, be: true, ru: true, uk: true, ur: true, ar: true, hi: true, bn: true, ja: true, zh: true };
       var THEME_CLASS = {
@@ -37,7 +37,7 @@
           lbl_lang: "Язык интерфейса (16 языков и RTL)", lbl_font: "Шрифт экосистемы (11 шрифтов)",
           lbl_blur: "Размытие стекла", lbl_scale: "Масштаб интерфейса",
           lbl_themes: "Темы оформления (13 тем STORM PRISM)", lbl_accents: "Акцентный цвет (13 акцентов WCAG AA)",
-          lbl_structures: "Структура навигации (5 вариантов)", lbl_packs: "Набор объемных иконок STORM PRISM (8 пакетов)",
+          lbl_structures: "Структура навигации (5 вариантов)", lbl_packs: "Набор иконок STORM MONOLITH (5 пакетов)",
           lbl_views: "Режим отображения (4 вида)", lbl_icon_only: "Компактная панель (только иконки)",
           lbl_reduced_motion: "Уменьшить анимации", lbl_glass: "Матовое стекло (backdrop-filter)", lbl_dots: "Оптическая сетка 22px",
           btn_export: "Экспорт профиля", btn_reset: "Сбросить (STORM MIDNIGHT)",
@@ -59,7 +59,7 @@
           lbl_lang: "Interface language (16 languages + RTL)", lbl_font: "Ecosystem font (11 fonts)",
           lbl_blur: "Glass blur", lbl_scale: "Interface scale",
           lbl_themes: "Themes (13 STORM PRISM themes)", lbl_accents: "Accent color (13 WCAG AA accents)",
-          lbl_structures: "Navigation structure (5 layouts)", lbl_packs: "STORM PRISM Volumetric Icon Pack (8 sets)",
+          lbl_structures: "Navigation structure (5 layouts)", lbl_packs: "STORM MONOLITH Icon Pack (5 sets)",
           lbl_views: "Display mode (4 views)", lbl_icon_only: "Compact sidebar (icons only)",
           lbl_reduced_motion: "Reduce motion", lbl_glass: "Frosted glass (backdrop-filter)", lbl_dots: "Optical 22px dot grid",
           btn_export: "Export profile", btn_reset: "Reset (STORM MIDNIGHT)",
@@ -100,7 +100,7 @@
         accent_top: "#7c3aed",
         accent_bot: "#6d28d9",
         structure: "s1",
-        icon_pack: "prism_crystal_3d",
+        icon_pack: "studio_3d",
         view_mode: "flagship",
         font: "Century Gothic",
         language: "auto",
@@ -264,7 +264,7 @@
       }
 
       function applyIconPack(pid, persist) {
-        if (!ALLOWED_PACKS[pid]) pid = "prism_crystal_3d";
+        if (!ALLOWED_PACKS[pid]) pid = "studio_3d";
         state.icon_pack = pid;
         syncBodyClasses();
         document.querySelectorAll("[data-pick-pack]").forEach(function (b) {
@@ -435,7 +435,7 @@
         applyTheme("midnight", true);
         applyAccent("#8b5cf6", "#7c3aed", "#6d28d9", true);
         applyStructure("s1", true);
-        applyIconPack("prism_crystal_3d", true);
+        applyIconPack("studio_3d", true);
         applyView("flagship", true);
         applyFont("Century Gothic", true);
         applyBlur(18, true);
@@ -703,7 +703,7 @@
       function renderPrismShowcase(packId) {
         var host = document.getElementById("prismIconShowcase");
         if (!host || !PRISM || !PRISM.PrismIcons || !PRISM.SafeHtml) return;
-        var pk = ALLOWED_PACKS[packId] ? packId : "prism_crystal_3d";
+        var pk = ALLOWED_PACKS[packId] ? packId : "studio_3d";
         var cat = PRISM.PrismIcons.CATALOG || [];
         var frag = document.createDocumentFragment();
         cat.slice(0, 36).forEach(function (entry) {
@@ -856,7 +856,7 @@
           PRISM.LegalFooter.mount({
             hostEl: footerHost,
             productName: "STORM UGOOS AM9 PRO",
-            version: "2.2.37",
+            version: "2.2.38",
             onOpenCookies: function () { openLegalInfo("cookies"); },
             onOpenLegal: openLegalInfo
           });
@@ -896,7 +896,7 @@
             lang: state.language || "ru",
             viewMode: state.view_mode || "flagship",
             structId: state.structure || "s1",
-            iconPack: state.icon_pack || "prism_crystal_3d"
+            iconPack: state.icon_pack || "studio_3d"
           };
         };
         var revertAppearancePreview = function () {
@@ -946,5 +946,40 @@
           b.addEventListener("click", function () { renderPrismShowcase(b.getAttribute("data-pick-pack")); });
         });
       }
+      // Law 71 (G-DRAG-DROP-LIVE): working drag-and-drop JSON profile import
+      document.body.addEventListener("dragover", function (ev) {
+        if (ev.dataTransfer && ev.dataTransfer.types && Array.prototype.indexOf.call(ev.dataTransfer.types, "Files") >= 0) {
+          ev.preventDefault();
+          ev.dataTransfer.dropEffect = "copy";
+        }
+      });
+      document.body.addEventListener("drop", function (ev) {
+        if (!ev.dataTransfer || !ev.dataTransfer.files || !ev.dataTransfer.files.length) return;
+        ev.preventDefault();
+        var file = ev.dataTransfer.files[0];
+        if (!file || !/\.json$/i.test(file.name || "")) {
+          if (PRISM.Toast && PRISM.Toast.show) PRISM.Toast.show("Поддерживается профиль .json (ecosystem_profile.json)");
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var p = JSON.parse(String(reader.result || "{}"));
+            if (p.theme && /^[a-z0-9_-]+$/i.test(String(p.theme))) applyTheme(String(p.theme), true, true);
+            if (p.accent && /^#[0-9a-f]{6}$/i.test(String(p.accent))) applyAccent(String(p.accent), p.accent_top, p.accent_bot, true);
+            if (p.structure && ALLOWED_STRUCTURES[p.structure]) applyStructure(p.structure, true);
+            if (p.icon_pack && ALLOWED_PACKS[p.icon_pack]) { applyIconPack(p.icon_pack, true); renderPrismShowcase(p.icon_pack); }
+            if (p.view_mode && ALLOWED_VIEWS[p.view_mode]) applyView(p.view_mode, true);
+            if (p.font && ALLOWED_FONTS.indexOf(p.font) >= 0) applyFont(p.font, true);
+            if (p.language && ALLOWED_LANGS[p.language]) applyLang(p.language, true);
+            if (typeof p.glass_blur === "number") applyBlur(Math.max(0, Math.min(36, p.glass_blur)), true);
+            if (typeof p.ui_scale === "number") applyScale(Math.max(85, Math.min(130, p.ui_scale)), true);
+            if (PRISM.Toast && PRISM.Toast.show) PRISM.Toast.show("Профиль применен: " + file.name);
+          } catch (_err) {
+            if (PRISM.Toast && PRISM.Toast.show) PRISM.Toast.show("Некорректный JSON профиля: " + file.name);
+          }
+        };
+        reader.readAsText(file, "utf-8");
+      });
       if (window.StormUniformIconGrid) window.StormUniformIconGrid.observe(document.getElementById("featureTileGrid"));
     })();

@@ -157,7 +157,7 @@ import java.util.Locale;
  * - 13 canonical ALL CAPS themes (STORM MIDNIGHT default per DEF-038, pure #000000 light / #ffffff dark contrast)
  * - Automatic legacy v2.0.0/v3.0.0/v4.0.0 theme key & icon pack migration
  * - 13 WCAG AA accents, <=6dp controls / <=8dp panels (DEF-010/DEF-036), soft 12% focus/selection fill
- * - 8 volumetric icon packs (prism_crystal_3d default, DEF-043 / Law 89)
+ * - 5 restored STORM MONOLITH icon packs (studio_3d default, minimal, neo_enamel, vector_ink, duotone_pro, DEF-043 / Law 89)
  * - 11 Law-61 multi-color semantic --ico-* tokens (Dark + WCAG AA Light palettes)
  * - Machined angular switches (40x20dp, 5dp housing), 16x16dp 4dp checkboxes, fader SeekBars
  * - Law 80 90%x90% blurred/dimmed dialogs (API 34+ Window blur), smooth GPU focus motion, zero silent catches.
@@ -167,26 +167,20 @@ public final class StormHyperVelvetTheme {{
     public static final String DESIGN_SYSTEM_VERSION = "{version}";
     public static final String APPROVED_PRESET = "{preset}";
     public static final String DEFAULT_THEME_KEY = "midnight";
-    public static final String DEFAULT_ICON_PACK = "prism_crystal_3d";
+    public static final String DEFAULT_ICON_PACK = "studio_3d";
     public static final String[] ICON_PACK_IDS = new String[] {{
-        "prism_crystal_3d",
-        "isometric_diorama_3d",
-        "candy_lacquer_studio",
-        "stained_glass_facets",
-        "cyber_hologram_tube",
-        "tactile_clay_soft3d",
-        "horology_microgear",
-        "obsidian_plasma_core"
+        "minimal",
+        "studio_3d",
+        "neo_enamel",
+        "vector_ink",
+        "duotone_pro"
     }};
     public static final String[] ICON_PACK_LABELS = new String[] {{
-        "1. Кристальная призма 3D",
-        "2. Изометрическая 3D-диорама",
-        "3. Глянцевый 3D-лак",
-        "4. Витражные грани",
-        "5. Кибер-неон и плазма",
-        "6. Объемная 3D-керамика",
-        "7. Часовая механика",
-        "8. Обсидиан и плазменное ядро"
+        "1. Простой минимал",
+        "2. Цветной объем (Деталь 3D)",
+        "3. Цветной бейдж (Стекло)",
+        "4. Цветной вектор (Контур)",
+        "5. Архитектурный дуотон"
     }};
     public static String normalizeIconPack(String raw) {{
         if (raw == null) return DEFAULT_ICON_PACK;
@@ -547,11 +541,11 @@ public final class StormHyperVelvetTheme {{
     }}
 
     /**
-     * Adapt icon well styling across all 8 canonical STORM PRISM volumetric icon packs (DEF-043 / Law 89).
+     * Adapt icon well styling across the 5 restored STORM MONOLITH icon packs (DEF-043 / Law 89).
      */
     public static GradientDrawable stylePrismIconWell(Context ctx, ThemePalette p, String iconPack, int icoColor, int radiusDp) {{
         int r = dp(ctx, clampControlRadiusDp(radiusDp));
-        String pk = (iconPack != null) ? iconPack.trim().toLowerCase(Locale.ROOT) : DEFAULT_ICON_PACK;
+        String pk = normalizeIconPack(iconPack);
         int topAlpha = p.isDay ? 52 : 76;
         int botAlpha = p.isDay ? 18 : 26;
         int strokeAlpha = p.isDay ? 120 : 145;
@@ -559,42 +553,28 @@ public final class StormHyperVelvetTheme {{
         int botColor = withAlpha(icoColor, botAlpha);
         int strokeColor = withAlpha(icoColor, strokeAlpha);
         GradientDrawable.Orientation orient = GradientDrawable.Orientation.TL_BR;
-        if ("cyber_hologram_tube".equals(pk)) {{
-            topColor = withAlpha(icoColor, 34);
-            botColor = withAlpha(Color.parseColor("#0EA5E9"), p.isDay ? 22 : 44);
-            strokeColor = withAlpha(icoColor, 210);
-        }} else if ("obsidian_plasma_core".equals(pk)) {{
-            topColor = withAlpha(Color.parseColor("#0B0B14"), p.isDay ? 40 : 210);
-            botColor = withAlpha(icoColor, p.isDay ? 42 : 95);
-            strokeColor = withAlpha(icoColor, 195);
-        }} else if ("candy_lacquer_studio".equals(pk)) {{
-            topColor = withAlpha(Color.WHITE, p.isDay ? 190 : 88);
-            botColor = withAlpha(icoColor, p.isDay ? 64 : 112);
-            strokeColor = withAlpha(Color.WHITE, p.isDay ? 180 : 120);
-        }} else if ("horology_microgear".equals(pk)) {{
-            topColor = withAlpha(Color.parseColor("#F59E0B"), p.isDay ? 44 : 68);
-            botColor = withAlpha(Color.parseColor("#1E293B"), p.isDay ? 36 : 168);
-            strokeColor = withAlpha(Color.parseColor("#FBBF24"), 155);
-        }} else if ("stained_glass_facets".equals(pk)) {{
-            orient = GradientDrawable.Orientation.TR_BL;
-            topColor = withAlpha(icoColor, p.isDay ? 72 : 108);
-            botColor = withAlpha(Color.parseColor("#8B5CF6"), p.isDay ? 36 : 64);
-            strokeColor = withAlpha(Color.WHITE, 160);
-        }} else if ("tactile_clay_soft3d".equals(pk)) {{
+        if ("minimal".equals(pk)) {{
+            topColor = p.isDay ? withAlpha(Color.parseColor("#0F172A"), 14) : withAlpha(Color.WHITE, 18);
+            botColor = topColor;
+            strokeColor = p.isDay ? withAlpha(Color.parseColor("#0F172A"), 42) : withAlpha(Color.WHITE, 46);
+        }} else if ("neo_enamel".equals(pk)) {{
             orient = GradientDrawable.Orientation.TOP_BOTTOM;
-            topColor = withAlpha(icoColor, p.isDay ? 62 : 92);
-            botColor = withAlpha(icoColor, p.isDay ? 32 : 52);
-            strokeColor = withAlpha(Color.WHITE, p.isDay ? 130 : 82);
-        }} else if ("isometric_diorama_3d".equals(pk)) {{
-            orient = GradientDrawable.Orientation.BL_TR;
-            topColor = withAlpha(icoColor, p.isDay ? 56 : 86);
-            botColor = withAlpha(Color.parseColor("#0F172A"), p.isDay ? 24 : 140);
-            strokeColor = withAlpha(icoColor, 165);
+            topColor = withAlpha(Color.WHITE, p.isDay ? 175 : 78);
+            botColor = withAlpha(icoColor, p.isDay ? 68 : 112);
+            strokeColor = withAlpha(Color.WHITE, p.isDay ? 190 : 132);
+        }} else if ("vector_ink".equals(pk)) {{
+            topColor = Color.TRANSPARENT;
+            botColor = Color.TRANSPARENT;
+            strokeColor = withAlpha(icoColor, 200);
+        }} else if ("duotone_pro".equals(pk)) {{
+            topColor = withAlpha(Color.parseColor("#94A3B8"), p.isDay ? 44 : 52);
+            botColor = withAlpha(Color.parseColor("#475569"), p.isDay ? 22 : 34);
+            strokeColor = withAlpha(Color.parseColor("#94A3B8"), 120);
         }}
         GradientDrawable gd = new GradientDrawable(orient, new int[] {{ topColor, botColor }});
         gd.setShape(GradientDrawable.RECTANGLE);
         gd.setCornerRadius(r);
-        gd.setStroke(Math.max(1, dp(ctx, 1)), strokeColor);
+        gd.setStroke(Math.max(1, dp(ctx, "vector_ink".equals(pk) ? 2 : 1)), strokeColor);
         return gd;
     }}
 

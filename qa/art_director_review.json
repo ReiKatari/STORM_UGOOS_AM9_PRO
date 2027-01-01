@@ -1,11 +1,11 @@
 {
   "schema": "storm.art_director_review/1",
   "project": "STORM UGOOS AM9 PRO",
-  "release": "2.2.37",
+  "release": "2.2.38",
   "design_system": "STORM PRISM (5.0.0)",
   "critic_role": "am9pro-independent-16-of-16-art-director-critic",
   "separation_of_duties": true,
-  "reviewed_at": "2026-12-31",
+  "reviewed_at": "2027-01-01",
   "score": 16,
   "max_score": 16,
   "verdict": "PASS",
@@ -37,16 +37,16 @@
     {
       "id": "brand_icon_master",
       "path": "WORK/build/art/icon_master.png",
-      "sha256": "9eabadf25bf15268ee376784dec3bc3c7cfa6b00cbe3211c01a28e1e5d8157bb",
+      "sha256": "7e766dd8556c711adccf38139ccd552a599b5c8d447177bde117864e51c1004e",
       "status": "PASS",
-      "bytes": 1179514
+      "bytes": 580493
     },
     {
       "id": "brand_icon_docs",
       "path": "docs/images/icon.png",
-      "sha256": "9eabadf25bf15268ee376784dec3bc3c7cfa6b00cbe3211c01a28e1e5d8157bb",
+      "sha256": "7e766dd8556c711adccf38139ccd552a599b5c8d447177bde117864e51c1004e",
       "status": "PASS",
-      "bytes": 1179514
+      "bytes": 580493
     },
     {
       "id": "bootanim_plate",
@@ -72,52 +72,59 @@
     {
       "id": "ui_preview_quick_settings",
       "path": "docs/images/quick_settings.png",
-      "sha256": "fe01e11d605c0edddab2fd7874b8d2d54b7753924c3e9eaa95bb7fb4f7081f60",
+      "sha256": "1f33e6bfd9b8eb8675bb762281ac0dd9dedf956d8e52cdb066f08ea6e29b25fc",
       "status": "PASS",
-      "bytes": 222845
+      "bytes": 219937
     },
     {
       "id": "ui_preview_keyboard_updater",
       "path": "docs/images/keyboard_updater.png",
-      "sha256": "733e9c7fbeb9520d52deff5e6297b0132af6862750accabc85ea7a63cb48b31b",
+      "sha256": "bb85c285c56caca8bb6446572ba12cdbb9c4c7670f1de333ea0298521a815c11",
       "status": "PASS",
-      "bytes": 219555
+      "bytes": 216931
     },
     {
       "id": "keyboard_icon_master",
       "path": "WORK/build/art/keyboard_icon_master.png",
-      "sha256": "7d554998b7c2371853a4c853ec810a4a94a35d85d7c079adee24f4019f227e64",
+      "sha256": "1bec6d29b04e4021f5ce8ab19d4ff75c8c1bba30c0adc7a256d5ede53817cb70",
       "status": "PASS",
-      "bytes": 1192950
+      "bytes": 573696
     },
     {
       "id": "keyboard_icon_xxxhdpi",
       "path": "WORK/tvkeyboard_src/res/mipmap-xxxhdpi/ic_keyboard_app.png",
-      "sha256": "b59e290f5070538be0fe052e59fd51501f9b190eb96f4447ea88a1ece3db85e8",
+      "sha256": "a141b6b604b7433bdd651583a479688e34844c0bfd5b821858e6b1fdfd637ee3",
       "status": "PASS",
-      "bytes": 54973
+      "bytes": 30215
     },
     {
       "id": "updater_icon_xxxhdpi",
       "path": "WORK/atvupdater_src/res/mipmap-xxxhdpi/ic_launcher.png",
-      "sha256": "3311c766669102635d1134e26bcffdd28dc8c456eee1b6557a39eb2ee291b9e4",
+      "sha256": "61b2edc93d095a58a92ea47a566411d9db6853ebc5c14300af9942000a53374b",
       "status": "PASS",
-      "bytes": 47841
+      "bytes": 31144
     },
     {
       "id": "repo_icon_1024",
       "path": "assets/icon.png",
-      "sha256": "9eabadf25bf15268ee376784dec3bc3c7cfa6b00cbe3211c01a28e1e5d8157bb",
+      "sha256": "7e766dd8556c711adccf38139ccd552a599b5c8d447177bde117864e51c1004e",
       "status": "PASS",
-      "bytes": 1179514
+      "bytes": 580493
     },
     {
       "id": "repo_icon_128",
       "path": "assets/icon_128.png",
-      "sha256": "60b33408a9da4d46ee811664db34e274522bbae21eaf1f1380ce6582beffb7e7",
+      "sha256": "d91275007089b4df16539ce9aa711b0042b6d9bcbf584b84c3e71ec995215206",
       "status": "PASS",
-      "bytes": 22364
+      "bytes": 16018
+    },
+    {
+      "id": "repo_app_icon_ico",
+      "path": "assets/AppIcon.ico",
+      "sha256": "cb37f936e77612b2f2be402ae0caab0c9db4ce5649b137514a0eedf670ca511b",
+      "status": "PASS",
+      "bytes": 87602
     }
   ],
-  "notes": "Build 37 (2.2.37) Team 125 independent 16/16 Art Director critic certified 16/16 PASS (0 P0 / 0 P1 / 0 P2 after resolving P2-001 ic_qs_torrserve preview sync and P2-002 notes update): all 38 Android VectorDrawables pixel-centered at 120x120 (36/38 dX=0/dY=0, 2 within <=1px), 4 new dedicated icons (ic_qs_volume, ic_qs_torrserve, ic_qs_bluetooth, ic_qs_back), 6 StormTvKeyboard icon buttons centered, #prismIconShowcase 32/32 dx=0/dy=0, K59_bleed=0."
+  "notes": "Build 38 (2.2.38) Team 125 independent sign-off: SCORE 16/16 | VERDICT: PASS (veto lifted, 0 waivers, strict SoD). Verified studio_sculpture_3d Var 5 Bezier recut v3 (TV Box) and v4 (Keyboard) on #FFFFFF & #0A091C (K59_bleed=0, 14 synced targets incl. 9-layer assets/AppIcon.ico 16..256px), 5 restored STORM MONOLITH packs (studio_3d default), 38 centered Android VectorDrawables, quick_settings.png & keyboard_updater.png, and all 4 QA manifests. P2-003 ('Синхрон') originates in upstream STORM PRISM SSOT (storm_prism_runtime.js:3613) and is tracked upstream to keep 0 drift."
 }

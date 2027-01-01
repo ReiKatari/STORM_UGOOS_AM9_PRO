@@ -261,6 +261,7 @@ public class StormImeService extends InputMethodService {
     private Button btnSym;
     private Button btnLang;
     private Button btnVoice;
+    private int lastVoiceMicRes = 0;
     private Button btnSubmit;
     private TextView statusView;
     private final List<Button> letterButtons = new ArrayList<>();
@@ -623,6 +624,7 @@ public class StormImeService extends InputMethodService {
 
     private void rebuildKeyboard(boolean preserveFocusTag) {
         if (keysContainer == null) return;
+        lastVoiceMicRes = 0;
         String curSig = hvPalette.key + "|" + hvAccent.hex + "|" + hvFont;
         if (!curSig.equals(cachedThemeSig)) {
             invalidateLayoutCache();
@@ -933,11 +935,13 @@ public class StormImeService extends InputMethodService {
         private final Drawable drawable;
         private final int sizePx;
         private final int gapPx;
+        private final boolean rtl;
 
-        CenteredImageSpan(Drawable drawable, int sizePx, int gapPx) {
+        CenteredImageSpan(Drawable drawable, int sizePx, int gapPx, boolean rtl) {
             this.drawable = drawable;
             this.sizePx = sizePx;
             this.gapPx = gapPx;
+            this.rtl = rtl;
             this.drawable.setBounds(0, 0, sizePx, sizePx);
         }
 
@@ -950,8 +954,9 @@ public class StormImeService extends InputMethodService {
         public void draw(Canvas canvas, CharSequence text, int start, int end,
                          float x, int top, int y, int bottom, Paint paint) {
             int dy = top + ((bottom - top) - sizePx) / 2;
+            float dx = rtl ? (x + gapPx) : x;
             canvas.save();
-            canvas.translate(x, dy);
+            canvas.translate(dx, dy);
             drawable.draw(canvas);
             canvas.restore();
         }
@@ -981,10 +986,13 @@ public class StormImeService extends InputMethodService {
         b.setForeground(null);
         b.setGravity(Gravity.CENTER);
         b.setPadding(dp(6), 0, dp(6), 0);
+        b.setContentDescription(safe);
         Drawable d = getDrawable(resId);
         if (d != null) {
+            boolean isRtl = (b.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL)
+                    || (getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL);
             SpannableStringBuilder sb = new SpannableStringBuilder("\uFFFC" + safe);
-            sb.setSpan(new CenteredImageSpan(d.mutate(), dp(sizeDp), dp(4)), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            sb.setSpan(new CenteredImageSpan(d.mutate(), dp(sizeDp), dp(4), isRtl), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             b.setText(sb);
         } else {
             b.setText(safe);
@@ -994,6 +1002,7 @@ public class StormImeService extends InputMethodService {
     private void configureVoiceButtonIcon() {
         if (btnVoice == null) return;
         int micRes = (hvPalette != null && hvPalette.isDay) ? R.drawable.ic_mic_day : R.drawable.ic_mic_dark;
+        lastVoiceMicRes = micRes;
         setCenteredButtonIcon(btnVoice, micRes, 22);
     }
 
@@ -1441,8 +1450,10 @@ public class StormImeService extends InputMethodService {
         int micRes = dict
                 ? R.drawable.ic_mic_active
                 : ((hvPalette != null && hvPalette.isDay) ? R.drawable.ic_mic_day : R.drawable.ic_mic_dark);
-        setCenteredButtonIcon(btnVoice, micRes, 22);
-        btnVoice.setCompoundDrawableTintList(null);
+        if (micRes != lastVoiceMicRes) {
+            lastVoiceMicRes = micRes;
+            setCenteredButtonIcon(btnVoice, micRes, 22);
+        }
     }
 
     private void hideStatusBar() {

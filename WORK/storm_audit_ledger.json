@@ -1566,6 +1566,170 @@
       "verified_by": "am9pro-independent-16-of-16-art-director-critic",
       "verifier_status": "PASS",
       "verification_evidence": "SCORE: 16/16 | VERDICT: PASS (Team 125 Art Director Critic) & VERDICT: PASS (0 P0 / 0 P1 / 0 P2, Team 106 UI Matrix, audit-matrix states=11/11 shots=10 sha256=e68e2d7326c5, #prismIconShowcase 32/32 dx=0/dy=0). Team 125 P2-001 (ic_qs_torrserve preview sync) and P2-002 (art_director_review.json notes sign-off) resolved before release seal."
+    },
+    {
+      "id": "P1-048",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 127,
+      "summary": "Build 38 (2.2.38): Migrated external app and repository icons to STORM TEAM approved studio_sculpture_3d (Var 5, unboxed ~14 deg, zero tile/border/screws/text, Nano Banana 1024x1024) and upgraded gen_icon.py to sync 14 targets including 9-layer Windows assets/AppIcon.ico (16..256px).",
+      "status": "FIXED",
+      "fixed_by": "am9pro-master-logo-emblem-nanobanana-artist",
+      "changed_files": [
+        "WORK/build/art/icon_master.png",
+        "WORK/build/art/keyboard_icon_master.png",
+        "WORK/tools/gen_icon.py",
+        "docs/images/icon.png",
+        "assets/icon.png",
+        "assets/icon_128.png",
+        "assets/AppIcon.ico"
+      ],
+      "verified_by": "am9pro-independent-16-of-16-art-director-critic",
+      "verifier_status": "PASS",
+      "verification_evidence": "SCORE: 16/16 | VERDICT: PASS (Team 125 v2 after Bezier recut v3/v4, veto lifted, K59_bleed=0, 14 synced targets incl. 9-layer assets/AppIcon.ico 87,602 B)."
+    },
+    {
+      "id": "P1-049",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 128,
+      "summary": "Build 38 (2.2.38): Synced upstream STORM PRISM 5.0.0 runtime/CSS and restored the 5 canonical STORM MONOLITH in-app icon packs (minimal, studio_3d default, neo_enamel, vector_ink, duotone_pro) across Web and Android TV, plus regenerated all 38 vibrant multi-layer STORM MONOLITH VectorDrawables centered at 120x120.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-master-modern-fullcolor-iconographer",
+      "changed_files": [
+        "WORK/tools/sync_hyperion_theme.py",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/StormHyperVelvetTheme.java",
+        "WORK/tvkeyboard_src/src/com/storm/tvkeyboard/StormHyperVelvetTheme.java",
+        "WORK/design/storm_prism.css",
+        "WORK/design/storm_prism_runtime.js",
+        "docs/assets/storm_prism.css",
+        "docs/assets/storm_prism_runtime.js",
+        "docs/guide.html",
+        "docs/assets/guide_app.js"
+      ],
+      "verified_by": "am9pro-live-visual-matrix-geometry-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (Team 106, states=11/11, shots=10, receipt_sha256=c09024fbab05, #structureRow 5 cols, #iconPackRow 5 cols, #viewRow 4 cols, #prismIconShowcase 8x4 32/32 dx=0 wrapMaxDy=0, ERRORS=[])."
+    },
+    {
+      "id": "P2-012",
+      "severity": "P2",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 129,
+      "summary": "Build 38 (2.2.38): Closed all 3 non-blocking Team 108 Build 37 P2 items in StormImeService.java - dynamic setContentDescription(safe), RTL-aware CenteredImageSpan gapPx flip, removed dead setCompoundDrawableTintList(null), and added lastVoiceMicRes cache reset in rebuildKeyboard().",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/tvkeyboard_src/src/com/storm/tvkeyboard/StormImeService.java"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (Team 108 confirmed lines :614, :934-960, :990-995, zero dead setCompoundDrawableTintList)."
+    },
+    {
+      "id": "P1-050",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 130,
+      "summary": "Build 38 (2.2.38): Replaced stale data-icon-pack='prism_crystal_3d' attribute on <body> in docs/guide.html:464 with canonical 'studio_3d' (STORM MONOLITH) to eliminate pre-hydration pack mismatch.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-product-ux-ui-xr-designer",
+      "changed_files": [
+        "docs/guide.html",
+        "WORK/tools/suite_unit_tests.py"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (Team 108 & Team 106 both confirmed data-icon-pack='studio_3d' on docs/guide.html:464 and zero prism_* pack IDs)."
+    },
+    {
+      "id": "P2-013",
+      "severity": "P2",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 131,
+      "summary": "Build 38 (2.2.38): Updated stale About KPI cards in docs/guide.html:722,724 from '8 наборов иконок' / '8 пакетов' to '5 наборов иконок' / '5 пакетов'.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-product-ux-ui-xr-designer",
+      "changed_files": [
+        "docs/guide.html",
+        "WORK/tools/suite_unit_tests.py"
+      ],
+      "verified_by": "am9pro-live-visual-matrix-geometry-verifier",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (Team 106 visually verified in 03_tab_03_rma.png & docs/guide.html:722,724; Team 108 confirmed)."
+    },
+    {
+      "id": "P2-014",
+      "severity": "P2",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 132,
+      "summary": "Build 38 (2.2.38): Added getResources().getConfiguration().getLayoutDirection() fallback in StormImeService.java:992-993 for RTL gapPx calculation prior to first layout pass.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/tvkeyboard_src/src/com/storm/tvkeyboard/StormImeService.java",
+        "WORK/tools/suite_unit_tests.py"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (Team 108 confirmed StormImeService.java:992-993 and unit test assertion)."
+    },
+    {
+      "id": "P1-051",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 133,
+      "summary": "Build 38 (2.2.38): Re-cut both studio_sculpture_3d Var 5 alpha masks from raw Nano Banana renders using Sobel straight-bevel fitting and quadratic Bezier rounded corners (TV Box v3, Keyboard v4), restoring the intact keyboard front wall and eliminating all detached dark shadow specks/nibs across all 14 exported icon targets.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-master-logo-emblem-nanobanana-artist",
+      "changed_files": [
+        "WORK/build/art/icon_master.png",
+        "WORK/build/art/keyboard_icon_master.png",
+        "docs/images/icon.png",
+        "assets/icon.png",
+        "assets/icon_128.png",
+        "assets/AppIcon.ico",
+        "WORK/atvupdater_src/res/mipmap-xxxhdpi/ic_launcher.png",
+        "WORK/tvkeyboard_src/res/mipmap-xxxhdpi/ic_keyboard_app.png"
+      ],
+      "verified_by": "am9pro-independent-16-of-16-art-director-critic",
+      "verifier_status": "PASS",
+      "verification_evidence": "SCORE: 16/16 | VERDICT: PASS (Team 125 v2 verified sculpture_icons_verify_v4.png on #FFFFFF & #0A091C: intact straight keyboard front wall, 0 specks, razor-sharp TV Box Bezier bevels, KB v4 single component 259573px, K59_bleed=0)."
+    },
+    {
+      "id": "P1-052",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 134,
+      "summary": "Build 38 (2.2.38): Fixed premature 16/16 PASS pre-stamping (held qa/art_director_review.json at PENDING until Team 125 sign-off, updated keyboard_updater.png label to studio_sculpture_3d (Var 5), and removed 'STORM PRISM 5.0.0' text outside Settings for DEF-045 parity).",
+      "status": "FIXED",
+      "fixed_by": "am9pro-product-ux-ui-xr-designer",
+      "changed_files": [
+        "qa/art_director_review.json",
+        "docs/images/quick_settings.png",
+        "docs/images/keyboard_updater.png"
+      ],
+      "verified_by": "am9pro-independent-16-of-16-art-director-critic",
+      "verifier_status": "PASS",
+      "verification_evidence": "SCORE: 16/16 | VERDICT: PASS (Team 125 v2 confirmed PENDING gate before sign-off and DEF-045 clean preview headers, then signed off score=16 verdict=PASS veto=false)."
+    },
+    {
+      "id": "P2-015",
+      "severity": "P2",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 135,
+      "summary": "Build 38 (2.2.38): Updated stale brand_icon_master pipeline description in qa/asset_routing_manifest.json, added assets/AppIcon.ico to all 4 qa/*.json manifests and WORK/build/art/icon_master.png to qa/logo_registry.json, and recomputed all SHA-256 & byte sizes.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-design-tokens-asset-consistency-auditor",
+      "changed_files": [
+        "qa/art_director_review.json",
+        "qa/asset_routing_manifest.json",
+        "qa/logo_registry.json",
+        "qa/preview_approvals.json"
+      ],
+      "verified_by": "am9pro-independent-16-of-16-art-director-critic",
+      "verifier_status": "PASS",
+      "verification_evidence": "SCORE: 16/16 | VERDICT: PASS (Team 125 v2 verified all 4 QA manifests incl. assets/AppIcon.ico 87,602 B; minor schema nit on preview_approvals.json AppIcon.ico entry aligned to id/status='PASS')."
     }
   ]
 }

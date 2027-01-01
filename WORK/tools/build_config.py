@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 # ---------------------------------------------------------------- build identity
-BUILD_NUM = 37
+BUILD_NUM = 38
 FW_BASE = "AM9PRO_2.2.0"
 FW_VERSION = f"2.2.{BUILD_NUM}"
 ORIG_IMG_NAME = f"{FW_BASE}.img"
@@ -27,17 +27,17 @@ OTA_MAX_TIMESTAMP = STOCK_BUILD_DATE_UTC + BUILD_NUM * 3600
 VAB_MIN_HEADROOM_BYTES = 256 * 1024 * 1024
 
 OTA_CHANGELOG_RU = (
-    "Сборка 37 (2.2.37):\n"
-    "- Полное исправление центровки и геометрии иконок внутри приложений (StormTvKeyboard 1.0.19, StormUpdater 1.0.27): переведены все 6 иконочных клавиш клавиатуры (Backspace, Left, Right, Voice, Shift, Submit) с прижатых к краю setCompoundDrawables на CenteredForegroundDrawable (Gravity.CENTER) и CenteredImageSpan (точная вертикальная центровка в строке); в QuickSettingsActivity исправлен порядок setBackground() перед setPadding(), ScaleType.FIT_CENTER и gravity=CENTER_VERTICAL, в MainActivity добавлен gravity=CENTER_VERTICAL\n"
-    "- Математическая пиксельная центровка всех 38 Android VectorDrawable (27 в StormUpdater + 11 в StormTvKeyboard): проверены точные альфа-границы 120x120 (36/38 имеют dX=0/dY=0, все 38 в пределах |L-R|<=2 и |T-B|<=2); добавлены 4 отдельные иконки (ic_qs_volume, ic_qs_torrserve, ic_qs_bluetooth, ic_qs_back) вместо дубликатов\n"
-    "- Исправлено вертикальное смещение SVG на -1.9px в каталоге #prismIconShowcase (docs/guide.html) через display: block и line-height: 0; перерендерены превью 2.2.37 (quick_settings.png, keyboard_updater.png)"
+    "Сборка 38 (2.2.38):\n"
+    "- Новые внешние иконки программ и репозиториев studio_sculpture_3d (Вар. 5, Студийная 3D-скульптура, Nano Banana 1024x1024, свободный 3D-объект 14 deg без рамки/подложки/винтов/текста, циан-золотая молния STORM, прозрачный альфа-контур, K59_bleed=0) для StormUpdater и StormTvKeyboard (14 целей, вкл. docs/images/icon.png, assets/icon.png, assets/icon_128.png, 9-слойный assets/AppIcon.ico 16..256px и 10 mipmap-*); резервные копии Build 37 сохранены в WORK/backups/icons_build37/\n"
+    "- Возвращены 5 согласованных со STORM TEAM наборов иконок STORM MONOLITH внутри программы и веба (studio_3d по умолчанию, minimal, neo_enamel, vector_ink, duotone_pro) вместо 8 экспериментальных наборов prism_*; восстановлены 38 ярких многослойных Android VectorDrawable в стиле STORM MONOLITH (studio_3d) с точной пиксельной центровкой (|L-R|<=2 и |T-B|<=2, 0 вложенных рамок plate())\n"
+    "- Обновление STORM PRISM (5.0.0): синхронизированы актуальные апстрим storm_prism.css/js (сохранены CSP без unsafe-inline, TrustedTypes, --ico-* 74/74, радиусы <=6/8px), обновлены #iconPackRow (5 колонок) и stylePrismIconWell(), закрыты 3 замечания P2 Team 108 в StormImeService.java (динамический contentDescription, RTL-направление gapPx в CenteredImageSpan, удаление setCompoundDrawableTintList(null) и кэш lastVoiceMicRes)"
 )
 
 OTA_CHANGELOG_EN = (
-    "Build 37 (2.2.37):\n"
-    "- Full in-app icon centering fix (StormTvKeyboard 1.0.19, StormUpdater 1.0.27): replaced edge-pinned setCompoundDrawables on all 6 keyboard icon buttons (Backspace, Left, Right, Voice, Shift, Submit) with CenteredForegroundDrawable (Gravity.CENTER) and CenteredImageSpan (exact line-box vertical centering); in QuickSettingsActivity applied setBackground() before setPadding(), ScaleType.FIT_CENTER, and gravity=CENTER_VERTICAL; added gravity=CENTER_VERTICAL in MainActivity\n"
-    "- Pixel-centered all 38 Android VectorDrawables (27 StormUpdater + 11 StormTvKeyboard): verified exact 120x120 alpha bbox centering (36/38 exact dX=0/dY=0, all 38 within |L-R|<=2 and |T-B|<=2); added 4 dedicated Quick Settings icons (ic_qs_volume, ic_qs_torrserve, ic_qs_bluetooth, ic_qs_back)\n"
-    "- Fixed -1.9px inline SVG baseline offset in #prismIconShowcase (docs/guide.html) via display: block and line-height: 0; re-rendered 2.2.37 previews (quick_settings.png, keyboard_updater.png)"
+    "Build 38 (2.2.38):\n"
+    "- New studio_sculpture_3d (Var 5, Tactile 3D Studio Sculpture, Nano Banana 1024x1024, unboxed ~14 deg sculpture, zero tile/border/screws/text, cyan-gold STORM bolt, transparent alpha cutout, K59_bleed=0) app and repo icons for StormUpdater and StormTvKeyboard (14 synced targets incl. docs/images/icon.png, assets/icon.png, assets/icon_128.png, 9-layer assets/AppIcon.ico 16..256px, and 10 mipmaps); Build 37 backups saved in WORK/backups/icons_build37/\n"
+    "- Restored the 5 STORM TEAM approved STORM MONOLITH in-app UI icon packs (studio_3d default, minimal, neo_enamel, vector_ink, duotone_pro) replacing the 8 experimental prism_* packs; restored all 38 vibrant multi-layer STORM MONOLITH (studio_3d) Android VectorDrawables with exact 120x120 pixel centering (|L-R|<=2, |T-B|<=2, zero nested plate())\n"
+    "- STORM PRISM (5.0.0) sync & polish: synced latest upstream storm_prism.css/js (preserving strict CSP, TrustedTypes, --ico-* 74/74, <=6/8px radii), updated #iconPackRow (5 columns) and stylePrismIconWell(), closed 3 Team 108 P2 items in StormImeService.java (dynamic contentDescription, RTL-aware CenteredImageSpan gapPx, removed dead setCompoundDrawableTintList(null), added lastVoiceMicRes cache)"
 )
 _WORK_FALLBACK = Path(__file__).resolve().parent.parent
 _mirror_env = os.environ.get("STORM_MIRROR_DIR", "").strip()

@@ -14,7 +14,7 @@ import java.util.concurrent.Executors;
 /**
  * Unified STORM PRISM (5.0.0) Ecosystem Profile Store (ecosystem_profile.json).
  * Enforces DEF-013 explicit-only appearance writes (change_source="user_appearance", monotonic
- * appearance_rev), defaults to STORM MIDNIGHT (DEF-038) + prism_crystal_3d (DEF-043 / Law 89),
+ * appearance_rev), defaults to STORM MIDNIGHT (DEF-038) + studio_3d (STORM MONOLITH 5 packs, DEF-043 / Law 89),
  * persists JSON asynchronously off the UI thread (zero main-thread fsync stalls), and notifies
  * UpdateCountProvider (/profile) for cross-UID sync with StormTvKeyboard.
  */

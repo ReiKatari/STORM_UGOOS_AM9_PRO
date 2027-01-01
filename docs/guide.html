@@ -113,20 +113,19 @@
     body[data-view="minimal"] .guide-main { max-width: 960px; padding: 24px 28px 32px; gap: 18px; }
     body[data-view="cybergrid"] :is(.hv-panel, .hv-facet-field, .btn-3d, .nav-item) { border-radius: 3px !important; }
 
-    body[data-icon-pack="prism_crystal_3d"] .hv-ico-well { background: rgba(var(--accent-rgb), 0.14); border-color: rgba(var(--accent-rgb), 0.42); }
-    body[data-icon-pack="isometric_diorama_3d"] .hv-ico-well { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.4); }
-    body[data-icon-pack="candy_lacquer_studio"] .hv-ico-well { background: rgba(244, 114, 182, 0.14); border-color: rgba(244, 114, 182, 0.42); }
-    body[data-icon-pack="stained_glass_facets"] .hv-ico-well { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.4); }
-    body[data-icon-pack="cyber_hologram_tube"] .hv-ico-well { box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.55); }
-    body[data-icon-pack="tactile_clay_soft3d"] .hv-ico-well { background: var(--hover); border-color: var(--s-border-hi); }
-    body[data-icon-pack="horology_microgear"] .hv-ico-well { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.4); }
-    body[data-icon-pack="obsidian_plasma_core"] .hv-ico-well { background: rgba(15, 23, 42, 0.55); border-color: rgba(139, 92, 246, 0.5); }
+    body[data-icon-pack="studio_3d"] .hv-ico-well { background: rgba(var(--accent-rgb), 0.14); border-color: rgba(var(--accent-rgb), 0.42); }
+    body[data-icon-pack="minimal"] .hv-ico-well { background: var(--hover); border-color: var(--s-border); }
+    body[data-icon-pack="neo_enamel"] .hv-ico-well { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.48); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28); }
+    body[data-icon-pack="vector_ink"] .hv-ico-well { background: transparent; border-color: rgba(var(--accent-rgb), 0.56); border-width: 1.5px; }
+    body[data-icon-pack="duotone_pro"] .hv-ico-well { background: rgba(148, 163, 184, 0.12); border-color: rgba(148, 163, 184, 0.34); }
     .prism-ico-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; margin-top: 8px; }
     #prismIconShowcase svg, .hv-ico-well svg, .nav-item svg { display: block; }
     #prismIconShowcase span:has(> svg) { display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
     .prism-ico-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 4px; border-radius: 6px; border: 1px solid var(--st-line-hi, rgba(255,255,255,0.14)); background: var(--hover, rgba(255,255,255,0.04)); font-size: 10px; text-align: center; color: var(--text); }
-    #iconPackRow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    @media (max-width: 900px) { #iconPackRow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    #structureRow, #iconPackRow { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    #viewRow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    #prismIconShowcase { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    @media (max-width: 900px) { #structureRow, #iconPackRow, #viewRow { grid-template-columns: repeat(2, minmax(0, 1fr)); } #prismIconShowcase { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .storm-cookie-banner { left: auto !important; right: 14px !important; bottom: 14px !important; max-width: 390px !important; }
     @media (max-width: 640px) { .storm-cookie-banner { left: 10px !important; right: 10px !important; bottom: 10px !important; max-width: none !important; } }
     .platform-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
@@ -462,7 +461,7 @@
     }
   </style>
 </head>
-<body class="theme-midnight" data-theme="midnight" data-structure="s1" data-icon-pack="prism_crystal_3d" data-view="flagship" data-storm-shield="active">
+<body class="theme-midnight" data-theme="midnight" data-structure="s1" data-icon-pack="studio_3d" data-view="flagship" data-storm-shield="active">
   <a class="storm-skip-link" href="#guideMain">Перейти к содержимому</a>
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <div class="guide-shell">
@@ -471,7 +470,7 @@
         <img src="images/icon.png" alt="STORM UGOOS AM9 PRO" class="brand-icon" />
         <div class="brand-meta">
           <div class="brand-title">STORM AM9 PRO</div>
-          <div class="brand-sub">Ugoos AM9 Pro | 2.2.37</div>
+          <div class="brand-sub">Ugoos AM9 Pro | 2.2.38</div>
         </div>
       </div>
 
@@ -550,7 +549,7 @@
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16" stroke="var(--ico-violet)"/></svg>
           </button>
           <span class="topbar-title" id="topbarTitle" data-i18n="topbar_title">STORM UGOOS AM9 PRO - Руководство</span>
-          <span class="storm-version-badge hide-mobile" data-app-version="2.2.37">2.2.37</span>
+          <span class="storm-version-badge hide-mobile" data-app-version="2.2.38">2.2.38</span>
         </div>
         <div class="topbar-actions">
           <button type="button" class="btn-3d" id="btnOpenCmd" title="Ctrl+K">
@@ -720,9 +719,9 @@
           <section class="hv-panel guide-section" id="sec-about">
             <h2 data-i18n="sec_about">О системе</h2>
             <div class="kpi-grid">
-              <div class="hv-facet-field kpi-card"><span class="hv-field-label">Оформление</span><span class="kpi-val">13 тем / 8 наборов иконок</span></div>
+              <div class="hv-facet-field kpi-card"><span class="hv-field-label">Оформление</span><span class="kpi-val">13 тем / 5 наборов иконок</span></div>
               <div class="hv-facet-field kpi-card"><span class="hv-field-label">Палитра</span><span class="kpi-val">13 тем / 13 акцентов</span></div>
-              <div class="hv-facet-field kpi-card"><span class="hv-field-label">Матрица UI</span><span class="kpi-val">5 структур / 8 пакетов / 4 вида</span></div>
+              <div class="hv-facet-field kpi-card"><span class="hv-field-label">Матрица UI</span><span class="kpi-val">5 структур / 5 пакетов / 4 вида</span></div>
               <div class="hv-facet-field kpi-card"><span class="hv-field-label">Локализация</span><span class="kpi-val">16 языков + RTL</span></div>
               <div class="hv-facet-field kpi-card"><span class="hv-field-label">Безопасность OTA</span><span class="kpi-val">14/14 RSA-2048 STORM Only</span></div>
               <div class="hv-facet-field kpi-card"><span class="hv-field-label">Термозащита</span><span class="kpi-val">Автооткат от 85 C</span></div>
@@ -856,18 +855,15 @@
             </div>
 
             <div class="hv-field-group">
-              <span class="hv-field-label" data-i18n="lbl_packs">Набор объемных иконок STORM PRISM (8 пакетов)</span>
+              <span class="hv-field-label" data-i18n="lbl_packs">Набор иконок STORM MONOLITH (5 пакетов)</span>
               <div class="hyp-option-grid" id="iconPackRow">
-                <button type="button" class="hv-facet-field hyp-opt-btn selected" data-pick-pack="prism_crystal_3d" aria-pressed="true"><span>1. Кристальная призма 3D</span></button>
-                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-pack="isometric_diorama_3d" aria-pressed="false"><span>2. Изометрическая 3D-диорама</span></button>
-                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-pack="candy_lacquer_studio" aria-pressed="false"><span>3. Глянцевый 3D-лак</span></button>
-                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-pack="stained_glass_facets" aria-pressed="false"><span>4. Витражные грани</span></button>
-                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-pack="cyber_hologram_tube" aria-pressed="false"><span>5. Кибер-неон и плазма</span></button>
-                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-pack="tactile_clay_soft3d" aria-pressed="false"><span>6. Объемная 3D-керамика</span></button>
-                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-pack="horology_microgear" aria-pressed="false"><span>7. Часовая механика</span></button>
-                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-pack="obsidian_plasma_core" aria-pressed="false"><span>8. Обсидиан и плазменное ядро</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-pack="minimal" aria-pressed="false"><span>1. Простой минимал</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn selected" data-pick-pack="studio_3d" aria-pressed="true"><span>2. Цветной объем (Деталь 3D)</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-pack="neo_enamel" aria-pressed="false"><span>3. Цветной бейдж (Стекло)</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-pack="vector_ink" aria-pressed="false"><span>4. Цветной вектор (Контур)</span></button>
+                <button type="button" class="hv-facet-field hyp-opt-btn" data-pick-pack="duotone_pro" aria-pressed="false"><span>5. Архитектурный дуотон</span></button>
               </div>
-              <div class="prism-ico-grid" id="prismIconShowcase" aria-label="Каталог объемных иконок STORM PRISM"></div>
+              <div class="prism-ico-grid" id="prismIconShowcase" aria-label="Каталог иконок STORM MONOLITH"></div>
             </div>
 
             <div class="hv-field-group">

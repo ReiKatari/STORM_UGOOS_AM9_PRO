@@ -34,6 +34,7 @@ WORK/keys/
 
 # Unpacked stock firmware, staging, caches, and release outputs
 WORK/orig/
+WORK/backups/
 WORK/unpacked/
 WORK/analysis/
 WORK/apks/_archived/
