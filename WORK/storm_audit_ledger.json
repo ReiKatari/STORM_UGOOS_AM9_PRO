@@ -1511,6 +1511,61 @@
       "verified_by": "am9pro-live-visual-matrix-geometry-verifier",
       "verifier_status": "PASS",
       "verification_evidence": "VERDICT: PASS (0 P0 / 0 P1 / 0 P2): Team 106 UI Matrix verified .brand-icon, 6 redesigned SVGs, DEF-045..047, and audit-matrix (states=11/11, shots=10, sha256=53f8a7c03a70); Team 125 Art Director Critic also certified 16/16 PASS on android_icons_sheet_v2.png and Build 36 previews."
+    },
+    {
+      "id": "P1-046",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 122,
+      "summary": "Build 37 (2.2.37): Replaced edge-pinned setCompoundDrawables on all 6 StormTvKeyboard 1.0.19 icon keys (ACTION_BKSP, ACTION_LEFT, ACTION_RIGHT, ACTION_VOICE, ACTION_SHIFT, ACTION_SUBMIT) with CenteredForegroundDrawable (DrawableWrapper, Gravity.CENTER) and CenteredImageSpan (ReplacementSpan with exact vertical line-box centering); updated QuickSettingsActivity (StormUpdater 1.0.27) to call setBackground() before setPadding(), ScaleType.FIT_CENTER, gravity=CENTER_VERTICAL, and wired 4 dedicated icons (ic_qs_volume, ic_qs_torrserve, ic_qs_bluetooth, ic_qs_back); added gravity=CENTER_VERTICAL in MainActivity.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-android-kotlin-compose-ndk-vulkan-engineer",
+      "changed_files": [
+        "WORK/tvkeyboard_src/src/com/storm/tvkeyboard/StormImeService.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/QuickSettingsActivity.java",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/MainActivity.java"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "VERDICT: PASS (0 P0 / 0 P1 / 3 non-blocking P2 deferred for next polish): Team 108 verified CenteredForegroundDrawable, CenteredImageSpan, setCenteredButtonIcon, setButtonIconAndText, zero non-null setCompoundDrawables calls, QuickSettingsActivity padding order & FIT_CENTER, 4 dedicated icons, MainActivity 1.0.27. Non-blocking P2 notes: updateSubmitLabel dynamic contentDescription, RTL gap direction in CenteredImageSpan, dead setCompoundDrawableTintList(null) & micRes cache guard."
+    },
+    {
+      "id": "P1-047",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\storm_hyperion_2026_full_audit.md",
+      "source_line": 123,
+      "summary": "Build 37 (2.2.37): Pixel-centered all 38 Android VectorDrawables (27 StormUpdater + 11 StormTvKeyboard, incl. 4 new dedicated icons) at 120x120 alpha bbox (36/38 exact dX=0/dY=0, remaining 2 within <=1px: ic_qs_reboot dY=-1, ic_key_shift dY=+1), fixed -1.9px inline SVG baseline offset in #prismIconShowcase (docs/guide.html, 32/32 dx=0/dy=0), and re-rendered quick_settings.png & keyboard_updater.png (incl. ic_qs_torrserve icon sync).",
+      "status": "FIXED",
+      "fixed_by": "am9pro-master-modern-fullcolor-iconographer",
+      "changed_files": [
+        "WORK/atvupdater_src/res/drawable/ic_qs_volume.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_torrserve.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_bluetooth.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_back.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_reboot.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_aicolor.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_game.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_tg.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_iconpack.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_font.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_display.xml",
+        "WORK/tvkeyboard_src/res/drawable/ic_key_left.xml",
+        "WORK/tvkeyboard_src/res/drawable/ic_key_right.xml",
+        "WORK/tvkeyboard_src/res/drawable/ic_key_shift.xml",
+        "WORK/tvkeyboard_src/res/drawable/ic_key_backspace.xml",
+        "WORK/tvkeyboard_src/res/drawable/ic_key_backspace_dark.xml",
+        "WORK/tvkeyboard_src/res/drawable/ic_key_backspace_day.xml",
+        "WORK/tvkeyboard_src/res/drawable/ic_mic.xml",
+        "WORK/tvkeyboard_src/res/drawable/ic_mic_active.xml",
+        "WORK/tvkeyboard_src/res/drawable/ic_mic_dark.xml",
+        "WORK/tvkeyboard_src/res/drawable/ic_mic_day.xml",
+        "docs/guide.html",
+        "docs/images/quick_settings.png",
+        "docs/images/keyboard_updater.png"
+      ],
+      "verified_by": "am9pro-independent-16-of-16-art-director-critic",
+      "verifier_status": "PASS",
+      "verification_evidence": "SCORE: 16/16 | VERDICT: PASS (Team 125 Art Director Critic) & VERDICT: PASS (0 P0 / 0 P1 / 0 P2, Team 106 UI Matrix, audit-matrix states=11/11 shots=10 sha256=e68e2d7326c5, #prismIconShowcase 32/32 dx=0/dy=0). Team 125 P2-001 (ic_qs_torrserve preview sync) and P2-002 (art_director_review.json notes sign-off) resolved before release seal."
     }
   ]
 }

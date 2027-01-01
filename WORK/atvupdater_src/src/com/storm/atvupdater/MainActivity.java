@@ -280,7 +280,7 @@ public class MainActivity extends Activity {
         header.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView title = new TextView(this);
-        title.setText(getString(R.string.app_name) + " 1.0.26");
+        title.setText(getString(R.string.app_name) + " 1.0.27");
         title.setTextColor(TEXT_PRIMARY);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         title.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvProfile.font, true));
@@ -987,6 +987,7 @@ public class MainActivity extends Activity {
                 ivIcon = new ImageView(MainActivity.this);
                 ivIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(40), dp(40));
+                ilp.gravity = Gravity.CENTER_VERTICAL;
                 ilp.setMarginEnd(dp(14));
                 row.addView(ivIcon, ilp);
 

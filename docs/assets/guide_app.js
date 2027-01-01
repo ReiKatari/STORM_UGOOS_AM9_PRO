@@ -856,7 +856,7 @@
           PRISM.LegalFooter.mount({
             hostEl: footerHost,
             productName: "STORM UGOOS AM9 PRO",
-            version: "2.2.36",
+            version: "2.2.37",
             onOpenCookies: function () { openLegalInfo("cookies"); },
             onOpenLegal: openLegalInfo
           });

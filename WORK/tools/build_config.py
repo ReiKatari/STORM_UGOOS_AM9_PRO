@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 # ---------------------------------------------------------------- build identity
-BUILD_NUM = 36
+BUILD_NUM = 37
 FW_BASE = "AM9PRO_2.2.0"
 FW_VERSION = f"2.2.{BUILD_NUM}"
 ORIG_IMG_NAME = f"{FW_BASE}.img"
@@ -27,17 +27,17 @@ OTA_MAX_TIMESTAMP = STOCK_BUILD_DATE_UTC + BUILD_NUM * 3600
 VAB_MIN_HEADROOM_BYTES = 256 * 1024 * 1024
 
 OTA_CHANGELOG_RU = (
-    "Сборка 36 (2.2.36):\n"
-    "- Полное исправление геометрии и симметрии внешних иконок приложений и репозиториев pbr_miniature_3d (Вар. 3): обрезка неравномерного темного фона и субпиксельная альфа-маска 1:1 по шаблону STORM TORRENT (940x940, поля L=42..43/R=42..43/T=42..43/B=42..43, dX=0/dY=0, прозрачный фон, K59_bleed=0) для StormUpdater, StormTvKeyboard и всех 13 целевых PNG (вкл. mipmap mdpi..xxxhdpi и assets/)\n"
-    "- Математический редизайн всех 34 внутренних Android VectorDrawable (23 в StormUpdater 1.0.26 + 11 в StormTvKeyboard 1.0.18): убраны вложенные двойные рамки plate() внутри 40x40dp ячеек, точная центровка по (12, 12) в безопасном поле [2.5, 21.5], тригонометрические кривые/стрелки (ic_qs_ota, ic_qs_reboot, ic_qs_iconpack, ic_qs_hdr, ic_qs_aicolor, ic_qs_font, ic_qs_afr), обновленные 24x24 ic_radio_off/on\n"
-    "- Полировка docs/guide.html и превью 2.2.36: убрана двойная рамка/обрезка вокруг прозрачного .brand-icon, исправлены неровные статические SVG в сетке подсистем (HDMI, дизайн, сеть, игровой режим, локализация, RMA), пересобраны docs/images/quick_settings.png и docs/images/keyboard_updater.png с точными векторными копиями Android-иконок"
+    "Сборка 37 (2.2.37):\n"
+    "- Полное исправление центровки и геометрии иконок внутри приложений (StormTvKeyboard 1.0.19, StormUpdater 1.0.27): переведены все 6 иконочных клавиш клавиатуры (Backspace, Left, Right, Voice, Shift, Submit) с прижатых к краю setCompoundDrawables на CenteredForegroundDrawable (Gravity.CENTER) и CenteredImageSpan (точная вертикальная центровка в строке); в QuickSettingsActivity исправлен порядок setBackground() перед setPadding(), ScaleType.FIT_CENTER и gravity=CENTER_VERTICAL, в MainActivity добавлен gravity=CENTER_VERTICAL\n"
+    "- Математическая пиксельная центровка всех 38 Android VectorDrawable (27 в StormUpdater + 11 в StormTvKeyboard): проверены точные альфа-границы 120x120 (36/38 имеют dX=0/dY=0, все 38 в пределах |L-R|<=2 и |T-B|<=2); добавлены 4 отдельные иконки (ic_qs_volume, ic_qs_torrserve, ic_qs_bluetooth, ic_qs_back) вместо дубликатов\n"
+    "- Исправлено вертикальное смещение SVG на -1.9px в каталоге #prismIconShowcase (docs/guide.html) через display: block и line-height: 0; перерендерены превью 2.2.37 (quick_settings.png, keyboard_updater.png)"
 )
 
 OTA_CHANGELOG_EN = (
-    "Build 36 (2.2.36):\n"
-    "- Full geometry and symmetry fix for pbr_miniature_3d (Var 3) app and repo icons: cropped uneven dark backdrop and applied subpixel rounded-square alpha masks matching STORM TORRENT 1:1 (940x940 chassis, exact L=R=T=B margins, dX=0/dY=0, clean transparent exterior, K59_bleed=0) across StormUpdater, StormTvKeyboard, and all 13 target PNGs (mdpi..xxxhdpi mipmaps + assets/)\n"
-    "- Mathematical redesign of all 34 Android VectorDrawables (23 in StormUpdater 1.0.26 + 11 in StormTvKeyboard 1.0.18): removed nested double-box plate() layers inside 40x40dp icon wells, strict (12, 12) centering inside [2.5, 21.5], trigonometric curves and tangent arrowheads (ic_qs_ota, ic_qs_reboot, ic_qs_iconpack, ic_qs_hdr, ic_qs_aicolor, ic_qs_font, ic_qs_afr), upgraded 24x24 ic_radio_off/on\n"
-    "- Polished docs/guide.html and 2.2.36 previews: removed double border/crop on transparent .brand-icon, replaced skewed static overview SVGs (HDMI, design, net, game, l10n, RMA), and re-rendered docs/images/quick_settings.png and docs/images/keyboard_updater.png using exact converted Android vector SVGs"
+    "Build 37 (2.2.37):\n"
+    "- Full in-app icon centering fix (StormTvKeyboard 1.0.19, StormUpdater 1.0.27): replaced edge-pinned setCompoundDrawables on all 6 keyboard icon buttons (Backspace, Left, Right, Voice, Shift, Submit) with CenteredForegroundDrawable (Gravity.CENTER) and CenteredImageSpan (exact line-box vertical centering); in QuickSettingsActivity applied setBackground() before setPadding(), ScaleType.FIT_CENTER, and gravity=CENTER_VERTICAL; added gravity=CENTER_VERTICAL in MainActivity\n"
+    "- Pixel-centered all 38 Android VectorDrawables (27 StormUpdater + 11 StormTvKeyboard): verified exact 120x120 alpha bbox centering (36/38 exact dX=0/dY=0, all 38 within |L-R|<=2 and |T-B|<=2); added 4 dedicated Quick Settings icons (ic_qs_volume, ic_qs_torrserve, ic_qs_bluetooth, ic_qs_back)\n"
+    "- Fixed -1.9px inline SVG baseline offset in #prismIconShowcase (docs/guide.html) via display: block and line-height: 0; re-rendered 2.2.37 previews (quick_settings.png, keyboard_updater.png)"
 )
 _WORK_FALLBACK = Path(__file__).resolve().parent.parent
 _mirror_env = os.environ.get("STORM_MIRROR_DIR", "").strip()

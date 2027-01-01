@@ -5,16 +5,16 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path android:pathData="M7.5,7.2H16.5C19.2,7.2 21,9.5 21,12.6C21,15.3 19.6,17.6 17.5,17.6C16.2,17.6 15.3,16.7 14.5,15.4H9.5C8.7,16.7 7.8,17.6 6.5,17.6C4.4,17.6 3,15.3 3,12.6C3,9.5 4.8,7.2 7.5,7.2Z">
+    <path android:pathData="M7.5,6.8H16.5C19.2,6.8 21,9.1 21,12.2C21,14.9 19.6,17.2 17.5,17.2C16.2,17.2 15.3,16.3 14.5,15.0H9.5C8.7,16.3 7.8,17.2 6.5,17.2C4.4,17.2 3,14.9 3,12.2C3,9.1 4.8,6.8 7.5,6.8Z">
         <aapt:attr name="android:fillColor">
-            <gradient android:type="linear" android:startX="3" android:startY="7" android:endX="21" android:endY="18">
+            <gradient android:type="linear" android:startX="3" android:startY="7" android:endX="21" android:endY="17">
             <item android:color="#C084FC" android:offset="0.0"/>
             <item android:color="#8B5CF6" android:offset="0.52"/>
             <item android:color="#EC4899" android:offset="1.0"/>
             </gradient>
         </aapt:attr>
     </path>
-    <path android:pathData="M6.8,10.0H8.4V11.6H10.0V13.2H8.4V14.8H6.8V13.2H5.2V11.6H6.8Z" android:fillColor="#FFFFFF"/>
-    <path android:pathData="M15.6,10.2A1,1 0 1,1 15.6,12.2A1,1 0 1,1 15.6,10.2Z" android:fillColor="#67E8F9"/>
-    <path android:pathData="M17.7,12.4A1,1 0 1,1 17.7,14.4A1,1 0 1,1 17.7,12.4Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M6.8,9.6H8.4V11.2H10.0V12.8H8.4V14.4H6.8V12.8H5.2V11.2H6.8Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M15.6,9.8A1,1 0 1,1 15.6,11.8A1,1 0 1,1 15.6,9.8Z" android:fillColor="#67E8F9"/>
+    <path android:pathData="M17.7,12A1,1 0 1,1 17.7,14A1,1 0 1,1 17.7,12Z" android:fillColor="#FFFFFF"/>
 </vector>

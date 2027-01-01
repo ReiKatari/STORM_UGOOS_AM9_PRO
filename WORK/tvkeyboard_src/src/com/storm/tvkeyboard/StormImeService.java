@@ -11,14 +11,20 @@ import android.net.Uri;
 import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
 import android.content.res.ColorStateList;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.DrawableWrapper;
 import android.inputmethodservice.InputMethodService;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.style.ReplacementSpan;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -756,14 +762,7 @@ public class StormImeService extends InputMethodService {
                 int bkspRes = (hvPalette != null && hvPalette.isDay)
                         ? R.drawable.ic_key_backspace_day
                         : R.drawable.ic_key_backspace_dark;
-                Drawable bIco = getDrawable(bkspRes);
-                if (bIco != null) {
-                    bIco = bIco.mutate();
-                    int isz = dp(20);
-                    bIco.setBounds(0, 0, isz, isz);
-                    b.setCompoundDrawables(bIco, null, null, null);
-                    b.setPadding(dp(12), 0, dp(12), 0);
-                }
+                setCenteredButtonIcon(b, bkspRes, 22);
                 b.setOnClickListener(v -> {
                     syncCursorToView(v);
                     sendBackspace();
@@ -803,16 +802,8 @@ public class StormImeService extends InputMethodService {
         LinearLayout row = makeRowLayout(0, dp(2));
         List<Button> btns = new ArrayList<>();
 
-        btnShift = makeKeyButton("abc", KEY_STYLE_ACTION, 1.3f, "ACTION_SHIFT", dp(42), 15, true);
-        Drawable sIco = getDrawable(R.drawable.ic_key_shift);
-        if (sIco != null) {
-            sIco = sIco.mutate();
-            int isz = dp(16);
-            sIco.setBounds(0, 0, isz, isz);
-            btnShift.setCompoundDrawables(sIco, null, null, null);
-            btnShift.setCompoundDrawablePadding(dp(4));
-            btnShift.setPadding(dp(8), 0, dp(8), 0);
-        }
+        btnShift = makeKeyButton("abc", KEY_STYLE_ACTION, 1.3f, "ACTION_SHIFT", dp(42), 14, false);
+        setButtonIconAndText(btnShift, R.drawable.ic_key_shift, 15, "abc");
         btnShift.setContentDescription(getString(R.string.kbd_desc_shift));
         btnShift.setOnClickListener(v -> {
             StormHyperVelvetTheme.performHaptic(v, false);
@@ -866,8 +857,7 @@ public class StormImeService extends InputMethodService {
 
         Button btnLeft = makeKeyButton("", KEY_STYLE_ACTION, 0.85f, "ACTION_LEFT", dp(42), 17, false);
         btnLeft.setContentDescription(getString(R.string.kbd_desc_left));
-        Drawable lIco = getDrawable(R.drawable.ic_key_left);
-        if (lIco != null) { lIco = lIco.mutate(); int isz = dp(20); lIco.setBounds(0, 0, isz, isz); btnLeft.setCompoundDrawables(lIco, null, null, null); }
+        setCenteredButtonIcon(btnLeft, R.drawable.ic_key_left, 20);
         btnLeft.setOnClickListener(v -> {
             syncCursorToView(v);
             moveCursor(-1);
@@ -877,8 +867,7 @@ public class StormImeService extends InputMethodService {
 
         Button btnRight = makeKeyButton("", KEY_STYLE_ACTION, 0.85f, "ACTION_RIGHT", dp(42), 17, false);
         btnRight.setContentDescription(getString(R.string.kbd_desc_right));
-        Drawable rIco = getDrawable(R.drawable.ic_key_right);
-        if (rIco != null) { rIco = rIco.mutate(); int isz = dp(20); rIco.setBounds(0, 0, isz, isz); btnRight.setCompoundDrawables(rIco, null, null, null); }
+        setCenteredButtonIcon(btnRight, R.drawable.ic_key_right, 20);
         btnRight.setOnClickListener(v -> {
             syncCursorToView(v);
             moveCursor(1);
@@ -894,16 +883,8 @@ public class StormImeService extends InputMethodService {
         row.addView(btnClear);
         btns.add(btnClear);
 
-        btnSubmit = makeKeyButton(getString(R.string.kbd_action_enter), KEY_STYLE_ACCENT, 1.75f, "ACTION_SUBMIT", dp(42), 15, true);
-        Drawable cIco = getDrawable(R.drawable.ic_key_check);
-        if (cIco != null) {
-            cIco = cIco.mutate();
-            int isz = dp(16);
-            cIco.setBounds(0, 0, isz, isz);
-            btnSubmit.setCompoundDrawables(cIco, null, null, null);
-            btnSubmit.setCompoundDrawablePadding(dp(4));
-            btnSubmit.setPadding(dp(10), 0, dp(10), 0);
-        }
+        btnSubmit = makeKeyButton(getString(R.string.kbd_action_enter), KEY_STYLE_ACCENT, 1.75f, "ACTION_SUBMIT", dp(42), 14, false);
+        setButtonIconAndText(btnSubmit, R.drawable.ic_key_check, 16, getString(R.string.kbd_action_enter));
         btnSubmit.setOnClickListener(v -> {
             syncCursorToView(v);
             performSubmit();
@@ -929,18 +910,91 @@ public class StormImeService extends InputMethodService {
         return row;
     }
 
+    private static final class CenteredForegroundDrawable extends DrawableWrapper {
+        private final int sizePx;
+
+        CenteredForegroundDrawable(Drawable inner, int sizePx) {
+            super(inner);
+            this.sizePx = sizePx;
+        }
+
+        @Override
+        public int getIntrinsicWidth() {
+            return sizePx;
+        }
+
+        @Override
+        public int getIntrinsicHeight() {
+            return sizePx;
+        }
+    }
+
+    private static final class CenteredImageSpan extends ReplacementSpan {
+        private final Drawable drawable;
+        private final int sizePx;
+        private final int gapPx;
+
+        CenteredImageSpan(Drawable drawable, int sizePx, int gapPx) {
+            this.drawable = drawable;
+            this.sizePx = sizePx;
+            this.gapPx = gapPx;
+            this.drawable.setBounds(0, 0, sizePx, sizePx);
+        }
+
+        @Override
+        public int getSize(Paint paint, CharSequence text, int start, int end, Paint.FontMetricsInt fm) {
+            return sizePx + gapPx;
+        }
+
+        @Override
+        public void draw(Canvas canvas, CharSequence text, int start, int end,
+                         float x, int top, int y, int bottom, Paint paint) {
+            int dy = top + ((bottom - top) - sizePx) / 2;
+            canvas.save();
+            canvas.translate(x, dy);
+            drawable.draw(canvas);
+            canvas.restore();
+        }
+    }
+
+    private void setCenteredButtonIcon(Button b, int resId, int sizeDp) {
+        if (b == null) return;
+        b.setText("");
+        b.setCompoundDrawables(null, null, null, null);
+        b.setCompoundDrawablePadding(0);
+        b.setPadding(0, 0, 0, 0);
+        Drawable d = getDrawable(resId);
+        if (d != null) {
+            d = d.mutate();
+            b.setForeground(new CenteredForegroundDrawable(d, dp(sizeDp)));
+            b.setForegroundGravity(Gravity.CENTER);
+        } else {
+            b.setForeground(null);
+        }
+    }
+
+    private void setButtonIconAndText(Button b, int resId, int sizeDp, String label) {
+        if (b == null) return;
+        String safe = (label != null) ? label : "";
+        b.setCompoundDrawables(null, null, null, null);
+        b.setCompoundDrawablePadding(0);
+        b.setForeground(null);
+        b.setGravity(Gravity.CENTER);
+        b.setPadding(dp(6), 0, dp(6), 0);
+        Drawable d = getDrawable(resId);
+        if (d != null) {
+            SpannableStringBuilder sb = new SpannableStringBuilder("\uFFFC" + safe);
+            sb.setSpan(new CenteredImageSpan(d.mutate(), dp(sizeDp), dp(4)), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            b.setText(sb);
+        } else {
+            b.setText(safe);
+        }
+    }
+
     private void configureVoiceButtonIcon() {
         if (btnVoice == null) return;
         int micRes = (hvPalette != null && hvPalette.isDay) ? R.drawable.ic_mic_day : R.drawable.ic_mic_dark;
-        Drawable mic = getDrawable(micRes);
-        if (mic != null) {
-            mic = mic.mutate();
-            int sz = dp(22);
-            mic.setBounds(0, 0, sz, sz);
-            btnVoice.setCompoundDrawables(null, mic, null, null);
-            btnVoice.setCompoundDrawablePadding(0);
-            btnVoice.setPadding(dp(2), dp(10), dp(2), dp(10));
-        }
+        setCenteredButtonIcon(btnVoice, micRes, 22);
     }
 
     private Button makeKeyButton(String text, int bgRes, float weight, String tag,
@@ -1024,19 +1078,19 @@ public class StormImeService extends InputMethodService {
         if (btnShift != null) {
             boolean sym = (currentMode == MODE_SYM);
             if (sym) {
-                btnShift.setText(currentLang == MODE_EN ? "ABC" : "АБВ");
+                setButtonIconAndText(btnShift, R.drawable.ic_key_shift, 15, currentLang == MODE_EN ? "ABC" : "АБВ");
                 btnShift.setTextColor(COLOR_TEXT_SECONDARY);
                 btnShift.setSelected(false);
             } else if (shiftState == SHIFT_CAPS) {
-                btnShift.setText("CAPS");
+                setButtonIconAndText(btnShift, R.drawable.ic_key_shift, 15, "CAPS");
                 btnShift.setTextColor(COLOR_WARNING);
                 btnShift.setSelected(true);
             } else if (shiftState == SHIFT_ONCE) {
-                btnShift.setText(currentMode == MODE_EN ? "Abc" : "Абв");
+                setButtonIconAndText(btnShift, R.drawable.ic_key_shift, 15, currentMode == MODE_EN ? "Abc" : "Абв");
                 btnShift.setTextColor(COLOR_ACCENT);
                 btnShift.setSelected(true);
             } else {
-                btnShift.setText(currentMode == MODE_EN ? "abc" : "абв");
+                setButtonIconAndText(btnShift, R.drawable.ic_key_shift, 15, currentMode == MODE_EN ? "abc" : "абв");
                 btnShift.setTextColor(COLOR_TEXT_PRIMARY);
                 btnShift.setSelected(false);
             }
@@ -1059,15 +1113,15 @@ public class StormImeService extends InputMethodService {
         if (btnSubmit == null) return;
         int action = (info != null) ? (info.imeOptions & EditorInfo.IME_MASK_ACTION) : EditorInfo.IME_ACTION_NONE;
         if (action == EditorInfo.IME_ACTION_SEARCH) {
-            btnSubmit.setText(getString(R.string.kbd_action_search));
+            setButtonIconAndText(btnSubmit, R.drawable.ic_key_check, 16, getString(R.string.kbd_action_search));
         } else if (action == EditorInfo.IME_ACTION_GO) {
-            btnSubmit.setText(getString(R.string.kbd_action_go));
+            setButtonIconAndText(btnSubmit, R.drawable.ic_key_check, 16, getString(R.string.kbd_action_go));
         } else if (action == EditorInfo.IME_ACTION_SEND) {
-            btnSubmit.setText(getString(R.string.kbd_action_send));
+            setButtonIconAndText(btnSubmit, R.drawable.ic_key_check, 16, getString(R.string.kbd_action_send));
         } else if (action == EditorInfo.IME_ACTION_NEXT) {
-            btnSubmit.setText(getString(R.string.kbd_action_next));
+            setButtonIconAndText(btnSubmit, R.drawable.ic_key_check, 16, getString(R.string.kbd_action_next));
         } else {
-            btnSubmit.setText(getString(R.string.kbd_action_enter));
+            setButtonIconAndText(btnSubmit, R.drawable.ic_key_check, 16, getString(R.string.kbd_action_enter));
         }
     }
 
@@ -1387,13 +1441,7 @@ public class StormImeService extends InputMethodService {
         int micRes = dict
                 ? R.drawable.ic_mic_active
                 : ((hvPalette != null && hvPalette.isDay) ? R.drawable.ic_mic_day : R.drawable.ic_mic_dark);
-        Drawable mic = getDrawable(micRes);
-        if (mic != null) {
-            mic = mic.mutate();
-            int sz = dp(22);
-            mic.setBounds(0, 0, sz, sz);
-            btnVoice.setCompoundDrawables(null, mic, null, null);
-        }
+        setCenteredButtonIcon(btnVoice, micRes, 22);
         btnVoice.setCompoundDrawableTintList(null);
     }
 

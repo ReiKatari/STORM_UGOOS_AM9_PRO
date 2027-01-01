@@ -712,7 +712,7 @@ class TestLocalizationAndStandards(unittest.TestCase):
 
         upd_dir = WORK_DIR / "atvupdater_src" / "res" / "drawable"
         qs_files = sorted(upd_dir.glob("ic_qs_*.xml"))
-        self.assertEqual(len(qs_files), 20)
+        self.assertGreaterEqual(len(qs_files), 24)
         for xf in qs_files:
             txt = xf.read_text(encoding="utf-8")
             self.assertNotIn("M6,1.5H18", txt, f"{xf.name} must not have nested double-box plate()")
@@ -725,6 +725,38 @@ class TestLocalizationAndStandards(unittest.TestCase):
         self.assertIn("object-fit: contain; border: none; background: transparent;", guide)
         self.assertNotIn('points="4,5 20,5 22,15 2,15"', guide)
         self.assertNotIn('points="12,3 21,8 21,16 12,21 3,16 3,8"', guide)
+
+    def test_build37_android_icon_centering_and_ime_layout(self):
+        ime_txt = (WORK_DIR / "tvkeyboard_src" / "src" / "com" / "storm" / "tvkeyboard" / "StormImeService.java").read_text(encoding="utf-8")
+        for sym in (
+            "CenteredForegroundDrawable",
+            "CenteredImageSpan",
+            "setCenteredButtonIcon",
+            "setButtonIconAndText",
+            "setForegroundGravity(Gravity.CENTER)",
+        ):
+            self.assertIn(sym, ime_txt, f"Missing {sym} in StormImeService.java")
+        # Ensure zero non-null edge-pinned setCompoundDrawables( calls remain
+        self.assertNotRegex(ime_txt, r"\bsetCompoundDrawables\s*\((?!\s*null\s*,\s*null\s*,\s*null\s*,\s*null\s*\))")
+
+        qs_txt = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "QuickSettingsActivity.java").read_text(encoding="utf-8")
+        self.assertIn("ScaleType.FIT_CENTER", qs_txt)
+        bg_pos = qs_txt.index("iconWell.setBackground(StormHyperVelvetTheme.stylePrismIconWell")
+        pad_pos = qs_txt.index("iconWell.setPadding(ipad, ipad, ipad, ipad)")
+        self.assertLess(bg_pos, pad_pos, "setBackground() must run before setPadding() on iconWell")
+        for new_ico in ("ic_qs_volume", "ic_qs_torrserve", "ic_qs_bluetooth", "ic_qs_back"):
+            self.assertIn(f"R.drawable.{new_ico}", qs_txt)
+            xml_p = WORK_DIR / "atvupdater_src" / "res" / "drawable" / f"{new_ico}.xml"
+            self.assertTrue(xml_p.is_file(), f"Missing {xml_p}")
+
+        upd_dir = WORK_DIR / "atvupdater_src" / "res" / "drawable"
+        qs_files = sorted(upd_dir.glob("ic_qs_*.xml"))
+        self.assertEqual(len(qs_files), 24)
+        for xf in qs_files:
+            self.assertNotIn("M6,1.5H18", xf.read_text(encoding="utf-8"))
+
+        guide = (REPO_ROOT / "docs" / "guide.html").read_text(encoding="utf-8")
+        self.assertIn("#prismIconShowcase svg", guide)
 
 
 if __name__ == "__main__":

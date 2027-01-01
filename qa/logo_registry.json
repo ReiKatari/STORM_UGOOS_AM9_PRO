@@ -1,7 +1,7 @@
 {
   "schema": "storm.logo_registry/1",
   "project": "STORM UGOOS AM9 PRO",
-  "release": "2.2.36",
+  "release": "2.2.37",
   "logos": [
     {
       "path": "docs/images/tv_banner.png",

@@ -1,7 +1,7 @@
 {
   "schema": "storm.preview_approvals/1",
   "project": "STORM UGOOS AM9 PRO",
-  "release": "2.2.36",
+  "release": "2.2.37",
   "approved_at": "2026-12-31",
   "approved_by_role": "am9pro-chief-unified-design-ecosystem-architect",
   "items": [
@@ -90,8 +90,8 @@
       "width": 1280,
       "height": 720,
       "mode": "RGB",
-      "bytes": 222741,
-      "sha256": "c2635d4b0ea58e5d309df18c1a798a68fdf92764b9834ccd737c94580c71b979",
+      "bytes": 222845,
+      "sha256": "fe01e11d605c0edddab2fd7874b8d2d54b7753924c3e9eaa95bb7fb4f7081f60",
       "id": "ui_preview_quick_settings",
       "status": "PASS"
     },
@@ -100,8 +100,8 @@
       "width": 1280,
       "height": 720,
       "mode": "RGB",
-      "bytes": 219453,
-      "sha256": "d14465a805efceb66998d833ab3e968fd798d5e4bd7fa82c3cb40c25aebc49e4",
+      "bytes": 219555,
+      "sha256": "733e9c7fbeb9520d52deff5e6297b0132af6862750accabc85ea7a63cb48b31b",
       "id": "ui_preview_keyboard_updater",
       "status": "PASS"
     },

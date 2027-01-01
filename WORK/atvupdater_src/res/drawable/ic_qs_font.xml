@@ -5,7 +5,7 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path android:pathData="M3.5,17.8L7.9,6.2H10.1L14.5,17.8H12.3L11.2,14.8H6.8L5.7,17.8Z M7.4,12.9H10.6L9.0,8.6Z">
+    <path android:pathData="M3.3,17.8L7.7,6.2H9.9L14.3,17.8H12.1L11.0,14.8H6.6L5.5,17.8Z M7.2,12.9H10.4L8.8,8.6Z">
         <aapt:attr name="android:fillColor">
             <gradient android:type="linear" android:startX="3" android:startY="6" android:endX="15" android:endY="18">
             <item android:color="#FFFFFF" android:offset="0.0"/>
@@ -14,5 +14,5 @@
             </gradient>
         </aapt:attr>
     </path>
-    <path android:pathData="M15.3,17.8V16.4L18.5,12.3H15.6V10.7H20.8V12.1L17.6,16.2H20.9V17.8Z" android:fillColor="#38BDF8"/>
+    <path android:pathData="M15.1,17.8V16.4L18.3,12.3H15.4V10.7H20.6V12.1L17.4,16.2H20.7V17.8Z" android:fillColor="#38BDF8"/>
 </vector>

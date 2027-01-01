@@ -309,7 +309,7 @@ public class QuickSettingsActivity extends Activity {
                 getString(R.string.qs_card_hdr), loading, v -> showHdrDialog());
         cardHdmiAwake = addCard(root, StormHyperVelvetTheme.ICO_EMERALD, R.drawable.ic_qs_display,
                 getString(R.string.qs_card_hdmi_awake), loading, v -> toggleHdmiAwake());
-        cardCecVol = addCard(root, StormHyperVelvetTheme.ICO_ORANGE, R.drawable.ic_qs_hdr,
+        cardCecVol = addCard(root, StormHyperVelvetTheme.ICO_ORANGE, R.drawable.ic_qs_volume,
                 getString(R.string.qs_card_cec_vol), loading, v -> toggleCecVol());
         cardDpi = addCard(root, StormHyperVelvetTheme.ICO_INDIGO, R.drawable.ic_qs_dpi,
                 getString(R.string.qs_card_dpi), loading, v -> showDpiDialog());
@@ -330,7 +330,7 @@ public class QuickSettingsActivity extends Activity {
         addSectionHeader(root, getString(R.string.qs_sec_games));
         cardGameMode = addCard(root, StormHyperVelvetTheme.ICO_LIME, R.drawable.ic_qs_game,
                 getString(R.string.qs_card_game_mode), loading, v -> toggleGameMode());
-        cardTorrServe = addCard(root, StormHyperVelvetTheme.ICO_CYAN, R.drawable.ic_qs_dns,
+        cardTorrServe = addCard(root, StormHyperVelvetTheme.ICO_CYAN, R.drawable.ic_qs_torrserve,
                 getString(R.string.qs_card_torrserve), loading, v -> openTorrServeWebUi());
 
         // Section 5: System, Remote & About
@@ -342,14 +342,14 @@ public class QuickSettingsActivity extends Activity {
                 getString(R.string.qs_card_sync_time), loading, v -> syncTimeNow());
         cardAdbWifi = addCard(root, StormHyperVelvetTheme.ICO_AMBER, R.drawable.ic_qs_adb,
                 getString(R.string.qs_card_adb_wifi), loading, v -> toggleAdbWifi());
-        cardBtPair = addCard(root, StormHyperVelvetTheme.ICO_INDIGO, R.drawable.ic_qs_dns,
+        cardBtPair = addCard(root, StormHyperVelvetTheme.ICO_INDIGO, R.drawable.ic_qs_bluetooth,
                 getString(R.string.qs_card_bt_pair), getString(R.string.qs_card_bt_pair_sub), v -> openBtPairing());
         cardServiceReboot = addCard(root, StormHyperVelvetTheme.ICO_ORANGE, R.drawable.ic_qs_reboot,
                 getString(R.string.qs_card_service_reboot), getString(R.string.qs_card_service_reboot_sub),
                 v -> showServiceRebootDialog());
         cardAbout = addCard(root, StormHyperVelvetTheme.ICO_VIOLET, R.drawable.ic_qs_about,
                 getString(R.string.qs_card_about), getString(R.string.qs_card_about_sub), v -> showAboutDialog());
-        cardBack = addCard(root, StormHyperVelvetTheme.ICO_ROSE, R.drawable.ic_qs_reboot,
+        cardBack = addCard(root, StormHyperVelvetTheme.ICO_ROSE, R.drawable.ic_qs_back,
                 getString(R.string.common_back), getString(R.string.qs_card_back_sub), v -> finish());
 
         scroll.addView(root);
@@ -387,12 +387,14 @@ public class QuickSettingsActivity extends Activity {
 
         int icoColor = hvPalette.iconColor(icoToken);
         android.widget.ImageView iconWell = new android.widget.ImageView(this);
+        iconWell.setAdjustViewBounds(false);
         iconWell.setImageResource(iconRes);
-        iconWell.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
+        iconWell.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        iconWell.setBackground(StormHyperVelvetTheme.stylePrismIconWell(this, hvPalette, hvProfile.iconPack, icoColor, 6));
         int ipad = dp(8);
         iconWell.setPadding(ipad, ipad, ipad, ipad);
-        iconWell.setBackground(StormHyperVelvetTheme.stylePrismIconWell(this, hvPalette, hvProfile.iconPack, icoColor, 6));
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(40), dp(40));
+        ilp.gravity = Gravity.CENTER_VERTICAL;
         ilp.setMarginEnd(dp(14));
         card.addView(iconWell, ilp);
 
