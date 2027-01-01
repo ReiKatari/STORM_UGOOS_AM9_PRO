@@ -1,7 +1,7 @@
 {
   "schema": "storm.art_director_review/1",
   "project": "STORM UGOOS AM9 PRO",
-  "release": "2.2.38",
+  "release": "2.2.39",
   "design_system": "STORM PRISM (5.0.0)",
   "critic_role": "am9pro-independent-16-of-16-art-director-critic",
   "separation_of_duties": true,
@@ -72,16 +72,16 @@
     {
       "id": "ui_preview_quick_settings",
       "path": "docs/images/quick_settings.png",
-      "sha256": "1f33e6bfd9b8eb8675bb762281ac0dd9dedf956d8e52cdb066f08ea6e29b25fc",
+      "sha256": "5d3f556f4728f0f188d4ce1fa8b13ada43ee248ffd6ad91e3125caa68e6e670f",
       "status": "PASS",
-      "bytes": 219937
+      "bytes": 220350
     },
     {
       "id": "ui_preview_keyboard_updater",
       "path": "docs/images/keyboard_updater.png",
-      "sha256": "bb85c285c56caca8bb6446572ba12cdbb9c4c7670f1de333ea0298521a815c11",
+      "sha256": "d6d27b17c6381a3beb958d664fa61b74411850cfd218b9c785b8e6efd0fd1537",
       "status": "PASS",
-      "bytes": 216931
+      "bytes": 217080
     },
     {
       "id": "keyboard_icon_master",
@@ -126,5 +126,5 @@
       "bytes": 87602
     }
   ],
-  "notes": "Build 38 (2.2.38) Team 125 independent sign-off: SCORE 16/16 | VERDICT: PASS (veto lifted, 0 waivers, strict SoD). Verified studio_sculpture_3d Var 5 Bezier recut v3 (TV Box) and v4 (Keyboard) on #FFFFFF & #0A091C (K59_bleed=0, 14 synced targets incl. 9-layer assets/AppIcon.ico 16..256px), 5 restored STORM MONOLITH packs (studio_3d default), 38 centered Android VectorDrawables, quick_settings.png & keyboard_updater.png, and all 4 QA manifests. P2-003 ('Синхрон') originates in upstream STORM PRISM SSOT (storm_prism_runtime.js:3613) and is tracked upstream to keep 0 drift."
+  "notes": "Build 39 (2.2.39) Team 125 independent sign-off: SCORE 16/16 | VERDICT: PASS (0 P0 / 0 P1 / 0 P2, 0 waivers, strict SoD). Verified all 38 true multi-layer STORM MONOLITH (studio_3d) Android VectorDrawables (120x120 centering 38/38 FAILS=0, zero nested plate()), 20 live StormPrismIcons slots in docs/guide.html, preserved studio_sculpture_3d Var 5 external/repo icons (K59_bleed=0, 9-layer assets/AppIcon.ico 16..256px), quick_settings.png & keyboard_updater.png, DEF-045 compliance (2.2.39 right of title, STORM PRISM Settings-only, StormUpdater 1.0.29, StormTvKeyboard 1.0.21), and all 4 QA manifests (16/16 SHA-256 parity)."
 }

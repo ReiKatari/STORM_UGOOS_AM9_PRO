@@ -1,55 +1,55 @@
 {
   "schema": 1,
   "device": "AM9PRO",
-  "version": "2.2.38",
-  "build_num": 38,
+  "version": "2.2.39",
+  "build_num": 39,
   "min_build_num": 25,
-  "released_at": "2026-12-31",
-  "changelog_ru": "Сборка 38 (2.2.38):\n- Новые внешние иконки программ и репозиториев studio_sculpture_3d (Вар. 5, Студийная 3D-скульптура, Nano Banana 1024x1024, свободный 3D-объект 14 deg без рамки/подложки/винтов/текста, циан-золотая молния STORM, прозрачный альфа-контур, K59_bleed=0) для StormUpdater и StormTvKeyboard (14 целей, вкл. docs/images/icon.png, assets/icon.png, assets/icon_128.png, 9-слойный assets/AppIcon.ico 16..256px и 10 mipmap-*); резервные копии Build 37 сохранены в WORK/backups/icons_build37/\n- Возвращены 5 согласованных со STORM TEAM наборов иконок STORM MONOLITH внутри программы и веба (studio_3d по умолчанию, minimal, neo_enamel, vector_ink, duotone_pro) вместо 8 экспериментальных наборов prism_*; восстановлены 38 ярких многослойных Android VectorDrawable в стиле STORM MONOLITH (studio_3d) с точной пиксельной центровкой (|L-R|<=2 и |T-B|<=2, 0 вложенных рамок plate())\n- Обновление STORM PRISM (5.0.0): синхронизированы актуальные апстрим storm_prism.css/js (сохранены CSP без unsafe-inline, TrustedTypes, --ico-* 74/74, радиусы <=6/8px), обновлены #iconPackRow (5 колонок) и stylePrismIconWell(), закрыты 3 замечания P2 Team 108 в StormImeService.java (динамический contentDescription, RTL-направление gapPx в CenteredImageSpan, удаление setCompoundDrawableTintList(null) и кэш lastVoiceMicRes)",
-  "changelog_en": "Build 38 (2.2.38):\n- New studio_sculpture_3d (Var 5, Tactile 3D Studio Sculpture, Nano Banana 1024x1024, unboxed ~14 deg sculpture, zero tile/border/screws/text, cyan-gold STORM bolt, transparent alpha cutout, K59_bleed=0) app and repo icons for StormUpdater and StormTvKeyboard (14 synced targets incl. docs/images/icon.png, assets/icon.png, assets/icon_128.png, 9-layer assets/AppIcon.ico 16..256px, and 10 mipmaps); Build 37 backups saved in WORK/backups/icons_build37/\n- Restored the 5 STORM TEAM approved STORM MONOLITH in-app UI icon packs (studio_3d default, minimal, neo_enamel, vector_ink, duotone_pro) replacing the 8 experimental prism_* packs; restored all 38 vibrant multi-layer STORM MONOLITH (studio_3d) Android VectorDrawables with exact 120x120 pixel centering (|L-R|<=2, |T-B|<=2, zero nested plate())\n- STORM PRISM (5.0.0) sync & polish: synced latest upstream storm_prism.css/js (preserving strict CSP, TrustedTypes, --ico-* 74/74, <=6/8px radii), updated #iconPackRow (5 columns) and stylePrismIconWell(), closed 3 Team 108 P2 items in StormImeService.java (dynamic contentDescription, RTL-aware CenteredImageSpan gapPx, removed dead setCompoundDrawableTintList(null), added lastVoiceMicRes cache)",
-  "payload_size": 1409770649,
-  "payload_sha256": "96af3f2db02d8846b809acfb2df3b38ae2866199332ffb4dd6f12b4cf295e317",
+  "released_at": "2027-01-01",
+  "changelog_ru": "Сборка 39 (2.2.39):\n- Все 20 встроенных UI-иконок веб-руководства (docs/guide.html) переведены со статичных SVG на живой движок StormPrismIcons (STORM MONOLITH): мгновенное переключение между 5 пакетами (studio_3d по умолчанию, minimal, neo_enamel, vector_ink, duotone_pro) и живой предпросмотр при наведении сразу для всех 52 иконок (20 UI + 32 каталог)\n- Все 38 Android VectorDrawable (27 StormUpdater 1.0.29 + 11 StormTvKeyboard 1.0.21) пересобраны в аутентичный многослойный объемный стиль STORM MONOLITH (studio_3d) по геометрии StormPrismIcons.coreStudio3D/buildVolumetric (>=2 слоев <path> на каждой иконке, 0 вложенных рамок plate(), пиксельная центровка 120x120 |L-R|<=2 и |T-B|<=2, 38/38 OK)\n- Добавлена динамическая фильтрация 5 наборов иконок в StormHyperVelvetTheme.applyIconPackFilter() и QuickSettingsActivity (minimal SRC_IN, duotone_pro ColorMatrix, studio_3d/neo_enamel/vector_ink полный цвет) с сохранением утвержденных внешних иконок studio_sculpture_3d (Вар. 5)",
+  "changelog_en": "Build 39 (2.2.39):\n- Migrated all 20 hardcoded SVG icons in docs/guide.html to live StormPrismIcons (STORM MONOLITH) slots: instant 5-pack switching (studio_3d default, minimal, neo_enamel, vector_ink, duotone_pro) and live hover/focus preview across all 52 icons (20 UI + 32 showcase)\n- Rebuilt all 38 Android VectorDrawables (27 StormUpdater 1.0.29 + 11 StormTvKeyboard 1.0.21) in authentic multi-layer volumetric STORM MONOLITH (studio_3d) style ported from StormPrismIcons.coreStudio3D/buildVolumetric (>=2 <path> layers each, zero nested plate(), 120x120 centering |L-R|<=2 and |T-B|<=2, 38/38 OK)\n- Added dynamic 5-pack icon styling in StormHyperVelvetTheme.applyIconPackFilter() and QuickSettingsActivity (minimal SRC_IN, duotone_pro ColorMatrix, studio_3d/neo_enamel/vector_ink full color) while preserving approved studio_sculpture_3d (Var 5) external app and repo icons",
+  "payload_size": 1409786317,
+  "payload_sha256": "fd66fae227733c7b9fd93ceb279e957892bb03dfb9548e96b72ef528f45fb854",
   "payload_headers": [
-    "FILE_HASH=lq8/LbAtiEa4Caz7LfOziuKGYZkzL/tN1vErTPKV4xc=",
-    "FILE_SIZE=1409770649",
-    "METADATA_HASH=9uTfhjZgU1X0cjnMJLMXwGfAQBGox2Sp/ZkSB9i7WtU=",
+    "FILE_HASH=/Wb64idzPHuf2TzrJ56VeJK7A9+5VI6Wty71KPRfuFQ=",
+    "FILE_SIZE=1409786317",
+    "METADATA_HASH=1P1uTjpHi552IypUQ/Z/PQN55YhdsAZikpTrBe99GmQ=",
     "METADATA_SIZE=52435"
   ],
   "parts": [
     {
-      "name": "STORM_AM9PRO_OTA_2.2.38.bin.001",
+      "name": "STORM_AM9PRO_OTA_2.2.39.bin.001",
       "size": 367001600,
-      "sha256": "0b89de77b9dfe3df7eba34f6e4e6c4dd572dd87d7fa57d973ca478727b7f1fd8",
+      "sha256": "6c751b3cc5dccb8d6605bf6beb3e1d538dcf60c9589c07d98ed4a546b8665746",
       "urls": [
-        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.38.bin.001",
-        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.38/STORM_AM9PRO_OTA_2.2.38.bin.001"
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.39.bin.001",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.39/STORM_AM9PRO_OTA_2.2.39.bin.001"
       ]
     },
     {
-      "name": "STORM_AM9PRO_OTA_2.2.38.bin.002",
+      "name": "STORM_AM9PRO_OTA_2.2.39.bin.002",
       "size": 367001600,
       "sha256": "8eb448cf0055f01c32952219b84dde1b828996ef29c063fcc76a6a9647129e4d",
       "urls": [
-        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.38.bin.002",
-        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.38/STORM_AM9PRO_OTA_2.2.38.bin.002"
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.39.bin.002",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.39/STORM_AM9PRO_OTA_2.2.39.bin.002"
       ]
     },
     {
-      "name": "STORM_AM9PRO_OTA_2.2.38.bin.003",
+      "name": "STORM_AM9PRO_OTA_2.2.39.bin.003",
       "size": 367001600,
-      "sha256": "c85a26672eb7ffeb22009d3c832f47578279b9d6954517444f89feee614c3acd",
+      "sha256": "3a1a28a9bc0c24e7dc38857d40bb9e5247a3b9cbdd705cd9a28d8c72545dc26b",
       "urls": [
-        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.38.bin.003",
-        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.38/STORM_AM9PRO_OTA_2.2.38.bin.003"
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.39.bin.003",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.39/STORM_AM9PRO_OTA_2.2.39.bin.003"
       ]
     },
     {
-      "name": "STORM_AM9PRO_OTA_2.2.38.bin.004",
-      "size": 308765849,
-      "sha256": "b4c5f774316947c80368f86f8c6eba08af47dd74a4a9176a5ee65803b4845b8c",
+      "name": "STORM_AM9PRO_OTA_2.2.39.bin.004",
+      "size": 308781517,
+      "sha256": "60b53e084fb226200f09156b2d0f2dcfc45b4151bd74a358850b70efc9caf7f5",
       "urls": [
-        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.38.bin.004",
-        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.38/STORM_AM9PRO_OTA_2.2.38.bin.004"
+        "https://stormgamesworld.ru/uploads/programs/storm_ugoos_am9_pro/STORM_AM9PRO_OTA_2.2.39.bin.004",
+        "https://github.com/ReiKatari/STORM_UGOOS_AM9_PRO/releases/download/2.2.39/STORM_AM9PRO_OTA_2.2.39.bin.004"
       ]
     }
   ]

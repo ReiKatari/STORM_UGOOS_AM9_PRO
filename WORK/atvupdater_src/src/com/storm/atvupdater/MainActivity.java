@@ -280,7 +280,7 @@ public class MainActivity extends Activity {
         header.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView title = new TextView(this);
-        title.setText(getString(R.string.app_name) + " 1.0.28");
+        title.setText(getString(R.string.app_name) + " 1.0.29");
         title.setTextColor(TEXT_PRIMARY);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         title.setTypeface(StormHyperVelvetTheme.resolveTypeface(hvProfile.font, true));

@@ -121,6 +121,10 @@
     .prism-ico-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; margin-top: 8px; }
     #prismIconShowcase svg, .hv-ico-well svg, .nav-item svg { display: block; }
     #prismIconShowcase span:has(> svg) { display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
+    .storm-icon-slot { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; line-height: 0; }
+    #btnToggleSidebar .storm-icon-slot, .nav-item .storm-icon-slot { width: 20px; height: 20px; }
+    .storm-icon-slot svg { display: block; }
+    .sidebar.collapsed .storm-icon-slot, body[data-icon-only="1"] .sidebar .storm-icon-slot { margin: 0 auto; }
     .prism-ico-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 4px; border-radius: 6px; border: 1px solid var(--st-line-hi, rgba(255,255,255,0.14)); background: var(--hover, rgba(255,255,255,0.04)); font-size: 10px; text-align: center; color: var(--text); }
     #structureRow, #iconPackRow { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     #viewRow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -470,55 +474,34 @@
         <img src="images/icon.png" alt="STORM UGOOS AM9 PRO" class="brand-icon" />
         <div class="brand-meta">
           <div class="brand-title">STORM AM9 PRO</div>
-          <div class="brand-sub">Ugoos AM9 Pro | 2.2.38</div>
+          <div class="brand-sub">Ugoos AM9 Pro | 2.2.39</div>
         </div>
       </div>
 
       <button type="button" id="btnToggleSidebar" class="btn-3d" title="Свернуть или развернуть панель (Ctrl+B)" aria-label="Переключить боковую панель">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="4" width="18" height="16" rx="2" fill="var(--ico-violet)" fill-opacity="0.18" stroke="var(--ico-violet)"/>
-          <path d="M9 4v16" stroke="var(--ico-cyan)"/>
-        </svg>
+        <span class="storm-icon-slot" data-storm-icon-slot="layers" data-storm-icon-size="18" aria-hidden="true"></span>
         <span class="nav-text" data-i18n="nav_collapse">Свернуть панель</span>
       </button>
 
       <nav class="guide-nav" role="tablist" aria-label="Разделы руководства">
         <button type="button" class="nav-item active" role="tab" aria-selected="true" data-tab="overview">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="12" rx="2" fill="var(--ico-sky)" fill-opacity="0.22" stroke="var(--ico-sky)"/>
-            <path d="M8 20h8M12 16v4" stroke="var(--ico-cyan)"/>
-          </svg>
+          <span class="storm-icon-slot" data-storm-icon-slot="home" data-storm-icon-size="18" aria-hidden="true"></span>
           <span class="nav-text" data-i18n="tab_overview">Обзор и система</span>
         </button>
         <button type="button" class="nav-item" role="tab" aria-selected="false" data-tab="flash">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z" fill="var(--ico-emerald)" fill-opacity="0.22" stroke="var(--ico-emerald)"/>
-            <path d="M9 12l2 2 4-4" stroke="var(--ico-teal)"/>
-          </svg>
+          <span class="storm-icon-slot" data-storm-icon-slot="cloud" data-storm-icon-size="18" aria-hidden="true"></span>
           <span class="nav-text" data-i18n="tab_flash">Прошивка и OTA</span>
         </button>
         <button type="button" class="nav-item" role="tab" aria-selected="false" data-tab="network">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" fill="var(--ico-cyan)" fill-opacity="0.20" stroke="var(--ico-cyan)"/>
-            <path d="M3 12h18" stroke="var(--ico-sky)"/>
-            <path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" stroke="var(--ico-indigo)"/>
-          </svg>
+          <span class="storm-icon-slot" data-storm-icon-slot="vpn" data-storm-icon-size="18" aria-hidden="true"></span>
           <span class="nav-text" data-i18n="tab_network">Сеть и Zapret 2</span>
         </button>
         <button type="button" class="nav-item" role="tab" aria-selected="false" data-tab="rma">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14.5 4.2a4.8 4.8 0 0 0-5.9 6.6L4.2 15.2a1.8 1.8 0 0 0 0 2.5l2.1 2.1a1.8 1.8 0 0 0 2.5 0l4.4-4.4a4.8 4.8 0 0 0 6.6-5.9l-2.8 2.8-2.8-2.8 2.3-5.3z" fill="var(--ico-rose)" fill-opacity="0.22" stroke="var(--ico-rose)"/>
-            <circle cx="6.8" cy="17.2" r="1.1" fill="var(--ico-amber)" stroke="none"/>
-          </svg>
+          <span class="storm-icon-slot" data-storm-icon-slot="shield" data-storm-icon-size="18" aria-hidden="true"></span>
           <span class="nav-text" data-i18n="tab_rma">RMA и о системе</span>
         </button>
         <button type="button" class="nav-item" role="tab" aria-selected="false" data-tab="appearance">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" fill="var(--ico-violet)" fill-opacity="0.20" stroke="var(--ico-violet)"/>
-            <circle cx="9" cy="10" r="1.5" fill="var(--ico-pink)" stroke="none"/>
-            <circle cx="15" cy="10" r="1.5" fill="var(--ico-cyan)" stroke="none"/>
-            <circle cx="12" cy="15" r="1.5" fill="var(--ico-amber)" stroke="none"/>
-          </svg>
+          <span class="storm-icon-slot" data-storm-icon-slot="palette" data-storm-icon-size="18" aria-hidden="true"></span>
           <span class="nav-text" data-i18n="tab_appearance">Оформление</span>
         </button>
       </nav>
@@ -546,19 +529,19 @@
       <header class="guide-topbar">
         <div class="topbar-left">
           <button type="button" class="btn-3d mobile-menu-btn" id="btnMobileMenu" aria-label="Меню">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16" stroke="var(--ico-violet)"/></svg>
+            <span class="storm-icon-slot" data-storm-icon-slot="layers" data-storm-icon-size="16" aria-hidden="true"></span>
           </button>
           <span class="topbar-title" id="topbarTitle" data-i18n="topbar_title">STORM UGOOS AM9 PRO - Руководство</span>
-          <span class="storm-version-badge hide-mobile" data-app-version="2.2.38">2.2.38</span>
+          <span class="storm-version-badge hide-mobile" data-app-version="2.2.39">2.2.39</span>
         </div>
         <div class="topbar-actions">
           <button type="button" class="btn-3d" id="btnOpenCmd" title="Ctrl+K">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" fill="var(--ico-cyan)" fill-opacity="0.16" stroke="var(--ico-cyan)"/><path d="M20 20l-3.5-3.5" stroke="var(--ico-violet)"/></svg>
+            <span class="storm-icon-slot" data-storm-icon-slot="search" data-storm-icon-size="16" aria-hidden="true"></span>
             <span class="hide-mobile" data-i18n="btn_search">Поиск</span>
             <kbd class="hide-mobile">Ctrl+K</kbd>
           </button>
           <button type="button" class="btn-3d" id="btnOpenHotkeys" title="F1">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2" fill="var(--ico-amber)" fill-opacity="0.18" stroke="var(--ico-amber)"/><path d="M7 10h2M11 10h2M15 10h2M8 14h8" stroke="var(--ico-orange)"/></svg>
+            <span class="storm-icon-slot" data-storm-icon-slot="keys" data-storm-icon-size="16" aria-hidden="true"></span>
             <span class="hide-mobile">F1</span>
           </button>
           <button type="button" class="btn-3d hide-mobile" id="btnFullscreen" title="F11">F11</button>
@@ -591,47 +574,47 @@
             <h2 data-i18n="sec_subsystems">Ключевые подсистемы прошивки</h2>
             <div class="hv-icon-grid" id="featureTileGrid">
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
-                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="11.5" rx="2" fill="var(--ico-sky)" fill-opacity="0.22" stroke="var(--ico-sky)"/><path d="M8 19.5h8M12 16v3.5" stroke="var(--ico-emerald)"/></svg></span>
+                <span class="hv-ico-well"><span class="storm-icon-slot" data-storm-icon-slot="play" data-storm-icon-size="24" aria-hidden="true"></span></span>
                 <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_hdmi">Плавный экран HDMI 2.1 QMS и AFR</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
-                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12,3 19.79,7.5 19.79,16.5 12,21 4.21,16.5 4.21,7.5" fill="var(--ico-violet)" fill-opacity="0.22" stroke="var(--ico-violet)"/><path d="M12 12V21M12 12l7.79-4.5M12 12L4.21 7.5" stroke="var(--ico-cyan)"/></svg></span>
+                <span class="hv-ico-well"><span class="storm-icon-slot" data-storm-icon-slot="palette" data-storm-icon-size="24" aria-hidden="true"></span></span>
                 <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_design">Темы и интерфейс</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
-                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8" stroke="var(--ico-emerald)"/><path d="M21 3v5h-5" stroke="var(--ico-teal)"/><path d="M12 8v5l3 2" stroke="var(--ico-cyan)"/></svg></span>
+                <span class="hv-ico-well"><span class="storm-icon-slot" data-storm-icon-slot="cloud" data-storm-icon-size="24" aria-hidden="true"></span></span>
                 <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_ota">Обновление Virtual A/B OTA</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
-                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.2 3.1v5c0 4.5-3.1 8.1-7.2 9.4-4.1-1.3-7.2-4.9-7.2-9.4v-5z" fill="var(--ico-cyan)" fill-opacity="0.20" stroke="var(--ico-cyan)"/><path d="M13 7.5l-3.8 5h3l-1 4 4-5.2h-3z" fill="var(--ico-indigo)" stroke="none"/></svg></span>
+                <span class="hv-ico-well"><span class="storm-icon-slot" data-storm-icon-slot="vpn" data-storm-icon-size="24" aria-hidden="true"></span></span>
                 <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_net">Zapret 2, Telegram WS и VPN</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
-                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 7.5h9c2.5 0 4.5 2.2 4.5 5 0 2.5-1.4 4.5-3.3 4.5-1.2 0-2-.8-2.8-2h-5.8c-.8 1.2-1.6 2-2.8 2C4.4 17 3 15 3 12.5c0-2.8 2-5 4.5-5z" fill="var(--ico-amber)" fill-opacity="0.22" stroke="var(--ico-amber)"/><path d="M6.8 12.2h3.4M8.5 10.5v3.4" stroke="var(--ico-orange)"/><circle cx="15.4" cy="11.2" r="1" fill="var(--ico-rose)" stroke="none"/><circle cx="17.4" cy="13.2" r="1" fill="var(--ico-emerald)" stroke="none"/></svg></span>
+                <span class="hv-ico-well"><span class="storm-icon-slot" data-storm-icon-slot="emulator" data-storm-icon-size="24" aria-hidden="true"></span></span>
                 <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_game">Игровой режим PS1 PS2 Wii</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
-                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10v4h4l5 4V6l-5 4H5z" fill="var(--ico-orange)" fill-opacity="0.24" stroke="var(--ico-orange)"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a7.5 7.5 0 0 1 0 11" stroke="var(--ico-amber)"/></svg></span>
+                <span class="hv-ico-well"><span class="storm-icon-slot" data-storm-icon-slot="music" data-storm-icon-size="24" aria-hidden="true"></span></span>
                 <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_audio">Аудиостек Dolby MAT и DTS-UHD</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
-                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="var(--ico-teal)" fill-opacity="0.24" stroke="var(--ico-teal)"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" stroke="var(--ico-violet)"/></svg></span>
+                <span class="hv-ico-well"><span class="storm-icon-slot" data-storm-icon-slot="remote" data-storm-icon-size="24" aria-hidden="true"></span></span>
                 <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_voice">Офлайн-голос Vosk и пульт UR02</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
-                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4-8 4-8-4z" fill="var(--ico-indigo)" fill-opacity="0.24" stroke="var(--ico-indigo)"/><path d="M4 12l8 4 8-4" stroke="var(--ico-violet)"/><path d="M4 16l8 4 8-4" stroke="var(--ico-sky)"/></svg></span>
+                <span class="hv-ico-well"><span class="storm-icon-slot" data-storm-icon-slot="layers" data-storm-icon-size="24" aria-hidden="true"></span></span>
                 <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_profile">Единый профиль экосистемы</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
-                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3" fill="var(--ico-rose)" fill-opacity="0.18" stroke="var(--ico-rose)"/><path d="M8 12l3 3 5-6" stroke="var(--ico-emerald)"/></svg></span>
+                <span class="hv-ico-well"><span class="storm-icon-slot" data-storm-icon-slot="shield" data-storm-icon-size="24" aria-hidden="true"></span></span>
                 <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_rma">Диагностика и защита RMA</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
-                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2" fill="var(--ico-lime)" fill-opacity="0.22" stroke="var(--ico-lime)"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="var(--ico-emerald)"/></svg></span>
+                <span class="hv-ico-well"><span class="storm-icon-slot" data-storm-icon-slot="cpu" data-storm-icon-size="24" aria-hidden="true"></span></span>
                 <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_soc">Оптимизация SoC и ZRAM AMFC</span></span>
               </div>
               <div class="hv-facet-field hv-icon-tile" tabindex="0">
-                <span class="hv-ico-well"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" fill="var(--ico-pink)" fill-opacity="0.18" stroke="var(--ico-pink)"/><path d="M12 3.5c2.4 2.3 3.7 5.3 3.7 8.5s-1.3 6.2-3.7 8.5c-2.4-2.3-3.7-5.3-3.7-8.5s1.3-6.2 3.7-8.5zM4 9.5h16M4 14.5h16" stroke="var(--ico-violet)"/></svg></span>
+                <span class="hv-ico-well"><span class="storm-icon-slot" data-storm-icon-slot="sparkles" data-storm-icon-size="24" aria-hidden="true"></span></span>
                 <span class="hv-icon-label-slot"><span class="hv-icon-label" data-i18n="tile_l10n">Локализация 16 языков и RTL</span></span>
               </div>
             </div>

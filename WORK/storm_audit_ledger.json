@@ -1730,6 +1730,162 @@
       "verified_by": "am9pro-independent-16-of-16-art-director-critic",
       "verifier_status": "PASS",
       "verification_evidence": "SCORE: 16/16 | VERDICT: PASS (Team 125 v2 verified all 4 QA manifests incl. assets/AppIcon.ico 87,602 B; minor schema nit on preview_approvals.json AppIcon.ico entry aligned to id/status='PASS')."
+    },
+    {
+      "id": "P2-016",
+      "severity": "P2",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\docs\\assets\\guide_app.js",
+      "source_line": 958,
+      "summary": "Build 39 (Team 108 P2-001): hover/focus pack preview could linger after switchTab() and duplicate renderUiIcons() ran on click/drop. Fixed by reverting icons inside switchTab() and deduplicating click/drop calls.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-design-tokens-asset-consistency-auditor",
+      "changed_files": [
+        "docs/assets/guide_app.js"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "Team 108 re-verified guide_app.js:354-355,974-976,1002 -> CLOSED, VERDICT: PASS."
+    },
+    {
+      "id": "P2-017",
+      "severity": "P2",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\docs\\assets\\guide_app.js",
+      "source_line": 990,
+      "summary": "Build 39 (Team 108 P2-002): JSON drop handler accessed PRISM.Toast without null guard and had silent catch. Fixed with prismDrop null guard and console.warn logging.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-design-tokens-asset-consistency-auditor",
+      "changed_files": [
+        "docs/assets/guide_app.js"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "Team 108 re-verified guide_app.js:990,1008-1011 -> CLOSED, VERDICT: PASS."
+    },
+    {
+      "id": "P2-018",
+      "severity": "P2",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\docs\\assets\\guide_app.js",
+      "source_line": 242,
+      "summary": "Build 39 (Team 108 P2-003): --t-accent not synced on accent change so duotone_pro icons did not track selected accent in guide.html. Fixed by setting --t-accent in applyAccent().",
+      "status": "FIXED",
+      "fixed_by": "am9pro-design-tokens-asset-consistency-auditor",
+      "changed_files": [
+        "docs/assets/guide_app.js"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "Team 108 re-verified guide_app.js:242 -> CLOSED, VERDICT: PASS."
+    },
+    {
+      "id": "P2-019",
+      "severity": "P2",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\docs\\assets\\guide_app.js",
+      "source_line": 1006,
+      "summary": "Build 39 (Team 108 P2-004): drop pre-clamp bounds (0..36, 85..130) mismatched applyBlur/applyScale (0..32, 85..125). Aligned bounds.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-design-tokens-asset-consistency-auditor",
+      "changed_files": [
+        "docs/assets/guide_app.js"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "Team 108 re-verified guide_app.js:1006-1007 -> CLOSED, VERDICT: PASS."
+    },
+    {
+      "id": "P2-020",
+      "severity": "P2",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\tools\\sync_hyperion_theme.py",
+      "source_line": 598,
+      "summary": "Build 39 (Team 108 P2-005): duotone_pro ColorMatrix had positive +k*c*64f RGB offset lifting dark bezels and tinting white glyphs. Replaced with zero-offset multiplicative/luminance blend.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-design-tokens-asset-consistency-auditor",
+      "changed_files": [
+        "WORK/tools/sync_hyperion_theme.py",
+        "WORK/atvupdater_src/src/com/storm/atvupdater/StormHyperVelvetTheme.java",
+        "WORK/tvkeyboard_src/src/com/storm/tvkeyboard/StormHyperVelvetTheme.java"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "Team 108 re-verified sync_hyperion_theme.py:598-606 and both generated Java files -> CLOSED, VERDICT: PASS."
+    },
+    {
+      "id": "P2-021",
+      "severity": "P2",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\atvupdater_src\\res\\drawable\\ic_qs_font.xml",
+      "source_line": 8,
+      "summary": "Build 39 (Team 108 P2-006): highlight facet on 'A' crossed diagonally instead of tracking inner left edge. Fixed exact vertex sequence.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-design-tokens-asset-consistency-auditor",
+      "changed_files": [
+        "WORK/atvupdater_src/res/drawable/ic_qs_font.xml"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "Team 108 re-verified ic_qs_font.xml:8 -> CLOSED, VERDICT: PASS."
+    },
+    {
+      "id": "P2-022",
+      "severity": "P2",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\atvupdater_src\\res\\drawable\\ic_qs_display.xml",
+      "source_line": 13,
+      "summary": "Build 39 (Team 108 P2-007): redundant zero-length V commands in rounded-rect pathData across 7 VectorDrawables. Fixed rrect() helper and regenerated all 38 icons.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-design-tokens-asset-consistency-auditor",
+      "changed_files": [
+        "WORK/atvupdater_src/res/drawable/ic_qs_display.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_game.xml",
+        "WORK/atvupdater_src/res/drawable/ic_qs_adb.xml"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "Team 108 re-verified all 7 drawables -> CLOSED, VERDICT: PASS."
+    },
+    {
+      "id": "P2-023",
+      "severity": "P2",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\atvupdater_src\\res\\drawable\\ic_qs_ota.xml",
+      "source_line": 7,
+      "summary": "Build 39 (Team 108 P2-008): cloud left arc radius 4.2 slightly below chord/2 (4.42). Updated to exact 4.5 (inner 3.6).",
+      "status": "FIXED",
+      "fixed_by": "am9pro-design-tokens-asset-consistency-auditor",
+      "changed_files": [
+        "WORK/atvupdater_src/res/drawable/ic_qs_ota.xml"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "Team 108 re-verified ic_qs_ota.xml:7-8 -> CLOSED, VERDICT: PASS."
+    },
+    {
+      "id": "P2-024",
+      "severity": "P2",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\tools\\suite_unit_tests.py",
+      "source_line": 812,
+      "summary": "Build 39 (Team 108 P2-009): strengthened test_build39_all_icons_storm_monolith with ET.parse XML validation, viewport/hex checks, minimal cutout check, zero-offset duotone check, and full version parity.",
+      "status": "FIXED",
+      "fixed_by": "am9pro-design-tokens-asset-consistency-auditor",
+      "changed_files": [
+        "WORK/tools/suite_unit_tests.py"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "Team 108 re-verified suite_unit_tests.py:812-887 -> CLOSED, VERDICT: PASS."
+    },
+    {
+      "id": "P1-053",
+      "severity": "P1",
+      "source_file": "f:\\STORM UGOOS AM9 PRO\\WORK\\tools\\sync_hyperion_theme.py",
+      "source_line": 591,
+      "summary": "Build 39 (Team 108 P1-001): minimal Android icon pack collapsed 18/24 QuickSettings icons via PorterDuff.Mode.SRC_IN on opaque multi-layer studio_3d drawables. Fixed by generating 24 negative-space cutout VectorDrawables (min_qs_*.xml, evenOdd/stroke) and routing via QuickSettingsActivity.resolveMinimalIconRes().",
+      "status": "FIXED",
+      "fixed_by": "am9pro-design-tokens-asset-consistency-auditor",
+      "changed_files": [
+        "WORK/atvupdater_src/src/com/storm/atvupdater/QuickSettingsActivity.java",
+        "WORK/tools/sync_hyperion_theme.py",
+        "WORK/tools/suite_unit_tests.py"
+      ],
+      "verified_by": "am9pro-independent-redteam-defect-hunter",
+      "verifier_status": "PASS",
+      "verification_evidence": "Team 108 re-verified all 24 min_qs_*.xml + QuickSettingsActivity.java + minimal_qs_sheet_39.png -> CLOSED, VERDICT: PASS."
     }
   ]
 }

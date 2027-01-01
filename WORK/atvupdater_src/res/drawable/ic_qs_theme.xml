@@ -4,9 +4,11 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path android:pathData="M12,3.6A8.4,8.4 0 1,0 12,20.4C13.2,20.4 14.1,19.5 14.1,18.4C14.1,17.8 13.9,17.3 13.5,16.9C13.2,16.6 13.0,16.1 13.0,15.6C13.0,14.5 13.9,13.6 15.0,13.6H17.2C19.0,13.6 20.4,12.2 20.4,10.4C20.4,6.6 16.6,3.6 12,3.6Z" android:fillColor="#8B5CF6"/>
-    <path android:pathData="M7.3,10.8A1.4,1.4 0 1,1 7.3,13.6A1.4,1.4 0 1,1 7.3,10.8Z" android:fillColor="#22D3EE"/>
-    <path android:pathData="M9.5,6.4A1.4,1.4 0 1,1 9.5,9.2A1.4,1.4 0 1,1 9.5,6.4Z" android:fillColor="#F59E0B"/>
-    <path android:pathData="M14.5,6.4A1.4,1.4 0 1,1 14.5,9.2A1.4,1.4 0 1,1 14.5,6.4Z" android:fillColor="#34D399"/>
-    <path android:pathData="M16.9,9.35A1.35,1.35 0 1,1 16.9,12.05A1.35,1.35 0 1,1 16.9,9.35Z" android:fillColor="#FB7185"/>
+    <path android:pathData="M12,3.1A8.9,8.9 0 1,0 12,20.9C13.3,20.9 14.3,19.9 14.3,18.7C14.3,18.1 14.0,17.5 13.6,17.1C13.2,16.7 13.0,16.2 13.0,15.6C13.0,14.4 14.0,13.4 15.2,13.4H17.4C19.3,13.4 20.9,11.9 20.9,10.0C20.9,6.2 16.9,3.1 12,3.1Z" android:fillColor="#F59E0B"/>
+    <path android:pathData="M12,3.1A8.9,8.9 0 0,0 3.7,8.8H20.6C19.8,5.5 16.3,3.1 12,3.1Z" android:fillColor="#6BFDE68A"/>
+    <path android:pathData="M12,18.3A2.5,2.5 0 0,0 13.2,20.9H12A8.9,8.9 0 0,1 4.2,16.3H12Z" android:fillColor="#30D97706"/>
+    <path android:pathData="M7.3,9.65A1.75,1.75 0 1,1 7.3,13.15A1.75,1.75 0 1,1 7.3,9.65Z" android:fillColor="#EF4444" android:strokeColor="#FFFFFF" android:strokeWidth="0.7"/>
+    <path android:pathData="M9.8,5.45A1.75,1.75 0 1,1 9.8,8.95A1.75,1.75 0 1,1 9.8,5.45Z" android:fillColor="#3B82F6" android:strokeColor="#FFFFFF" android:strokeWidth="0.7"/>
+    <path android:pathData="M14.7,5.65A1.75,1.75 0 1,1 14.7,9.15A1.75,1.75 0 1,1 14.7,5.65Z" android:fillColor="#10B981" android:strokeColor="#FFFFFF" android:strokeWidth="0.7"/>
+    <path android:pathData="M17.1,9.05A1.55,1.55 0 1,1 17.1,12.15A1.55,1.55 0 1,1 17.1,9.05Z" android:fillColor="#A855F7" android:strokeColor="#FFFFFF" android:strokeWidth="0.7"/>
 </vector>

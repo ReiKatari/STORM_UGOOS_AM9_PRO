@@ -1,64 +1,65 @@
-# STORM UGOOS AM9 PRO - Build 38 (2.2.38) Report
+# STORM UGOOS AM9 PRO - Build 39 (2.2.39) Report
 
 - **Device**: Ugoos AM9 Pro (Amlogic S905X5-J, Android 14 / API 34)
-- **Version**: `2.2.38` (Build `38`, PQ Epoch `38`)
-- **Design System**: `STORM PRISM (5.0.0)` (Laws 1-90, `DEF-001..DEF-047`, `manifest_sha256=7d1f7b807e95e0616bc2002b2c5b038bba2acef5601f78fa4b036776fdada832`, default theme `STORM MIDNIGHT`, 13 themes, 13 accents, 5 structures, 5 canonical `STORM MONOLITH` icon packs default `studio_3d`, 16 languages + RTL)
-- **App & Repo Icons**: `studio_sculpture_3d` (Var 5, Nano Banana `1024x1024`, unboxed ~14 deg, zero tile/border/screws/text, Bezier recut v3/v4, `K59_bleed=0`) - 14 synced targets incl. 9-layer `assets/AppIcon.ico` (87,602 B, `cb37f936e77612b2f2be402ae0caab0c9db4ce5649b137514a0eedf670ca511b`) + 38 pixel-centered multi-layer `STORM MONOLITH` Android VectorDrawables (`120x120`, `FAILS=0`)
-- **Built-in STORM Apps**: `StormUpdater 1.0.28` (`versionCode 29`), `StormTvKeyboard 1.0.20` (`versionCode 21`), 16-language `StormTvSettingsOverlay`
+- **Version**: `2.2.39` (Build `39`, PQ Epoch `39`)
+- **Design System**: `STORM PRISM (5.0.0)` (Laws 1-90, `DEF-001..DEF-048`, `epoch=49`, `manifest_sha256=7d1f7b807e95e0616bc2002b2c5b038bba2acef5601f78fa4b036776fdada832`, default theme `STORM MIDNIGHT`, 13 themes, 13 accents, 5 structures, 5 canonical `STORM MONOLITH` icon packs default `studio_3d`, 16 languages + RTL)
+- **In-App & Web UI Icons**: 100% authentic `STORM MONOLITH` - `0` raw hardcoded `<svg>` in `docs/guide.html` (all `20` UI slots + `32` showcase + `3` live preview = `55` live `StormPrismIcons` icons switching across all 5 packs with live hover preview & tab-switch revert); all `38` Android VectorDrawables (`27` `StormUpdater` + `11` `StormTvKeyboard`) rebuilt in multi-layer volumetric `studio_3d` (`>=2` `<path>`, `120x120` `FAILS=0`, `0` nested `plate()`) + `24` negative-space cutout `min_qs_*.xml` drawables for `minimal` pack (`P1-053` / `P1-001` closed)
+- **External App & Repo Icons**: Preserved STORM TEAM-approved `studio_sculpture_3d` (Var 5, Nano Banana `1024x1024`, unboxed ~14 deg, zero tile/border/screws/text, `K59_bleed=0`, 14 synced targets incl. 9-layer `assets/AppIcon.ico` 87,602 B `cb37f936e77612b2f2be402ae0caab0c9db4ce5649b137514a0eedf670ca511b`)
+- **Built-in STORM Apps**: `StormUpdater 1.0.29` (`versionCode 30`), `StormTvKeyboard 1.0.21` (`versionCode 22`), 16-language `StormTvSettingsOverlay`
 - **OTA Compatibility**: Virtual A/B CrAU v2, RSA-2048 STORM-only `otacerts.zip` (`min_build_num = 25`), 14/14 stock A/B partitions including byte-identical stock `bootloader`
-- **Raw Burn Image**: `AM9PRO_2.2.0_STORM_CUSTOM.img` (1,940,436,208 B, SHA-256 `4189437e67b17a8500433e1ba8c1754c98158ad90272dff7049299cc58729172`)
+- **Raw Burn Image**: `AM9PRO_2.2.0_STORM_CUSTOM.img` (1,940,456,688 B, SHA-256 `3bd9a2c2b67041ddd72a71bb7f12c41354e46db8d6bb68c6d526da05aab07a49`)
 
-## Highlights (2.2.38)
-Сборка 38 (2.2.38):
-- Внедрена согласованная со `STORM TEAM` внешняя иконка приложений и репозиториев **`studio_sculpture_3d` (Вариант 5, "Студийная 3D-скульптура")**: новые мастера Nano Banana `1024x1024` без подложки/рамок/винтов/текста для `StormUpdater` (AM9 Pro TV Box) и `StormTvKeyboard` (клавиатура + микрофон). Выполнена точная пересборка альфа-масок (Sobel + квадратичные кривые Безье на скруглениях, `v3`/`v4`) с идеально ровной передней гранью и нулем оторванных пикселей (`K59_bleed=0`); синхронизированы все **14 целей**, включая 9-слойный `assets/AppIcon.ico` (`16, 20, 24, 32, 40, 48, 64, 128, 256 px`).
-- Возвращены **5 канонических наборов иконок `STORM MONOLITH`** (`minimal`, **`studio_3d` по умолчанию**, `neo_enamel`, `vector_ink`, `duotone_pro`) на вебе (`docs/guide.html`, `docs/assets/guide_app.js`) и в Android (`StormHyperVelvetTheme.java` в обоих APK); удалены устаревшие ссылки `prism_crystal_3d` и "8 пакетов". Все **38 Android VectorDrawable** обновлены в многослойной цветной палитре `STORM MONOLITH` (`studio_3d`) с точной центровкой `120x120` (`FAILS=0`).
-- Обновлен `STORM PRISM (5.0.0)` из upstream (`storm_prism.css`, `storm_prism_runtime.js`, TrustedTypes `storm-prism-safe`, строгий CSP без `'unsafe-inline'` в `script-src`); выровнены сетки во вкладке оформления (`#structureRow` 5 колонок, `#iconPackRow` 5 колонок, `#viewRow` 4 колонки, `#prismIconShowcase` `8 x 4` = 32 иконки без висячих элементов, `maxDx=0`, `wrapMaxDy=0`, `ERRORS=[]`).
-- Закрыты все замечания `Team 108` из `Build 37` и `Build 38` (`P2-012`, `P2-014` в `StormImeService.java`: динамический `contentDescription`, RTL-aware `CenteredImageSpan` с fallback на `Configuration.getLayoutDirection()`, удаление мертвого `setCompoundDrawableTintList(null)`, сброс `lastVoiceMicRes`).
+## Highlights (2.2.39)
+Сборка 39 (2.2.39):
+- Все 20 встроенных UI-иконок веб-руководства (`docs/guide.html`) переведены со статичных `<svg>` на живой движок `StormPrismIcons` (`STORM MONOLITH`): `0` сырых `<svg>`, `55` живых `svg.storm-ico` (`20` UI + `32` каталог + `3` предпросмотр), мгновенное переключение между 5 пакетами (`minimal`, **`studio_3d`**, `neo_enamel`, `vector_ink`, `duotone_pro`), живой предпросмотр при наведении с откатом в `switchTab()`, синхронизация `--t-accent` для `duotone_pro` и защищенный JSON drag-and-drop.
+- Все 38 Android VectorDrawable (`27` `StormUpdater 1.0.29` + `11` `StormTvKeyboard 1.0.21`) пересобраны в аутентичный многослойный объемный стиль `STORM MONOLITH` (`studio_3d`) по геометрии `StormPrismIcons.coreStudio3D` / `buildVolumetric` (`>=2` слоев `<path>`, `0` вложенных рамок `plate()`, пиксельная центровка `120x120`: `38/38 FAILS=0`, `|L-R|<=2`, `|T-B|<=2`).
+- По независимому red-team аудиту **Team 108** закрыты `P1-001` (`P1-053`: 24 вырезные иконки `min_qs_*.xml` с `evenOdd`/stroke + `QuickSettingsActivity.resolveMinimalIconRes()` вместо схлопывания непрозрачных слоев под `PorterDuff.Mode.SRC_IN`) и `P2-001..P2-009` (zero-offset `ColorMatrix` для `duotone_pro`, откат hover-предпросмотра в `switchTab()`, null-guard и `console.warn` при JSON drop, точные `pathData` для `ic_qs_font`/`ic_qs_ota`/`rrect()`, усиленный тест `test_build39_all_icons_storm_monolith`).
+- Сохранены утвержденные внешние иконки программ и репозиториев **`studio_sculpture_3d` (Вар. 5)**, `K59_bleed=0`, 9-слойный `assets/AppIcon.ico` (`16..256 px`).
 
 ## PC Flash Archive Volumes (USB Burning Tool / Burn Card Maker)
 | File | Size | SHA-256 |
 | :--- | ---: | :--- |
-| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.38.7z.001` | 398,458,880 B | `d38613fa6814b301d1f8fcf42a42e881dcb91804769e1e84ea15517144594230` |
-| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.38.7z.002` | 398,458,880 B | `2484ace954777a164352f618cf9387772bb751f01f4c50bc88ecd91d076830d7` |
-| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.38.7z.003` | 398,458,880 B | `af2cf4ad0120eede3108bdefbb4b21812f9bd11d75d782714f689e34334884fe` |
-| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.38.7z.004` | 158,171,720 B | `a6c1452434adaccebd5bed3e878f64fa5e5894d7d33ca96be86524874a51cd82` |
+| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.39.7z.001` | 398,458,880 B | `1c0f224999d511ecbcfbe9afa9dca3d872be852db53da1b61daa31deafe48446` |
+| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.39.7z.002` | 398,458,880 B | `8aa491fb236405cceac575b94af40038e334674149d8f7cfaa5693682805e686` |
+| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.39.7z.003` | 398,458,880 B | `b47af0f67314f0c6e4cc3e1438e8e5ec7e6ba9ab4bbe4784469f26ad82d0b34d` |
+| `AM9PRO_2.2.0_STORM_CUSTOM_2.2.39.7z.004` | 158,184,651 B | `fb97ae57eaa227f6d39ccb48268b69cdc6248b4a4c039d424f4965f309e01adb` |
 
 ## Virtual A/B OTA Payload Parts (Auto-OTA / USB Local OTA / ADB Pusher)
 | File | Size | SHA-256 |
 | :--- | ---: | :--- |
-| `STORM_AM9PRO_OTA_2.2.38.bin.001` | 367,001,600 B | `0b89de77b9dfe3df7eba34f6e4e6c4dd572dd87d7fa57d973ca478727b7f1fd8` |
-| `STORM_AM9PRO_OTA_2.2.38.bin.002` | 367,001,600 B | `8eb448cf0055f01c32952219b84dde1b828996ef29c063fcc76a6a9647129e4d` |
-| `STORM_AM9PRO_OTA_2.2.38.bin.003` | 367,001,600 B | `c85a26672eb7ffeb22009d3c832f47578279b9d6954517444f89feee614c3acd` |
-| `STORM_AM9PRO_OTA_2.2.38.bin.004` | 308,765,849 B | `b4c5f774316947c80368f86f8c6eba08af47dd74a4a9176a5ee65803b4845b8c` |
+| `STORM_AM9PRO_OTA_2.2.39.bin.001` | 367,001,600 B | `6c751b3cc5dccb8d6605bf6beb3e1d538dcf60c9589c07d98ed4a546b8665746` |
+| `STORM_AM9PRO_OTA_2.2.39.bin.002` | 367,001,600 B | `8eb448cf0055f01c32952219b84dde1b828996ef29c063fcc76a6a9647129e4d` |
+| `STORM_AM9PRO_OTA_2.2.39.bin.003` | 367,001,600 B | `3a1a28a9bc0c24e7dc38857d40bb9e5247a3b9cbdd705cd9a28d8c72545dc26b` |
+| `STORM_AM9PRO_OTA_2.2.39.bin.004` | 308,781,517 B | `60b53e084fb226200f09156b2d0f2dcfc45b4151bd74a358850b70efc9caf7f5` |
 
 ## CrAU v2 Payload Properties
 ```text
-FILE_HASH=lq8/LbAtiEa4Caz7LfOziuKGYZkzL/tN1vErTPKV4xc=
-FILE_SIZE=1409770649
-METADATA_HASH=9uTfhjZgU1X0cjnMJLMXwGfAQBGox2Sp/ZkSB9i7WtU=
+FILE_HASH=/Wb64idzPHuf2TzrJ56VeJK7A9+5VI6Wty71KPRfuFQ=
+FILE_SIZE=1409786317
+METADATA_HASH=1P1uTjpHi552IypUQ/Z/PQN55YhdsAZikpTrBe99GmQ=
 METADATA_SIZE=52435
 ```
 
 ## Built-in STORM APK Digests
 | APK | Size | SHA-256 |
 | :--- | ---: | :--- |
-| `AndroidTvBoxUpdater.apk` | 978,101 B | `848c18b4bb17ed3a70eed2ba0945a135d26ae6e8c412ec30327cf97d5dca5c46` |
-| `StormTvKeyboard.apk` | 10,483,616 B | `38a9a5c2da8b1e20044d64f83de77da3088b5a437f5f5cdb4b86d69c2800ef22` |
+| `AndroidTvBoxUpdater.apk` | 1,000,384 B | `5c71abb08458b65516d090ba39682f4cbd67c02489106fc87eebde556091d2ad` |
+| `StormTvKeyboard.apk` | 10,487,712 B | `fcd5f90bd3f1e032fd72d1582cde141732157af6170ac510d12c40fce85a0011` |
 | `ProjectivyLauncher_storm.apk` | 11,290,434 B | `e267c58398e610e5497004e168e9d50bfb0ce3b949520e185710231be906f05f` |
 | `StormFrameworkOverlay.apk` | 1,946,225 B | `14d9a3748d2ba03906efafed17c8153f7a9a3d76c5b8d0a92cb04e9518a2bc5d` |
 | `StormSettingsOverlay.apk` | 8,532 B | `d9e671e95e833c72fa0a155036ef3768e0920f84e509b0a1b372850b57ebabe2` |
 | `StormTvSettingsOverlay.apk` | 16,805 B | `d80aaa3a9e0cd1107911897c11766dfabadc7857750ddef185a7898e73b94d5d` |
 
 ## Independent Verification & Release Gates
-- Independent Team 125 Art Director Critic (`am9pro-independent-16-of-16-art-director-critic`): `PASS` (`16/16`, veto lifted, 0 waivers; `P1-051`/`P1-052`/`P2-015` resolved; upstream label `"Синхрон"` acknowledged in SSOT)
-- Independent Team 106 UI Matrix Verifier (`am9pro-live-visual-matrix-geometry-verifier`): `PASS` (0 P0 / 0 P1 / 0 P2, `11/11` states, `10` fresh PNGs, `receipt_sha256=c09024fbab05`, `8x4` showcase, `ERRORS=[]`; re-run post-Law-71/61 polish: `d6b0848a331f`)
-- Independent Team 108 Red-Team Verifier (`am9pro-independent-redteam-defect-hunter`): `PASS` (0 P0 / 0 P1 / 0 P2; `P2-012`, `P1-050`, `P2-013`, `P2-014` verified closed)
-- `roundtrip_verify.py`: `PASS` (`ROUNDTRIP 8/8 + odm_ext_a + Burn2 OK (Build 38)`)
+- Independent Team 125 Art Director Critic (`am9pro-independent-16-of-16-art-director-critic`): `PASS` (`16/16`, 0 P0 / 0 P1 / 0 P2, 0 waivers, strict SoD)
+- Independent Team 106 UI Matrix Verifier (`am9pro-live-visual-matrix-geometry-verifier`): `PASS` (0 P0 / 0 P1, `11/11` states, `10` PNGs, `receipt_sha256=baefc569898f`, re-run post-fix: `3c0cc63ddf6a`)
+- Independent Team 108 Red-Team Verifier (`am9pro-independent-redteam-defect-hunter`): `PASS` (0 P0 / 0 P1 / 0 P2; `P1-053` + `P2-016..P2-024` verified closed)
+- `roundtrip_verify.py`: `PASS` (`ROUNDTRIP 8/8 + odm_ext_a + Burn2 OK (Build 39)`)
 - `build_ota_payload.py build`: `PASS` (`OTA_PAYLOAD_VERIFY_OK | parts=14/14 | rsa_meta=OK | rsa_payload=OK`)
 - `fetch_and_audit_apks.py --verify`: `PASS` (`15/15 APKs verified`)
 - `7zr t`: `PASS` (`Everything is Ok`)
-- `suite_unit_tests.py`: `PASS` (`27/27` unit tests incl. `test_build38_studio_sculpture_and_monolith_5_packs`, `RC=0`)
-- `verify-ledger --strict`: `PASS` (`96/96` closed and independently verified, `0` dropped/unclosed/unverified)
-- `audit-design --strict`: `PASS` (`0` cross-project drifts, `manifest 5.0.0`, `13/13` themes, `13/13` accents, `SVG --ico-* 74/74`, `Motion OK`)
+- `suite_unit_tests.py`: `PASS` (`28/28` unit tests incl. `test_build39_all_icons_storm_monolith`, `RC=0`)
+- `verify-ledger --strict`: `PASS` (`106/106` closed and independently verified, `0` dropped/unclosed/unverified)
+- `audit-design --strict`: `PASS` (`0` cross-project drifts)
 - `audit-q31-shield --strict`: `PASS` (`violations=0`)
-- `verify-release --strict`: `PASS` (`failed_gates=0, tickets=0`, `sha256=966513e1e34c`)
+- `verify-release --strict`: `PASS` (`failed_gates=0, tickets=0`, `receipt_sha256=e5ff9306eca8`)

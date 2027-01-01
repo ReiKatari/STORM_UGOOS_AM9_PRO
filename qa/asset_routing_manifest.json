@@ -1,7 +1,7 @@
 {
   "schema": "storm.asset_routing_manifest/1",
   "project": "STORM UGOOS AM9 PRO",
-  "release": "2.2.38",
+  "release": "2.2.39",
   "design_system": "STORM PRISM (5.0.0)",
   "procedural_pil_ttf_logos_allowed": false,
   "assets": [
@@ -98,8 +98,8 @@
       "width": 1280,
       "height": 720,
       "mode": "RGB",
-      "bytes": 219937,
-      "sha256": "1f33e6bfd9b8eb8675bb762281ac0dd9dedf956d8e52cdb066f08ea6e29b25fc",
+      "bytes": 220350,
+      "sha256": "5d3f556f4728f0f188d4ce1fa8b13ada43ee248ffd6ad91e3125caa68e6e670f",
       "id": "ui_preview_quick_settings",
       "pipeline": "Headless Chromium STORM PRISM TV UI capture",
       "author_role": "am9pro-product-ux-ui-xr-designer"
@@ -109,8 +109,8 @@
       "width": 1280,
       "height": 720,
       "mode": "RGB",
-      "bytes": 216931,
-      "sha256": "bb85c285c56caca8bb6446572ba12cdbb9c4c7670f1de333ea0298521a815c11",
+      "bytes": 217080,
+      "sha256": "d6d27b17c6381a3beb958d664fa61b74411850cfd218b9c785b8e6efd0fd1537",
       "id": "ui_preview_keyboard_updater",
       "pipeline": "Headless Chromium STORM PRISM TV UI capture",
       "author_role": "am9pro-product-ux-ui-xr-designer"

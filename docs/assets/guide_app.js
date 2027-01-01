@@ -239,6 +239,7 @@
         state.accent_top = HEX_RE.test(String(top || "")) ? top : "#7c3aed";
         state.accent_bot = HEX_RE.test(String(bot || "")) ? bot : "#6d28d9";
         document.documentElement.style.setProperty("--accent", hex);
+        document.documentElement.style.setProperty("--t-accent", hex);
         document.documentElement.style.setProperty("--accent-rgb", hexToRgb(hex));
         document.documentElement.style.setProperty("--s-btn-top", state.accent_top);
         document.documentElement.style.setProperty("--s-btn-bot", state.accent_bot);
@@ -272,6 +273,7 @@
           b.classList.toggle("selected", on);
           b.setAttribute("aria-pressed", on ? "true" : "false");
         });
+        renderUiIcons(pid);
         if (persist) saveState(true);
       }
 
@@ -350,6 +352,8 @@
           p.classList.toggle("active", p.id === "panel-" + tabKey);
         });
         closeMobileDrawer();
+        renderUiIcons(state.icon_pack);
+        if (typeof renderPrismShowcase === "function") renderPrismShowcase(state.icon_pack);
         if (tabKey === "overview" && window.StormUniformIconGrid) {
           window.StormUniformIconGrid.sync(document.getElementById("featureTileGrid"));
         }
@@ -700,6 +704,17 @@
 
       /* === STORM PRISM (5.0.0) Runtime Wiring (Laws 83-89 / DEF-035..DEF-043) === */
       var PRISM = window.STORM_PRISM;
+      function renderUiIcons(packId) {
+        var prism = PRISM || window.STORM_PRISM;
+        if (!prism || !prism.PrismIcons || !prism.SafeHtml) return;
+        var pk = ALLOWED_PACKS[packId] ? packId : "studio_3d";
+        document.querySelectorAll("[data-storm-icon-slot]").forEach(function (el) {
+          var key = el.getAttribute("data-storm-icon-slot") || "home";
+          var sz = parseInt(el.getAttribute("data-storm-icon-size"), 10) || 20;
+          prism.SafeHtml.setSafeHtml(el, prism.PrismIcons.render(key, sz, pk));
+        });
+      }
+
       function renderPrismShowcase(packId) {
         var host = document.getElementById("prismIconShowcase");
         if (!host || !PRISM || !PRISM.PrismIcons || !PRISM.SafeHtml) return;
@@ -856,7 +871,7 @@
           PRISM.LegalFooter.mount({
             hostEl: footerHost,
             productName: "STORM UGOOS AM9 PRO",
-            version: "2.2.38",
+            version: "2.2.39",
             onOpenCookies: function () { openLegalInfo("cookies"); },
             onOpenLegal: openLegalInfo
           });
@@ -940,10 +955,26 @@
         }
         if (rngScale) rngScale.addEventListener("input", function () { previewAppearance("scale", (parseFloat(rngScale.value) || 100) / 100); });
         renderPlatformStrip();
+        renderUiIcons(state.icon_pack);
         renderPrismShowcase(state.icon_pack);
         initLangFlagDropdown();
         document.querySelectorAll("[data-pick-pack]").forEach(function (b) {
-          b.addEventListener("click", function () { renderPrismShowcase(b.getAttribute("data-pick-pack")); });
+          var pkVal = b.getAttribute("data-pick-pack");
+          var previewPack = function () {
+            renderUiIcons(pkVal);
+            renderPrismShowcase(pkVal);
+          };
+          var revertPack = function () {
+            renderUiIcons(state.icon_pack);
+            renderPrismShowcase(state.icon_pack);
+          };
+          b.addEventListener("mouseenter", previewPack);
+          b.addEventListener("focus", previewPack);
+          b.addEventListener("mouseleave", revertPack);
+          b.addEventListener("blur", revertPack);
+          b.addEventListener("click", function () {
+            renderPrismShowcase(pkVal);
+          });
         });
       }
       // Law 71 (G-DRAG-DROP-LIVE): working drag-and-drop JSON profile import
@@ -956,9 +987,10 @@
       document.body.addEventListener("drop", function (ev) {
         if (!ev.dataTransfer || !ev.dataTransfer.files || !ev.dataTransfer.files.length) return;
         ev.preventDefault();
+        var prismDrop = PRISM || window.STORM_PRISM;
         var file = ev.dataTransfer.files[0];
         if (!file || !/\.json$/i.test(file.name || "")) {
-          if (PRISM.Toast && PRISM.Toast.show) PRISM.Toast.show("Поддерживается профиль .json (ecosystem_profile.json)");
+          if (prismDrop && prismDrop.Toast && prismDrop.Toast.show) prismDrop.Toast.show("Поддерживается профиль .json (ecosystem_profile.json)");
           return;
         }
         var reader = new FileReader();
@@ -972,11 +1004,12 @@
             if (p.view_mode && ALLOWED_VIEWS[p.view_mode]) applyView(p.view_mode, true);
             if (p.font && ALLOWED_FONTS.indexOf(p.font) >= 0) applyFont(p.font, true);
             if (p.language && ALLOWED_LANGS[p.language]) applyLang(p.language, true);
-            if (typeof p.glass_blur === "number") applyBlur(Math.max(0, Math.min(36, p.glass_blur)), true);
-            if (typeof p.ui_scale === "number") applyScale(Math.max(85, Math.min(130, p.ui_scale)), true);
-            if (PRISM.Toast && PRISM.Toast.show) PRISM.Toast.show("Профиль применен: " + file.name);
-          } catch (_err) {
-            if (PRISM.Toast && PRISM.Toast.show) PRISM.Toast.show("Некорректный JSON профиля: " + file.name);
+            if (typeof p.glass_blur === "number") applyBlur(Math.max(0, Math.min(32, p.glass_blur)), true);
+            if (typeof p.ui_scale === "number") applyScale(Math.max(85, Math.min(125, p.ui_scale)), true);
+            if (prismDrop && prismDrop.Toast && prismDrop.Toast.show) prismDrop.Toast.show("Профиль применен: " + file.name);
+          } catch (err) {
+            if (window.console && console.warn) console.warn("Profile drop parse error:", err);
+            if (prismDrop && prismDrop.Toast && prismDrop.Toast.show) prismDrop.Toast.show("Некорректный JSON профиля: " + file.name);
           }
         };
         reader.readAsText(file, "utf-8");

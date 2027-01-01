@@ -370,6 +370,34 @@ public class QuickSettingsActivity extends Activity {
         parent.addView(tv, lp);
     }
 
+    private static int resolveMinimalIconRes(int iconRes) {
+        if (iconRes == R.drawable.ic_qs_theme) return R.drawable.min_qs_theme;
+        if (iconRes == R.drawable.ic_qs_accent) return R.drawable.min_qs_accent;
+        if (iconRes == R.drawable.ic_qs_iconpack) return R.drawable.min_qs_iconpack;
+        if (iconRes == R.drawable.ic_qs_lang) return R.drawable.min_qs_lang;
+        if (iconRes == R.drawable.ic_qs_font) return R.drawable.min_qs_font;
+        if (iconRes == R.drawable.ic_qs_structure) return R.drawable.min_qs_structure;
+        if (iconRes == R.drawable.ic_qs_display) return R.drawable.min_qs_display;
+        if (iconRes == R.drawable.ic_qs_afr) return R.drawable.min_qs_afr;
+        if (iconRes == R.drawable.ic_qs_hdr) return R.drawable.min_qs_hdr;
+        if (iconRes == R.drawable.ic_qs_aicolor) return R.drawable.min_qs_aicolor;
+        if (iconRes == R.drawable.ic_qs_dpi) return R.drawable.min_qs_dpi;
+        if (iconRes == R.drawable.ic_qs_volume) return R.drawable.min_qs_volume;
+        if (iconRes == R.drawable.ic_qs_zapret) return R.drawable.min_qs_zapret;
+        if (iconRes == R.drawable.ic_qs_tg) return R.drawable.min_qs_tg;
+        if (iconRes == R.drawable.ic_qs_dns) return R.drawable.min_qs_dns;
+        if (iconRes == R.drawable.ic_qs_game) return R.drawable.min_qs_game;
+        if (iconRes == R.drawable.ic_qs_torrserve) return R.drawable.min_qs_torrserve;
+        if (iconRes == R.drawable.ic_qs_ota) return R.drawable.min_qs_ota;
+        if (iconRes == R.drawable.ic_qs_time) return R.drawable.min_qs_time;
+        if (iconRes == R.drawable.ic_qs_adb) return R.drawable.min_qs_adb;
+        if (iconRes == R.drawable.ic_qs_bluetooth) return R.drawable.min_qs_bluetooth;
+        if (iconRes == R.drawable.ic_qs_reboot) return R.drawable.min_qs_reboot;
+        if (iconRes == R.drawable.ic_qs_about) return R.drawable.min_qs_about;
+        if (iconRes == R.drawable.ic_qs_back) return R.drawable.min_qs_back;
+        return iconRes;
+    }
+
     private SettingCard addCard(
             LinearLayout parent, int icoToken, int iconRes,
             String title, String subtitle, View.OnClickListener click) {
@@ -388,7 +416,10 @@ public class QuickSettingsActivity extends Activity {
         int icoColor = hvPalette.iconColor(icoToken);
         android.widget.ImageView iconWell = new android.widget.ImageView(this);
         iconWell.setAdjustViewBounds(false);
-        iconWell.setImageResource(iconRes);
+        int resolvedIconRes = StormHyperVelvetTheme.normalizeIconPack(hvProfile.iconPack).equals("minimal")
+                ? resolveMinimalIconRes(iconRes) : iconRes;
+        iconWell.setImageResource(resolvedIconRes);
+        StormHyperVelvetTheme.applyIconPackFilter(iconWell, hvPalette, hvProfile.iconPack, icoColor);
         iconWell.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         iconWell.setBackground(StormHyperVelvetTheme.stylePrismIconWell(this, hvPalette, hvProfile.iconPack, icoColor, 6));
         int ipad = dp(8);

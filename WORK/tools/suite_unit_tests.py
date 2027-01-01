@@ -809,6 +809,87 @@ class TestLocalizationAndStandards(unittest.TestCase):
         self.assertIn("studio_3d", pjs)
         self.assertNotIn("prism_crystal_3d", pjs)
 
+    def test_build39_all_icons_storm_monolith(self):
+        import xml.etree.ElementTree as ET
+
+        # 1. Zero hardcoded <svg> in docs/guide.html; exactly 20 live StormPrismIcons slots
+        guide = (REPO_ROOT / "docs" / "guide.html").read_text(encoding="utf-8")
+        self.assertNotIn("<svg", guide.lower(), "guide.html must not contain hardcoded raw <svg> tags")
+        self.assertEqual(guide.count("data-storm-icon-slot="), 20, "guide.html must define 20 STORM MONOLITH icon slots")
+        self.assertIn('data-app-version="2.2.39">2.2.39<', guide)
+        guide_js = (REPO_ROOT / "docs" / "assets" / "guide_app.js").read_text(encoding="utf-8")
+        self.assertIn('version: "2.2.39"', guide_js)
+        self.assertIn("1.0.29", (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "MainActivity.java").read_text(encoding="utf-8"))
+
+        # 2. guide_app.js renders & live-previews all 20 UI icons + 32 showcase icons across 5 packs,
+        #    reverts on switchTab, syncs --t-accent for duotone_pro, and guards PRISM on drop
+        self.assertRegex(guide_js, r"function\s+renderUiIcons\s*\(")
+        self.assertRegex(guide_js, r"applyIconPack[\s\S]{0,450}renderUiIcons\(")
+        self.assertRegex(guide_js, r"switchTab[\s\S]{0,500}renderUiIcons\(")
+        self.assertIn('setProperty("--t-accent"', guide_js)
+        self.assertIn("PrismIcons.render(", guide_js)
+        self.assertIn("console.warn", guide_js)
+
+        # 3. Parse ALL 38 studio_3d VectorDrawables + ALL 24 minimal cutout VectorDrawables
+        hex_re = re.compile(r"^#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$")
+        a_ns = "{http://schemas.android.com/apk/res/android}"
+        upd_icos = sorted((WORK_DIR / "atvupdater_src" / "res" / "drawable").glob("ic_*.xml"))
+        kbd_icos = sorted((WORK_DIR / "tvkeyboard_src" / "res" / "drawable").glob("ic_*.xml"))
+        min_icos = sorted((WORK_DIR / "atvupdater_src" / "res" / "drawable").glob("min_qs_*.xml"))
+        self.assertEqual(len(upd_icos), 27)
+        self.assertEqual(len(kbd_icos), 11)
+        self.assertEqual(len(min_icos), 24, "Expected 24 negative-space min_qs_*.xml icons (P1-001)")
+        for xf in upd_icos + kbd_icos + min_icos:
+            xtxt = xf.read_text(encoding="utf-8")
+            root = ET.parse(xf).getroot()
+            self.assertEqual(root.attrib.get(f"{a_ns}viewportWidth"), "24", xf.name)
+            self.assertEqual(root.attrib.get(f"{a_ns}viewportHeight"), "24", xf.name)
+            paths = root.findall("path")
+            min_paths = 1 if xf.name.startswith("min_qs_") else 2
+            self.assertGreaterEqual(len(paths), min_paths, f"{xf.name} path count too low")
+            for p_el in paths:
+                for col_attr in ("fillColor", "strokeColor"):
+                    cv = p_el.attrib.get(f"{a_ns}{col_attr}")
+                    if cv is not None:
+                        self.assertRegex(cv, hex_re, f"{xf.name} invalid {col_attr}: {cv}")
+            self.assertNotIn("M6,1.5H18", xtxt, f"{xf.name} must not have nested plate()")
+            self.assertNotIn("prism_crystal_3d", xtxt, xf.name)
+
+        # Ensure every min_qs_* icon uses true cutout (evenOdd, open stroke, or disjoint corner brackets)
+        # so SRC_IN keeps every glyph crisp and legible
+        for mf in min_icos:
+            mtxt = mf.read_text(encoding="utf-8")
+            self.assertTrue(
+                'android:fillType="evenOdd"' in mtxt
+                or 'android:fillColor="#00000000"' in mtxt
+                or mtxt.count("Z") >= 5,
+                f"{mf.name} must use evenOdd cutout, stroke geometry, or disjoint subpaths for minimal SRC_IN legibility",
+            )
+
+        # 4. Dynamic 5-pack filter (zero-offset duotone_pro ColorMatrix) + minimal resolver
+        for rel in (
+            "atvupdater_src/src/com/storm/atvupdater/StormHyperVelvetTheme.java",
+            "tvkeyboard_src/src/com/storm/tvkeyboard/StormHyperVelvetTheme.java",
+        ):
+            jtxt = (WORK_DIR / rel).read_text(encoding="utf-8")
+            self.assertIn("applyIconPackFilter(", jtxt)
+            self.assertIn("PorterDuff.Mode.SRC_IN", jtxt)
+            self.assertIn("ColorMatrixColorFilter", jtxt)
+            self.assertNotIn("* 64f", jtxt, "duotone_pro ColorMatrix must stay zero-offset (P2-005)")
+        qs_txt = (WORK_DIR / "atvupdater_src" / "src" / "com" / "storm" / "atvupdater" / "QuickSettingsActivity.java").read_text(encoding="utf-8")
+        self.assertIn("StormHyperVelvetTheme.applyIconPackFilter(iconWell, hvPalette, hvProfile.iconPack, icoColor);", qs_txt)
+        self.assertIn("resolveMinimalIconRes(iconRes)", qs_txt)
+
+        # 5. Version parity across build_config.py, AndroidManifests, and RELEASE_NOTES.md
+        rn_txt = (REPO_ROOT / "RELEASE_NOTES.md").read_text(encoding="utf-8")
+        self.assertIn("2.2.39", rn_txt)
+        self.assertIn("1.0.29", rn_txt)
+        self.assertIn("1.0.21", rn_txt)
+        self.assertIn('android:versionName="1.0.29"', (WORK_DIR / "atvupdater_src" / "AndroidManifest.xml").read_text(encoding="utf-8"))
+        self.assertIn('android:versionName="1.0.21"', (WORK_DIR / "tvkeyboard_src" / "AndroidManifest.xml").read_text(encoding="utf-8"))
+        self.assertEqual(cfg.BUILD_NUM, 39)
+        self.assertEqual(cfg.FW_VERSION, "2.2.39")
+
 
 if __name__ == "__main__":
     cfg.set_low_priority()

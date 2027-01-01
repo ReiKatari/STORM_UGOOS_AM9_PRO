@@ -578,6 +578,39 @@ public final class StormHyperVelvetTheme {{
         return gd;
     }}
 
+    /**
+     * Dynamically adapt Android icon rendering across the 5 restored STORM MONOLITH packs:
+     * - minimal: clean monochrome semantic tint (matches progMinimal; used with negative-space min_qs_* drawables)
+     * - duotone_pro: zero-offset desaturated blend toward icoColor (preserves dark bezels and crisp white highlights)
+     * - studio_3d / neo_enamel / vector_ink: full vibrant multi-layer STORM MONOLITH colors
+     */
+    public static void applyIconPackFilter(
+            android.widget.ImageView iv, ThemePalette p, String iconPack, int icoColor) {{
+        if (iv == null) return;
+        String pk = normalizeIconPack(iconPack);
+        if ("minimal".equals(pk)) {{
+            int tint = (p != null && p.isDay) ? withAlpha(icoColor, 255) : icoColor;
+            iv.setColorFilter(tint, android.graphics.PorterDuff.Mode.SRC_IN);
+        }} else if ("duotone_pro".equals(pk)) {{
+            float r = Color.red(icoColor) / 255.0f;
+            float g = Color.green(icoColor) / 255.0f;
+            float b = Color.blue(icoColor) / 255.0f;
+            float k = (p != null && p.isDay) ? 0.42f : 0.36f;
+            android.graphics.ColorMatrix desat = new android.graphics.ColorMatrix();
+            desat.setSaturation(0.24f);
+            android.graphics.ColorMatrix tint = new android.graphics.ColorMatrix(new float[] {{
+                1f - k + k * (0.45f + 0.55f * r), 0f, 0f, 0f, 0f,
+                0f, 1f - k + k * (0.45f + 0.55f * g), 0f, 0f, 0f,
+                0f, 0f, 1f - k + k * (0.45f + 0.55f * b), 0f, 0f,
+                0f, 0f, 0f, 1f, 0f
+            }});
+            desat.postConcat(tint);
+            iv.setColorFilter(new android.graphics.ColorMatrixColorFilter(desat));
+        }} else {{
+            iv.clearColorFilter();
+        }}
+    }}
+
     public static boolean isReducedMotion(Context ctx) {{
         try {{
             float scale = Settings.Global.getFloat(
